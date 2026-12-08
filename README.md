@@ -22,10 +22,10 @@ O progresso é salvo automaticamente no navegador.
 - **Valdora**, a capital murada (140×140 casas): praça com fonte, templo, casas, guardas,
   a Instrutora Lia, a curandeira e os seis mestres de classe
 - Três campos de 200×200 casas, ligados à cidade por portais:
-  - **Campina de Valdora** (leste): Gosminha, Lebrinha, Cogumelo Saltador, Besouro Casca-Dura, Lobo da Campina
-  - **Bosque Sussurrante** (norte): Vespinha, Toquinho, Fada Travessa, Aranha Tecelã, Cervo Galhudo
-  - **Colinas de Âmbar** (oeste): Tatu-Bola, Gosma de Âmbar, Corvo Ladrão, Golem de Pedra, Saqueador
-- Monstros com comportamentos: fugir, chamar ajuda, se disfarçar, envenenar, empurrar,
+  - **Campina de Valdora** (leste): Gosminha, Lebrinha-de-Chifre, Cogumelo Saltador, Besouro Rolador, Lobo da Campina
+  - **Bosque Sussurrante** (norte): Vespinha, Toquinho, Fada Travessa, Aranha-Musgo, Cervo Ancião
+  - **Colinas de Âmbar** (oeste): Tatu-Pedra, Gosma de Âmbar, Corvo Ladrão, Golem de Cascalho, Saqueador das Colinas
+- Monstros com comportamentos: fugir, chamar ajuda, se disfarçar, deixar lento, empurrar,
   se dividir, roubar itens do chão e atacar em área
 - Primeira missão (Lia), curandeira que recupera tudo, guardas que dão dicas
 - Mini-mapa e mapa grande, aviso com o nome do mapa ao entrar
