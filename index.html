@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Reinos de Elúria</title>
+<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica: o jogador toca no chão para andar, ataca gosmas, cogumelos e lobos, sobe de nível e distribui atributos como força e agilidade. Campina colorida com árvores, lagoa e sprites cartoon desenhados por código, com painéis de pergaminho. Lembra MMORPGs clássicos de visão isométrica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: aventura alegre de campina, com a interface de um MMO clássico.
+IDEA: o mundo é um mapa vivo; a interface são etiquetas de pergaminho e couro presas nas bordas.
+PICTURE: o próprio mundo isométrico ocupa a tela inteira, com sprites cartoon contornados.
+COLOUR and TYPE: verde-campina no mundo; pergaminho, couro e verde-floresta no HUD; vermelho, azul e ouro nas barras. Cinzel nos títulos, Nunito no resto.
+LAYOUT: status no topo à esquerda, alvo no topo à direita, registro e ações embaixo, barras de XP na borda.
+*/
+:root{color-scheme:light dark;--perg:#fbf5e6;--couro:#5b4636;--tinta:#2b2118;--verde:#2f5d46;--hp:#d8443b;--sp:#3b7fd8;--xp:#e2a72a;--xc:#3fae86;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#5d9a44;color:var(--tinta);font:600 16px/1.4 Nunito,system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+#jogo{position:fixed;inset:0}
+#jogo canvas{display:block}
+.painel{background:rgba(251,245,230,.94);border:2px solid var(--couro);border-radius:10px;box-shadow:0 3px 0 rgba(43,33,24,.35),0 10px 22px rgba(0,0,0,.2)}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud .painel,#hud button{pointer-events:auto}
+#status{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));width:min(240px,calc(56vw));padding:7px 10px 9px}
+.nome{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nome b{font:700 16px Cinzel,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nome span{font-size:13px;color:var(--verde);font-weight:800;flex:none}
+.niveis{display:flex;gap:12px;font-size:13px;margin:1px 0 5px;white-space:nowrap}
+.barra{position:relative;height:16px;background:#3a2e24;border-radius:8px;overflow:hidden;margin-top:4px}
+.barra i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--hp);transition:width .25s ease-out;border-radius:inherit}
+.barra i::after{content:"";position:absolute;inset:2px 4px auto;height:4px;border-radius:3px;background:rgba(255,255,255,.28)}
+.barra i.baixo{animation:pulso .8s infinite alternate}
+.barra.sp i{background:var(--sp)}
+.barra span{position:relative;display:block;text-align:center;font-size:13px;font-weight:900;color:#fff;line-height:16px;text-shadow:0 1px 1px rgba(0,0,0,.8);white-space:nowrap}
+@keyframes pulso{to{filter:brightness(1.45)}}
+
+#alvo{position:absolute;top:calc(10px + var(--st));right:calc(10px + var(--sr));width:min(190px,38vw);padding:6px 10px 8px}
+#alvo .topo{display:flex;justify-content:space-between;gap:6px;font-size:13px;white-space:nowrap}
+#alvo b{overflow:hidden;text-overflow:ellipsis}
+#alvo .barra{height:9px}
+#alvo .barra i{background:#e0503c}
+
+#rodape{position:absolute;left:0;right:0;bottom:0;padding:0 calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl));display:grid;gap:8px}
+.linha{display:flex;align-items:flex-end;gap:10px}
+#log{flex:1;max-width:440px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:13px;font-weight:800;line-height:1.3}
+#log div{background:rgba(35,26,19,.66);color:#fff;padding:3px 9px;border-radius:7px;max-width:100%;transition:opacity .7s}
+#log .xp{color:#ffe08a}#log .nivel{color:#9ff5cf}#log .item{color:#cfe6ff}#log .perigo{color:#ffb0a6}
+#log .some{opacity:0}
+#acoes{display:flex;gap:8px;flex:none}
+.bt{width:56px;height:56px;border-radius:14px;border:2px solid var(--couro);background:var(--perg);display:grid;place-items:center;position:relative;cursor:pointer;
+  box-shadow:0 4px 0 rgba(43,33,24,.45);padding:0;transition:transform .08s}
+.bt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,33,24,.45)}
+.bt:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.bt svg{width:30px;height:30px;fill:none;stroke:var(--couro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bt img{width:26px;height:31px}
+.bt.vazio img{opacity:.35}
+.qtd{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:900}
+.badge{position:absolute;top:-8px;right:-8px;background:var(--hp);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0 5px;border:2px solid var(--perg)}
+#xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#xp .barra{height:15px;margin:0;border:1.5px solid var(--couro)}
+#xp .barra span{line-height:12px}
+#bXp{background:var(--xp)}#bXc{background:var(--xc)}
+
+.janela{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100vw - 20px));max-height:min(82vh,640px);display:flex;flex-direction:column;z-index:5;pointer-events:auto}
+.janela header{background:var(--verde);color:var(--perg);font:700 18px Cinzel,Georgia,serif;padding:4px 4px 4px 14px;display:flex;justify-content:space-between;align-items:center;border-radius:8px 8px 0 0}
+.fechar{width:44px;height:40px;border:0;background:transparent;color:var(--perg)!important;font-size:26px;line-height:1;cursor:pointer;border-radius:8px}
+.fechar:focus-visible,.mais:focus-visible,.item:focus-visible,.primario:focus-visible,.secundario:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.corpo{padding:10px 14px 14px;overflow:auto;-webkit-user-select:text;user-select:text}
+.livres{margin:0 0 6px;font-size:15px}
+.livres b{color:var(--hp);font-size:18px}
+.atr{display:grid;grid-template-columns:42px 30px minmax(0,1fr) 48px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(91,70,54,.2)}
+.sigla{font:700 15px Cinzel,Georgia,serif;color:var(--verde)}
+.valor{font-size:18px;font-weight:900;text-align:right}
+.efeito{font-size:13px;line-height:1.25;color:#5a4a3c}
+.mais{height:44px;border-radius:10px;border:2px solid var(--couro);background:#ffe9a8;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}
+.mais small{font-size:13px;opacity:.7}
+.mais:disabled{background:#e9e1cf;opacity:.5;cursor:default}
+#derivados{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px;font-size:14px}
+#derivados div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted rgba(91,70,54,.3);padding:2px 0}
+#derivados b{font-weight:900;white-space:nowrap}
+#listaBag{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:4px 12px 4px 8px;border:2px solid rgba(91,70,54,.35);border-radius:10px;background:#fffaf0;cursor:pointer;text-align:left}
+.item.sel{border-color:var(--verde);background:#eef7ee}
+.item img{width:30px;height:auto;justify-self:center}
+.item b{font-size:17px;font-weight:900}
+.vazia,#descBag{font-size:14px;color:#5a4a3c;margin:8px 0 0}
+
+.tela{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:20px}
+#morte{background:rgba(30,18,14,.5)}
+#inicio{background:radial-gradient(ellipse at 50% 40%,rgba(255,240,190,.18),rgba(20,40,28,.62))}
+.caixa{width:min(400px,100%);padding:24px 22px 22px;text-align:center}
+.caixa h1{font:700 clamp(32px,9vw,48px)/1.05 Cinzel,Georgia,serif;color:var(--verde);margin:0;text-wrap:balance}
+.caixa h2{font:700 26px/1.1 Cinzel,Georgia,serif;color:var(--hp);margin:0 0 6px}
+.sub{margin:6px 0 18px;font-size:14px;color:#6b5a4a}
+.orn{display:block;width:120px;height:14px;margin:12px auto 0}
+form{display:grid;gap:10px;text-align:left}
+label{font-size:14px;font-weight:800}
+input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:700 16px Nunito,sans-serif;color:var(--tinta);background:#fffdf7;border:2px solid var(--couro);border-radius:10px}
+input:focus{outline:3px solid var(--xp);outline-offset:1px}
+.primario,.secundario{height:50px;border-radius:12px;border:2px solid var(--couro);font:900 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(43,33,24,.45)}
+.primario{background:var(--verde);color:var(--perg)!important}
+.secundario{background:transparent;height:44px;font-size:14px;box-shadow:none}
+.primario:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,33,24,.45)}
+.dica{font-size:13px;color:#6b5a4a;margin:4px 0 0;text-align:center}
+#carregando{font-size:15px;margin:8px 0}
+
+@media (max-width:600px){
+  .bt{width:52px;height:52px}
+  #log{font-size:13px}
+  #log div:nth-last-child(n+4){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="jogo"></div>
+
+<div id="hud" hidden>
+  <section id="status" class="painel" aria-label="Personagem">
+    <div class="nome"><b id="hNome">Aventureiro</b><span>Aprendiz</span></div>
+    <div class="niveis"><span>Nv. base <b id="hNv">1</b></span><span>Nv. classe <b id="hNc">1</b></span></div>
+    <div class="barra" aria-label="HP"><i id="bHp"></i><span id="tHp"></span></div>
+    <div class="barra sp" aria-label="SP"><i id="bSp"></i><span id="tSp"></span></div>
+  </section>
+
+  <section id="alvo" class="painel" hidden aria-label="Alvo">
+    <div class="topo"><b id="aNome"></b><span id="aNv"></span></div>
+    <div class="barra"><i id="aHp"></i></div>
+  </section>
+
+  <div id="rodape">
+    <div class="linha">
+      <div id="log" aria-live="polite"></div>
+      <nav id="acoes" aria-label="Ações">
+        <button id="btPocao" class="bt" title="Usar Poção Vermelha (tecla 1)" aria-label="Usar Poção Vermelha"><img id="icPocao" alt=""><span class="qtd" id="qPocao">0</span></button>
+        <button id="btAtr" class="bt" title="Atributos (tecla A)" aria-label="Atributos">
+          <svg viewBox="0 0 24 24"><path d="M14.5 3.5H20.5V9.5L10 20L4 14Z"/><path d="M8 16L5 19"/><path d="M3.5 17.5L6.5 20.5"/><path d="M14 10L9.5 14.5"/></svg>
+          <span class="badge" id="badge" hidden></span>
+        </button>
+        <button id="btBag" class="bt" title="Mochila (tecla I)" aria-label="Mochila">
+          <svg viewBox="0 0 24 24"><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/><rect x="4" y="8" width="16" height="13" rx="3.5"/><path d="M4 13h16"/><path d="M10.5 13v2.5h3V13"/></svg>
+        </button>
+      </nav>
+    </div>
+    <div id="xp">
+      <div class="barra" aria-label="Experiência de base"><i id="bXp"></i><span id="tXp"></span></div>
+      <div class="barra" aria-label="Experiência de classe"><i id="bXc"></i><span id="tXc"></span></div>
+    </div>
+  </div>
+</div>
+
+<div id="janAtr" class="janela painel" hidden role="dialog" aria-label="Atributos">
+  <header>Atributos <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <p class="livres">Pontos livres: <b id="pLivres">0</b></p>
+    <div id="listaAtr"></div>
+    <div id="derivados"></div>
+  </div>
+</div>
+
+<div id="janBag" class="janela painel" hidden role="dialog" aria-label="Mochila">
+  <header>Mochila <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <div id="listaBag"></div>
+    <p id="descBag"></p>
+  </div>
+</div>
+
+<div id="morte" class="tela" hidden>
+  <div class="caixa painel" role="alertdialog" aria-label="Você foi derrotado">
+    <h2>Você foi derrotado</h2>
+    <p class="sub">Você perde 1% da experiência do nível e volta ao centro da campina.</p>
+    <button id="btReviver" class="primario" style="width:100%">Voltar à vida</button>
+  </div>
+</div>
+
+<div id="inicio" class="tela">
+  <div class="caixa painel">
+    <h1>Reinos de Elúria</h1>
+    <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
+    <p class="sub">Protótipo jogável · versão 0.1</p>
+    <p id="carregando">Carregando o mundo…</p>
+    <form id="formInicio" hidden>
+      <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
+      <button id="btJogar" class="primario" type="submit">Jogar</button>
+      <button id="btNovo" class="secundario" type="button" hidden>Começar de novo</button>
+      <p class="dica">Toque no chão para andar e num monstro para atacar.</p>
+    </form>
+  </div>
+</div>
+
+<script src="lib/phaser.min.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/texturas.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
