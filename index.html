@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Reinos de Elúria</title>
-<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica: o jogador toca no chão para andar, ataca gosmas, cogumelos e lobos, sobe de nível e distribui atributos como força e agilidade. Campina colorida com árvores, lagoa e sprites cartoon desenhados por código, com painéis de pergaminho. Lembra MMORPGs clássicos de visão isométrica.">
+<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica: o jogador toca no chão para andar, conversa com NPCs, ataca monstros, sobe de nível e distribui atributos como força e agilidade. Uma cidade murada e três campos grandes (campina, bosque e colinas) ligados por portais, com NPCs, mini-mapa e sprites cartoon desenhados por código. Lembra MMORPGs clássicos de visão isométrica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,11 @@ button{font:inherit;color:inherit}
 .barra span{position:relative;display:block;text-align:center;font-size:13px;font-weight:900;color:#fff;line-height:16px;text-shadow:0 1px 1px rgba(0,0,0,.8);white-space:nowrap}
 @keyframes pulso{to{filter:brightness(1.45)}}
 
-#alvo{position:absolute;top:calc(10px + var(--st));right:calc(10px + var(--sr));width:min(190px,38vw);padding:6px 10px 8px}
+#mini{position:absolute;top:calc(10px + var(--st));right:calc(10px + var(--sr));width:min(150px,38vw);height:104px;overflow:hidden;cursor:pointer;background:#1d2a1a;padding:0}
+#miniIn{position:absolute;left:0;top:0;transform-origin:0 0}
+#miniIn canvas,#mapaRot canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#miniNome{position:absolute;left:0;right:0;bottom:0;height:18px;background:var(--verde);color:var(--perg);font-size:12px;font-weight:800;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+#alvo{position:absolute;top:calc(122px + var(--st));right:calc(10px + var(--sr));width:min(150px,38vw);padding:6px 10px 8px}
 #alvo .topo{display:flex;justify-content:space-between;gap:6px;font-size:13px;white-space:nowrap}
 #alvo b{overflow:hidden;text-overflow:ellipsis}
 #alvo .barra{height:9px}
@@ -63,8 +67,25 @@ button{font:inherit;color:inherit}
 .bt svg{width:30px;height:30px;fill:none;stroke:var(--couro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bt img{width:26px;height:31px}
 .bt.vazio img{opacity:.35}
+#btLaranja img{filter:none}
 .qtd{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:900}
 .badge{position:absolute;top:-8px;right:-8px;background:var(--hp);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0 5px;border:2px solid var(--perg)}
+#dialogo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--sb));width:min(560px,calc(100vw - 20px));padding:12px 14px 12px;z-index:3}
+#dNome{display:block;font:700 16px Cinzel,Georgia,serif;color:var(--verde);margin-bottom:4px}
+#dTexto{margin:0 0 10px;font-size:15px;line-height:1.45;-webkit-user-select:text;user-select:text}
+#dOpcoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.opcao{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--couro);background:#ffe9a8;font-weight:900;font-size:15px;cursor:pointer}
+.opcao:first-child{background:var(--verde);color:var(--perg)!important}
+.opcao:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+#banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45);transition:opacity .7s;pointer-events:none!important;white-space:nowrap}
+#banner small{display:block;font-size:14px;font-weight:800;opacity:.9}
+#banner b{display:block;font:700 clamp(26px,6vw,40px)/1.1 Cinzel,Georgia,serif}
+#banner.some{opacity:0}
+#mapaG{position:fixed;inset:0;z-index:8;background:rgba(20,16,12,.72);display:grid;place-items:center;align-content:center;gap:12px;cursor:pointer}
+#mapaG h2{margin:0;font:700 24px Cinzel,Georgia,serif;color:var(--perg);text-align:center}
+#mapaIn{position:relative}
+#mapaRot{position:absolute;left:0;top:0;transform-origin:0 0}
+#mapaG p{margin:0;color:var(--perg);font-size:14px;text-align:center}
 #xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #xp .barra{height:15px;margin:0;border:1.5px solid var(--couro)}
 #xp .barra span{line-height:12px}
@@ -114,6 +135,8 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 #carregando{font-size:15px;margin:8px 0}
 
 @media (max-width:600px){
+  #mini{height:92px}#alvo{top:calc(110px + var(--st))}
+  #dialogo{bottom:calc(88px + var(--sb))}
   .bt{width:52px;height:52px}
   #log{font-size:13px}
   #log div:nth-last-child(n+4){display:none}
@@ -132,16 +155,23 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <div class="barra sp" aria-label="SP"><i id="bSp"></i><span id="tSp"></span></div>
   </section>
 
+  <button id="mini" class="painel" aria-label="Abrir mapa"><div id="miniIn"><canvas id="miniC"></canvas><canvas id="miniM"></canvas></div><span id="miniNome"></span></button>
+
+  <div id="banner" hidden><small>Você entrou em</small><b id="bNome"></b></div>
+
   <section id="alvo" class="painel" hidden aria-label="Alvo">
     <div class="topo"><b id="aNome"></b><span id="aNv"></span></div>
     <div class="barra"><i id="aHp"></i></div>
   </section>
+
+  <div id="dialogo" class="painel" hidden role="dialog" aria-label="Conversa"><b id="dNome"></b><p id="dTexto"></p><div id="dOpcoes"></div></div>
 
   <div id="rodape">
     <div class="linha">
       <div id="log" aria-live="polite"></div>
       <nav id="acoes" aria-label="Ações">
         <button id="btPocao" class="bt" title="Usar Poção Vermelha (tecla 1)" aria-label="Usar Poção Vermelha"><img id="icPocao" alt=""><span class="qtd" id="qPocao">0</span></button>
+        <button id="btLaranja" class="bt" hidden title="Usar Poção Laranja (tecla 2)" aria-label="Usar Poção Laranja"><img id="icLaranja" alt=""><span class="qtd" id="qLaranja">0</span></button>
         <button id="btAtr" class="bt" title="Atributos (tecla A)" aria-label="Atributos">
           <svg viewBox="0 0 24 24"><path d="M14.5 3.5H20.5V9.5L10 20L4 14Z"/><path d="M8 16L5 19"/><path d="M3.5 17.5L6.5 20.5"/><path d="M14 10L9.5 14.5"/></svg>
           <span class="badge" id="badge" hidden></span>
@@ -175,10 +205,16 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   </div>
 </div>
 
+<div id="mapaG" hidden role="dialog" aria-label="Mapa">
+  <h2 id="mapaNome"></h2>
+  <div id="mapaIn"><div id="mapaRot"><canvas id="mapaC"></canvas><canvas id="mapaM"></canvas></div></div>
+  <p>Toque para fechar</p>
+</div>
+
 <div id="morte" class="tela" hidden>
   <div class="caixa painel" role="alertdialog" aria-label="Você foi derrotado">
     <h2>Você foi derrotado</h2>
-    <p class="sub">Você perde 1% da experiência do nível e volta ao centro da campina.</p>
+    <p class="sub">Você perde 1% da experiência do nível e volta à praça de Valdora.</p>
     <button id="btReviver" class="primario" style="width:100%">Voltar à vida</button>
   </div>
 </div>
@@ -187,7 +223,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.1</p>
+    <p class="sub">Protótipo jogável · versão 0.2</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -201,6 +237,8 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="lib/phaser.min.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/mundo.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/npcs.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

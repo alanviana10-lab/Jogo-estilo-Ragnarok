@@ -22,8 +22,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | Versão | Conteúdo | Situação |
 | --- | --- | --- |
 | v0.1 | Protótipo: um campo pequeno, 3 monstros, combate, níveis, atributos, poção | ✅ Pronta |
-| **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | Próxima |
-| **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | Depois da v0.2 |
+| **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | ✅ Pronta |
+| **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | Próxima (aguardando aprovação) |
 | v0.4+ | Equipamentos, cartas e refino, loja e dinheiro, 2ª classe, chefes (MVP), masmorra | Futuro |
 
 ---
@@ -299,6 +299,9 @@ atributo são devolvidos** para redistribuir no sistema novo.
 ---
 
 ## 5. Decisões em aberto ❓
+
+> Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
+> Os itens 3 a 6 ainda precisam de resposta antes da v0.3.
 
 1. **Nome do mundo e da capital:** ficam "Elúria" e "Valdora", ou você tem outros?
 2. **Tamanho da cidade:** 140×140 (menor que os campos), ou 200×200 também?

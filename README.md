@@ -7,23 +7,32 @@ Roda direto no navegador, no computador ou no celular.
 
 - **Andar:** toque (ou clique) no chão. Segure e arraste para continuar andando.
 - **Atacar:** toque num monstro. O personagem vai até ele e ataca sozinho.
+- **Conversar:** toque num NPC.
 - **Pegar itens:** toque no item no chão, ou passe por cima dele.
-- **Poção:** botão da poção (tecla `1`).
+- **Trocar de mapa:** entre num portal brilhante nas saídas da cidade.
+- **Poções:** botões das poções (teclas `1` e `2`).
 - **Atributos:** botão da espada (tecla `A`).
 - **Mochila:** botão da bolsa (tecla `I`).
+- **Mapa grande:** toque no mini-mapa (tecla `M`).
 
 O progresso é salvo automaticamente no navegador.
 
-## O que tem na versão 0.1
+## O que tem na versão 0.2
 
-- Campina isométrica de 48×48 casas, com floresta, pedras, lagoa e trilhas
-- Movimento por toque, com desvio de obstáculos (A*)
-- Três monstros: Gosminha (fácil), Cogumelo Saltador (médio) e Lobo da Campina (agressivo)
-- Combate em tempo real: erro, esquiva, crítico, números de dano e barras de HP
-- Nível de base e nível de classe (Aprendiz, até o nível de classe 10)
-- Atributos FOR, AGI, VIT, INT, DES e SOR, com pontos para distribuir
-- Drops, mochila e Poção Vermelha
-- Regeneração de HP/SP, morte e volta à vida
+- **Valdora**, a capital murada (140×140 casas): praça com fonte, templo, casas, guardas,
+  a Instrutora Lia, a curandeira e os seis mestres de classe
+- Três campos de 200×200 casas, ligados à cidade por portais:
+  - **Campina de Valdora** (leste): Gosminha, Lebrinha, Cogumelo Saltador, Besouro Casca-Dura, Lobo da Campina
+  - **Bosque Sussurrante** (norte): Vespinha, Toquinho, Fada Travessa, Aranha Tecelã, Cervo Galhudo
+  - **Colinas de Âmbar** (oeste): Tatu-Bola, Gosma de Âmbar, Corvo Ladrão, Golem de Pedra, Saqueador
+- Monstros com comportamentos: fugir, chamar ajuda, se disfarçar, envenenar, empurrar,
+  se dividir, roubar itens do chão e atacar em área
+- Primeira missão (Lia), curandeira que recupera tudo, guardas que dão dicas
+- Mini-mapa e mapa grande, aviso com o nome do mapa ao entrar
+- Morrer num campo leva de volta à praça de Valdora
+- Saves da v0.1 continuam funcionando (o personagem vai para a cidade)
+
+Da v0.1: combate em tempo real, nível de base e de classe, atributos, drops e mochila.
 
 ## Como rodar
 
@@ -36,18 +45,19 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | --- | --- |
 | `index.html` | Página, HUD e estilo |
 | `js/dados.js` | Itens, monstros, fórmulas de atributos e salvamento |
-| `js/mundo.js` | Geração do mapa, coordenadas isométricas e caminhos |
+| `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
+| `js/mapas.js` | Os quatro mapas: tamanho, portais, monstros e como cada um é gerado |
+| `js/npcs.js` | NPCs e suas conversas |
 | `js/texturas.js` | Arte provisória desenhada por código |
-| `js/jogo.js` | Cena principal: movimento, combate, itens e progressão |
-| `js/ui.js` | Interface: barras, janelas e mensagens |
+| `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
+| `js/ui.js` | Interface: barras, janelas, diálogo, mini-mapa e mensagens |
+| `docs/DESIGN.md` | Documento de design da v0.2 e da v0.3 |
 
-Para equilibrar o jogo, mexa em `js/dados.js`: lá ficam os valores dos monstros
-(HP, ataque, XP, drops) e as fórmulas dos atributos.
+Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
+`js/mapas.js` (quantos monstros aparecem em cada campo).
 
-## Próximos passos
+## Próximos passos (v0.3, ver `docs/DESIGN.md`)
 
-- Primeira classe (ex.: Espadachim, Mago, Arqueiro) com habilidades que usam SP
-- Equipamentos e inventário completo
-- Cidade com NPCs e loja
-- Chefe de campo
-- Sprites de verdade no lugar da arte provisória
+- Primeira classe: Espadachim, Patrulheiro, Vidente, Mago, Ladino e Mascate
+- Habilidades com SP e barra de atalhos
+- Nível de classe até 50
