@@ -10,29 +10,35 @@ Roda direto no navegador, no computador ou no celular.
 - **Conversar:** toque num NPC.
 - **Pegar itens:** toque no item no chão, ou passe por cima dele.
 - **Trocar de mapa:** entre num portal brilhante nas saídas da cidade.
-- **Poções:** botões das poções (teclas `1` e `2`).
+- **Barra de atalhos:** 6 espaços embaixo (teclas `1` a `6`) para habilidades e itens.
+  Segure o dedo num espaço para limpar.
+- **Habilidades:** botão do livro (tecla `H`).
 - **Atributos:** botão da espada (tecla `A`).
 - **Mochila:** botão da bolsa (tecla `I`).
 - **Mapa grande:** toque no mini-mapa (tecla `M`).
 
 O progresso é salvo automaticamente no navegador.
 
-## O que tem na versão 0.2
+## O que tem na versão 0.3
 
-- **Valdora**, a capital murada (140×140 casas): praça com fonte, templo, casas, guardas,
-  a Instrutora Lia, a curandeira e os seis mestres de classe
-- Três campos de 200×200 casas, ligados à cidade por portais:
-  - **Campina de Valdora** (leste): Gosminha, Lebrinha-de-Chifre, Cogumelo Saltador, Besouro Rolador, Lobo da Campina
-  - **Bosque Sussurrante** (norte): Vespinha, Toquinho, Fada Travessa, Aranha-Musgo, Cervo Ancião
-  - **Colinas de Âmbar** (oeste): Tatu-Pedra, Gosma de Âmbar, Corvo Ladrão, Golem de Cascalho, Saqueador das Colinas
-- Monstros com comportamentos: fugir, chamar ajuda, se disfarçar, deixar lento, empurrar,
-  se dividir, roubar itens do chão e atacar em área
-- Primeira missão (Lia), curandeira que recupera tudo, guardas que dão dicas
-- Mini-mapa e mapa grande, aviso com o nome do mapa ao entrar
-- Morrer num campo leva de volta à praça de Valdora
-- Saves da v0.1 continuam funcionando (o personagem vai para a cidade)
+- **Classes:** comece como Aprendiz. No nível de classe 10, com as Habilidades Básicas no
+  nível 9, faça o teste de um dos mestres da praça e vire:
+  - **Espadachim** (Mestre Torvan): muito HP, Golpe Potente, Onda de Choque, Guarda Firme
+  - **Mago** (Mestra Isolde): Dardos de Fogo, Gelo e Raio, Barreira Arcana, Chuva de Faíscas
+  - **Patrulheiro** (Mestre Kael): ataque com arco à distância, Flecha Dupla, Chuva de Flechas
+  - **Vidente** (Mestra Aurora): Cura, Bênção, Passo Divino, Raio de Luz
+  - **Sombra** (Vex): ataque duplo, veneno, Furtar, Sumir nas Sombras
+  - **Feirante** (Mestre Otávio): carrinho, mais drops, Pechincha, Carrinho de Guerra
+- Cada classe tem 6 habilidades, com níveis, pré-requisitos, custo de SP, recarga e,
+  nas mágicas, tempo de conjuração (tomar dano interrompe)
+- Nível de classe até 50 nas classes novas; 1 ponto de habilidade por nível
+- **Moedas e loja:** venda os materiais dos monstros e compre poções com o Seu Bento, na praça
+- Poção Azul (recupera SP) e Pena de Retorno (volta para Valdora)
+- Sentar para recuperar HP e SP mais rápido
 
-Da v0.1: combate em tempo real, nível de base e de classe, atributos, drops e mochila.
+Da v0.2: Valdora, três campos de 200×200 casas (Campina de Valdora, Bosque Sussurrante e
+Colinas de Âmbar), 15 monstros com comportamentos próprios, missão da Instrutora Lia,
+mini-mapa. Da v0.1: combate em tempo real, níveis, atributos, drops e mochila.
 
 ## Como rodar
 
@@ -44,20 +50,21 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | Arquivo | O que faz |
 | --- | --- |
 | `index.html` | Página, HUD e estilo |
-| `js/dados.js` | Itens, monstros, fórmulas de atributos e salvamento |
+| `js/dados.js` | Itens, preços, monstros, fórmulas de atributos e salvamento |
+| `js/classes.js` | Classes, habilidades e testes de mudança de classe |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os quatro mapas: tamanho, portais, monstros e como cada um é gerado |
-| `js/npcs.js` | NPCs e suas conversas |
+| `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
-| `js/ui.js` | Interface: barras, janelas, diálogo, mini-mapa e mensagens |
+| `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
 | `docs/DESIGN.md` | Documento de design da v0.2 e da v0.3 |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
-## Próximos passos (v0.3, ver `docs/DESIGN.md`)
+## Próximos passos (v0.4, ver `docs/DESIGN.md`)
 
-- Primeira classe: Espadachim, Patrulheiro, Vidente, Mago, Ladino e Mascate
-- Habilidades com SP e barra de atalhos
-- Nível de classe até 50
+- Equipamentos, cartas e refino
+- 2ª classe (duas opções para cada classe)
+- Chefes de campo e masmorra

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Reinos de Elúria</title>
-<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica: o jogador toca no chão para andar, conversa com NPCs, ataca monstros, sobe de nível e distribui atributos como força e agilidade. Uma cidade murada e três campos grandes (campina, bosque e colinas) ligados por portais, com NPCs, mini-mapa e sprites cartoon desenhados por código. Lembra MMORPGs clássicos de visão isométrica.">
+<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica, no estilo dos MMORPGs clássicos: o jogador toca no chão para andar, conversa com NPCs, ataca monstros, sobe de nível e distribui atributos. Começa como Aprendiz e, depois de um teste com um mestre, vira Espadachim, Mago, Patrulheiro, Vidente, Sombra ou Feirante, com habilidades que gastam SP numa barra de atalhos. Tem cidade murada com loja, três campos grandes e quinze monstros.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -52,6 +52,7 @@ button{font:inherit;color:inherit}
 #alvo b{overflow:hidden;text-overflow:ellipsis}
 #alvo .barra{height:9px}
 #alvo .barra i{background:#e0503c}
+#aInfo{display:block;font-size:11.5px;line-height:1.25;margin-top:3px;color:#5a4a3c}
 
 #rodape{position:absolute;left:0;right:0;bottom:0;padding:0 calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl));display:grid;gap:8px}
 .linha{display:flex;align-items:flex-end;gap:10px}
@@ -70,7 +71,7 @@ button{font:inherit;color:inherit}
 #btLaranja img{filter:none}
 .qtd{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:900}
 .badge{position:absolute;top:-8px;right:-8px;background:var(--hp);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0 5px;border:2px solid var(--perg)}
-#dialogo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--sb));width:min(560px,calc(100vw - 20px));padding:12px 14px 12px;z-index:3}
+#dialogo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(158px + var(--sb));width:min(560px,calc(100vw - 20px));padding:12px 14px 12px;z-index:3}
 #dNome{display:block;font:700 16px Cinzel,Georgia,serif;color:var(--verde);margin-bottom:4px}
 #dTexto{margin:0 0 10px;font-size:15px;line-height:1.45;-webkit-user-select:text;user-select:text}
 #dOpcoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -86,6 +87,48 @@ button{font:inherit;color:inherit}
 #mapaIn{position:relative}
 #mapaRot{position:absolute;left:0;top:0;transform-origin:0 0}
 #mapaG p{margin:0;color:var(--perg);font-size:14px;text-align:center}
+#barra{display:grid;grid-template-columns:repeat(6,minmax(0,54px));gap:6px;justify-content:center}
+.slot{height:50px;border-radius:12px;border:2px solid var(--couro);background:var(--perg);position:relative;overflow:hidden;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 0 rgba(43,33,24,.4)}
+.slot:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(43,33,24,.4)}
+.slot.vazio{background:rgba(251,245,230,.55);border-style:dashed;box-shadow:none}
+.slot img{width:24px;height:29px}
+.slot .tecla{position:absolute;left:4px;top:1px;font-size:10px;font-weight:900;opacity:.6}
+.slot .qtd{font-size:12px}
+.slot .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(30,22,16,.62);pointer-events:none}
+.slot.semsp .sig{filter:grayscale(1) opacity(.55)}
+.slot.escolher{animation:pulso .6s infinite alternate;border-color:var(--xp)}
+.slot:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.sig{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--tinta);color:#fff;font:900 13px Nunito,sans-serif;text-shadow:0 1px 1px rgba(0,0,0,.7);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.sig.pas{border-radius:8px}
+#buffs{position:absolute;top:calc(118px + var(--st));left:calc(10px + var(--sl));display:flex;flex-wrap:wrap;gap:4px;max-width:min(240px,56vw);pointer-events:none!important}
+#buffs span{background:rgba(35,26,19,.72);color:#fff2b8;font-size:12px;font-weight:800;padding:1px 7px;border-radius:7px;white-space:nowrap}
+#modo{position:absolute;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;font-size:14px;font-weight:800;z-index:4;white-space:nowrap;max-width:calc(100vw - 20px)}
+#modo span{overflow:hidden;text-overflow:ellipsis}
+#modoX{width:36px;height:36px;border:0;border-radius:8px;background:var(--verde);color:var(--perg)!important;font-size:22px;cursor:pointer;flex:none}
+#contagem{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:700 34px Cinzel,Georgia,serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6);pointer-events:none!important}
+.ouro{color:#a07a1e!important}
+.hab{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(91,70,54,.2)}
+.hab.sel{background:#eef7ee}
+.hab .info{cursor:pointer}
+.hab .info b{display:block;font-size:15px;line-height:1.2}
+.hab .info small{display:block;font-size:12.5px;line-height:1.25;color:#5a4a3c}
+.hab .bts{display:flex;gap:6px}
+.hab .mais{width:44px}
+.mini{height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;font-size:13px;font-weight:900;cursor:pointer}
+.mini:disabled{opacity:.45;cursor:default}
+.mini:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.secao{font:700 14px Cinzel,Georgia,serif;color:var(--verde);margin:12px 0 2px;border-bottom:2px solid rgba(47,93,70,.3)}
+#descHab{font-size:14px;color:#3b2f24;margin-top:10px;line-height:1.4}
+#descHab:empty{display:none}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.abas button{height:42px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;font-weight:900;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--verde);color:var(--perg)!important}
+.prod{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(91,70,54,.2)}
+.prod img{width:26px;height:auto;justify-self:center}
+.prod b{display:block;font-size:14.5px;line-height:1.2}
+.prod small{display:block;font-size:12.5px;color:#5a4a3c}
+.prod .bts{display:flex;gap:6px}
+#bagBarra{width:100%;margin-top:8px}
 #xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #xp .barra{height:15px;margin:0;border:1.5px solid var(--couro)}
 #xp .barra span{line-height:12px}
@@ -136,8 +179,10 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 
 @media (max-width:600px){
   #mini{height:92px}#alvo{top:calc(110px + var(--st))}
-  #dialogo{bottom:calc(88px + var(--sb))}
+  #dialogo{bottom:calc(146px + var(--sb))}
   .bt{width:52px;height:52px}
+  .slot{height:48px}
+  #buffs{top:calc(112px + var(--st))}
   #log{font-size:13px}
   #log div:nth-last-child(n+4){display:none}
 }
@@ -149,11 +194,15 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 
 <div id="hud" hidden>
   <section id="status" class="painel" aria-label="Personagem">
-    <div class="nome"><b id="hNome">Aventureiro</b><span>Aprendiz</span></div>
+    <div class="nome"><b id="hNome">Aventureiro</b><span id="hClasse">Aprendiz</span></div>
     <div class="niveis"><span>Nv. base <b id="hNv">1</b></span><span>Nv. classe <b id="hNc">1</b></span></div>
     <div class="barra" aria-label="HP"><i id="bHp"></i><span id="tHp"></span></div>
     <div class="barra sp" aria-label="SP"><i id="bSp"></i><span id="tSp"></span></div>
   </section>
+
+  <div id="buffs" aria-label="Efeitos ativos"></div>
+  <div id="modo" class="painel" hidden><span id="modoTxt"></span><button id="modoX" aria-label="Cancelar">×</button></div>
+  <div id="contagem" hidden></div>
 
   <button id="mini" class="painel" aria-label="Abrir mapa"><div id="miniIn"><canvas id="miniC"></canvas><canvas id="miniM"></canvas></div><span id="miniNome"></span></button>
 
@@ -162,6 +211,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <section id="alvo" class="painel" hidden aria-label="Alvo">
     <div class="topo"><b id="aNome"></b><span id="aNv"></span></div>
     <div class="barra"><i id="aHp"></i></div>
+    <small id="aInfo" hidden></small>
   </section>
 
   <div id="dialogo" class="painel" hidden role="dialog" aria-label="Conversa"><b id="dNome"></b><p id="dTexto"></p><div id="dOpcoes"></div></div>
@@ -170,8 +220,10 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <div class="linha">
       <div id="log" aria-live="polite"></div>
       <nav id="acoes" aria-label="Ações">
-        <button id="btPocao" class="bt" title="Usar Poção Vermelha (tecla 1)" aria-label="Usar Poção Vermelha"><img id="icPocao" alt=""><span class="qtd" id="qPocao">0</span></button>
-        <button id="btLaranja" class="bt" hidden title="Usar Poção Laranja (tecla 2)" aria-label="Usar Poção Laranja"><img id="icLaranja" alt=""><span class="qtd" id="qLaranja">0</span></button>
+        <button id="btHab" class="bt" title="Habilidades (tecla H)" aria-label="Habilidades">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5Z"/><path d="M20 5.5C20 4.7 19.3 4 18.5 4H13v16h5.5c.8 0 1.5-.7 1.5-1.5Z"/><path d="M15.5 8h2M15.5 11h2M6.5 8h2M6.5 11h2"/></svg>
+          <span class="badge" id="badgeHab" hidden></span>
+        </button>
         <button id="btAtr" class="bt" title="Atributos (tecla A)" aria-label="Atributos">
           <svg viewBox="0 0 24 24"><path d="M14.5 3.5H20.5V9.5L10 20L4 14Z"/><path d="M8 16L5 19"/><path d="M3.5 17.5L6.5 20.5"/><path d="M14 10L9.5 14.5"/></svg>
           <span class="badge" id="badge" hidden></span>
@@ -181,6 +233,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
         </button>
       </nav>
     </div>
+    <div id="barra" aria-label="Barra de atalhos"></div>
     <div id="xp">
       <div class="barra" aria-label="Experiência de base"><i id="bXp"></i><span id="tXp"></span></div>
       <div class="barra" aria-label="Experiência de classe"><i id="bXc"></i><span id="tXc"></span></div>
@@ -200,8 +253,28 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="janBag" class="janela painel" hidden role="dialog" aria-label="Mochila">
   <header>Mochila <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
+    <p class="livres">Moedas: <b class="ouro" id="bagOuro">0</b></p>
     <div id="listaBag"></div>
     <p id="descBag"></p>
+    <button id="bagBarra" class="secundario" hidden>Pôr na barra de atalhos</button>
+  </div>
+</div>
+
+<div id="janHab" class="janela painel" hidden role="dialog" aria-label="Habilidades">
+  <header><span id="habTitulo">Habilidades</span> <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <p class="livres">Pontos de habilidade: <b id="pHab">0</b></p>
+    <div id="listaHab"></div>
+    <div id="descHab"></div>
+  </div>
+</div>
+
+<div id="janLoja" class="janela painel" hidden role="dialog" aria-label="Loja">
+  <header>Loja do Seu Bento <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <div class="abas" role="tablist"><button id="abaComprar" role="tab">Comprar</button><button id="abaVender" role="tab">Vender</button></div>
+    <p class="livres">Suas moedas: <b class="ouro" id="lojaOuro">0</b></p>
+    <div id="listaLoja"></div>
   </div>
 </div>
 
@@ -223,7 +296,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.2</p>
+    <p class="sub">Protótipo jogável · versão 0.3</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -236,6 +309,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 
 <script src="lib/phaser.min.js"></script>
 <script src="js/dados.js"></script>
+<script src="js/classes.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/npcs.js"></script>

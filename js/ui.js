@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const ui = (G.ui = {});
   let cena = null, iniciada = false;
+  let selHab = null, selBag = null, abaLoja = 'comprar', escolhendo = null;
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -22,12 +24,13 @@
     ui.alvo(null);
     ui.fecharDialogo();
     ui.morte(false);
+    ui.modoHab(null);
+    ui.contagem(null);
     ui.atualizar();
   };
 
   function ligarEventos() {
-    $('btPocao').onclick = () => cena.usarItem('pocao');
-    $('btLaranja').onclick = () => cena.usarItem('pocaoLaranja');
+    $('btHab').onclick = () => ui.alternar('janHab');
     $('btAtr').onclick = () => ui.alternar('janAtr');
     $('btBag').onclick = () => ui.alternar('janBag');
     $('mini').onclick = () => ui.abrirMapa();
@@ -43,26 +46,177 @@
       const b = ev.target.closest('button[data-i]');
       if (!b) return;
       const id = b.dataset.i, item = G.ITENS[id];
-      $('descBag').textContent = item.nome + ': ' + item.desc + (item.usavel ? ' Toque de novo para usar.' : '');
-      if (item.usavel && b.classList.contains('sel')) cena.usarItem(id);
+      const venda = cena.nivelHab('avaliar') ? ` Vale ${cena.precoVenda(id)} moedas na loja.` : '';
+      $('descBag').textContent = item.nome + ': ' + item.desc + venda + (item.usavel ? ' Toque de novo para usar.' : '');
+      if (item.usavel && selBag === id) cena.usarItem(id);
+      selBag = id;
+      $('bagBarra').hidden = !item.usavel;
       $('listaBag').querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
       const novo = $('listaBag').querySelector(`button[data-i="${id}"]`);
       if (novo) novo.classList.add('sel');
     };
+    $('bagBarra').onclick = () => { if (selBag) ui.escolherSlot('i:' + selBag); };
+    $('listaHab').onclick = (ev) => {
+      const b = ev.target.closest('[data-h]');
+      if (!b) return;
+      const id = b.dataset.h;
+      if (b.dataset.acao === 'mais') cena.aprenderHab(id);
+      else if (b.dataset.acao === 'barra') { ui.escolherSlot('h:' + id); return; }
+      selHab = id;
+      renderHab();
+    };
+    $('abaComprar').onclick = () => { abaLoja = 'comprar'; renderLoja(); };
+    $('abaVender').onclick = () => { abaLoja = 'vender'; renderLoja(); };
+    $('listaLoja').onclick = (ev) => {
+      const b = ev.target.closest('button[data-i]');
+      if (!b) return;
+      const id = b.dataset.i, q = b.dataset.q;
+      if (abaLoja === 'comprar') cena.comprar(id, Number(q));
+      else cena.vender(id, q === 'todos' ? cena.p.inv[id] || 0 : Number(q));
+      renderLoja();
+    };
+    $('modoX').onclick = () => { cena.modo = null; escolhendo = null; ui.modoHab(null); renderBarra(); };
+    montarBarra();
     $('btReviver').onclick = () => cena.reviver();
     document.addEventListener('keydown', (ev) => {
       if (ev.target.tagName === 'INPUT' || !cena || !cena.jogando) return;
       const k = ev.key.toLowerCase();
       if (k === 'a') ui.alternar('janAtr');
       else if (k === 'i') ui.alternar('janBag');
+      else if (k === 'h') ui.alternar('janHab');
       else if (k === 'm') { if ($('mapaG').hidden) ui.abrirMapa(); else $('mapaG').hidden = true; }
-      else if (k === '1' || k === 'q') cena.usarItem('pocao');
-      else if (k === '2') cena.usarItem('pocaoLaranja');
-      else if (k === 'escape') { ui.fechar('janAtr'); ui.fechar('janBag'); ui.fecharDialogo(); $('mapaG').hidden = true; }
+      else if (k >= '1' && k <= '6') tocarSlot(Number(k) - 1);
+      else if (k === 'escape') {
+        JANELAS.forEach(ui.fechar); ui.fecharDialogo(); $('mapaG').hidden = true;
+        cena.modo = null; escolhendo = null; ui.modoHab(null); renderBarra();
+      }
     });
-    $('icPocao').src = G.icones.pocao;
-    $('icLaranja').src = G.icones.pocaoLaranja;
   }
+
+  // ---------- barra de atalhos ----------
+  function montarBarra() {
+    const box = $('barra');
+    box.textContent = '';
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement('button');
+      b.className = 'slot';
+      b.dataset.s = i;
+      let tSegura = 0, segurou = false;
+      b.addEventListener('pointerdown', () => {
+        segurou = false;
+        clearTimeout(tSegura);
+        tSegura = setTimeout(() => {
+          // segurar o dedo limpa o espaço
+          if (cena.p.barra[i] && !escolhendo) { segurou = true; cena.p.barra[i] = null; ui.log('Atalho removido.', 'info'); renderBarra(); cena.salvar(); }
+        }, 650);
+      });
+      const soltar = () => clearTimeout(tSegura);
+      b.addEventListener('pointerup', soltar);
+      b.addEventListener('pointerleave', soltar);
+      b.addEventListener('contextmenu', (ev) => ev.preventDefault());
+      b.onclick = () => { if (!segurou) tocarSlot(i); };
+      box.appendChild(b);
+    }
+  }
+
+  function tocarSlot(i) {
+    if (!cena) return;
+    if (escolhendo) {
+      const b = cena.p.barra;
+      for (let k = 0; k < 6; k++) if (b[k] === escolhendo) b[k] = null;
+      b[i] = escolhendo;
+      escolhendo = null;
+      ui.modoHab(null);
+      cena.salvar();
+      renderBarra();
+      return;
+    }
+    cena.usarAtalho(i);
+  }
+
+  ui.escolherSlot = function (ref) {
+    escolhendo = ref;
+    JANELAS.forEach(ui.fechar);
+    const nome = ref.startsWith('i:') ? G.ITENS[ref.slice(2)].nome : G.HABS[ref.slice(2)].nome;
+    ui.modoHab(nome, 'toque num espaço da barra');
+    renderBarra();
+  };
+
+  function siglaHtml(h) {
+    return `<span class="sig${h.tipo === 'passiva' ? ' pas' : ''}" style="background:${h.cor}">${h.sigla}</span>`;
+  }
+
+  function renderBarra() {
+    if (!cena) return;
+    const p = cena.p, slots = $('barra').children;
+    for (let i = 0; i < 6; i++) {
+      const ref = p.barra[i], b = slots[i];
+      let html = `<span class="tecla">${i + 1}</span>`, rotulo = `Atalho ${i + 1}: vazio`;
+      b.classList.toggle('escolher', !!escolhendo);
+      b.classList.toggle('vazio', !ref);
+      b.classList.remove('semsp');
+      if (ref && ref.startsWith('i:')) {
+        const id = ref.slice(2), it = G.ITENS[id];
+        html += `<img src="${G.icones[id]}" alt=""><span class="qtd">${p.inv[id] || 0}</span>`;
+        rotulo = `Atalho ${i + 1}: ${it.nome} (${p.inv[id] || 0})`;
+        b.classList.toggle('semsp', !(p.inv[id] > 0));
+      } else if (ref) {
+        const h = G.HABS[ref.slice(2)];
+        html += siglaHtml(h) + '<i class="cd" style="height:0"></i>';
+        rotulo = `Atalho ${i + 1}: ${h.nome}`;
+      }
+      b.innerHTML = html;
+      b.setAttribute('aria-label', rotulo);
+      b.title = rotulo;
+    }
+    ui.tickBarra();
+  }
+
+  // Sombra de recarga e cor apagada quando falta SP (chamado várias vezes por segundo)
+  ui.tickBarra = function () {
+    if (!cena) return;
+    const p = cena.p, slots = $('barra').children, agora = Date.now();
+    for (let i = 0; i < 6; i++) {
+      const ref = p.barra[i];
+      if (!ref || !ref.startsWith('h:')) continue;
+      const id = ref.slice(2), h = G.HABS[id], lv = G.nivelHab(p, id), b = slots[i];
+      const fim = Math.max(G.recargas[id] || 0, G.recargas._g || 0);
+      const cd = b.querySelector('.cd');
+      if (cd) cd.style.height = fim > agora && h.recarga ? Math.min(100, ((fim - agora) / Math.max(h.recarga, 300)) * 100) + '%' : '0';
+      b.classList.toggle('semsp', lv <= 0 || p.sp < h.sp(Math.max(1, lv)));
+    }
+  };
+
+  ui.modoHab = function (nome, texto) {
+    if (!nome) { $('modo').hidden = true; return; }
+    $('modoTxt').textContent = `${nome}: ${texto}`;
+    $('modo').hidden = false;
+  };
+
+  let tCont = 0;
+  ui.contagem = function (seg) {
+    clearInterval(tCont);
+    const el = $('contagem');
+    if (seg == null) { el.hidden = true; return; }
+    const fim = Date.now() + seg * 1000;
+    el.hidden = false;
+    const passo = () => {
+      const r = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+      el.textContent = r + 's';
+      if (r <= 0) clearInterval(tCont);
+    };
+    passo();
+    tCont = setInterval(passo, 250);
+  };
+
+  ui.buffs = function () {
+    const agora = Date.now();
+    $('buffs').innerHTML = Object.keys(G.buffs || {}).map((id) => {
+      const b = G.buffs[id], r = Math.max(0, Math.ceil((b.ate - agora) / 1000));
+      const extra = id === 'barreira' ? ` · ${b.escudo}` : '';
+      return `<span>${G.HABS[id].nome} ${r}s${extra}</span>`;
+    }).join('');
+  };
 
   // ---------- tela de início ----------
   ui.telaInicio = function () {
@@ -103,6 +257,7 @@
     if (!cena) return;
     const p = cena.p, d = cena.der;
     $('hNome').textContent = p.nome;
+    $('hClasse').textContent = G.CLASSES[p.classe].nome;
     $('hNv').textContent = p.nivel;
     $('hNc').textContent = p.nivelClasse;
     $('bHp').style.width = pct(p.hp, d.hpMax);
@@ -113,41 +268,107 @@
     const nb = G.xpBase(p.nivel);
     $('bXp').style.width = pct(p.xp, nb);
     $('tXp').textContent = `Base ${pct(p.xp, nb).replace(/\.\d+/, '')}`;
-    const max = p.nivelClasse >= G.NIVEL_CLASSE_MAX, nc = G.xpClasse(p.nivelClasse);
+    const max = p.nivelClasse >= G.nivelClasseMax(p), nc = G.xpClasse(p.nivelClasse, p.classe);
     $('bXc').style.width = max ? '100%' : pct(p.xpc, nc);
     $('tXc').textContent = max ? 'Classe máx.' : `Classe ${pct(p.xpc, nc).replace(/\.\d+/, '')}`;
-    $('qPocao').textContent = p.inv.pocao || 0;
-    $('btPocao').classList.toggle('vazio', !(p.inv.pocao > 0));
-    $('qLaranja').textContent = p.inv.pocaoLaranja || 0;
-    $('btLaranja').hidden = !(p.inv.pocaoLaranja > 0);
     $('badge').hidden = p.pontos <= 0;
     $('badge').textContent = p.pontos;
+    $('badgeHab').hidden = p.pontosHab <= 0;
+    $('badgeHab').textContent = p.pontosHab;
+    renderBarra();
+    ui.buffs();
     if (aberta('janAtr')) renderAtr();
     if (aberta('janBag')) renderBag();
+    if (aberta('janHab')) renderHab();
+    if (aberta('janLoja')) renderLoja();
   };
 
   function renderAtr() {
     const p = cena.p, d = cena.der;
     $('pLivres').textContent = p.pontos;
     $('listaAtr').innerHTML = G.ATRIBUTOS.map((a) => {
-      const v = p.atr[a.id], custo = G.custoAtr(v);
+      const v = p.atr[a.id], custo = G.custoAtr(v), bonus = d.atrEf[a.id] - v;
       const pode = p.pontos >= custo && v < G.ATR_MAX;
       return `<div class="atr">
-        <b class="sigla">${a.sigla}</b><span class="valor">${v}</span>
+        <b class="sigla">${a.sigla}</b><span class="valor">${v}${bonus ? `<small style="color:#2f7d46;font-size:13px">+${bonus}</small>` : ''}</span>
         <span class="efeito">${a.efeito}</span>
         <button class="mais" data-a="${a.id}" ${pode ? '' : 'disabled'} aria-label="Aumentar ${a.nome} (custa ${custo})">+<small>${custo}</small></button>
       </div>`;
     }).join('');
     const linhas = [
-      ['Ataque', d.atk], ['Defesa', d.def], ['Precisão', d.prec], ['Esquiva', d.esq],
+      ['Ataque', d.atk], ['Ataque mágico', d.matk], ['Defesa', d.def], ['Precisão', d.prec], ['Esquiva', d.esq],
       ['Crítico', String(d.crit).replace('.', ',') + '%'], ['Ataques/s', (1000 / d.atraso).toFixed(2).replace('.', ',')],
+      ['Alcance', d.alcance > 2 ? d.alcance + ' casas' : 'corpo a corpo'],
       ['HP máximo', d.hpMax], ['SP máximo', d.spMax],
     ];
     $('derivados').innerHTML = linhas.map(([n, v]) => `<div><span>${n}</span><b>${v}</b></div>`).join('');
   }
 
+  function linhaHab(p, id) {
+    const h = G.HABS[id], lv = G.nivelHab(p, id), motivo = G.podeAprender(p, id);
+    const ativa = h.tipo !== 'passiva';
+    const sub = lv > 0 ? h.desc(lv, p) : (h.ganha ? h.resumo : `Nv. 1: ${h.desc(1, p)}`);
+    const nivel = h.ganha ? (lv ? 'aprendida' : 'não aprendida') : `Nv. ${lv}/${h.max}`;
+    return `<div class="hab${selHab === id ? ' sel' : ''}">
+      ${siglaHtml(h)}
+      <div class="info" data-h="${id}" role="button" tabindex="0"><b>${h.nome} <small style="display:inline;font-weight:800">· ${nivel}</small></b><small>${sub}</small></div>
+      <div class="bts">
+        ${ativa && lv > 0 ? `<button class="mini" data-h="${id}" data-acao="barra" aria-label="Pôr ${h.nome} na barra">Barra</button>` : ''}
+        ${h.ganha ? '' : `<button class="mais" data-h="${id}" data-acao="mais" ${motivo ? 'disabled' : ''} aria-label="Aprender ${h.nome}">+</button>`}
+      </div>
+    </div>`;
+  }
+
+  function renderHab() {
+    const p = cena.p, c = G.CLASSES[p.classe];
+    $('pHab').textContent = p.pontosHab;
+    $('habTitulo').textContent = 'Habilidades · ' + c.nome;
+    let html = c.habs.map((id) => linhaHab(p, id)).join('');
+    if (p.classe !== 'aprendiz') html += '<p class="secao">Aprendiz</p>' + G.CLASSES.aprendiz.habs.map((id) => linhaHab(p, id)).join('');
+    $('listaHab').innerHTML = html;
+    if (!selHab || !G.HABS[selHab]) { $('descHab').textContent = 'Toque numa habilidade para ver os detalhes. "+" gasta um ponto; "Barra" põe na barra de atalhos.'; return; }
+    const h = G.HABS[selHab], lv = G.nivelHab(p, selHab), motivo = G.podeAprender(p, selHab);
+    const partes = [`<b>${h.nome}</b>: ${h.resumo}`];
+    if (h.tipo !== 'passiva' && h.tipo !== 'alterna' || selHab === 'sumir') {
+      const l = Math.max(1, lv);
+      const conj = h.conj(l);
+      partes.push(`Custo: ${h.sp(l)} SP${conj ? ` · conjuração de ${(conj / 1000).toFixed(1).replace('.', ',')} s` : ''}${h.alcance ? ` · alcance ${h.alcance === 'arma' ? 'da arma' : h.alcance + ' casas'}` : ''}.`);
+    }
+    if (lv > 0) partes.push(`Agora: ${h.desc(lv, p)}`);
+    if (!h.ganha && lv < h.max) partes.push(`Próximo nível: ${h.desc(lv + 1, p)}`);
+    if (motivo && !h.ganha && lv < h.max && motivo !== 'Sem pontos de habilidade.') partes.push(`<i>${motivo}</i>`);
+    $('descHab').innerHTML = partes.join('<br>');
+  }
+
+  function renderLoja() {
+    const p = cena.p;
+    $('lojaOuro').textContent = p.dinheiro;
+    $('abaComprar').setAttribute('aria-selected', abaLoja === 'comprar');
+    $('abaVender').setAttribute('aria-selected', abaLoja === 'vender');
+    if (abaLoja === 'comprar') {
+      $('listaLoja').innerHTML = G.LOJA.map((id) => {
+        const it = G.ITENS[id], pr = cena.precoCompra(id);
+        return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${it.nome}</b><small>${pr} moedas · você tem ${p.inv[id] || 0}</small></div>
+          <div class="bts"><button class="mini" data-i="${id}" data-q="1" ${p.dinheiro < pr ? 'disabled' : ''}>+1</button><button class="mini" data-i="${id}" data-q="10" ${p.dinheiro < pr * 10 ? 'disabled' : ''}>+10</button></div></div>`;
+      }).join('');
+      return;
+    }
+    const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
+    $('listaLoja').innerHTML = ids.length ? ids.map((id) => {
+      const it = G.ITENS[id], pr = cena.precoVenda(id);
+      return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${it.nome} ×${p.inv[id]}</b><small>${pr} moedas cada</small></div>
+        <div class="bts"><button class="mini" data-i="${id}" data-q="1">1</button><button class="mini" data-i="${id}" data-q="todos">Todos</button></div></div>`;
+    }).join('') : '<p class="vazia">Você não tem nada para vender.</p>';
+  }
+
+  ui.abrirLoja = function (aba) {
+    abaLoja = aba;
+    ui.abrir('janLoja');
+  };
+
   function renderBag() {
     const p = cena.p;
+    $('bagOuro').textContent = p.dinheiro;
     const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
     $('listaBag').innerHTML = ids.length
       ? ids.map((id) => `<button class="item" data-i="${id}" aria-label="${G.ITENS[id].nome}">
@@ -157,8 +378,10 @@
 
   ui.alternar = function (id) { if (aberta(id)) ui.fechar(id); else ui.abrir(id); };
   ui.abrir = function (id) {
+    // no celular só cabe uma janela por vez
+    if (window.innerWidth < 900) JANELAS.forEach((j) => { if (j !== id) ui.fechar(j); });
     $(id).hidden = false;
-    if (id === 'janBag') $('descBag').textContent = 'Toque num item para ver o que ele faz.';
+    if (id === 'janBag') { selBag = null; $('bagBarra').hidden = true; $('descBag').textContent = 'Toque num item para ver o que ele faz.'; }
     ui.atualizar();
   };
   ui.fechar = function (id) { $(id).hidden = true; };
@@ -181,6 +404,9 @@
     $('aNome').textContent = m.d.nome;
     $('aNv').textContent = 'Nv. ' + m.d.nivel;
     $('aHp').style.width = pct(m.hp, m.d.hp);
+    const av = cena && cena.nivelHab('avaliar') > 0;
+    $('aInfo').hidden = !av;
+    if (av) $('aInfo').textContent = `HP ${Math.max(0, m.hp)}/${m.d.hp}` + (m.d.drops.length ? ' · ' + m.d.drops.map(([i]) => G.ITENS[i].nome).join(', ') : '');
   };
 
   ui.morte = function (mostrar) {
@@ -266,7 +492,7 @@
   function desenharMarcadores(c, cn, grande) {
     const m = cn.m;
     c.clearRect(0, 0, m.W, m.H);
-    for (const n of cn.npcs) marcar(c, n.gx, n.gy, '#ffd23f', grande ? 2 : 1);
+    for (const n of cn.npcs) if (n.visivel !== false) marcar(c, n.gx, n.gy, n.aviso && n.aviso.visible ? '#ff8a2a' : '#ffd23f', grande ? 2 : 1);
     marcar(c, cn.h.gx, cn.h.gy, '#ffffff', grande ? 3 : 1);
     marcar(c, cn.h.gx, cn.h.gy, '#ff3a2a', grande ? 1 : 0);
   }

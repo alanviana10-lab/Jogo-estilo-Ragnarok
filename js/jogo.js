@@ -6,7 +6,7 @@
   const dist = (a, b) => Math.hypot(a.gx - b.gx, a.gy - b.gy);
   const rand = (a, b) => a + Math.random() * (b - a);
   const randi = (a, b) => Math.floor(rand(a, b + 1));
-  const ALCANCE_HEROI = 1.45, ALCANCE_MONSTRO = 1.25, ALCANCE_NPC = 1.8;
+  const ALCANCE_MONSTRO = 1.25, ALCANCE_NPC = 1.8;
   const RAIO_ATIVO = 30; // monstros mais longe que isso "dormem"
   const RAIO_VISIVEL = 24; // e mais longe que isso nem são desenhados
   const FONTE = 'Nunito, system-ui, sans-serif';
@@ -102,12 +102,15 @@
         const q = G.livreProximo(Math.round(x), Math.round(y), 6);
         if (q) { x = q.x; y = q.y; } else { x = m.def.spawn[0]; y = m.def.spawn[1]; }
       }
+      G.buffs = G.buffs || {};
+      G.recargas = G.recargas || {};
       this.recalcular();
       this.jogando = !!G.jogando;
       this.morto = false;
       this.trocando = false;
       this.cdItem = 0;
-      this.tRegenHp = 0; this.tRegenSp = 0; this.tSalvar = 0; this.tMini = 0;
+      this.conj = null; this.modo = null; this.treino = null;
+      this.tRegenHp = 0; this.tRegenSp = 0; this.tSalvar = 0; this.tMini = 0; this.tBuffs = 0; this.tBarra = 0;
 
       this.pedacos = new Pedacos(this);
       this.criarHeroi(x, y);
@@ -115,6 +118,9 @@
       this.criarPortais();
       this.monstros = []; this.itens = [];
       this.popularMonstros();
+
+      this.barraConj = this.add.graphics().setDepth(1e6 - 3).setVisible(false);
+      this.atualizarCarrinho();
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
@@ -164,8 +170,11 @@
     }
 
     criarHeroi(x, y) {
-      const h = (this.h = this.ent('heroi', x, y, 1, 0.94));
-      Object.assign(h, { vel: 3.4, alvo: null, alvoItem: null, alvoNpc: null, proxAtaque: 0, repath: 0, lentoAte: 0, rapidoAte: 0 });
+      const h = (this.h = this.ent(G.CLASSES[this.p.classe].sprite, x, y, 1, 0.94));
+      Object.assign(h, {
+        vel: 3.4, alvo: null, alvoItem: null, alvoNpc: null, habPendente: null, proxAtaque: 0, repath: 0, lentoAte: 0, rapidoAte: 0,
+        sentado: false, escondido: false, escondidoAte: 0,
+      });
       this.nomeTxt = this.add.text(0, 0, this.p.nome, {
         fontFamily: FONTE, fontSize: '13px', fontStyle: '800', color: '#ffffff',
         stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
@@ -187,7 +196,7 @@
           stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
         }).setOrigin(0.5, 0).setDepth(9e5 - 1);
         this.tweens.add({ targets: e.spr, scaleY: 0.51, duration: 1100 + Math.random() * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        if (def.missao) {
+        if (def.aviso) {
           e.aviso = this.add.text(p.x, p.y - 66, '!', {
             fontFamily: FONTE, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2a1d15', strokeThickness: 5, resolution: 2,
           }).setOrigin(0.5).setDepth(1e6);
@@ -199,12 +208,21 @@
     }
 
     atualizarMarcadoresNpc() {
-      const p = this.p;
+      const p = this.p, m = this.m;
       for (const e of this.npcs) {
-        if (!e.aviso) continue;
-        const pronto = p.missoes.lia === 0 || (p.missoes.lia === 1 && p.contaLia >= 5);
-        e.aviso.setVisible(pronto);
+        const vis = !e.npc.visivel || e.npc.visivel(p);
+        if (e.visivel !== vis) {
+          e.visivel = vis;
+          for (const o of [e.spr, e.sombra, e.rotulo]) o.setVisible(vis);
+          m.bloq[Math.round(e.gy) * m.W + Math.round(e.gx)] = vis ? 1 : 0;
+        }
+        if (e.aviso) e.aviso.setVisible(vis && e.npc.aviso(p));
       }
+    }
+
+    falarCom(id) {
+      const e = this.npcs.find((n) => n.id === id);
+      if (e) this.falar(e);
     }
 
     criarPortais() {
@@ -275,6 +293,18 @@
       this.input.on('pointerdown', (ptr) => {
         if (!this.jogando || this.morto || this.trocando) return;
         const w = ptr.positionToCamera(cam);
+        if (this.modo) {
+          const hab = G.HABS[this.modo.id];
+          this.modo = null; G.ui.modoHab(null);
+          if (hab.tipo === 'alvo') {
+            const alvo = this.monstroEm(w.x, w.y);
+            if (alvo) { this.mirar(alvo); this.prepararHab(hab.id, alvo, null); }
+            return;
+          }
+          const g = G.grade(w.x, w.y);
+          this.prepararHab(hab.id, null, { gx: g.gx, gy: g.gy });
+          return;
+        }
         const npc = this.npcEm(w.x, w.y);
         if (npc) { this.irAteNpc(npc); return; }
         const m = this.monstroEm(w.x, w.y);
@@ -284,6 +314,7 @@
           this.mirar(null);
           G.ui.fecharDialogo();
           this.h.alvoNpc = null;
+          this.levantar(); this.aparecer();
           this.h.alvoItem = it;
           this.h.caminho = G.caminho(this.h.gx, this.h.gy, it.gx, it.gy);
           return;
@@ -306,7 +337,7 @@
     escolherPerto(lista, x, y, raioMin) {
       let melhor = null, md = Infinity;
       for (const e of lista) {
-        if (e.vivo === false) continue;
+        if (e.vivo === false || e.visivel === false) continue;
         const cx = e.spr.x, cy = e.spr.y - e.spr.displayHeight * 0.45;
         const d = Math.hypot(x - cx, y - cy);
         if (d < Math.max(raioMin, e.spr.displayWidth * 0.62) && d < md) { md = d; melhor = e; }
@@ -327,7 +358,8 @@
 
     mirar(m) {
       const h = this.h;
-      h.alvo = m; h.alvoItem = null; h.alvoNpc = null; h.repath = 0;
+      h.alvo = m; h.alvoItem = null; h.alvoNpc = null; h.habPendente = null; h.repath = 0;
+      if (m) this.levantar();
       this.anel.setVisible(!!m);
       if (m) this.desenharBarra(m);
       G.ui.alvo(m);
@@ -336,6 +368,7 @@
     irAteNpc(npc) {
       const h = this.h;
       this.mirar(null);
+      this.levantar();
       h.alvoNpc = npc;
       if (dist(h, npc) > ALCANCE_NPC) h.caminho = G.caminho(h.gx, h.gy, npc.gx, npc.gy);
     }
@@ -344,7 +377,9 @@
       const g = G.grade(x, y);
       const h = this.h;
       if (h.alvo) this.mirar(null);
-      h.alvoItem = null; h.alvoNpc = null;
+      h.alvoItem = null; h.alvoNpc = null; h.habPendente = null;
+      if (this.conj) this.cancelarConj('Cancelado');
+      this.levantar(); this.aparecer();
       G.ui.fecharDialogo();
       h.caminho = G.caminho(h.gx, h.gy, g.gx, g.gy);
       if (marcar && h.caminho.length) {
@@ -403,9 +438,16 @@
       if (!this.jogando || this.morto || this.trocando) return;
 
       this.verificarPortais();
+      this.atualizarConj();
+      this.tBuffs += dt;
+      if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
+      this.tBarra += dt;
+      if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
+      if (this.treino && Date.now() > this.treino.fim) this.fimTreino(false);
+      if (this.h.escondido && Date.now() > this.h.escondidoAte) this.aparecer();
       this.tRegenHp += dt; this.tRegenSp += dt; this.tSalvar += dt;
       const p = this.p, der = this.der;
-      const cidade = this.m.def.seguro ? 2 : 1;
+      const cidade = (this.m.def.seguro ? 2 : 1) * (this.h.sentado ? 2 : 1);
       if (this.tRegenHp >= 5 / cidade) {
         this.tRegenHp = 0;
         if (p.hp < der.hpMax) { p.hp = Math.min(der.hpMax, p.hp + der.regenHp); G.ui.atualizar(); }
@@ -419,11 +461,26 @@
 
     atualizarHeroi(t, dt) {
       const h = this.h;
-      if (!this.morto && !this.trocando) {
-        if (h.alvo) {
+      h.vel = this.der.vel * this.multPasso;
+      if (!this.morto && !this.trocando && this.conj) {
+        // conjurando: fica parado
+      } else if (!this.morto && !this.trocando) {
+        if (h.habPendente) {
+          const hp = h.habPendente, hab = G.HABS[hp.id], alvo = hp.alvo || hp.pt;
+          if (hp.alvo && !hp.alvo.vivo) h.habPendente = null;
+          else if (!alvo || dist(h, alvo) <= this.alcanceHab(hab)) {
+            h.caminho = []; h.habPendente = null;
+            if (alvo) this.virarPara(h, alvo);
+            this.iniciarConj(hp);
+          } else if (t >= h.repath || !h.caminho.length) {
+            h.caminho = G.caminho(h.gx, h.gy, Math.round(alvo.gx), Math.round(alvo.gy), 4000);
+            h.repath = t + 350;
+            if (!h.caminho.length) { h.habPendente = null; G.ui.log('Não dá para chegar lá.', 'info'); }
+          }
+        } else if (h.alvo) {
           const m = h.alvo;
           if (!m.vivo) this.mirar(null);
-          else if (dist(h, m) <= ALCANCE_HEROI) {
+          else if (dist(h, m) <= this.der.alcance) {
             h.caminho = [];
             this.virarPara(h, m);
             if (t >= h.proxAtaque) { this.heroiAtaca(m, t); h.proxAtaque = t + this.der.atraso; }
@@ -450,10 +507,12 @@
       }
       let mult = t < h.lentoAte ? 0.55 : 1;
       if (t < h.rapidoAte) mult = 4;
-      const andando = !this.morto && !this.trocando && this.mover(h, dt, mult);
-      h.oy = andando ? -Math.abs(Math.sin(t / 70)) * 3 : 0;
+      const andando = !this.morto && !this.trocando && !this.conj && this.mover(h, dt, mult);
+      h.oy = andando ? -Math.abs(Math.sin(t / 70)) * 3 : h.sentado ? 4 : 0;
       const p = this.sync(h);
       this.nomeTxt.setPosition(p.x, p.y + 6);
+      if (this.carro) this.moverCarrinho();
+      if (this.conj) this.desenharConj(p);
       if (andando) for (const it of this.itens) if (it.vivo && dist(h, it) < 0.45) this.pegar(it);
     }
 
@@ -472,6 +531,9 @@
       this.trocando = true;
       this.h.caminho = [];
       this.mirar(null);
+      this.conj = null; this.barraConj.setVisible(false);
+      this.modo = null; G.ui.modoHab(null);
+      if (this.treino) { this.treino = null; G.ui.contagem(null); }
       G.ui.fecharDialogo();
       const p = this.p;
       p.mapa = destino; p.x = x; p.y = y;
@@ -488,7 +550,17 @@
       const perto = dh < RAIO_VISIVEL;
       if (m.spr.visible !== perto) { m.spr.setVisible(perto); m.sombra.setVisible(perto); }
       if (dh > RAIO_ATIVO && !m.alvo) return;
-      const ativo = this.jogando && !this.morto && !this.trocando;
+      const agora = Date.now();
+      this.tingirMonstro(m, agora);
+      if (d.treino) { this.sync(m); return; }
+      if (m.venenoAte > agora && agora >= m.proxVeneno) {
+        m.proxVeneno += 1000;
+        this.aplicarDano(m, Math.max(3, Math.round(d.hp * 0.02)), '#9be36a', false, true);
+        if (!m.vivo) return;
+      }
+      if (m.congeladoAte > agora) { m.caminho = []; this.sync(m); return; }
+      // escondido (Sumir nas Sombras) conta como fora de combate para os monstros
+      const ativo = this.jogando && !this.morto && !this.trocando && !h.escondido;
 
       if (m.disfarcado) {
         if (ativo && dh < 2.3) this.revelar(m);
@@ -604,39 +676,92 @@
 
     // ---------- combate ----------
     heroiAtaca(m, t) {
-      const der = this.der, d = m.d;
+      this.aparecer(); this.levantar();
+      if (G.CLASSES[this.p.classe].distancia) {
+        this.flecha(m, () => this.danoFisico(m, 1));
+        return;
+      }
       this.golpe(this.h, m);
+      this.danoFisico(m, 1);
+      const gg = this.nivelHab('golpesGemeos');
+      if (gg && Math.random() * 100 < gg * 5) this.time.delayedCall(140, () => { if (m.vivo) { this.golpe(this.h, m); this.danoFisico(m, 1); } });
+    }
+
+    defMonstro(m) { return m.d.def * (m.defRedAte > Date.now() ? 1 - m.defRed : 1); }
+
+    // O monstro percebe quem bateu nele
+    acordar(m) {
+      if (m.d.treino) return;
       if (m.disfarcado) this.revelar(m);
-      const crit = Math.random() * 100 < der.crit;
-      const acerta = crit || Math.random() * 100 < G.chanceAcerto(der, d);
       if (!m.fugindo) { m.alvo = this.h; m.voltando = false; }
-      if (d.chamaAjuda) this.chamarAjuda(m);
-      if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return; }
-      let dano = der.atk * rand(0.9, 1.1);
-      dano = crit ? dano * 1.4 : dano - d.def;
-      dano = Math.max(1, Math.round(dano));
+      if (m.d.chamaAjuda) this.chamarAjuda(m);
+    }
+
+    // Dano físico: pode errar e pode ser crítico. Devolve o dano causado (0 se errou).
+    danoFisico(m, mult, o = {}) {
+      if (!m.vivo) return 0;
+      const der = this.der, d = m.d;
+      this.acordar(m);
+      const crit = Math.random() * 100 < der.crit;
+      const acerta = crit || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
+      if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return 0; }
+      let dano = der.atk * rand(0.9, 1.1) * mult;
+      dano = crit ? dano * 1.4 : dano - this.defMonstro(m);
+      return this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || '#ffffff', crit);
+    }
+
+    // Dano mágico: sempre acerta, a defesa conta pela metade
+    danoMagico(m, mult, o = {}) {
+      if (!m.vivo) return 0;
+      this.acordar(m);
+      const dano = this.der.matk * rand(0.9, 1.1) * mult - this.defMonstro(m) / 2;
+      return this.aplicarDano(m, Math.max(1, Math.round(dano)), o.cor || '#d8c8ff', false, o.sem);
+    }
+
+    danoFixo(m, v) { if (!m.vivo) return 0; this.acordar(m); return this.aplicarDano(m, v, '#ffffff', false); }
+
+    aplicarDano(m, dano, cor, grande, semFaisca) {
+      if (!m.vivo) return 0;
       m.hp -= dano;
-      this.piscar(m.spr, 0xffffff);
-      this.faiscas(m, crit ? 6 : 3);
-      this.numero(m, crit ? dano + '!' : dano, crit ? '#ffd23f' : '#ffffff', crit);
+      this.piscar(m.spr, 0xffffff, m);
+      if (!semFaisca) this.faiscas(m, grande ? 6 : 3);
+      this.numero(m, grande ? dano + '!' : dano, cor, grande);
       this.desenharBarra(m);
       if (this.h.alvo === m) G.ui.alvo(m);
       if (m.hp <= 0) this.matar(m);
+      return dano;
+    }
+
+    tingirMonstro(m, agora) {
+      if (m.piscaAte > agora) return;
+      const cor = m.congeladoAte > agora ? 0x9fdfff : m.venenoAte > agora ? 0xb8f090 : m.defRedAte > agora ? 0xffb0a0 : 0;
+      if (cor !== (m.tinta || 0)) { m.tinta = cor; if (cor) m.spr.setTint(cor); else m.spr.clearTint(); }
     }
 
     monstroAtaca(m, t) {
       if (this.morto) return;
       const d = m.d, der = this.der, p = this.p, h = this.h;
       this.golpe(m, h);
-      if (!h.alvo && !h.caminho.length && !h.alvoItem && !h.alvoNpc) this.mirar(m);
+      if (!h.alvo && !h.caminho.length && !h.alvoItem && !h.alvoNpc && !h.habPendente) this.mirar(m);
       if (d.area) this.onda(m);
       if (Math.random() * 100 >= G.chanceSofrer(der, d)) { this.numero(h, 'Esquivou', '#9fd8ff', false); return; }
-      const dano = Math.max(1, randi(d.atk[0], d.atk[1]) - der.def);
+      let dano = Math.max(1, randi(d.atk[0], d.atk[1]) - der.def);
+      const gf = G.buffs.guardaFirme;
+      if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
+      const ba = G.buffs.barreira;
+      if (ba) {
+        const abs = Math.min(ba.escudo, dano);
+        ba.escudo -= abs; dano -= abs;
+        if (ba.escudo <= 0) { delete G.buffs.barreira; G.ui.log('A Barreira Arcana quebrou.', 'info'); G.ui.atualizar(); }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); return; }
+      }
       p.hp = Math.max(0, p.hp - dano);
       this.piscar(h.spr, 0xff7060);
       this.numero(h, dano, '#ff6b5b', false);
+      if (this.conj) this.cancelarConj('Interrompido!');
+      this.levantar();
       if (d.lentidao && t >= h.lentoAte) { h.lentoAte = t + 3000; this.numero(h, 'Lento', '#b6f08a', false); }
-      if (d.empurra && p.hp > 0) this.empurrar(h, m, t);
+      if (d.empurra && !gf && p.hp > 0) this.empurrar(h, m, t);
       G.ui.atualizar();
       if (p.hp <= 0) this.morrer(m);
     }
@@ -654,14 +779,26 @@
       m.barra.destroy();
       if (this.h.alvo === m) this.mirar(null);
       const d = m.d, p = this.p;
+      if (d.treino) {
+        this.tweens.add({ targets: [m.spr, m.sombra], alpha: 0, duration: 300, onComplete: () => { m.spr.destroy(); m.sombra.destroy(); } });
+        this.monstros.splice(this.monstros.indexOf(m), 1);
+        if (this.treino) {
+          this.treino.restam--;
+          if (this.treino.restam <= 0) this.fimTreino(true);
+          else G.ui.log(`Alvo acertado! ${this.treino.restam === 1 ? 'Falta 1' : `Faltam ${this.treino.restam}`}.`, 'nivel');
+        }
+        return;
+      }
       G.ui.log(`Você venceu: ${d.nome}. +${d.xp} XP base, +${d.xpc} XP classe.`, 'xp');
       this.ganharXp(d.xp, d.xpc);
+      this.progressoTeste(m);
       if (m.id === 'gosminha' && p.missoes.lia === 1 && p.contaLia < 5) {
         p.contaLia++;
         G.ui.log(p.contaLia >= 5 ? 'Missão completa! Volte para a Instrutora Lia em Valdora.' : `Missão: ${p.contaLia} de 5 Gosminhas.`, 'nivel');
         this.atualizarMarcadoresNpc();
       }
-      for (const [item, chance] of d.drops) if (Math.random() < chance) this.soltarItem(item, m.gx, m.gy);
+      const sorte = 1 + this.nivelHab('olhoClinico') * 0.04;
+      for (const [item, chance] of d.drops) if (Math.random() < chance * sorte) this.soltarItem(item, m.gx, m.gy);
       if (d.divide) {
         for (let k = 0; k < 2; k++) {
           const v = G.livreProximo(Math.round(m.gx) + (k ? 1 : -1), Math.round(m.gy), 2);
@@ -679,6 +816,12 @@
       this.morto = true;
       const h = this.h;
       h.caminho = []; this.mirar(null);
+      if (this.conj) this.cancelarConj(null);
+      this.modo = null; G.ui.modoHab(null);
+      this.levantar(); this.aparecer();
+      G.buffs = {}; this.recalcular();
+      const te = this.p.teste;
+      if (te && te.classe === 'espadachim' && !te.ok && te.conta > 0) { te.conta = 0; G.ui.log('Teste do Espadachim: a contagem recomeçou.', 'perigo'); }
       h.spr.setTint(0x9a9a9a).setAngle(h.spr.flipX ? 80 : -80);
       G.ui.log(`Você foi derrotado por ${m.d.nome}.`, 'perigo');
       G.ui.fecharDialogo();
@@ -718,7 +861,8 @@
     // ---------- progressão ----------
     recalcular() {
       const p = this.p;
-      this.der = G.derivados(p);
+      this.der = G.derivados(p, G.buffs);
+      this.multPasso = !this.m.def.seguro ? 1 + G.nivelHab(p, 'passoLeve') * 0.04 : 1;
       if (p.hp == null) p.hp = this.der.hpMax;
       if (p.sp == null) p.sp = this.der.spMax;
       p.hp = Math.min(p.hp, this.der.hpMax);
@@ -737,16 +881,18 @@
         subiu = true;
         G.ui.log(`Nível de base ${p.nivel}! Você ganhou ${pts} pontos de atributo.`, 'nivel');
       }
-      if (p.nivelClasse < G.NIVEL_CLASSE_MAX) {
+      const maxC = G.nivelClasseMax(p);
+      if (p.nivelClasse < maxC) {
         p.xpc += classe;
-        while (p.nivelClasse < G.NIVEL_CLASSE_MAX && p.xpc >= G.xpClasse(p.nivelClasse)) {
-          p.xpc -= G.xpClasse(p.nivelClasse);
+        while (p.nivelClasse < maxC && p.xpc >= G.xpClasse(p.nivelClasse, p.classe)) {
+          p.xpc -= G.xpClasse(p.nivelClasse, p.classe);
           p.nivelClasse++;
           p.pontosHab++;
           G.ui.log(`Nível de classe ${p.nivelClasse}! +1 ponto de habilidade.`, 'nivel');
           this.efeitoNivel('Nível de classe!', '#7ff0c4');
         }
-        if (p.nivelClasse >= G.NIVEL_CLASSE_MAX) p.xpc = 0;
+        if (p.nivelClasse >= maxC) p.xpc = 0;
+        if (G.podeMudarClasse(p)) this.atualizarMarcadoresNpc();
       }
       this.recalcular();
       if (subiu) {
@@ -763,6 +909,426 @@
       p.pontos -= custo;
       p.atr[id] = v + 1;
       this.recalcular();
+      G.ui.atualizar();
+      this.salvar();
+    }
+
+    // ---------- habilidades ----------
+    nivelHab(id) { return G.nivelHab(this.p, id); }
+
+    alcanceHab(hab) {
+      if (hab.alcance === 'arma') return this.der.alcance + 0.05;
+      return hab.alcance || 0;
+    }
+
+    usarAtalho(i) {
+      const ref = this.p.barra[i];
+      if (!ref) return;
+      if (ref.startsWith('i:')) this.usarItem(ref.slice(2));
+      else this.usarHab(ref.slice(2));
+    }
+
+    usarHab(id) {
+      if (!this.jogando || this.morto || this.trocando) return;
+      const hab = G.HABS[id], p = this.p, lv = this.nivelHab(id);
+      if (!hab || lv <= 0) { G.ui.log(`Você ainda não aprendeu ${hab ? hab.nome : 'essa habilidade'}.`, 'info'); return; }
+      if (hab.tipo === 'passiva') { G.ui.log(`${hab.nome} é passiva: funciona sozinha.`, 'info'); return; }
+      if (id === 'sentar') { this.alternarSentar(); return; }
+      if (id === 'sumir' && this.h.escondido) { this.aparecer(); return; }
+      if (this.conj) return;
+      const agora = Date.now();
+      if ((G.recargas[id] || 0) > agora || (G.recargas._g || 0) > agora) return;
+      if (p.sp < hab.sp(lv)) { G.ui.log('SP insuficiente.', 'perigo'); this.numero(this.h, 'Sem SP', '#8ac4ff', false); return; }
+      if (hab.tipo === 'alvo') {
+        const m = this.h.alvo && this.h.alvo.vivo ? this.h.alvo : null;
+        if (m) this.prepararHab(id, m, null);
+        else { this.modo = { id }; G.ui.modoHab(hab.nome, 'toque num monstro'); }
+        return;
+      }
+      if (hab.tipo === 'area') { this.modo = { id }; G.ui.modoHab(hab.nome, 'toque no chão'); return; }
+      this.prepararHab(id, null, null);
+    }
+
+    prepararHab(id, alvo, pt) {
+      this.levantar();
+      if (id !== 'sumir') this.aparecer();
+      const h = this.h;
+      h.alvoItem = null; h.alvoNpc = null;
+      h.habPendente = { id, alvo, pt };
+      h.repath = 0;
+    }
+
+    iniciarConj(hp) {
+      const hab = G.HABS[hp.id], lv = this.nivelHab(hp.id);
+      if (this.p.sp < hab.sp(lv)) { G.ui.log('SP insuficiente.', 'perigo'); return; }
+      const ms = hab.conj(lv);
+      if (ms > 0) {
+        this.conj = Object.assign({ lv, ini: Date.now(), fim: Date.now() + ms }, hp);
+        this.numero(this.h, hab.nome, '#e8dcff', false);
+        return;
+      }
+      this.finalizarHab(Object.assign({ lv }, hp));
+    }
+
+    atualizarConj() {
+      const c = this.conj;
+      if (!c) return;
+      if (c.alvo && !c.alvo.vivo) { this.cancelarConj(null); return; }
+      if (Date.now() >= c.fim) { this.conj = null; this.barraConj.setVisible(false); this.finalizarHab(c); }
+    }
+
+    desenharConj(p) {
+      const c = this.conj, g = this.barraConj, r = G.clamp((Date.now() - c.ini) / (c.fim - c.ini), 0, 1);
+      g.clear().setPosition(p.x, p.y - 72).setVisible(true);
+      g.fillStyle(0x2a1d15, 0.9); g.fillRect(-21, 0, 42, 7);
+      g.fillStyle(0xb48cff, 1); g.fillRect(-20, 1, 40 * r, 5);
+    }
+
+    cancelarConj(texto) {
+      this.conj = null;
+      this.barraConj.setVisible(false);
+      if (texto) this.numero(this.h, texto, '#ffb0a6', false);
+    }
+
+    finalizarHab(c) {
+      const hab = G.HABS[c.id], p = this.p, custo = hab.sp(c.lv);
+      if (p.sp < custo) { G.ui.log('SP insuficiente.', 'perigo'); return; }
+      if (c.alvo && !c.alvo.vivo) return;
+      p.sp -= custo;
+      const agora = Date.now();
+      G.recargas[c.id] = agora + hab.recarga;
+      G.recargas._g = agora + 300;
+      if (!hab.conj(c.lv)) this.numero(this.h, hab.nome, '#fff2b8', false);
+      hab.efeito(this, c.lv, c.alvo, c.pt);
+      if (c.alvo && c.alvo.vivo && hab.id !== 'furtar') {
+        // depois da habilidade, continua atacando o mesmo monstro
+        this.h.alvo = c.alvo; this.anel.setVisible(true); G.ui.alvo(c.alvo);
+        this.h.proxAtaque = Math.max(this.h.proxAtaque, this.time.now + 350);
+      }
+      G.ui.atualizar();
+    }
+
+    // --- ajudantes usados pelas habilidades (classes.js) ---
+    monstrosEm(gx, gy, r) { return this.monstros.filter((m) => m.vivo && !m.d.treino && Math.hypot(m.gx - gx, m.gy - gy) <= r); }
+
+    projetil(m, cor, aoChegar, textura) {
+      const a = G.iso(this.h.gx, this.h.gy), b = G.iso(m.gx, m.gy);
+      const ay = a.y - 30, by = b.y + m.oy - m.spr.displayHeight * 0.45;
+      const img = this.add.image(a.x, ay, textura || 'bola').setScale(0.5).setDepth(1e6 - 2);
+      if (textura) img.setRotation(Math.atan2(by - ay, b.x - a.x));
+      else img.setTint(cor).setBlendMode(Phaser.BlendModes.ADD);
+      const dur = G.clamp(Math.hypot(b.x - a.x, by - ay) * 1.6, 90, 420);
+      this.tweens.add({ targets: img, x: b.x, y: by, duration: dur, onComplete: () => { img.destroy(); if (m.vivo) aoChegar(); } });
+    }
+
+    flecha(m, aoChegar) { this.projetil(m, 0, aoChegar, 'flecha'); }
+
+    dardos(m, n, cor, mult, o = {}) {
+      for (let i = 0; i < n; i++) {
+        this.time.delayedCall(i * 110, () => {
+          if (!m.vivo) return;
+          this.projetil(m, cor, () => {
+            this.danoMagico(m, mult, { cor: '#' + cor.toString(16).padStart(6, '0') });
+            if (o.congela && m.vivo && Math.random() * 100 < o.congela) this.congelar(m, 3000);
+          });
+        });
+      }
+    }
+
+    raio(m, aoChegar) {
+      const p = G.iso(m.gx, m.gy);
+      const f = this.add.image(p.x, p.y, 'feixe').setOrigin(0.5, 1).setScale(0.5, 0).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: f, scaleY: 0.5, duration: 140, onComplete: () => {
+        if (m.vivo) aoChegar();
+        this.tweens.add({ targets: f, alpha: 0, duration: 300, onComplete: () => f.destroy() });
+      } });
+    }
+
+    efeitoArea(gx, gy, raio, cor) {
+      const p = G.iso(gx, gy);
+      const o = this.add.image(p.x, p.y, 'onda').setScale(0.2).setDepth(-3e4).setTint(cor);
+      this.tweens.add({ targets: o, scale: raio * 0.55, alpha: 0, duration: 420, onComplete: () => o.destroy() });
+      this.cameras.main.shake(100, 0.003);
+    }
+
+    chuva(pt, raio, vezes, intervalo, cor, cada) {
+      const p = G.iso(pt.gx, pt.gy);
+      const area = this.add.image(p.x, p.y, 'area').setScale(raio * 0.5).setDepth(-3e4).setTint(cor).setAlpha(0.75);
+      for (let k = 0; k < vezes; k++) {
+        this.time.delayedCall(220 + k * intervalo, () => {
+          for (let i = 0; i < 6; i++) {
+            const q = G.iso(pt.gx + rand(-raio, raio) * 0.8, pt.gy + rand(-raio, raio) * 0.8);
+            const s = this.add.image(q.x, q.y - 90, vezes > 1 ? 'faisca' : 'flecha').setScale(0.5).setDepth(1e6 - 2).setTint(cor);
+            if (vezes === 1) s.setRotation(Math.PI / 2).clearTint();
+            this.tweens.add({ targets: s, y: q.y, duration: 200, onComplete: () => s.destroy() });
+          }
+          for (const m of this.monstrosEm(pt.gx, pt.gy, raio)) cada(m);
+        });
+      }
+      this.tweens.add({ targets: area, alpha: 0, delay: 220 + vezes * Math.max(intervalo, 1) , duration: 400, onComplete: () => area.destroy() });
+    }
+
+    empurrarMonstro(m, de, casas) {
+      if (!m.vivo || m.d.treino) return;
+      const dx = m.gx - de.gx, dy = m.gy - de.gy, n = Math.hypot(dx, dy) || 1;
+      let nx = m.gx, ny = m.gy;
+      for (let k = 1; k <= casas; k++) {
+        const tx = m.gx + (dx / n) * k, ty = m.gy + (dy / n) * k;
+        if (!G.livre(Math.round(tx), Math.round(ty))) break;
+        nx = tx; ny = ty;
+      }
+      m.caminho = [];
+      this.tweens.add({ targets: m, gx: nx, gy: ny, duration: 180, ease: 'Quad.easeOut' });
+    }
+
+    congelar(m, ms) {
+      m.congeladoAte = Date.now() + ms;
+      m.caminho = [];
+      this.numero(m, 'Congelou!', '#bfefff', false);
+    }
+
+    envenenar(m) {
+      if (!m.vivo) return;
+      const agora = Date.now();
+      if (!(m.venenoAte > agora)) m.proxVeneno = agora + 1000;
+      m.venenoAte = agora + 8000;
+      this.numero(m, 'Envenenado', '#9be36a', false);
+    }
+
+    provocar(m, lv) {
+      if (!m.vivo) return;
+      m.defRed = lv * 0.05; m.defRedAte = Date.now() + 12000;
+      this.acordar(m);
+      this.numero(m, 'Desafio!', '#ff9a7a', false);
+    }
+
+    furtar(m, lv) {
+      if (!m.vivo) return;
+      this.acordar(m);
+      if (m.furtado || !m.d.drops.length) { this.numero(m, 'Nada', '#e8e8e8', false); G.ui.log('Não há mais nada para furtar deste monstro.', 'info'); return; }
+      const chance = 10 + lv * 6 + (this.der.atrEf.des - m.d.nivel) / 2;
+      if (Math.random() * 100 >= chance) { this.numero(m, 'Falhou', '#e8e8e8', false); return; }
+      m.furtado = true;
+      const [id] = m.d.drops[Math.floor(Math.random() * m.d.drops.length)];
+      this.p.inv[id] = (this.p.inv[id] || 0) + 1;
+      this.numero(m, 'Furtou!', '#ffd23f', false);
+      G.ui.log(`Você furtou: ${G.ITENS[id].nome}.`, 'item');
+    }
+
+    revelarPerto(r) {
+      for (const m of this.monstros) if (m.vivo && m.disfarcado && dist(m, this.h) <= r) this.revelar(m);
+    }
+
+    curar(qtd) {
+      const p = this.p;
+      p.hp = Math.min(this.der.hpMax, p.hp + qtd);
+      this.numero(this.h, '+' + qtd, '#7dff8a', false);
+      const q = G.iso(this.h.gx, this.h.gy);
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb0ffd0);
+      this.tweens.add({ targets: b, scale: 1.3, alpha: 0, duration: 600, onComplete: () => b.destroy() });
+      G.ui.atualizar();
+    }
+
+    purificar() {
+      this.h.lentoAte = 0;
+      this.numero(this.h, 'Purificado', '#c8fff0', false);
+    }
+
+    buff(id, lv, ms, extra) {
+      G.buffs[id] = Object.assign({ lv, ate: Date.now() + ms }, extra || {});
+      this.recalcular();
+      const q = G.iso(this.h.gx, this.h.gy);
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xfff0a0);
+      this.tweens.add({ targets: b, scale: 1.6, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      G.ui.atualizar();
+    }
+
+    verificarBuffs() {
+      const agora = Date.now();
+      let mudou = false;
+      for (const id in G.buffs) {
+        if (G.buffs[id].ate <= agora) { delete G.buffs[id]; mudou = true; G.ui.log(`${G.HABS[id].nome} acabou.`, 'info'); }
+      }
+      if (mudou) { this.recalcular(); G.ui.atualizar(); }
+      G.ui.buffs();
+    }
+
+    alternarSentar() {
+      const h = this.h;
+      if (h.sentado) { this.levantar(); return; }
+      if (h.alvo) this.mirar(null);
+      h.caminho = []; h.habPendente = null;
+      h.sentado = true;
+      h.spr.setScale(0.5, 0.4);
+      G.ui.log('Você se sentou. A recuperação de HP e SP fica 2× mais rápida.', 'info');
+    }
+
+    levantar() {
+      const h = this.h;
+      if (!h || !h.sentado) return;
+      h.sentado = false;
+      h.spr.setScale(0.5);
+    }
+
+    esconder(ms) {
+      const h = this.h;
+      if (h.alvo) this.mirar(null);
+      h.caminho = [];
+      h.escondido = true; h.escondidoAte = Date.now() + ms;
+      h.spr.setAlpha(0.3); h.sombra.setAlpha(0.3); this.nomeTxt.setAlpha(0.4);
+      for (const m of this.monstros) if (m.alvo === h) { m.alvo = null; m.voltando = true; m.caminho = G.caminho(m.gx, m.gy, m.casa.x, m.casa.y, 900); }
+    }
+
+    aparecer() {
+      const h = this.h;
+      if (!h || !h.escondido) return;
+      h.escondido = false;
+      h.spr.setAlpha(1); h.sombra.setAlpha(1); this.nomeTxt.setAlpha(1);
+      G.recargas.sumir = Date.now() + G.HABS.sumir.recarga;
+    }
+
+    aprenderHab(id) {
+      const p = this.p, motivo = G.podeAprender(p, id);
+      if (motivo) { G.ui.log(motivo, 'info'); return; }
+      const hab = G.HABS[id];
+      p.hab[id] = (p.hab[id] || 0) + 1;
+      p.pontosHab--;
+      if (p.hab[id] === 1 && hab.tipo !== 'passiva') this.porNaBarraLivre('h:' + id);
+      if (id === 'basicas' && p.hab.basicas === 3) { G.ui.log('Você aprendeu a Sentar!', 'nivel'); this.porNaBarraLivre('h:sentar'); }
+      if (id === 'basicas' && p.hab.basicas === 9) { G.ui.log('Habilidades Básicas no máximo! No nível de classe 10, fale com um mestre na praça.', 'nivel'); this.atualizarMarcadoresNpc(); }
+      if (id === 'carrinho' && p.hab.carrinho === 1) this.atualizarCarrinho();
+      this.recalcular();
+      G.ui.atualizar();
+      this.salvar();
+    }
+
+    aprenderGanha(id) {
+      this.p.hab[id] = 1;
+      G.ui.log(`Você aprendeu ${G.HABS[id].nome}!`, 'nivel');
+      this.porNaBarraLivre('h:' + id);
+    }
+
+    porNaBarraLivre(ref) {
+      const b = this.p.barra;
+      if (b.includes(ref)) return;
+      const i = b.indexOf(null);
+      if (i >= 0) b[i] = ref;
+      G.ui.atualizar();
+    }
+
+    // ---------- carrinho do Feirante ----------
+    atualizarCarrinho() {
+      const tem = this.p.classe === 'feirante' && this.nivelHab('carrinho') > 0;
+      if (tem && !this.carro) {
+        this.carro = this.ent('carrinho', this.h.gx - 0.8, this.h.gy, 0.8, 0.85);
+      } else if (!tem && this.carro) {
+        this.carro.spr.destroy(); this.carro.sombra.destroy(); this.carro = null;
+      }
+    }
+
+    moverCarrinho() {
+      const c = this.carro, h = this.h;
+      const dx = h.gx - c.gx, dy = h.gy - c.gy, d = Math.hypot(dx, dy);
+      if (d > 0.85) {
+        c.gx += (dx / d) * (d - 0.85); c.gy += (dy / d) * (d - 0.85);
+        this.virar(c, dx - dy);
+        c.oy = -Math.abs(Math.sin(this.time.now / 60)) * 1.5;
+      } else c.oy = 0;
+      this.sync(c);
+    }
+
+    // ---------- testes de classe ----------
+    comecarTeste(id) {
+      const p = this.p;
+      if (this.treino) this.fimTreino(false, true);
+      p.teste = { classe: id, conta: 0, ok: false, feitos: {} };
+      G.ui.log(`Teste de ${G.CLASSES[id].nome}: ${G.CLASSES[id].teste.texto}`, 'nivel');
+      this.atualizarMarcadoresNpc();
+      this.salvar();
+    }
+
+    passouTeste() {
+      const te = this.p.teste, c = G.CLASSES[te.classe];
+      te.ok = true;
+      G.ui.log(`Teste completo! Volte para ${G.NPCS[c.mestre].nome} em Valdora.`, 'nivel');
+      this.efeitoNivel('Teste completo!', '#ffd23f');
+      this.atualizarMarcadoresNpc();
+      this.salvar();
+    }
+
+    progressoTeste(m) {
+      const te = this.p.teste;
+      if (!te || te.ok) return;
+      const t = G.CLASSES[te.classe].teste;
+      if (t.tipo === 'semPocao' || (t.tipo === 'matar' && m.id === t.monstro)) {
+        te.conta = (te.conta || 0) + 1;
+        if (te.conta >= t.meta) this.passouTeste();
+        else G.ui.log(`Teste de ${G.CLASSES[te.classe].nome}: ${te.conta} de ${t.meta}.`, 'nivel');
+      }
+    }
+
+    entregarTeste(t) {
+      const inv = this.p.inv;
+      if (t.tipo === 'entregar') { inv[t.item] -= t.meta; if (inv[t.item] <= 0) delete inv[t.item]; return; }
+      let falta = t.meta;
+      const ids = Object.keys(inv).filter((k) => G.ITENS[k] && !G.ITENS[k].usavel && inv[k] > 0).sort((a, b) => inv[b] - inv[a]);
+      for (const k of ids) {
+        const q = Math.min(falta, inv[k]);
+        inv[k] -= q; falta -= q;
+        if (inv[k] <= 0) delete inv[k];
+        if (!falta) break;
+      }
+    }
+
+    ajudarViajante(k) {
+      const p = this.p, te = p.teste;
+      if (!(p.inv.pocao > 0) || !te) return;
+      p.inv.pocao--;
+      te.feitos[k] = 1;
+      const n = Object.keys(te.feitos).length;
+      G.ui.log(`Você ajudou um viajante (${n} de 3).`, 'nivel');
+      if (n >= 3) this.passouTeste();
+      else { this.atualizarMarcadoresNpc(); this.salvar(); }
+      G.ui.atualizar();
+    }
+
+    iniciarTreino(t) {
+      if (this.treino) return;
+      const alvos = G.ALVOS_TREINO.map(([x, y]) => this.gerarMonstro('alvoTreino', null, false, { x, y }, true));
+      this.treino = { fim: Date.now() + t.tempo * 1000, restam: alvos.length, alvos, avisou: false };
+      G.ui.log(`O treino começou! Acerte os ${alvos.length} alvos no campo de terra, ao sul da praça, em ${t.tempo} segundos.`, 'nivel');
+      G.ui.contagem(t.tempo);
+    }
+
+    fimTreino(ok, silencioso) {
+      const tr = this.treino;
+      this.treino = null;
+      G.ui.contagem(null);
+      for (const m of tr.alvos) {
+        if (!m.vivo) continue;
+        m.vivo = false; m.barra.destroy(); m.spr.destroy(); m.sombra.destroy();
+        this.monstros.splice(this.monstros.indexOf(m), 1);
+        if (this.h.alvo === m) this.mirar(null);
+      }
+      if (ok) this.passouTeste();
+      else if (!silencioso) G.ui.log('O tempo acabou! Fale com o Mestre Kael para tentar de novo.', 'perigo');
+    }
+
+    mudarClasse(id) {
+      const p = this.p, c = G.CLASSES[id];
+      p.classe = id;
+      p.nivelClasse = 1; p.xpc = 0;
+      p.teste = null;
+      G.buffs = {};
+      this.modo = null; G.ui.modoHab(null);
+      this.recalcular();
+      p.hp = this.der.hpMax; p.sp = this.der.spMax;
+      this.h.spr.setTexture(c.sprite);
+      this.efeitoNivel(c.nome + '!', '#ffd23f');
+      this.cameras.main.flash(300, 255, 240, 200);
+      G.ui.log(`Você agora é ${id === 'sombra' || id === 'vidente' ? 'uma' : 'um'} ${c.nome}! Abra a janela de Habilidades (botão do livro) para aprender as habilidades novas.`, 'nivel');
+      this.atualizarMarcadoresNpc();
+      this.atualizarCarrinho();
       G.ui.atualizar();
       this.salvar();
     }
@@ -791,24 +1357,76 @@
     }
 
     usarItem(id) {
-      if (!this.jogando || this.morto) return;
+      if (!this.jogando || this.morto || this.trocando) return;
       const p = this.p, item = G.ITENS[id];
       if (!(p.inv[id] > 0)) { G.ui.log(`Você não tem ${item.nome}.`, 'info'); return; }
       if (!item.usavel || this.time.now < this.cdItem) return;
-      if (item.cura) {
-        if (p.hp >= this.der.hpMax) { G.ui.log('Seu HP já está cheio.', 'info'); return; }
+      const bonus = (p.hab.basicas || 0) >= 6 ? 1.1 : 1;
+      if (item.retorno) {
+        if (this.m.id === G.INICIO.mapa && dist(this.h, { gx: G.INICIO.x, gy: G.INICIO.y }) < 4) { G.ui.log('Você já está na praça de Valdora.', 'info'); return; }
         p.inv[id]--;
-        p.hp = Math.min(this.der.hpMax, p.hp + item.cura);
-        this.numero(this.h, '+' + item.cura, '#7dff8a', false);
+        G.ui.log('A pena brilha e leva você para Valdora.', 'info');
+        this.trocarMapa(G.INICIO.mapa, G.INICIO.x, G.INICIO.y);
+        G.ui.atualizar();
+        return;
+      }
+      const cheioHp = !item.cura || p.hp >= this.der.hpMax, cheioSp = !item.sp || p.sp >= this.der.spMax;
+      if (cheioHp && cheioSp) { G.ui.log(item.sp && !item.cura ? 'Seu SP já está cheio.' : 'Seu HP já está cheio.', 'info'); return; }
+      p.inv[id]--;
+      if (item.cura) {
+        const q = Math.round(item.cura * bonus);
+        p.hp = Math.min(this.der.hpMax, p.hp + q);
+        this.numero(this.h, '+' + q, '#7dff8a', false);
         this.piscar(this.h.spr, 0x9dff9d);
+      }
+      if (item.sp) {
+        const q = Math.round(item.sp * bonus);
+        p.sp = Math.min(this.der.spMax, p.sp + q);
+        this.numero(this.h, '+' + q + ' SP', '#8ac4ff', false);
+      }
+      const te = p.teste;
+      if (id.startsWith('pocao') && te && te.classe === 'espadachim' && !te.ok && te.conta > 0) {
+        te.conta = 0;
+        G.ui.log('Você usou uma poção: a contagem do teste do Espadachim recomeçou.', 'perigo');
       }
       this.cdItem = this.time.now + 500;
       G.ui.atualizar();
     }
 
+    totalItens() { let n = 0; for (const k in this.p.inv) n += this.p.inv[k] || 0; return n; }
+    contarMateriais() { let n = 0; for (const k in this.p.inv) if (G.ITENS[k] && !G.ITENS[k].usavel) n += this.p.inv[k] || 0; return n; }
+
+    // ---------- loja ----------
+    precoCompra(id) { return Math.ceil(G.ITENS[id].preco * (1 - this.nivelHab('pechincha') * 0.02)); }
+    precoVenda(id) { return Math.floor((G.ITENS[id].preco / 2) * (1 + this.nivelHab('pechincha') * 0.02)); }
+
+    comprar(id, qtd) {
+      const p = this.p, total = this.precoCompra(id) * qtd;
+      if (p.dinheiro < total) { G.ui.log('Dinheiro insuficiente.', 'perigo'); return false; }
+      p.dinheiro -= total;
+      p.inv[id] = (p.inv[id] || 0) + qtd;
+      G.ui.log(`Você comprou ${qtd}× ${G.ITENS[id].nome} por ${total} moedas.`, 'item');
+      this.salvar(); G.ui.atualizar();
+      return true;
+    }
+
+    vender(id, qtd) {
+      const p = this.p;
+      qtd = Math.min(qtd, p.inv[id] || 0);
+      if (qtd <= 0) return false;
+      const total = this.precoVenda(id) * qtd;
+      p.inv[id] -= qtd;
+      if (p.inv[id] <= 0) delete p.inv[id];
+      p.dinheiro += total;
+      G.ui.log(`Você vendeu ${qtd}× ${G.ITENS[id].nome} por ${total} moedas.`, 'item');
+      this.salvar(); G.ui.atualizar();
+      return true;
+    }
+
     // ---------- efeitos ----------
-    piscar(spr, cor) {
+    piscar(spr, cor, m) {
       spr.setTintFill(cor);
+      if (m) { m.piscaAte = Date.now() + 90; m.tinta = -1; }
       this.time.delayedCall(90, () => { if (spr.active) { spr.clearTint(); if (this.morto && spr === this.h.spr) spr.setTint(0x9a9a9a); } });
     }
 
@@ -869,6 +1487,7 @@
 
     novoJogo(nome) {
       G.apagar();
+      G.buffs = {}; G.recargas = {};
       G.estado = G.novoEstado(nome);
       G.temSave = false;
       G.jogando = true;

@@ -23,7 +23,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | --- | --- | --- |
 | v0.1 | Protótipo: um campo pequeno, 3 monstros, combate, níveis, atributos, poção | ✅ Pronta |
 | **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | ✅ Pronta |
-| **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | Próxima (aguardando aprovação) |
+| **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | ✅ Pronta |
 | v0.4+ | Equipamentos, cartas e refino, loja e dinheiro, 2ª classe, chefes (MVP), masmorra | Futuro |
 
 ---
@@ -196,14 +196,14 @@ multiplicadores próprios de HP e SP: o Espadachim tem muito HP, o Mago tem muit
 | Mago | Levar 5 Esporos Saltitantes para estudo |
 | Patrulheiro | Acertar alvos num campo de treino |
 | Vidente | Curar viajantes feridos pela cidade |
-| Ladino | Pegar um item escondido sem ser visto pelos guardas |
-| Mascate | Juntar 10 materiais quaisquer de monstros |
+| Sombra | Pegar um item escondido sem ser visto pelos guardas |
+| Feirante | Juntar 10 materiais quaisquer de monstros |
 
 ### 4.4 As classes
 
 > Estrutura: 6 classes de 1ª profissão.
 > **Nomes definidos por você:** Espadachim, Patrulheiro, Vidente, Mago.
-> **Nomes propostos por mim** ❓: **Ladino** e **Mascate**.
+> **Nomes escolhidos por você:** **Sombra** e **Feirante**.
 
 Cada classe tem umas 6 habilidades (ativas e passivas), com níveis de 1 a 10 e pré-requisitos,
 formando uma árvore pequena. Os nomes das habilidades são nossos.
@@ -256,7 +256,7 @@ Magias têm **tempo de conjuração** (barra sobre o personagem). Tomar dano int
 | Fé Inabalável | Passiva | +SP máximo |
 | Purificar | Ativa | Remove veneno e lentidão |
 
-#### Ladino (proposto) — agilidade, esquiva e golpes rápidos
+#### Sombra (proposto) — agilidade, esquiva e golpes rápidos
 | Habilidade | Tipo | Efeito |
 | --- | --- | --- |
 | Golpes Gêmeos | Passiva | Chance de atacar duas vezes com adagas |
@@ -266,7 +266,7 @@ Magias têm **tempo de conjuração** (barra sobre o personagem). Tomar dano int
 | Sumir nas Sombras | Ativa | Fica invisível parado; monstros perdem você de vista |
 | Pedrada | Ativa | Atira uma pedra à distância |
 
-#### Mascate (proposto) — comércio, carrinho e sorte nos drops
+#### Feirante (proposto) — comércio, carrinho e sorte nos drops
 | Habilidade | Tipo | Efeito |
 | --- | --- | --- |
 | Carrinho | Passiva | Libera um carrinho com espaço extra de mochila (aparece atrás do personagem) |
@@ -298,14 +298,29 @@ atributo são devolvidos** para redistribuir no sistema novo.
 
 ---
 
-## 5. Decisões em aberto ❓
+## 5. O que entrou na v0.3 e o que mudou do plano
+
+- **Classes:** Espadachim, Mago, Patrulheiro, Vidente, Sombra e Feirante, com nível de classe até 50.
+- **Testes de classe** com o mestre, como pedido. Dois testes mudaram:
+  - **Sombra:** em vez de "pegar um item sem ser visto pelos guardas", derrotar 3 Toquinhos
+    (os monstros disfarçados de toco) no Bosque Sussurrante.
+  - **Patrulheiro:** acertar 5 alvos no campo de treino ao sul da praça em 40 segundos.
+- **Habilidades Básicas:** no nível 6, poções curam 10% a mais (no lugar dos emotes).
+- **Sentar** vem com as Básicas nível 3: recuperação 2× mais rápida.
+- **Feirante:** o jogo não tem peso de mochila, então o **Carrinho de Guerra** fica mais forte
+  com a quantidade de itens na mochila. **Avaliar** mostra o HP exato e os drops do alvo.
+- **Dinheiro e loja:** moedas, loja do **Seu Bento** na praça (compra e venda pela metade do preço),
+  Poção Azul (SP) e Pena de Retorno (volta para Valdora).
+- **Barra de atalhos** com 6 espaços para habilidades e itens. Segurar o dedo num espaço limpa.
+
+## 6. Decisões em aberto ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.
 
 1. **Nome do mundo e da capital:** ficam "Elúria" e "Valdora", ou você tem outros?
 2. **Tamanho da cidade:** 140×140 (menor que os campos), ou 200×200 também?
-3. **As duas classes que eu propus:** "Ladino" e "Mascate" estão bons, ou prefere outros nomes ou ideias?
+3. **As duas classes que eu propus:** "Sombra" e "Feirante" estão bons, ou prefere outros nomes ou ideias?
 4. **Teste para mudar de classe:** os testes curtos da seção 4.3, ou mudança direta só falando com o mestre?
-5. **Dinheiro e loja:** entram na v0.3 (o Mascate e a Pechincha precisam deles), ou ficam para a v0.4?
+5. **Dinheiro e loja:** entram na v0.3 (o Feirante e a Pechincha precisam deles), ou ficam para a v0.4?
 6. **Monstros e mapas:** quer mudar, tirar ou acrescentar algum monstro ou campo das tabelas da seção 3?

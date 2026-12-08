@@ -4,31 +4,35 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.2';
+  G.VERSAO = '0.3';
 
-  // cura: HP recuperado ao usar
+  // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
-    pocao: { nome: 'Poção Vermelha', desc: 'Recupera 50 de HP.', usavel: true, cura: 50 },
-    pocaoLaranja: { nome: 'Poção Laranja', desc: 'Recupera 120 de HP.', usavel: true, cura: 120 },
-    cenoura: { nome: 'Cenoura', desc: 'Crocante. Recupera 20 de HP.', usavel: true, cura: 20 },
-    mel: { nome: 'Mel', desc: 'Doce e energético. Recupera 70 de HP.', usavel: true, cura: 70 },
-    gosma: { nome: 'Gosma Pegajosa', desc: 'Material grudento deixado pelas Gosminhas.' },
-    chifre: { nome: 'Chifre Pequeno', desc: 'Chifre de uma Lebrinha-de-Chifre.' },
-    esporo: { nome: 'Esporo Saltitante', desc: 'Um esporo que ainda pula sozinho.' },
-    casca: { nome: 'Casca de Besouro', desc: 'Leve e muito dura.' },
-    pelo: { nome: 'Pelo de Lobo', desc: 'Pelo cinzento e macio do Lobo da Campina.' },
-    ferrao: { nome: 'Ferrão', desc: 'Pontudo. Cuidado ao guardar.' },
-    galho: { nome: 'Galho Seco', desc: 'Pedaço de um Toquinho distraído.' },
-    poFada: { nome: 'Pó de Fada', desc: 'Brilha no escuro e faz espirrar.' },
-    teia: { nome: 'Teia', desc: 'Fios fortes de Aranha-Musgo.' },
-    musgo: { nome: 'Musgo', desc: 'Úmido e cheiroso.' },
-    galhada: { nome: 'Galhada', desc: 'Chifre ramificado de um Cervo Ancião.' },
-    placa: { nome: 'Placa de Pedra', desc: 'Pedaço da couraça de um Tatu-Pedra.' },
-    ambar: { nome: 'Âmbar Bruto', desc: 'Resina dourada endurecida.' },
-    pena: { nome: 'Pena Negra', desc: 'Pena brilhante de Corvo Ladrão.' },
-    nucleo: { nome: 'Núcleo de Pedra', desc: 'Ainda pulsa com uma luz azul.' },
-    moeda: { nome: 'Moeda Antiga', desc: 'Moeda de um reino esquecido.' },
+    pocao: { nome: 'Poção Vermelha', desc: 'Recupera 50 de HP.', usavel: true, cura: 50, preco: 50 },
+    pocaoLaranja: { nome: 'Poção Laranja', desc: 'Recupera 120 de HP.', usavel: true, cura: 120, preco: 200 },
+    pocaoAzul: { nome: 'Poção Azul', desc: 'Recupera 40 de SP.', usavel: true, sp: 40, preco: 400 },
+    penaRetorno: { nome: 'Pena de Retorno', desc: 'Leva você de volta à praça de Valdora.', usavel: true, retorno: true, preco: 120 },
+    cenoura: { nome: 'Cenoura', desc: 'Crocante. Recupera 20 de HP.', usavel: true, cura: 20, preco: 12 },
+    mel: { nome: 'Mel', desc: 'Doce e energético. Recupera 70 de HP e 10 de SP.', usavel: true, cura: 70, sp: 10, preco: 80 },
+    gosma: { nome: 'Gosma Pegajosa', desc: 'Material grudento deixado pelas Gosminhas.', preco: 8 },
+    chifre: { nome: 'Chifre Pequeno', desc: 'Chifre de uma Lebrinha-de-Chifre.', preco: 14 },
+    esporo: { nome: 'Esporo Saltitante', desc: 'Um esporo que ainda pula sozinho.', preco: 20 },
+    casca: { nome: 'Casca de Besouro', desc: 'Leve e muito dura.', preco: 36 },
+    pelo: { nome: 'Pelo de Lobo', desc: 'Pelo cinzento e macio do Lobo da Campina.', preco: 50 },
+    ferrao: { nome: 'Ferrão', desc: 'Pontudo. Cuidado ao guardar.', preco: 44 },
+    galho: { nome: 'Galho Seco', desc: 'Pedaço de um Toquinho distraído.', preco: 70 },
+    poFada: { nome: 'Pó de Fada', desc: 'Brilha no escuro e faz espirrar.', preco: 110 },
+    teia: { nome: 'Teia', desc: 'Fios fortes de Aranha-Musgo.', preco: 150 },
+    musgo: { nome: 'Musgo', desc: 'Úmido e cheiroso.', preco: 120 },
+    galhada: { nome: 'Galhada', desc: 'Chifre ramificado de um Cervo Ancião.', preco: 260 },
+    placa: { nome: 'Placa de Pedra', desc: 'Pedaço da couraça de um Tatu-Pedra.', preco: 180 },
+    ambar: { nome: 'Âmbar Bruto', desc: 'Resina dourada endurecida.', preco: 240 },
+    pena: { nome: 'Pena Negra', desc: 'Pena brilhante de Corvo Ladrão.', preco: 300 },
+    nucleo: { nome: 'Núcleo de Pedra', desc: 'Ainda pulsa com uma luz azul.', preco: 500 },
+    moeda: { nome: 'Moeda Antiga', desc: 'Moeda de um reino esquecido. Os comerciantes pagam bem por ela.', preco: 800 },
   };
+  // O que a loja de Valdora vende
+  G.LOJA = ['pocao', 'pocaoLaranja', 'pocaoAzul', 'penaRetorno', 'cenoura'];
 
   // atk: [mín, máx] · esq: esquiva · prec: precisão · vel: casas/s · atraso: ms entre ataques
   // visao: alcance de agressividade · voa: flutua acima do chão · passo: ritmo da animação
@@ -54,7 +58,7 @@
     toquinho: M({ nome: 'Toquinho', nivel: 8, hp: 170, atk: [15, 20], def: 8, esq: 6, prec: 30, xp: 95, xpc: 65, vel: 1.0, atraso: 1800,
       drops: [['galho', 0.55], ['pocao', 0.15]], disfarce: true, sombra: 1.1, ori: 0.94, passo: 8 }),
     fada: M({ nome: 'Fada Travessa', nivel: 10, hp: 150, atk: [16, 22], def: 3, esq: 45, prec: 40, xp: 130, xpc: 90, vel: 2.8, atraso: 1200,
-      drops: [['poFada', 0.4], ['pocaoLaranja', 0.08]], voa: true, sombra: 0.6, passo: 6 }),
+      drops: [['poFada', 0.4], ['pocaoAzul', 0.06]], voa: true, sombra: 0.6, passo: 6 }),
     aranha: M({ nome: 'Aranha-Musgo', nivel: 12, hp: 260, atk: [22, 30], def: 8, esq: 22, prec: 46, xp: 190, xpc: 130, vel: 2.0, atraso: 1400,
       drops: [['teia', 0.45], ['musgo', 0.3]], agressivo: true, visao: 5, lentidao: true, sombra: 1.4, ori: 0.85, passo: 14 }),
     cervo: M({ nome: 'Cervo Ancião', nivel: 14, hp: 420, atk: [30, 40], def: 10, esq: 18, prec: 50, xp: 260, xpc: 180, vel: 1.6, atraso: 1700,
@@ -70,6 +74,9 @@
       drops: [['nucleo', 0.3], ['placa', 0.4]], area: true, sombra: 1.7, ori: 0.95, passo: 6 }),
     saqueador: M({ nome: 'Saqueador das Colinas', nivel: 20, hp: 560, atk: [45, 58], def: 14, esq: 30, prec: 70, xp: 480, xpc: 330, vel: 2.3, atraso: 1300,
       drops: [['moeda', 0.4], ['pocaoLaranja', 0.25]], agressivo: true, visao: 6, sombra: 1, ori: 0.94, passo: 12 }),
+    // Campo de treino de Valdora (teste do Patrulheiro): não anda nem ataca
+    alvoTreino: M({ nome: 'Alvo de Treino', nivel: 1, hp: 1, atk: [0, 0], esq: 0, prec: 0, xp: 0, xpc: 0, vel: 0, atraso: 1e9,
+      drops: [], treino: true, sombra: 0.6, ori: 0.92 }),
   };
 
   G.ATRIBUTOS = [
@@ -82,27 +89,38 @@
   ];
 
   G.ATR_MAX = 99;
-  G.NIVEL_CLASSE_MAX = 10;
   G.xpBase = (lv) => Math.floor(20 * Math.pow(lv, 1.6));
-  G.xpClasse = (lv) => Math.floor(15 * Math.pow(lv, 1.5));
   G.custoAtr = (v) => Math.floor((v - 1) / 10) + 1;
   G.pontosPorNivel = (lv) => 3 + Math.floor(lv / 5);
   G.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  G.derivados = function (p) {
-    const s = p.atr, lv = p.nivel;
-    const hpMax = Math.floor((40 + lv * 12) * (1 + s.vit * 0.03));
-    const spMax = Math.floor((10 + lv * 3) * (1 + s.int * 0.04));
+  // Valores derivados: atributos + classe + habilidades passivas + efeitos ativos (buffs)
+  G.derivados = function (p, buffs) {
+    buffs = buffs || {};
+    const c = G.CLASSES[p.classe] || G.CLASSES.aprendiz, lv = p.nivel;
+    const hab = (id) => p.hab[id] || 0, bf = (id) => (buffs[id] ? buffs[id].lv : 0);
+    const s = Object.assign({}, p.atr);
+    s.for += bf('bencao') + bf('gritoFeira');
+    s.int += bf('bencao');
+    s.des += bf('bencao') + bf('concentracao');
+    s.agi += bf('concentracao') + bf('passoDivino');
+    const hpMax = Math.floor((40 + lv * 12 * c.hp) * (1 + s.vit * 0.03));
+    const spMax = Math.floor((10 + lv * 3 * c.sp) * (1 + s.int * 0.04)) + hab('fe') * 10;
+    // Arco: o dano vem da Destreza; nas outras armas, da Força
+    const forte = c.distancia ? s.des : s.for, fraco = c.distancia ? s.for : s.des;
     return {
-      hpMax, spMax,
-      atk: 4 + s.for * 2 + Math.floor(s.des / 4) + Math.floor(s.sor / 5),
-      prec: lv + s.des + 50,
-      esq: lv + s.agi,
+      atrEf: s, hpMax, spMax,
+      atk: 4 + forte * 2 + Math.floor(fraco / 4) + Math.floor(s.sor / 5) + (c.atkArma || 0) + hab('maestria') * 4 + bf('gritoFeira') * 3,
+      matk: 2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + (c.matkArma || 0),
+      prec: lv + s.des + 50 + hab('olhoGaviao'),
+      esq: lv + s.agi + hab('esquivaTreinada') * 3,
       crit: Math.round((1 + s.sor * 0.3) * 10) / 10,
       def: Math.floor(s.vit / 2) + Math.floor(lv / 4),
-      atraso: Math.max(380, 1300 - s.agi * 14 - s.des * 4),
-      regenHp: 1 + Math.floor(hpMax / 100 + s.vit / 5),
-      regenSp: 1 + Math.floor(spMax / 100 + s.int / 6),
+      atraso: Math.round(Math.max(350, (1300 - s.agi * 14 - s.des * 4) * c.aspd)),
+      alcance: c.distancia ? 5 + Math.floor(hab('olhoGaviao') / 3) : 1.45,
+      regenHp: 1 + Math.floor(hpMax / 100 + s.vit / 5) + hab('folego') * 3,
+      regenSp: 1 + Math.floor(spMax / 100 + s.int / 6) + hab('menteSerena') * 2,
+      vel: 3.4 * (bf('passoDivino') ? 1.25 : 1),
     };
   };
 
@@ -113,12 +131,15 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 2, nome: nome || 'Aventureiro',
+    v: 3, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
     hp: null, sp: null,
-    inv: { pocao: 3 },
+    inv: { pocao: 3 }, dinheiro: 100,
+    classe: 'aprendiz', hab: {},
+    barra: ['i:pocao', null, null, null, null, null],
+    teste: null,
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
   });
@@ -127,18 +148,26 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || (s.v !== 1 && s.v !== 2)) return null;
+      if (!s || !s.atr || ![1, 2, 3].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
         inv: Object.assign({}, s.inv || {}),
         missoes: Object.assign(base.missoes, s.missoes || {}),
+        hab: Object.assign({}, s.hab || {}),
       });
       if (s.v === 1) {
         // O mapa da v0.1 não existe mais: o personagem acorda em Valdora.
-        p.v = 2;
         p.mapa = G.INICIO.mapa; p.x = G.INICIO.x; p.y = G.INICIO.y;
       }
+      if (s.v < 3) {
+        // v0.3: classes e habilidades. Quem já terminou a missão da Lia ganha os Primeiros Socorros.
+        if (p.missoes.lia >= 2) p.hab.primeirosSocorros = 1;
+        if (p.inv.pocaoLaranja > 0) p.barra[1] = 'i:pocaoLaranja';
+      }
+      if (!G.CLASSES[p.classe]) p.classe = 'aprendiz';
+      if (!Array.isArray(p.barra) || p.barra.length !== 6) p.barra = base.barra;
+      p.v = 3;
       return p;
     } catch (e) {
       return null;

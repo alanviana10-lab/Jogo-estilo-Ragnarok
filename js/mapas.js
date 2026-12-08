@@ -70,6 +70,9 @@
         // Lugares reservados para NPCs (ninguém constrói em cima)
         for (const n of NPCS_VALDORA) F.disco(m, n.x, n.y, 1.5, null, true);
 
+        // Campo de treino (terra batida, ao sul da praça)
+        F.disco(m, 63, 88, 3.6, 'd', true);
+
         // Templo (noroeste da praça) com pátio na frente
         F.disco(m, 56, 57, 3, 'p', true);
         F.por(m, 48, 46, 'templo', { w: 7, h: 6, forcar: true });
@@ -263,7 +266,13 @@
     { id: 'mMago', x: 61, y: 74 },
     { id: 'mPatrulheiro', x: 66, y: 80 },
     { id: 'mVidente', x: 74, y: 80 },
-    { id: 'mLadino', x: 79, y: 66 },
-    { id: 'mMascate', x: 74, y: 60 },
+    { id: 'mSombra', x: 79, y: 66 },
+    { id: 'mFeirante', x: 74, y: 60 },
+    { id: 'vendedor', x: 64, y: 60 },
+    { id: 'viajante1', x: 98, y: 42 },
+    { id: 'viajante2', x: 42, y: 98 },
+    { id: 'viajante3', x: 101, y: 99 },
   ];
+  // Campo de treino do Patrulheiro: onde os alvos aparecem
+  G.ALVOS_TREINO = [[61, 86], [65, 86], [63, 88], [61, 90], [65, 90]];
 })();
