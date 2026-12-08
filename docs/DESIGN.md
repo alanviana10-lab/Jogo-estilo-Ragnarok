@@ -1,0 +1,308 @@
+# Reinos de Elúria — Documento de design
+
+> Versão do documento: 1 (rascunho para revisão)
+> Nome do jogo, do mundo e das cidades ainda são **provisórios**.
+> Tudo marcado com **❓** precisa da sua decisão antes de eu programar.
+
+## 1. Visão geral
+
+Um RPG de ação online com visão isométrica, jogado no navegador (celular e computador).
+As **mecânicas** seguem o estilo dos MMORPGs clássicos (evolução por classes, atributos livres,
+nível de base e de classe, mapas grandes ligados por portais). O **mundo, os personagens,
+os monstros, os mapas e os nomes são todos nossos**.
+
+**Pilares**
+1. **Evoluir é o coração do jogo:** cada nível e cada ponto de atributo têm que fazer diferença.
+2. **Mapas grandes para explorar:** cada campo é um lugar, não uma sala.
+3. **Feito para o celular:** tudo se joga com toques; nada exige teclado.
+4. **Builds livres:** o mesmo personagem pode ser montado de vários jeitos.
+
+## 2. Plano de entregas
+
+| Versão | Conteúdo | Situação |
+| --- | --- | --- |
+| v0.1 | Protótipo: um campo pequeno, 3 monstros, combate, níveis, atributos, poção | ✅ Pronta |
+| **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | Próxima |
+| **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | Depois da v0.2 |
+| v0.4+ | Equipamentos, cartas e refino, loja e dinheiro, 2ª classe, chefes (MVP), masmorra | Futuro |
+
+---
+
+## 3. Mundo e mapas (v0.2)
+
+### 3.1 O mundo
+
+**Elúria** ❓ é um continente de campinas, bosques e colinas, com ruínas antigas pelo chão.
+A capital é **Valdora** ❓, uma cidade murada de pedra clara, cercada por campos que ficam
+mais perigosos conforme você se afasta.
+
+### 3.2 Mapa-múndi da v0.2
+
+```
+                 ┌──────────────────────┐
+                 │  Bosque Sussurrante  │   Nv. 6–14
+                 │       (norte)        │
+                 └──────────┬───────────┘
+                            │
+┌──────────────────┐   ┌────┴─────┐   ┌──────────────────────┐
+│ Colinas de Âmbar ├───┤ VALDORA  ├───┤ Campina de Valdora   │
+│     (oeste)      │   │ (cidade) │   │       (leste)        │
+│    Nv. 12–20     │   └──────────┘   │       Nv. 1–7        │
+└──────────────────┘                  └──────────────────────┘
+```
+
+- O jogador novo começa **em Valdora** e é guiado para a **Campina** (leste).
+- Cada ligação é um **portal na borda do mapa**: você anda até ele e passa para o mapa vizinho,
+  aparecendo no portal correspondente do outro lado.
+- Ao entrar num mapa, o nome dele aparece na tela por alguns segundos.
+
+### 3.3 Tamanho dos mapas
+
+| Mapa | Tamanho | Observação |
+| --- | --- | --- |
+| Campina de Valdora | 200×200 casas | ~17× o mapa da v0.1 |
+| Bosque Sussurrante | 200×200 casas | Mais árvores, trilhas estreitas, clareiras |
+| Colinas de Âmbar | 200×200 casas | Penhascos e rochas, terreno com níveis |
+| Valdora (cidade) | 140×140 casas ❓ | Menor que os campos para não cansar de andar dentro da cidade |
+
+Atravessar um campo de ponta a ponta leva uns **60 segundos** andando em linha reta.
+
+### 3.4 Como cada mapa é feito
+
+- Os **campos são gerados por código** a partir de uma "semente" fixa: o mapa é sempre igual
+  para todo mundo, mas eu não preciso desenhar casa por casa. Por cima disso eu coloco à mão
+  os pontos importantes: trilhas principais, clareiras, lagos, ruínas, portais.
+- A **cidade é desenhada à mão**: muralhas, portões nos quatro lados, praça central com fonte,
+  casas, ruas de pedra.
+- Cada campo tem **regiões**: perto da cidade ficam os monstros mais fracos; quanto mais
+  longe, mais fortes.
+
+### 3.5 Valdora (cidade)
+
+Zona segura: monstros não entram e não há combate.
+
+| NPC | O que faz na v0.2 | Na v0.3 |
+| --- | --- | --- |
+| Instrutora Lia (Aprendizes) | Explica os controles, dá a missão inicial | Ensina as Habilidades Básicas |
+| Curandeira do Templo | Recupera todo o HP/SP de graça | — |
+| Guarda do portão | Informa que monstros há em cada campo | — |
+| Mestres das classes (6) | Aparecem na cidade, mas ainda não falam | Mudança para a 1ª classe |
+
+A **volta à vida** depois de morrer passa a ser na praça de Valdora.
+
+### 3.6 Monstros (todos originais)
+
+**Campina de Valdora** (Nv. 1–7) — passivos, a não ser os marcados
+
+| Monstro | Nv. | Comportamento | Drops |
+| --- | --- | --- | --- |
+| Gosminha | 1 | Passivo, saltita | Gosma Pegajosa, Poção Vermelha |
+| Lebrinha-de-Chifre | 2 | Passiva, foge quando apanha muito | Chifre Pequeno, Cenoura |
+| Cogumelo Saltador | 3 | Passivo | Esporo Saltitante, Poção Vermelha |
+| Besouro Rolador | 5 | Passivo, empurra o jogador ao acertar | Casca de Besouro |
+| Lobo da Campina | 7 | **Agressivo**, anda em dupla | Pelo de Lobo, Poção Vermelha |
+
+**Bosque Sussurrante** (Nv. 6–14)
+
+| Monstro | Nv. | Comportamento | Drops |
+| --- | --- | --- | --- |
+| Vespinha | 6 | Passiva, mas chama as vizinhas quando atacada | Ferrão, Mel |
+| Toquinho | 8 | Passivo, finge ser um toco até você chegar perto | Galho Seco |
+| Fada Travessa | 10 | Passiva, rápida, difícil de acertar | Pó de Fada |
+| Aranha-Musgo | 12 | **Agressiva**, deixa você mais lento | Teia, Musgo |
+| Cervo Ancião | 14 | Passivo, muito HP, ataca forte | Galhada |
+
+**Colinas de Âmbar** (Nv. 12–20)
+
+| Monstro | Nv. | Comportamento | Drops |
+| --- | --- | --- | --- |
+| Tatu-Pedra | 12 | Passivo, muita defesa | Placa de Pedra |
+| Gosma de Âmbar | 14 | Passiva, se divide em duas Gosminhas ao morrer | Âmbar Bruto |
+| Corvo Ladrão | 16 | **Agressivo**, rouba itens do chão | Pena Negra |
+| Golem de Cascalho | 18 | Passivo, lento, ataque em área | Núcleo de Pedra |
+| Saqueador das Colinas | 20 | **Agressivo**, humanoide com espada | Moeda Antiga, Poção Laranja |
+
+Quantidade: uns **120 a 180 monstros por campo**, espalhados pelas regiões, renascendo
+alguns segundos depois de morrerem.
+
+### 3.7 Interface nova da v0.2
+
+- **Mini-mapa** no canto superior direito: mostra o terreno, você, os portais e os NPCs.
+  Tocar nele abre o mapa grande do campo.
+- **Nome do mapa** ao entrar.
+- **Conversa com NPC:** caixa de diálogo na parte de baixo, com botões de resposta.
+- **Transição entre mapas:** a tela escurece rápido e abre no mapa novo.
+
+### 3.8 Parte técnica (para rodar liso no celular)
+
+- Um mapa 200×200 tem 40.000 casas. O jogo vai desenhar **só o pedaço visível**: o mapa é
+  dividido em blocos, e só os blocos perto da câmera ficam carregados.
+- Os monstros longe da tela "dormem" (não pensam nem andam) até você chegar perto.
+- O caminho (A*) ganha um limite de distância para não travar em mapas grandes.
+- Meta: **60 quadros por segundo** num celular intermediário.
+
+---
+
+## 4. Progressão (v0.3)
+
+A estrutura segue o modelo clássico, como você pediu.
+
+### 4.1 Níveis
+
+| | Aprendiz | 1ª classe | 2ª classe (futuro) |
+| --- | --- | --- | --- |
+| Nível de classe máximo | 10 | 50 | 50 |
+| Mudar de classe | Nv. classe 10 + Habilidades Básicas Nv. 9 | Nv. classe 40 ou mais | — |
+
+- **Nível de base** máximo: 99.
+- Cada **nível de classe** dá **1 ponto de habilidade**.
+- O Aprendiz termina com exatamente 9 pontos, o suficiente para as Habilidades Básicas no nível 9.
+- Quem muda de classe antes do nível 50 perde os pontos de classe que não ganhou. É uma escolha:
+  mudar cedo é mais rápido, ficar até o 50 dá mais habilidades.
+
+### 4.2 Atributos (igual ao modelo clássico)
+
+- **Personagem novo:** todos os atributos em **1** e **48 pontos** para distribuir.
+- **Pontos por nível de base:** `arredondar_para_baixo(nível / 5) + 3`.
+  Do nível 1 ao 99 isso dá 1.225 pontos.
+- **Custo para subir um atributo:** `arredondar_para_baixo((valor − 1) / 10) + 2`.
+  Subir de 1 para 2 custa 2 pontos; de 11 para 12 custa 3; de 91 para 92 custa 11.
+  Por isso não dá para ter tudo alto: a build é uma escolha.
+- **Máximo de cada atributo:** 99.
+
+| Atributo | Para que serve |
+| --- | --- |
+| FOR | Dano corpo a corpo, peso que pode carregar (futuro) |
+| AGI | Velocidade de ataque, esquiva |
+| VIT | HP máximo, defesa, recuperação de HP, resistência a veneno e atordoamento |
+| INT | Dano mágico, SP máximo, defesa mágica, recuperação de SP |
+| DES | Precisão, dano à distância, tempo de conjuração menor, um pouco de velocidade de ataque |
+| SOR | Crítico, um pouco de esquiva perfeita e de precisão |
+
+As fórmulas exatas dos valores derivados (ataque, precisão, esquiva, velocidade de ataque etc.)
+serão **nossas**, mas com o mesmo comportamento do modelo clássico. Cada classe também tem
+multiplicadores próprios de HP e SP: o Espadachim tem muito HP, o Mago tem muito SP.
+
+### 4.3 Mudança de classe
+
+1. Chegar ao nível de classe 10 com as Habilidades Básicas no nível 9.
+2. Falar com o **mestre da classe** em Valdora.
+3. Fazer um **teste curto** da classe ❓ (exemplos na tabela abaixo).
+4. Ganhar a roupa nova (o visual do personagem muda) e a primeira arma da classe.
+
+| Classe | Teste proposto |
+| --- | --- |
+| Espadachim | Derrotar 10 monstros sem usar poção |
+| Mago | Levar 5 Esporos Saltitantes para estudo |
+| Patrulheiro | Acertar alvos num campo de treino |
+| Vidente | Curar viajantes feridos pela cidade |
+| Ladino | Pegar um item escondido sem ser visto pelos guardas |
+| Mascate | Juntar 10 materiais quaisquer de monstros |
+
+### 4.4 As classes
+
+> Estrutura: 6 classes de 1ª profissão.
+> **Nomes definidos por você:** Espadachim, Patrulheiro, Vidente, Mago.
+> **Nomes propostos por mim** ❓: **Ladino** e **Mascate**.
+
+Cada classe tem umas 6 habilidades (ativas e passivas), com níveis de 1 a 10 e pré-requisitos,
+formando uma árvore pequena. Os nomes das habilidades são nossos.
+
+#### Aprendiz
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Habilidades Básicas (1–9) | Passiva | Libera recursos aos poucos: Nv. 3 sentar (recupera HP/SP mais rápido), Nv. 6 emotes, Nv. 9 pode mudar de classe |
+| Primeiros Socorros | Ativa | Cura um pouco de HP (missão da Instrutora) |
+
+#### Espadachim — força e resistência, corpo a corpo
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Maestria com Espada | Passiva | +ATQ com espadas |
+| Fôlego de Ferro | Passiva | Recupera mais HP, inclusive andando |
+| Golpe Potente | Ativa | Um golpe com até +300% de dano |
+| Grito de Desafio | Ativa | Atrai um monstro e reduz a defesa dele |
+| Onda de Choque | Ativa | Golpe no chão que acerta e empurra quem está em volta (requer Golpe Potente) |
+| Guarda Firme | Ativa | Por um tempo, recebe menos dano e não é empurrado |
+
+#### Mago — magia à distância, muito dano, pouco HP
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Dardos de Fogo | Ativa | Lança 1 a 10 dardos de fogo (1 por nível) |
+| Dardos de Gelo | Ativa | Dardos de gelo, com chance de congelar |
+| Dardos de Raio | Ativa | Dardos de raio, rápidos de conjurar |
+| Mente Serena | Passiva | Recupera mais SP |
+| Barreira Arcana | Ativa | Escudo que absorve dano usando SP |
+| Chuva de Faíscas | Ativa | Área de fogo no chão por alguns segundos (requer Dardos de Fogo) |
+
+Magias têm **tempo de conjuração** (barra sobre o personagem). Tomar dano interrompe a conjuração.
+
+#### Patrulheiro — arco, distância e precisão
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Olho de Gavião | Passiva | +alcance e +precisão com arco |
+| Concentração | Ativa | Por um tempo, +AGI e +DES; revela inimigos escondidos |
+| Flecha Dupla | Ativa | Duas flechas num disparo |
+| Disparo Repelente | Ativa | Flecha que empurra o inimigo para longe |
+| Chuva de Flechas | Ativa | Acerta uma área (requer Flecha Dupla) |
+| Passo Leve | Passiva | Anda mais rápido no Bosque e nas Colinas |
+
+#### Vidente — suporte, cura e luz
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Cura | Ativa | Recupera HP (em você ou em outro jogador, no futuro) |
+| Bênção | Ativa | Por um tempo, +FOR, +INT e +DES |
+| Passo Divino | Ativa | Por um tempo, +velocidade de movimento e +AGI |
+| Raio de Luz | Ativa | Dano sagrado num inimigo (forte contra mortos-vivos, no futuro) |
+| Fé Inabalável | Passiva | +SP máximo |
+| Purificar | Ativa | Remove veneno e lentidão |
+
+#### Ladino (proposto) — agilidade, esquiva e golpes rápidos
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Golpes Gêmeos | Passiva | Chance de atacar duas vezes com adagas |
+| Esquiva Treinada | Passiva | +esquiva |
+| Lâmina Envenenada | Ativa | Golpe que envenena (dano ao longo do tempo) |
+| Furtar | Ativa | Tenta pegar um item do monstro sem matá-lo |
+| Sumir nas Sombras | Ativa | Fica invisível parado; monstros perdem você de vista |
+| Pedrada | Ativa | Atira uma pedra à distância |
+
+#### Mascate (proposto) — comércio, carrinho e sorte nos drops
+| Habilidade | Tipo | Efeito |
+| --- | --- | --- |
+| Carrinho | Passiva | Libera um carrinho com espaço extra de mochila (aparece atrás do personagem) |
+| Olho Clínico | Passiva | +chance de drop dos monstros |
+| Pechincha | Passiva | Compra mais barato e vende mais caro nas lojas (precisa da loja ❓) |
+| Carrinho de Guerra | Ativa | Ataca girando o carrinho; o dano depende de quanto peso ele leva |
+| Grito de Feira | Ativa | Por um tempo, +FOR e +ataque |
+| Avaliar | Ativa | Mostra a raridade e o preço de um item |
+
+### 4.5 Usar habilidades no celular
+
+- **Barra de atalhos** com 6 espaços na parte de baixo (no computador, teclas 1 a 6).
+- **Habilidade de alvo** (Golpe Potente, Dardos, Cura...): toca nela e ela vai no alvo atual;
+  sem alvo, o próximo toque num monstro escolhe o alvo.
+- **Habilidade de área** (Chuva de Flechas, Chuva de Faíscas): toca nela e depois no chão.
+- **Buffs** (Bênção, Concentração): toca e usa em você na hora.
+- Cada habilidade tem **custo de SP**, **tempo de recarga** e, as mágicas, **tempo de conjuração**.
+- Janela de **Habilidades** com a árvore, os pontos livres e o botão para arrastar a habilidade
+  para a barra.
+
+### 4.6 2ª classe (só a ideia, para o futuro)
+
+Cada 1ª classe terá **duas opções** de 2ª classe. Os nomes vamos decidir juntos mais para frente.
+
+### 4.7 Saves antigos
+
+Quem jogou a v0.1 continua com o personagem: os níveis são mantidos e **todos os pontos de
+atributo são devolvidos** para redistribuir no sistema novo.
+
+---
+
+## 5. Decisões em aberto ❓
+
+1. **Nome do mundo e da capital:** ficam "Elúria" e "Valdora", ou você tem outros?
+2. **Tamanho da cidade:** 140×140 (menor que os campos), ou 200×200 também?
+3. **As duas classes que eu propus:** "Ladino" e "Mascate" estão bons, ou prefere outros nomes ou ideias?
+4. **Teste para mudar de classe:** os testes curtos da seção 4.3, ou mudança direta só falando com o mestre?
+5. **Dinheiro e loja:** entram na v0.3 (o Mascate e a Pechincha precisam deles), ou ficam para a v0.4?
+6. **Monstros e mapas:** quer mudar, tirar ou acrescentar algum monstro ou campo das tabelas da seção 3?
