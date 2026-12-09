@@ -7,7 +7,7 @@
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
   let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab'];
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -36,6 +36,18 @@
     $('btHab').onclick = () => ui.alternar('janHab');
     $('btAtr').onclick = () => ui.alternar('janAtr');
     $('btBag').onclick = () => ui.alternar('janBag');
+    $('btDiario').onclick = () => ui.alternar('janDiario');
+    $('rastro').onclick = () => ui.abrir('janDiario');
+    $('listaDiario').onclick = (ev) => {
+      const b = ev.target.closest('button[data-m]');
+      if (!b) return;
+      const id = b.dataset.m;
+      if (b.dataset.f === 'rastrear') { cena.p.miss.rastro = id; cena.salvar(); ui.atualizar(); }
+      else if (b.dataset.f === 'abandonar') {
+        const d = G.defMissao(cena.p, id);
+        ui.dialogo('Diário', `Abandonar a missão "${d.nome}"? O progresso se perde.`, [{ texto: 'Abandonar', acao: () => G.Miss.abandonar(cena, id) }, { texto: 'Manter' }]);
+      }
+    };
     $('mini').onclick = () => ui.abrirMapa();
     $('mapaG').onclick = () => { $('mapaG').hidden = true; };
     document.querySelectorAll('.janela .fechar').forEach((b) => {
@@ -130,6 +142,7 @@
       if (k === 'a') ui.alternar('janAtr');
       else if (k === 'i') ui.alternar('janBag');
       else if (k === 'h') ui.alternar('janHab');
+      else if (k === 'j') ui.alternar('janDiario');
       else if (k === 'm') { if ($('mapaG').hidden) ui.abrirMapa(); else $('mapaG').hidden = true; }
       else if (k >= '1' && k <= '6') tocarSlot(Number(k) - 1);
       else if (k === 'escape') {
@@ -328,6 +341,8 @@
     if (aberta('janHab')) renderHab();
     if (aberta('janLoja')) renderLoja();
     if (aberta('janRefino')) renderRefino();
+    if (aberta('janDiario')) renderDiario();
+    ui.atualizarRastro();
     if (aberta('janFab')) renderFab();
   };
 
@@ -432,6 +447,7 @@
   ui.abrirLoja = function (aba, loja) {
     abaLoja = aba;
     lojaId = loja || 'bento';
+    G.lojaAtual = lojaId;
     ui.abrir('janLoja');
   };
 
@@ -472,6 +488,52 @@
     if (forja && cena.nivelHab('maosFirmes')) html += '<div class="bts" style="margin-top:10px"><button class="mini" id="btRefinoProprio">Refinar suas peças aqui</button></div>';
     $('listaFab').innerHTML = html;
   }
+
+  // ---------- diário de missões ----------
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function cartaoMissao(p, id, rastro) {
+    const d = G.defMissao(p, id), pronta = G.missaoPronta(p, id), para = G.nomeNpc(p, d.para || d.de);
+    const prog = G.progressoMissao(p, id);
+    const bts = [];
+    if (rastro !== id) bts.push(`<button class="mini" data-m="${id}" data-f="rastrear">Seguir no mapa</button>`);
+    if (!d.historia) bts.push(`<button class="mini" data-m="${id}" data-f="abandonar">Abandonar</button>`);
+    return `<div class="miss${pronta ? ' pronta' : ''}${d.historia ? ' historia' : ''}">
+      ${d.historia ? `<span class="cap">${esc(d.cap)} · nível ${d.nivel}+</span>` : ''}
+      <h3>${rastro === id ? '➤ ' : ''}${esc(d.nome)}</h3>
+      <p>${esc(d.dica)}</p>
+      ${prog ? `<p class="prog">${esc(prog)}</p>` : ''}
+      <p>${d.de === 'mural' ? 'Do Mural de Valdora' : 'Dada por ' + esc(G.nomeNpc(p, d.de))} · Entregar para ${esc(para)}${G.textoPremio(d.premio) ? ' · Recompensa: ' + esc(G.textoPremio(d.premio)) : ''}</p>
+      ${bts.length ? `<div class="bts">${bts.join('')}</div>` : ''}
+    </div>`;
+  }
+  function renderDiario() {
+    const p = cena.p, mi = p.miss, rastro = G.Miss.rastreada(p);
+    let html = '<h4 class="secao" style="margin-top:0">História: O Coração de Elúria</h4>';
+    if (mi.historia && mi.ativas[mi.historia]) {
+      html += cartaoMissao(p, mi.historia, rastro);
+      if (p.nivel < G.MISSOES[mi.historia].nivel) html += `<p class="dicaRef">Nível recomendado: ${G.MISSOES[mi.historia].nivel}. Você pode tentar antes, mas vai ser difícil.</p>`;
+    } else html += '<p class="vazia">Você terminou tudo o que existe da história por enquanto. Ela continua na próxima versão!</p>';
+    const outras = Object.keys(mi.ativas).filter((id) => id !== mi.historia && G.defMissao(p, id));
+    html += `<h4 class="secao">Missões (${outras.length} de 5)</h4>`;
+    html += outras.length ? outras.map((id) => cartaoMissao(p, id, rastro)).join('')
+      : '<p class="vazia">Nenhuma missão agora. Procure moradores com <b>!</b> em cima da cabeça, ou o Mural de Valdora na praça.</p>';
+    const feitas = Object.keys(mi.feitas).length;
+    html += `<p class="dicaRef" style="margin-top:10px">Missões concluídas: ${feitas}. <b>!</b> = missão nova · <b>?</b> = pronta para entregar.</p>`;
+    $('listaDiario').innerHTML = html;
+  }
+
+  // Rastreador debaixo do mini-mapa
+  ui.atualizarRastro = function () {
+    if (!cena || !cena.p.miss) return;
+    const p = cena.p, id = G.Miss.rastreada(p), box = $('rastro');
+    if (!id) { box.hidden = true; return; }
+    const d = G.defMissao(p, id), pronta = G.missaoPronta(p, id);
+    box.hidden = false;
+    box.classList.toggle('pronta', pronta);
+    $('rCap').textContent = d.historia ? d.cap.split(':')[0] : 'Missão';
+    $('rNome').textContent = d.nome;
+    $('rProg').textContent = pronta ? G.textoVolta(p, d).replace('Pronta! ', '') : (G.progressoMissao(p, id) || d.dica);
+  };
 
   function renderRefino() {
     const p = cena.p;
@@ -704,6 +766,8 @@
     c.clearRect(0, 0, m.W, m.H);
     for (const n of cn.npcs) if (n.visivel !== false) marcar(c, n.gx, n.gy, n.aviso && n.aviso.visible ? '#ff8a2a' : '#ffd23f', grande ? 2 : 1);
     for (const mo of cn.monstros) if (mo.d.chefe && mo.vivo) marcar(c, mo.gx, mo.gy, '#e040ff', grande ? 3 : 2);
+    const dst = cn.p.miss && G.Miss.destino(cn);
+    if (dst) { marcar(c, dst[0], dst[1], '#1a1a1a', grande ? 5 : 3); marcar(c, dst[0], dst[1], '#3ae0ff', grande ? 4 : 2); }
     marcar(c, cn.h.gx, cn.h.gy, '#ffffff', grande ? 3 : 1);
     marcar(c, cn.h.gx, cn.h.gy, '#ff3a2a', grande ? 1 : 0);
   }

@@ -201,8 +201,23 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 .dica{font-size:13px;color:#6b5a4a;margin:4px 0 0;text-align:center}
 #carregando{font-size:15px;margin:8px 0}
 
+#rastro{position:absolute;top:calc(122px + var(--st));right:calc(10px + var(--sr));width:min(150px,38vw);padding:5px 8px 6px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+#alvo:not([hidden]) ~ #rastro{top:calc(184px + var(--st))}
+#rastro small{display:block;font-size:10.5px;font-weight:900;color:#8a5a20;text-transform:uppercase;letter-spacing:.03em}
+#rastro b{display:block;font-size:12.5px;line-height:1.2}
+#rastro span{display:block;font-size:11.5px;line-height:1.25;color:#5a4a3c}
+#rastro.pronta span{color:#2f7a3a;font-weight:800}
+.miss{padding:8px 0;border-bottom:1px solid rgba(91,70,54,.2)}
+.miss h3{margin:0;font-size:15px;line-height:1.2}
+.miss .cap{display:block;font-size:11.5px;font-weight:900;color:#8a5a20;text-transform:uppercase}
+.miss p{margin:3px 0 0;font-size:13px;color:#5a4a3c}
+.miss .prog{color:#2b2118;font-weight:800}
+.miss.pronta .prog{color:#2f7a3a}
+.miss .bts{display:flex;gap:6px;margin-top:6px}
+.miss.historia{background:rgba(255,210,63,.18);border-radius:10px;padding:8px;border:none;margin-bottom:4px}
+.secao{font:700 14px Cinzel,Georgia,serif;margin:10px 0 0;color:#5a4636}
 @media (max-width:600px){
-  #mini{height:92px}#alvo{top:calc(110px + var(--st))}
+  #mini{height:92px}#alvo{top:calc(110px + var(--st))}#rastro{top:calc(110px + var(--st))}#alvo:not([hidden]) ~ #rastro{top:calc(170px + var(--st))}
   #dialogo{bottom:calc(146px + var(--sb))}
   .bt{width:52px;height:52px}
   .slot{height:48px}
@@ -245,6 +260,8 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <small id="aInfo" hidden></small>
   </section>
 
+  <button id="rastro" class="painel" hidden aria-label="Missão atual (abre o Diário)"><small id="rCap"></small><b id="rNome"></b><span id="rProg"></span></button>
+
   <div id="dialogo" class="painel" hidden role="dialog" aria-label="Conversa"><b id="dNome"></b><p id="dTexto"></p><div id="dOpcoes"></div></div>
 
   <div id="rodape">
@@ -258,6 +275,10 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
         <button id="btAtr" class="bt" title="Atributos (tecla A)" aria-label="Atributos">
           <svg viewBox="0 0 24 24"><path d="M14.5 3.5H20.5V9.5L10 20L4 14Z"/><path d="M8 16L5 19"/><path d="M3.5 17.5L6.5 20.5"/><path d="M14 10L9.5 14.5"/></svg>
           <span class="badge" id="badge" hidden></span>
+        </button>
+        <button id="btDiario" class="bt" title="Diário de Missões (tecla J)" aria-label="Diário de Missões">
+          <svg viewBox="0 0 24 24"><path d="M6 3.5h10.5a2 2 0 0 1 2 2V20.5H8a2 2 0 0 1-2-2Z"/><path d="M6 18.5a2 2 0 0 1 2-2h10.5"/><path d="M9.5 8h5.5M9.5 11.5h4"/></svg>
+          <span class="badge" id="badgeDiario" hidden>!</span>
         </button>
         <button id="btBag" class="bt" title="Mochila (tecla I)" aria-label="Mochila">
           <svg viewBox="0 0 24 24"><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/><rect x="4" y="8" width="16" height="13" rx="3.5"/><path d="M4 13h16"/><path d="M10.5 13v2.5h3V13"/></svg>
@@ -334,6 +355,11 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   </div>
 </div>
 
+<div id="janDiario" class="janela painel" hidden role="dialog" aria-label="Diário de Missões">
+  <header><span>Diário de Missões</span> <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo" id="listaDiario"></div>
+</div>
+
 <div id="mapaG" hidden role="dialog" aria-label="Mapa">
   <h2 id="mapaNome"></h2>
   <div id="mapaIn"><div id="mapaRot"><canvas id="mapaC"></canvas><canvas id="mapaM"></canvas></div></div>
@@ -352,7 +378,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.8</p>
+    <p class="sub">Protótipo jogável · versão 0.9</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -374,6 +400,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/mundo.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/npcs.js"></script>
+<script src="js/missoes.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

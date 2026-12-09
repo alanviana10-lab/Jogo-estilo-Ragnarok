@@ -213,36 +213,13 @@
   G.NPCS = {
     lia: {
       nome: 'Instrutora Lia', sprite: 'npcLia',
-      aviso: (p) => p.missoes.lia === 0 || (p.missoes.lia === 1 && p.contaLia >= 5),
       falar(cena) {
-        const p = cena.p, m = p.missoes;
-        if (m.lia === 0) {
+        const p = cena.p, a = p.miss && p.miss.ativas.h0_gosminhas;
+        if (a && !p.miss.viuLia) { p.miss.viuLia = 1; setTimeout(() => cena.atualizarMarcadoresNpc(), 0); }
+        if (a) {
           return {
-            texto: `Olá, ${p.nome}! Sou a Lia, instrutora dos aprendizes de Valdora. Toque no chão para andar e num monstro para atacar. Saindo pelo portão leste fica a Campina de Valdora. Derrote 5 Gosminhas por lá e volte aqui para ganhar uma recompensa.`,
-            opcoes: [
-              { texto: 'Aceitar missão', acao: () => { m.lia = 1; p.contaLia = 0; G.ui.log('Missão aceita: derrote 5 Gosminhas na Campina de Valdora.', 'nivel'); cena.atualizarMarcadoresNpc(); cena.salvar(); } },
-              { texto: 'Agora não' },
-            ],
-          };
-        }
-        if (m.lia === 1 && p.contaLia < 5) {
-          return { texto: `Você derrotou ${p.contaLia} de 5 Gosminhas. A Campina fica saindo pelo portão leste, siga a estrada.`, opcoes: [tchau] };
-        }
-        if (m.lia === 1) {
-          return {
-            texto: 'Muito bem! Aqui está a sua recompensa: 5 Poções Vermelhas, um pouco de experiência e a técnica de Primeiros Socorros, para você se cuidar no campo.',
-            opcoes: [{
-              texto: 'Receber recompensa',
-              acao: () => {
-                m.lia = 2;
-                p.inv.pocao = (p.inv.pocao || 0) + 5;
-                G.ui.log('Recompensa: 5 Poções Vermelhas.', 'item');
-                cena.aprenderGanha('primeirosSocorros');
-                cena.ganharXp(150, 60);
-                cena.atualizarMarcadoresNpc();
-                cena.salvar();
-              },
-            }],
+            texto: a.conta >= 5 ? 'Já voltou? Então vamos ver isso!' : `Olá, ${p.nome}! Sou a Lia, instrutora dos aprendizes de Valdora. Toque no chão para andar e num monstro para atacar. As Gosminhas andam estranhas, mais bravas do que o normal... Saindo pelo portão leste fica a Campina de Valdora. Derrote 5 Gosminhas por lá (${a.conta} de 5 até agora) e volte aqui. Suas missões ficam no Diário (o botão do pergaminho).`,
+            opcoes: [tchau],
           };
         }
         return {

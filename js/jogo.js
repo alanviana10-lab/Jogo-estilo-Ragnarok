@@ -192,6 +192,9 @@
       const m = this.m, lista = m.npcs.slice();
       const al = G.ALTARES && G.ALTARES[m.id];
       if (al) { const q = G.livreProximo(al[0], al[1], 8); if (q) lista.push({ id: 'altar', x: q.x, y: q.y }); }
+      const extra = (G.NPCS_EXTRA[m.id] || []).slice();
+      for (const k in G.PONTOS) if (G.PONTOS[k].mapa === m.id) extra.push({ id: 'ponto_' + k, x: G.PONTOS[k].x, y: G.PONTOS[k].y });
+      for (const n of extra) { const q = G.livreProximo(n.x, n.y, 8); if (q) lista.push({ id: n.id, x: q.x, y: q.y }); }
       for (const n of lista) {
         const def = G.NPCS[n.id];
         if (!def) continue;
@@ -204,7 +207,7 @@
           stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
         }).setOrigin(0.5, 0).setDepth(9e5 - 1);
         this.tweens.add({ targets: e.spr, scaleY: 0.51, duration: 1100 + Math.random() * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        if (def.aviso) {
+        {
           e.aviso = this.add.text(p.x, p.y - 66, '!', {
             fontFamily: FONTE, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2a1d15', strokeThickness: 5, resolution: 2,
           }).setOrigin(0.5).setDepth(1e6);
@@ -224,7 +227,22 @@
           for (const o of [e.spr, e.sombra, e.rotulo]) o.setVisible(vis);
           m.bloq[Math.round(e.gy) * m.W + Math.round(e.gx)] = vis ? 1 : 0;
         }
-        if (e.aviso) e.aviso.setVisible(vis && e.npc.aviso(p));
+        if (e.aviso) {
+          let t = G.marcaNpc(p, e.id);
+          if (!t && e.npc.aviso && e.npc.aviso(p)) t = '!';
+          if (t) e.aviso.setText(t).setColor(t === '…' ? '#c8c8c8' : '#ffd23f');
+          e.aviso.setVisible(vis && !!t);
+        }
+      }
+      G.ui.atualizarRastro();
+    }
+
+    // Toca o NPC de um lugar a explorar quando o herói chega perto
+    checarPontos() {
+      for (const e of this.npcs) {
+        if (!e.id.startsWith('ponto_') || !e.visivel) continue;
+        if (Math.hypot(e.gx - this.h.gx, e.gy - this.h.gy) < 2.2 && !e.tocado) { e.tocado = true; this.falar(e); }
+        else if (Math.hypot(e.gx - this.h.gx, e.gy - this.h.gy) > 4) e.tocado = false;
       }
     }
 
@@ -554,6 +572,7 @@
       if (!this.jogando || this.morto || this.trocando) return;
 
       this.verificarPortais();
+      this.checarPontos();
       this.atualizarConj();
       this.tChefe += dt;
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
@@ -975,11 +994,8 @@
       G.ui.log(`Você venceu: ${d.nome}. +${d.xp} XP base, +${d.xpc} XP classe.`, 'xp');
       this.ganharXp(d.xp, d.xpc);
       this.progressoTeste(m);
-      if (m.id === 'gosminha' && p.missoes.lia === 1 && p.contaLia < 5) {
-        p.contaLia++;
-        G.ui.log(p.contaLia >= 5 ? 'Missão completa! Volte para a Instrutora Lia em Valdora.' : `Missão: ${p.contaLia} de 5 Gosminhas.`, 'nivel');
-        this.atualizarMarcadoresNpc();
-      }
+      G.Miss.matou(this, m);
+      G.ui.atualizarRastro();
       if (d.chefe) {
         p.chefes[m.id] = Date.now() + G.RENASCER_CHEFE;
         if (m.nomeTxt) m.nomeTxt.destroy();
@@ -2028,6 +2044,8 @@
     // ---------- NPCs ----------
     falar(npc) {
       const fala = npc.npc.falar(this);
+      const extra = G.Miss.opcoes(this, npc.id);
+      if (extra.length) fala.opcoes = extra.concat(fala.opcoes || []);
       G.ui.dialogo(npc.npc.nome, fala.texto, fala.opcoes);
     }
 
@@ -2103,10 +2121,11 @@
     ganharItem(id, qtd) {
       if (G.EQUIPS[id]) { for (let i = 0; i < qtd; i++) G.novaPeca(this.p, id); return; }
       this.p.inv[id] = (this.p.inv[id] || 0) + qtd;
+      if (this.p.miss && this.npcs) this.atualizarMarcadoresNpc();
     }
 
     // ---------- loja ----------
-    precoCompra(id) { return Math.ceil((G.EQUIPS[id] || G.ITENS[id]).preco * (1 - this.nivelHab('pechincha') * 0.02)); }
+    precoCompra(id) { return Math.ceil((G.EQUIPS[id] || G.ITENS[id]).preco * (1 - this.nivelHab('pechincha') * 0.02 - (this.p.miss && this.p.miss.feitas.bento_mel && G.lojaAtual === 'bento' ? 0.05 : 0))); }
     precoVenda(id) { return Math.floor(((G.EQUIPS[id] || G.ITENS[id]).preco / 2) * (1 + this.nivelHab('pechincha') * 0.02)); }
 
     comprar(id, qtd) {

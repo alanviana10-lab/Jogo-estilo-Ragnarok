@@ -15,9 +15,32 @@ Roda direto no navegador, no computador ou no celular.
 - **Habilidades:** botão do livro (tecla `H`).
 - **Atributos:** botão da espada (tecla `A`).
 - **Mochila:** botão da bolsa (tecla `I`).
+- **Diário de Missões:** botão do pergaminho (tecla `J`). A missão que você está seguindo
+  aparece embaixo do mini-mapa; toque nela para abrir o Diário.
 - **Mapa grande:** toque no mini-mapa (tecla `M`).
 
 O progresso é salvo automaticamente no navegador.
+
+## O que tem na versão 0.9
+
+- **História principal "O Coração de Elúria"**, que começa já no primeiro minuto de jogo.
+  Um cristal antigo selado debaixo das Colinas está rachando, e as lascas deixam os monstros bravos.
+  - Prólogo: as Gosminhas da Lia, a pedrinha que brilha, a Irmã Clara e o Pingente Rachado
+  - Capítulo 1: escolher uma classe e falar com o seu mestre
+  - Capítulo 2: o Fazendeiro Joca e o Rei Gosma (1ª Lasca do Coração)
+  - Capítulo 3: a lenda do Velho Teodoro, a Tábua Antiga no Bosque e a Rainha Vespa (2ª Lasca)
+  - Os capítulos 4 a 6 chegam na v0.10
+- **Diário de Missões** (tecla `J`): progresso, quem deu, onde entregar e a recompensa.
+  Até 5 missões ao mesmo tempo, além da história
+- **Marcadores:** `!` amarelo = missão nova, `?` amarelo = pronta para entregar, `…` cinza = em andamento.
+  O destino da missão que você segue aparece em azul-claro no mini-mapa
+- **8 missões dos moradores:** Seu Bento (mel, e ganha 5% de desconto na loja), Irmã Clara,
+  Brígida, Tonico (carta), Guarda do portão oeste, e dois NPCs novos: Fazendeiro Joca (Campina)
+  e Lenhador Tião (Bosque). Prêmios: Chapéu de Palha +3, Machadinha do Lenhador, Bandana do Guarda
+  e Botas do Andarilho (andar mais rápido)
+- **Mural de Valdora** na praça: 3 pedidos sorteados pelo seu nível (caçar ou trazer materiais).
+  Quando você entrega um, aparece outro
+- Saves antigos começam a história no Prólogo; quem já terminou a missão da Lia vai direto para a Irmã Clara
 
 ## O que tem na versão 0.8
 
@@ -105,14 +128,15 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.8) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.9) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- Próxima versão: a decidir juntos (as 12 segundas classes estão prontas)
+- v0.10: capítulos 4 a 6 da história (o Colecionador, o Colosso, a Serpe e o final)

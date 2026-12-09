@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.8';
+  G.VERSAO = '0.9';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -142,7 +142,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 6, nome: nome || 'Aventureiro',
+    v: 7, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -155,6 +155,7 @@
     teste: null,
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
+    miss: G.novoMiss ? G.novoMiss() : null, // v0.9: missões e história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
     montaria: 'cavalo', companheiro: 'falcao', // escolhidos no Estábulo
   });
@@ -163,7 +164,7 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
@@ -190,7 +191,20 @@
         p.equipado.arma = e.uid;
       }
       if (!Array.isArray(p.barra) || p.barra.length !== 6) p.barra = base.barra;
-      p.v = 6;
+      if (s.v < 7 || !p.miss) {
+        // v0.9: a missão da Lia vira o começo da história "O Coração de Elúria".
+        p.miss = G.novoMiss();
+        if (p.missoes.lia >= 2) {
+          p.miss.feitas.h0_gosminhas = 1;
+          delete p.miss.ativas.h0_gosminhas;
+          p.miss.historia = 'h0_clara';
+          p.miss.ativas.h0_clara = { conta: 0, vistos: {} };
+          p.inv.pedraBrilhante = 1;
+        } else if (p.missoes.lia === 1) { p.miss.ativas.h0_gosminhas.conta = Math.min(5, p.contaLia || 0); p.miss.viuLia = 1; }
+        if (p.miss.ativas.h0_gosminhas && p.miss.ativas.h0_gosminhas.conta >= 5) p.inv.pedraBrilhante = 1;
+      }
+      p.miss.ativas = p.miss.ativas || {}; p.miss.feitas = p.miss.feitas || {}; p.miss.mural = p.miss.mural || [];
+      p.v = 7;
       return p;
     } catch (e) {
       return null;

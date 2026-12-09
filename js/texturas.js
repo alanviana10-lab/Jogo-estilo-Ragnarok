@@ -259,6 +259,8 @@
     heroiVidente: { roupa: '#eef1f6', sombraRoupa: '#c9d2e0', saia: true, detalhe: '#4a7fc4', emblema: '#e8c04a', arma: 'maca', cinto: '#4a7fc4' },
     heroiSombra: { roupa: '#3c3a44', sombraRoupa: '#2c2a33', manga: '#3c3a44', calca: '#2c2a33', chapeu: 'bandana', corChapeu: '#7a2f3a', arma: 'adagas', lenco: true, detalhe: '#7a2f3a', cinto: '#6b4a2a' },
     heroiFeirante: { roupa: '#c08a4a', sombraRoupa: '#a3733a', calca: '#5a3a22', chapeu: 'gorro', corChapeu: '#3f7a5a', arma: 'machado', detalhe: '#3f7a5a' },
+    npcJoca: { roupa: '#5a7fb0', sombraRoupa: '#486a96', manga: '#e8dcc0', calca: '#4a6a9a', chapeu: 'palha', corChapeu: '#e8c86a', cabelo: '#6a4a2a', barba: '#8a6a4a', cinto: '#7a4d28' },
+    npcTiao: { roupa: '#b53a32', sombraRoupa: '#94302a', manga: '#b53a32', calca: '#3c4652', chapeu: 'gorro', corChapeu: '#4a6630', cabelo: '#3b2a1e', barba: '#3b2a1e', arma: 'machado', cinto: '#5a3a22', detalhe: '#2a2a2a' },
     npcVendedor: { roupa: '#f1ead8', sombraRoupa: '#d8cfba', manga: '#7a9a5a', calca: '#4a3a2a', chapeu: 'gorro', corChapeu: '#b53a32', cabelo: '#9a8a7a', barba: '#9a8a7a', cinto: '#7a4d28' },
     npcViajante: { roupa: '#9a7a5a', sombraRoupa: '#7f6448', calca: '#4a3a2a', capa: '#6b5a44', cabelo: '#3b2a1e', detalhe: '#f4efe2', lenco: true },
     npcFerreira: { roupa: '#8a5a3a', sombraRoupa: '#704630', manga: '#f0c6a0', saia: true, cabelo: '#c4522a', cabeloLongo: true, detalhe: '#3a2e24', arma: 'maca', cinto: '#3a2e24' },
@@ -885,6 +887,50 @@
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c.save(); c.translate(22, 18); c.rotate(a); ell(c, 0, -9, 4.5, 6.5); pinta(c, '#d04a6a', 1.3); c.restore(); }
       circ(c, 22, 18, 8); pinta(c, '#7a1a3a', 1.6);
       c.fillStyle = '#ffffff'; for (const [x, y] of [[17, 16], [21, 14.5], [25, 16], [19, 21], [23, 21.5]]) { poli(c, [[x - 1.3, y], [x, y + (y < 18 ? 3 : -3)], [x + 1.3, y]]); c.fill(); }
+    }],
+    pedraBrilhante: [20, 20, (c) => {
+      c.fillStyle = 'rgba(140,220,255,.35)'; circ(c, 10, 10, 9); c.fill();
+      poli(c, [[4, 12], [7, 5], [13, 4], [16, 10], [12, 16], [6, 16]]); pinta(c, '#8fd8ff', 1.6);
+      c.fillStyle = '#ffffff'; poli(c, [[8, 7], [11, 6], [10, 9]]); c.fill();
+    }],
+    lascaCoracao: [20, 26, (c) => {
+      c.fillStyle = 'rgba(255,90,170,.3)'; circ(c, 10, 13, 10); c.fill();
+      poli(c, [[10, 1], [16, 10], [12, 24], [5, 14]]); pinta(c, grad(c, 1, 24, '#ffd0f0', '#c0308a'), 1.6);
+      c.fillStyle = 'rgba(255,255,255,.8)'; poli(c, [[10, 4], [12, 10], [9, 12]]); c.fill();
+    }],
+    cartaTonico: [24, 18, (c) => {
+      rr(c, 2, 3, 20, 13, 2); pinta(c, '#f4ecd8', 1.6);
+      c.strokeStyle = '#8a7a60'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2.5, 4); c.lineTo(12, 11); c.lineTo(21.5, 4); c.stroke();
+      c.fillStyle = '#b53a32'; circ(c, 12, 11, 2.4); c.fill();
+    }],
+    mural: [56, 70, (c) => {
+      c.fillStyle = OUT; c.fillRect(8, 30, 6, 40); c.fillRect(42, 30, 6, 40);
+      c.fillStyle = '#7a4d28'; c.fillRect(9.5, 31, 3, 38); c.fillRect(43.5, 31, 3, 38);
+      rr(c, 3, 6, 50, 36, 3); pinta(c, '#9a6a3a', 2);
+      rr(c, 7, 10, 42, 28, 2); pinta(c, '#c89a5a', 1.2);
+      for (const [x, y, r, cor] of [[10, 13, -0.1, '#f4ecd8'], [24, 12, 0.08, '#fff6c0'], [37, 14, -0.05, '#e8f0ff'], [16, 24, 0.06, '#f4ecd8'], [31, 25, -0.08, '#ffe0d0']]) {
+        c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = OUT; c.fillRect(-0.8, -0.8, 11.6, 11.6); c.fillStyle = cor; c.fillRect(0, 0, 10, 10);
+        c.fillStyle = '#8a7a60'; c.fillRect(2, 3, 6, 1); c.fillRect(2, 5.5, 5, 1); c.fillStyle = '#c2453b'; circ(c, 5, 0.5, 1.3); c.fill(); c.restore();
+      }
+      poli(c, [[0, 8], [28, -2], [56, 8]]); pinta(c, '#b53a32', 1.8);
+    }],
+    tabuaAntiga: [44, 48, (c) => {
+      poli(c, [[22, 36], [40, 42], [22, 48], [4, 42]]); pinta(c, '#6a7a5a', 1.4);
+      c.beginPath(); c.moveTo(8, 42); c.lineTo(8, 14); c.quadraticCurveTo(22, 2, 36, 14); c.lineTo(36, 42); c.closePath(); pinta(c, '#9a9a8c', 2);
+      c.fillStyle = '#7a7a6c'; for (let y = 17; y < 38; y += 4.5) c.fillRect(12, y, 20 - (y % 3) * 2, 1.6);
+      c.fillStyle = '#5aa83a'; ell(c, 12, 14, 5, 2.4); c.fill(); ell(c, 32, 40, 5, 2); c.fill();
+      c.fillStyle = 'rgba(255,90,170,.45)'; circ(c, 22, 11, 3); c.fill();
+    }],
+    mirante: [48, 64, (c) => {
+      poli(c, [[24, 50], [44, 58], [24, 64], [4, 58]]); pinta(c, '#8a8478', 1.4);
+      c.strokeStyle = OUT; c.lineWidth = 4.2;
+      for (const x of [10, 38]) { c.beginPath(); c.moveTo(x, 58); c.lineTo(x + (x < 24 ? 4 : -4), 20); c.stroke(); }
+      c.strokeStyle = '#8a5a32'; c.lineWidth = 2.6;
+      for (const x of [10, 38]) { c.beginPath(); c.moveTo(x, 58); c.lineTo(x + (x < 24 ? 4 : -4), 20); c.stroke(); }
+      c.lineWidth = 1.8; for (const y of [30, 42, 52]) { c.beginPath(); c.moveTo(12, y); c.lineTo(36, y); c.stroke(); }
+      rr(c, 8, 16, 32, 6, 1.5); pinta(c, '#a0703a', 1.6);
+      poli(c, [[6, 16], [24, 2], [42, 16]]); pinta(c, '#b53a32', 1.8);
+      poli(c, [[24, 2], [24, -6], [32, -3]]); pinta(c, '#ffd23f', 1.2);
     }],
     pocaoBranca: [20, 24, (c) => frasco(c, '#f4f4f0')],
     elixirAmbar: [20, 24, (c) => { frasco(c, '#f0a030'); c.fillStyle = '#fff6c0'; circ(c, 9, 15, 1.6); c.fill(); }],

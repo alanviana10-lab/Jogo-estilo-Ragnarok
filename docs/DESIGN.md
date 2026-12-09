@@ -29,7 +29,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.6** | **2ª classe de Espadachim, Mago e Patrulheiro (6 classes, testes, montaria, companheiro)** | ✅ Pronta |
 | **v0.7** | **2ª classe de Vidente e Sombra (Sacerdote, Monge, Lâmina Oculta, Trapaceiro)** | ✅ Pronta |
 | **v0.8** | **2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções** | ✅ Pronta |
-| v0.9 | A decidir juntos | — |
+| **v0.9** | **Missões: Diário, Mural, 8 missões dos moradores e a história até o Capítulo 3** | ✅ Pronta |
+| v0.10 | História: capítulos 4 a 6 (o Colecionador e o final) | Próxima |
 
 ---
 
@@ -435,6 +436,47 @@ Alquimia dá +5% no preparo. Se falhar, os materiais se perdem.
 | Poção Azul | 2 Pós de Fada, 1 Musgo | 4 |
 | Poção Branca (400 HP) | 2 Mel, 2 Esporos, 1 Asa de Morcego | 6 |
 | Elixir Âmbar (+20 de ataque por 3 min) | 2 Âmbar Bruto, 1 Candeia Apagada | 8 |
+
+## 12. Missões e a história "O Coração de Elúria" (v0.9 e v0.10)
+
+**Premissa:** os fundadores de Valdora selaram um cristal enorme, o Coração de Elúria, debaixo das
+Colinas. O selo está rachando e lascas escapam: os monstros que tocam nelas crescem e ficam bravos
+(é por isso que existem os chefes). Alguém misterioso, o Colecionador, está juntando as lascas.
+
+| Capítulo | Nível | Passos | Prêmio |
+| --- | --- | --- | --- |
+| Prólogo | 1–5 | 5 Gosminhas (Lia) → uma deixa cair a Pedrinha Brilhante → levar à Irmã Clara | Poções, Primeiros Socorros, Pingente Rachado |
+| 1 | 5–10 | Virar 1ª classe → falar com o seu mestre | 2 Pedras de Refino |
+| 2 | 10–15 | Falar com o Fazendeiro Joca → derrotar o Rei Gosma | 1ª Lasca do Coração, 2000 moedas |
+| 3 | 15–22 | Velho Teodoro conta a lenda → Tábua Antiga no Bosque → Rainha Vespa | 2ª Lasca, 4000 moedas |
+| 4–6 (v0.10) | 22–40+ | Carta do Colecionador, Colosso, Lanterna de Cristal, diário do mineiro, 2ª classe, Serpe, festa | Título "Herói de Elúria", Amuleto do Eco |
+
+**Regras:**
+- Uma missão da história por vez, sempre no topo do Diário e seguida no mini-mapa (se você não escolher outra).
+- O nível recomendado aparece no Diário; nada é bloqueado.
+- Chefes só contam se a missão do chefe já estiver ativa.
+- Até 5 missões comuns ao mesmo tempo; a da história não conta. Missões comuns podem ser abandonadas.
+- Marcadores: `!` missão nova, `?` pronta para entregar, `…` em andamento. Uma missão aparece
+  para quem está no máximo 6 níveis abaixo do recomendado.
+
+**Missões dos moradores (uma vez cada):**
+
+| Missão | Quem | Tarefa | Recompensa |
+| --- | --- | --- | --- |
+| Estoque de Mel | Seu Bento | 5 Mel | 600 moedas + 5% de desconto na loja dele |
+| Remédio do Bosque | Irmã Clara | 4 Musgos e 2 Pós de Fada | 5 Poções Laranja |
+| Carvão e Pedra | Brígida | 6 Placas de Pedra | 3 Pedras de Refino |
+| Praga de Lebres | Fazendeiro Joca | 12 Lebrinhas | 800 moedas + Chapéu de Palha +3 |
+| Mapa da Região | Fazendeiro Joca | Visitar os 3 mirantes | Botas do Andarilho (+10% de velocidade) |
+| Toquinhos Teimosos | Lenhador Tião | 6 Toquinhos | Machadinha do Lenhador |
+| Saqueadores na Estrada | Guarda do portão oeste | 10 Saqueadores | 3000 moedas + Bandana do Guarda |
+| Carta para a Fazenda | Tonico | Levar uma carta ao Joca | 300 moedas |
+
+**Mural de Valdora:** 3 pedidos sorteados entre os monstros perto do seu nível (caçar 8 a 15, ou
+trazer 4 a 7 materiais). Ao entregar um, entra outro no lugar.
+
+**Save v7:** `p.miss = { ativas, feitas, historia, mural, seq, rastro }`. Saves antigos começam no
+Prólogo; quem já tinha terminado a missão da Lia recebe a Pedrinha e vai direto para a Irmã Clara.
 
 ## 11. Decisões já tomadas (histórico) ❓
 
