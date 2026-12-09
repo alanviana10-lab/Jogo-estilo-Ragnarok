@@ -317,11 +317,20 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 </div>
 
 <div id="janRefino" class="janela painel" hidden role="dialog" aria-label="Refino">
-  <header>Refino da Brígida <button class="fechar" aria-label="Fechar">×</button></header>
+  <header><span id="refTitulo">Refino da Brígida</span> <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
     <p class="livres">Pedras de Refino: <b id="refPedras">0</b> · Moedas: <b class="ouro" id="refOuro">0</b></p>
     <p class="dicaRef">Até o +4 é garantido. Do +5 em diante, se falhar, a peça <b>quebra</b> e some, com as cartas. Acessórios não se refinam.</p>
     <div id="listaRefino"></div>
+  </div>
+</div>
+
+<div id="janFab" class="janela painel" hidden role="dialog" aria-label="Fabricação">
+  <header><span id="fabTitulo">Forja</span> <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <p class="livres" id="fabInfo"></p>
+    <div id="fabElem"></div>
+    <div id="listaFab"></div>
   </div>
 </div>
 
@@ -343,7 +352,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.7</p>
+    <p class="sub">Protótipo jogável · versão 0.8</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -361,6 +370,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/chefes.js"></script>
 <script src="js/classes2.js"></script>
   <script src="js/classes3.js"></script>
+  <script src="js/classes4.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/npcs.js"></script>

@@ -6,8 +6,8 @@
   const ui = (G.ui = {});
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
-  let abaBag = 'itens', selPeca = null, confirmar = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino'];
+  let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -81,13 +81,24 @@
       confirmar = null;
       renderBag();
     };
+    $('listaFab').onclick = (ev) => {
+      const b = ev.target.closest('button[data-r]');
+      if (b) { cena.fabricar(fabTipo, Number(b.dataset.r), fabElem); renderFab(); return; }
+      if (ev.target.closest('#btRefinoProprio')) ui.abrirRefino(true);
+    };
+    $('fabElem').onclick = (ev) => {
+      const b = ev.target.closest('button[data-e]');
+      if (!b) return;
+      fabElem = b.dataset.e || null;
+      renderFab();
+    };
     $('listaRefino').onclick = (ev) => {
       const b = ev.target.closest('button[data-u]');
       if (!b) return;
       const uid = Number(b.dataset.u), e = G.peca(cena.p, uid);
       if (e && G.chanceRefino(e.ref) < 100 && confirmar !== 'r:' + uid) { confirmar = 'r:' + uid; renderRefino(); return; }
       confirmar = null;
-      cena.refinar(uid);
+      cena.refinar(uid, refinoProprio);
       renderRefino();
     };
     $('listaHab').onclick = (ev) => {
@@ -317,6 +328,7 @@
     if (aberta('janHab')) renderHab();
     if (aberta('janLoja')) renderLoja();
     if (aberta('janRefino')) renderRefino();
+    if (aberta('janFab')) renderFab();
   };
 
   function renderAtr() {
@@ -423,7 +435,43 @@
     ui.abrir('janLoja');
   };
 
-  ui.abrirRefino = function () { confirmar = null; ui.abrir('janRefino'); };
+  ui.abrirRefino = function (proprio) {
+    confirmar = null; refinoProprio = !!proprio;
+    $('refTitulo').textContent = proprio ? 'Seu refino (Mãos Firmes)' : 'Refino da Brígida';
+    ui.abrir('janRefino');
+  };
+
+  // ---------- fabricação: forja do Forjador e laboratório do Alquimista ----------
+  ui.abrirFab = function (tipo) {
+    fabTipo = tipo; fabElem = null;
+    $('fabTitulo').textContent = tipo === 'forja' ? 'Forja' : 'Laboratório';
+    ui.abrir('janFab');
+  };
+
+  function renderFab() {
+    const p = cena.p, forja = fabTipo === 'forja';
+    const chance = G.chanceFab(fabTipo, p, cena.der);
+    $('fabInfo').innerHTML = `Chance de dar certo: <b>${chance}%</b>. Se falhar, os materiais se perdem.`;
+    const nEl = forja ? cena.nivelHab('forjaElemental') : 0;
+    const libs = Object.keys(G.ELEMENTOS).filter((k) => G.ELEMENTOS[k].nivel <= nEl);
+    $('fabElem').innerHTML = nEl ? '<div class="abas">' + [['', 'Sem elemento']].concat(libs.map((k) => [k, G.ELEMENTOS[k].nome]))
+      .map(([k, t]) => `<button data-e="${k}" aria-selected="${(fabElem || '') === k}">${t}</button>`).join('') + '</div>'
+      + `<p class="dicaRef">${libs.map((k) => `${G.ELEMENTOS[k].nome}: +1 ${G.nomeItem(G.ELEMENTOS[k].mat)}`).join(' · ')}</p>` : '';
+    let html = G.RECEITAS[fabTipo].map((r, i) => {
+      const motivo = cena.motivoFab(fabTipo, r, fabElem);
+      const mats = Object.keys(r.mats).map((k) => {
+        const tem = p.inv[k] || 0, falta = tem < r.mats[k];
+        return `<span${falta ? ' class="ruim"' : ''}>${tem}/${r.mats[k]} ${G.nomeItem(k)}</span>`;
+      }).join(' · ');
+      const bloq = cena.nivelHab(forja ? 'forjarArmas' : 'prepararPocoes') < r.nivel;
+      const sub = bloq ? `<span class="ruim">Libera no nível ${r.nivel} da habilidade.</span>` : mats + (motivo && !bloq && motivo !== 'Faltam materiais.' ? ` · <span class="ruim">${motivo}</span>` : '');
+      const extra = forja ? ` · Ataque ${G.EQUIPS[r.id].atk}${G.EQUIPS[r.id].matk ? `, At. mágico ${G.EQUIPS[r.id].matk}` : ''} · ${G.nomesClasses(G.EQUIPS[r.id])}` : '';
+      return `<div class="prod"><img src="${G.icones[r.id]}" alt=""><div><b>${G.nomeItem(r.id)}</b><small>${sub}${bloq ? '' : extra}</small></div>
+        <div class="bts"><button class="mini" data-r="${i}" ${motivo ? 'disabled' : ''}>${forja ? 'Forjar' : 'Preparar'}</button></div></div>`;
+    }).join('');
+    if (forja && cena.nivelHab('maosFirmes')) html += '<div class="bts" style="margin-top:10px"><button class="mini" id="btRefinoProprio">Refinar suas peças aqui</button></div>';
+    $('listaFab').innerHTML = html;
+  }
 
   function renderRefino() {
     const p = cena.p;

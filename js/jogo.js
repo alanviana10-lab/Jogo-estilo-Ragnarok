@@ -124,7 +124,7 @@
 
       this.barraConj = this.add.graphics().setDepth(1e6 - 3).setVisible(false);
       this.atualizarCarrinho();
-      this.armadilhas = []; this.zonas = []; this.gEsferas = null; this.tSom = 0; this.tDrena = 0; this.ave = null;
+      this.armadilhas = []; this.zonas = []; this.gEsferas = null; this.planta = null; this.tSom = 0; this.tDrena = 0; this.ave = null;
       this.atualizarAve();
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
@@ -566,6 +566,7 @@
       if (this.armadilhas.length) this.verificarArmadilhas();
       this.tickCancoes(dt);
       if (this.zonas.length) this.tickZonas();
+      if (this.planta) this.tickPlanta();
       this.tickMeditacao(dt);
       if (this.h.escondido && Date.now() > this.h.escondidoAte) this.aparecer();
       this.tRegenHp += dt; this.tRegenSp += dt; this.tSalvar += dt;
@@ -850,9 +851,10 @@
       const crit = Math.random() * 100 < der.crit + (o.crit || 0);
       const acerta = crit || o.sempre || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
       if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return 0; }
-      let dano = der.atk * rand(0.9, 1.1) * mult;
+      let dano = der.atk * rand(0.9, 1.1) * mult * (der.elem === 'fogo' ? 1.1 : 1);
       dano = crit ? dano * 1.4 : dano - this.defMonstro(m) * (1 - (o.ignoraDef || 0));
-      const feito = this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || '#ffffff', crit);
+      const feito = this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || (der.elem ? G.ELEMENTOS[der.elem].cor : '#ffffff'), crit);
+      if (der.elem === 'gelo' && m.vivo && Math.random() < 0.05) this.congelar(m, 2000);
       const enc = G.buffs.encantarArma;
       if (enc && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(der.matk * enc.lv * 0.05)), '#e0a0ff', false, true);
       return feito;
@@ -1613,6 +1615,85 @@
       else { G.ui.log(`Peregrinação: ${n} de 4 altares.`, 'nivel'); this.atualizarMarcadoresNpc(); this.salvar(); }
     }
 
+    // ---------- v0.8: fabricação (Forjador e Alquimista) ----------
+    // Devolve '' se dá para fabricar, ou o motivo
+    motivoFab(tipo, r, elem) {
+      const p = this.p, lv = this.nivelHab(tipo === 'forja' ? 'forjarArmas' : 'prepararPocoes');
+      if (lv < r.nivel) return `Precisa do nível ${r.nivel} na habilidade.`;
+      for (const k in r.mats) if ((p.inv[k] || 0) < r.mats[k]) return 'Faltam materiais.';
+      if (elem) {
+        const el = G.ELEMENTOS[elem];
+        if (this.nivelHab('forjaElemental') < el.nivel) return `Precisa de Forja Elemental nível ${el.nivel}.`;
+        if ((p.inv[el.mat] || 0) < (r.mats[el.mat] || 0) + 1) return `Falta 1 ${G.nomeItem(el.mat)} para o elemento.`;
+      }
+      return '';
+    }
+
+    fabricar(tipo, idx, elem) {
+      const p = this.p, r = G.RECEITAS[tipo][idx];
+      if (!r || this.motivoFab(tipo, r, elem)) return null;
+      const gasto = Object.assign({}, r.mats);
+      if (elem) gasto[G.ELEMENTOS[elem].mat] = (gasto[G.ELEMENTOS[elem].mat] || 0) + 1;
+      for (const k in gasto) { p.inv[k] -= gasto[k]; if (p.inv[k] <= 0) delete p.inv[k]; }
+      const ok = Math.random() * 100 < G.chanceFab(tipo, p, this.der);
+      this.efeitoFab(ok);
+      if (!ok) {
+        G.ui.log(tipo === 'forja' ? 'A forja falhou! O metal rachou e os materiais se perderam.' : 'O preparo falhou! A mistura virou fumaça e os materiais se perderam.', 'perigo');
+      } else if (tipo === 'forja') {
+        const e = G.novaPeca(p, r.id);
+        if (elem) e.elem = elem;
+        if (Math.random() < G.CHANCE_BEM_FEITA) e.bem = p.nome;
+        G.ui.log(`Você forjou: ${G.nomePeca(e)}!${e.bem ? ' Saiu Bem-feita!' : ''}`, 'nivel');
+        if (e.bem) this.efeitoNivel('Bem-feita!', '#ffd23f');
+      } else {
+        this.ganharItem(r.id, 1);
+        G.ui.log(`Você preparou: ${G.nomeItem(r.id)}.`, 'item');
+      }
+      G.ui.atualizar();
+      this.salvar();
+      return ok;
+    }
+
+    efeitoFab(ok) {
+      const q = G.iso(this.h.gx, this.h.gy);
+      this.golpe(this.h, { gx: this.h.gx + 0.5, gy: this.h.gy });
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(ok ? 0xffe080 : 0x8a8a8a);
+      this.tweens.add({ targets: b, scale: ok ? 1.8 : 1, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      if (ok) this.faiscas(this.h, 6);
+      else this.cameras.main.shake(150, 0.004);
+    }
+
+    // Planta Aliada do Alquimista
+    plantar(lv) {
+      if (this.planta) this.tirarPlanta();
+      const v = G.livreProximo(Math.round(this.h.gx + 1), Math.round(this.h.gy), 2) || { x: Math.round(this.h.gx), y: Math.round(this.h.gy) };
+      const e = this.ent('florCarnivora', v.x, v.y, 0.8, 0.9);
+      e.spr.setScale(0.1);
+      this.tweens.add({ targets: e.spr, scale: 0.5, duration: 400, ease: 'Back.easeOut' });
+      this.planta = { e, lv, ate: Date.now() + 30000, prox: Date.now() + 800 };
+      G.ui.log('Uma flor carnívora brotou do seu lado!', 'info');
+    }
+
+    tickPlanta() {
+      const pl = this.planta, agora = Date.now();
+      if (agora >= pl.ate) { this.tirarPlanta(); return; }
+      if (agora < pl.prox) return;
+      const alvos = this.monstrosEm(pl.e.gx, pl.e.gy, 4);
+      if (!alvos.length) return;
+      pl.prox = agora + 1100;
+      const m = alvos.sort((a, b) => dist(a, pl.e) - dist(b, pl.e))[0];
+      this.virarPara(pl.e, m);
+      this.tweens.add({ targets: pl.e.spr, scaleX: 0.62, scaleY: 0.42, duration: 110, yoyo: true });
+      this.acordar(m);
+      this.aplicarDano(m, Math.max(1, Math.round(this.der.atk * (0.6 + pl.lv * 0.15) * rand(0.9, 1.1) - this.defMonstro(m) / 2)), '#b6f08a', false);
+    }
+
+    tirarPlanta() {
+      const e = this.planta.e;
+      this.planta = null;
+      this.tweens.add({ targets: [e.spr, e.sombra], alpha: 0, duration: 300, onComplete: () => { e.spr.destroy(); e.sombra.destroy(); } });
+    }
+
     congelar(m, ms) {
       if (m.d.chefe) { this.numero(m, 'Imune', '#bfefff', false); return; }
       m.congeladoAte = Date.now() + ms;
@@ -1824,8 +1905,19 @@
     entregarTeste(t) {
       const inv = this.p.inv;
       if (t.tipo === 'entregar') { inv[t.item] -= t.meta; if (inv[t.item] <= 0) delete inv[t.item]; return; }
-      if (t.tipo === 'entregarVarios' || t.tipo === 'bolsa') {
+      if (t.itens) {
         for (const k in t.itens) { inv[k] -= t.itens[k]; if (inv[k] <= 0) delete inv[k]; }
+        if (t.tipo === 'forja') {
+          const e = G.novaPeca(this.p, 'espadaPedra');
+          e.bem = this.p.nome;
+          this.efeitoFab(true);
+          G.ui.log(`Você forjou a sua primeira peça: ${G.nomePeca(e)}! Guarde de lembrança, ou venda.`, 'nivel');
+        }
+        if (t.tipo === 'frascos') {
+          this.ganharItem('pocaoLaranja', 2); this.ganharItem('pocaoAzul', 1);
+          this.efeitoFab(true);
+          G.ui.log('Vocês prepararam 2 Poções Laranja e 1 Poção Azul. São suas!', 'nivel');
+        }
         return;
       }
       let falta = t.meta;
@@ -1961,7 +2053,16 @@
       const p = this.p, item = G.ITENS[id];
       if (!(p.inv[id] > 0)) { G.ui.log(`Você não tem ${item.nome}.`, 'info'); return; }
       if (!item.usavel || this.time.now < this.cdItem) return;
-      const bonus = (p.hab.basicas || 0) >= 6 ? 1.1 : 1;
+      const bonus = ((p.hab.basicas || 0) >= 6 ? 1.1 : 1) * (1 + this.nivelHab('potencia') * 0.1);
+      if (item.buff) {
+        p.inv[id]--;
+        if (p.inv[id] <= 0) delete p.inv[id];
+        this.buff(item.buff, 1, item.duracao);
+        G.ui.log(`Você bebeu: ${item.nome}.`, 'item');
+        this.cdItem = this.time.now + 500;
+        G.ui.atualizar();
+        return;
+      }
       if (item.retorno) {
         if (this.m.id === G.INICIO.mapa && dist(this.h, { gx: G.INICIO.x, gy: G.INICIO.y }) < 4) { G.ui.log('Você já está na praça de Valdora.', 'info'); return; }
         p.inv[id]--;
@@ -2100,7 +2201,7 @@
       this.mudouEquipamento();
     }
 
-    refinar(uid) {
+    refinar(uid, proprio) {
       const p = this.p, e = G.peca(p, uid);
       if (!e || !G.podeRefinar(e)) return null;
       const custo = G.custoRefino(e.ref);
@@ -2109,7 +2210,7 @@
       p.inv.pedraRefino--;
       if (p.inv.pedraRefino <= 0) delete p.inv.pedraRefino;
       p.dinheiro -= custo;
-      const ok = Math.random() * 100 < G.chanceRefino(e.ref);
+      const ok = Math.random() * 100 < G.chanceRefino(e.ref, proprio ? this.nivelHab('maosFirmes') * 3 : 0);
       const q = G.iso(this.h.gx, this.h.gy);
       if (ok) {
         e.ref++;

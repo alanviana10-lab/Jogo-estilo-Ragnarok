@@ -19,6 +19,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.8
+
+- **2ª classe do Feirante** (nível de classe 40, com teste). Agora as 6 classes têm as duas opções.
+  - **Forjador** (Velho Gusmão, pai da Brígida): traga 5 Placas de Pedra e 2 Núcleos e forje a primeira espada
+  - **Alquimista** (Dra. Valéria): traga 3 Mel, 3 Musgos e 2 Pós de Fada e prepare as poções com ela
+- **Forja:** 6 armas feitas com materiais de monstros. A Forja Elemental põe Fogo, Gelo ou Raio
+  na arma, e às vezes ela sai "Bem-feita", com mais ataque e o seu nome. Mãos Firmes deixa você
+  refinar as próprias peças em qualquer lugar, com mais chance
+- **Laboratório:** Poção Vermelha, Laranja e Azul mais baratas, e as novas Poção Branca (400 HP)
+  e Elixir Âmbar (+20 de ataque por 3 minutos)
+- Se a fabricação falhar, os materiais se perdem. A chance aparece antes de fabricar
+- Golpe de Martelo, Fúria do Ferreiro, Lançar Ácido, Frasco de Fogo, Planta Aliada (flor carnívora) e Revestir
+
 ## O que tem na versão 0.7
 
 - **2ª classe da Vidente e da Sombra** (nível de classe 40, com teste):
@@ -88,17 +101,18 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/chefes.js` | Chefes, monstros da caverna e peças exclusivas |
 | `js/classes2.js` | As 6 segundas classes da v0.6: habilidades, testes, montarias e companheiros |
 | `js/classes3.js` | As 4 segundas classes da v0.7 (Sacerdote, Monge, Lâmina Oculta, Trapaceiro) |
+| `js/classes4.js` | Forjador e Alquimista (v0.8): habilidades, receitas de forja e de poções |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.7) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.8) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.8: 2ª classe do Feirante: Forjador (fabrica armas) e Alquimista (prepara poções)
+- Próxima versão: a decidir juntos (as 12 segundas classes estão prontas)

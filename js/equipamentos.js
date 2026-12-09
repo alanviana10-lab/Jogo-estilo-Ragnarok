@@ -19,10 +19,10 @@
   const BONUS_NOME = {
     for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR',
     hp: 'HP máximo', sp: 'SP máximo', atk: 'ataque', matk: 'ataque mágico', def: 'defesa',
-    prec: 'precisão', esq: 'esquiva', crit: '% de crítico', conj: '% de conjuração mais rápida', aspd: '% de velocidade de ataque', vel: '% de velocidade', drop: '% de chance de drop',
+    prec: 'precisão', esq: 'esquiva', crit: '% de crítico', conj: '% de conjuração mais rápida', aspd: '% de velocidade de ataque', vel: '% de velocidade', drop: '% de chance de drop', prepara: '% de chance no preparo de poções',
   };
   G.textoBonus = (b) => Object.keys(b || {}).map((k) => {
-    const v = b[k], pct = ['crit', 'aspd', 'vel', 'drop', 'conj'].includes(k);
+    const v = b[k], pct = ['crit', 'aspd', 'vel', 'drop', 'conj', 'prepara'].includes(k);
     return `+${v}${pct ? '' : ' '}${BONUS_NOME[k]}`;
   }).join(', ');
 
@@ -122,7 +122,7 @@
   G.slotDe = (p, uid) => G.SLOTS.map((s) => s.id).find((s) => p.equipado[s] === uid) || null;
   G.nomePeca = (e) => {
     const d = G.EQUIPS[e.id];
-    return (e.ref ? `+${e.ref} ` : '') + d.nome + (d.enc ? ` [${d.enc}]` : '');
+    return (e.ref ? `+${e.ref} ` : '') + d.nome + (e.elem ? ` de ${G.ELEMENTOS[e.elem].nome}` : '') + (e.bem ? ` Bem-feita de ${e.bem}` : '') + (d.enc ? ` [${d.enc}]` : '');
   };
   G.lugares = (tipo) => LUGAR[tipo];
   G.paraClasse = (d, classe) => !d.classes || G.familia(classe).some((c) => d.classes.includes(c));
@@ -139,7 +139,7 @@
 
   // Refino: até o +4 é seguro; depois pode falhar, e a peça quebra.
   G.REFINO_MAX = 10;
-  G.chanceRefino = (ref) => [100, 100, 100, 100, 60, 45, 35, 25, 15, 10][ref] || 0;
+  G.chanceRefino = (ref, extra) => { const c = [100, 100, 100, 100, 60, 45, 35, 25, 15, 10][ref] || 0; return c < 100 ? Math.min(95, c + (extra || 0)) : c; };
   G.custoRefino = (ref) => (ref + 1) * 100;
   G.podeRefinar = (e) => G.EQUIPS[e.id].tipo !== 'acessorio' && e.ref < G.REFINO_MAX;
   G.refinoAtk = (d) => [2, 3, 5][d.nArma - 1];
@@ -154,7 +154,11 @@
       const d = G.EQUIPS[e.id];
       t.atk += d.atk; t.matk += d.matk; t.def += d.def;
       if (d.tipo === 'escudo') t.escudo = Object.assign({ defTotal: d.def + e.ref }, d);
-      if (d.tipo === 'arma') { arma = d; t.atk += e.ref * G.refinoAtk(d); if (d.matk) t.matk += e.ref * G.refinoAtk(d); }
+      if (d.tipo === 'arma') {
+        arma = d; t.atk += e.ref * G.refinoAtk(d); if (d.matk) t.matk += e.ref * G.refinoAtk(d);
+        if (e.bem) { t.atk += Math.round(d.atk * 0.15); t.matk += Math.round(d.matk * 0.15); } // forjada "Bem-feita"
+        if (e.elem) { t.elem = e.elem; if (e.elem === 'raio') t.aspd = (t.aspd || 0) + 5; }
+      }
       else t.def += e.ref;
       add(d.bonus);
       for (const c of e.cartas) add(G.ITENS[c].bonus);

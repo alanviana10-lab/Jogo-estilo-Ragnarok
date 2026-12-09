@@ -28,7 +28,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.5** | **4 chefes (voltam em 1 hora) e a Caverna de Âmbar com 2 andares** | ✅ Pronta |
 | **v0.6** | **2ª classe de Espadachim, Mago e Patrulheiro (6 classes, testes, montaria, companheiro)** | ✅ Pronta |
 | **v0.7** | **2ª classe de Vidente e Sombra (Sacerdote, Monge, Lâmina Oculta, Trapaceiro)** | ✅ Pronta |
-| v0.8 | 2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções | Próxima |
+| **v0.8** | **2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções** | ✅ Pronta |
+| v0.9 | A decidir juntos | — |
 
 ---
 
@@ -405,7 +406,37 @@ e pode aprender o resto delas. Ganha uma arma de presente ao mudar.
 - **Rastro Oculto:** andar não tira mais a Lâmina Oculta do Sumir nas Sombras.
 - **Areia nos Olhos** não funciona em chefes; **Desarmar** funciona.
 
-## 10. Decisões já tomadas (histórico) ❓
+## 10. Segunda classe, parte 3: fabricação (v0.8)
+
+| 1ª classe | 2ª classe | Mestre | Teste | Habilidades |
+| --- | --- | --- | --- | --- |
+| Feirante | Forjador | Velho Gusmão | Trazer 5 Placas de Pedra e 2 Núcleos e forjar a primeira espada (sempre sai Bem-feita) | Forjar Armas, Forja Elemental, Maestria do Martelo, Golpe de Martelo, Fúria do Ferreiro, Mãos Firmes |
+| Feirante | Alquimista | Dra. Valéria | Trazer 3 Mel, 3 Musgos e 2 Pós de Fada e preparar poções (ganha 2 Laranjas e 1 Azul) | Preparar Poções, Lançar Ácido, Frasco de Fogo, Planta Aliada, Potência, Revestir |
+
+**Chance de fabricar:** 50% + 4% por nível da habilidade + DES/5 (forja) ou INT/5 (poções), até 95%. A Espada de
+Alquimia dá +5% no preparo. Se falhar, os materiais se perdem.
+
+| Arma forjada | Materiais | Nível da habilidade |
+| --- | --- | --- |
+| Adaga de Ferrão | 6 Ferrões, 2 Cascas de Besouro | 1 |
+| Espada de Pedra | 5 Placas de Pedra, 1 Núcleo | 1 |
+| Arco de Teia | 6 Teias, 3 Galhadas | 3 |
+| Maça de Musgo | 6 Musgos, 2 Placas de Pedra | 3 |
+| Machado de Âmbar | 4 Âmbar Bruto, 3 Galhos Secos, 2 Núcleos | 5 |
+| Cajado de Cristal Puro | 4 Fragmentos de Cristal, 2 Pós de Fada | 7 |
+
+- **Forja Elemental** (+1 material): Fogo (Âmbar Bruto, +10% de dano), Gelo (Fragmento de Cristal, 5% de congelar), Raio (Pó de Fada, +5% de velocidade de ataque).
+- **Bem-feita:** 10% de chance; +15% de ataque e o nome de quem forjou.
+
+| Poção | Materiais | Nível da habilidade |
+| --- | --- | --- |
+| Poção Vermelha | 2 Cenouras | 1 |
+| Poção Laranja | 2 Mel, 1 Musgo | 2 |
+| Poção Azul | 2 Pós de Fada, 1 Musgo | 4 |
+| Poção Branca (400 HP) | 2 Mel, 2 Esporos, 1 Asa de Morcego | 6 |
+| Elixir Âmbar (+20 de ataque por 3 min) | 2 Âmbar Bruto, 1 Candeia Apagada | 8 |
+
+## 11. Decisões já tomadas (histórico) ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.

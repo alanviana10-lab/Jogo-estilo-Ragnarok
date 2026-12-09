@@ -376,6 +376,8 @@
     { id: 'mMonge', x: 88, y: 80 },
     { id: 'mLamina', x: 90, y: 66 },
     { id: 'mTrapaceiro', x: 90, y: 72 },
+    { id: 'mForjador', x: 70, y: 54 },
+    { id: 'mAlquimista', x: 59, y: 61 },
     { id: 'viajante1', x: 98, y: 42 },
     { id: 'viajante2', x: 42, y: 98 },
     { id: 'viajante3', x: 101, y: 99 },

@@ -94,7 +94,7 @@
         };
         if (p.classe === id) return { texto: `Continue firme, ${c.nome}! Cada nível de classe dá 1 ponto de habilidade, e você ainda pode usar pontos nas habilidades de ${base.nome}.`, opcoes: [tchau] };
         if (p.classe !== c.base) {
-          return { texto: `${apresentacao} Só ${({ espadachim: 'Espadachins', mago: 'Magos', patrulheiro: 'Patrulheiros', vidente: 'Videntes', sombra: 'Sombras' })[c.base]} com nível de classe ${G.NIVEL_SEGUNDA} podem seguir o caminho de ${c.nome}.`, opcoes: [ver, tchau] };
+          return { texto: `${apresentacao} Só ${({ espadachim: 'Espadachins', mago: 'Magos', patrulheiro: 'Patrulheiros', vidente: 'Videntes', sombra: 'Sombras', feirante: 'Feirantes' })[c.base]} com nível de classe ${G.NIVEL_SEGUNDA} podem seguir o caminho de ${c.nome}.`, opcoes: [ver, tchau] };
         }
         if (!G.podeSegunda(p, id)) {
           return { texto: `${apresentacao} Volte quando chegar ao nível de classe ${G.NIVEL_SEGUNDA} (você está no ${p.nivelClasse}).`, opcoes: [ver, tchau] };
@@ -106,12 +106,12 @@
         };
         if (teste && teste.classe === id) {
           if (teste.ok) return virar;
-          if (t.tipo === 'entregarVarios' || t.tipo === 'bolsa') {
+          if (t.itens) {
             const falta = Object.keys(t.itens).filter((k) => (p.inv[k] || 0) < t.itens[k]);
             if (!falta.length) {
               return {
                 texto: `Você trouxe tudo! Entregue e se torne ${c.nome}. Depois não dá para voltar atrás.`,
-                opcoes: [{ texto: 'Entregar', acao: () => { cena.entregarTeste(t); cena.mudarClasse(id); } }, { texto: 'Ainda não' }],
+                opcoes: [{ texto: t.botao || 'Entregar', acao: () => { cena.entregarTeste(t); cena.mudarClasse(id); } }, { texto: 'Ainda não' }],
               };
             }
             return { texto: `${t.texto} Você tem: ${Object.keys(t.itens).map((k) => `${p.inv[k] || 0}/${t.itens[k]} ${G.nomeItem(k)}`).join(', ')}.`, opcoes: [tchau] };
@@ -300,6 +300,8 @@
     mLamina: mestre2('Corvo Cinzento', 'npcLamina', 'lamina', 'Lâminas Ocultas atacam das sombras, com o katar e com veneno.'),
     mTrapaceiro: mestre2('Dona Mirela, a Esperta', 'npcTrapaceiro', 'trapaceiro', 'Trapaceiros vencem na esperteza: roubam, cegam e desarmam.'),
     altar: altar(),
+    mForjador: mestre2('Velho Gusmão', 'npcForjador', 'forjador', 'Forjadores fazem as próprias armas e as dos outros. A Brígida aprendeu tudo comigo!'),
+    mAlquimista: mestre2('Dra. Valéria', 'npcAlquimista', 'alquimista', 'Alquimistas transformam o que os monstros deixam em poções, ácido e fogo.'),
     viajante1: viajante(1, 'Ai… fui atacado por um lobo na estrada. Você teria algo para a dor?'),
     viajante2: viajante(2, 'Uma Vespinha me picou o braço inteiro. Está doendo muito…'),
     viajante3: viajante(3, 'Caí de um barranco nas Colinas. Mal consigo ficar em pé.'),

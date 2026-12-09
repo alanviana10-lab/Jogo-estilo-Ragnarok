@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.7';
+  G.VERSAO = '0.8';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -117,18 +117,18 @@
       atrEf: s, hpMax, spMax,
       atk: Math.round((4 + forte * 2 + Math.floor(fraco / 4) + Math.floor(s.sor / 5) + b('atk')
         + (tipoArma === 'espada' || tipoArma === 'montante' ? hab('maestria') * 4 : 0)
-        + (tipoArma === 'maca' ? hab('maestriaMaca') * 4 : 0) + (tipoArma === 'katar' ? hab('maestriaKatar') * 4 : 0) + (p.esferas || 0) * 3 + bf('gritoFeira') * 3
+        + (tipoArma === 'maca' ? hab('maestriaMaca') * 4 : 0) + (tipoArma === 'martelo' || tipoArma === 'machado' ? hab('maestriaMartelo') * 4 : 0) + bf('elixirAmbar') * 20 + (tipoArma === 'katar' ? hab('maestriaKatar') * 4 : 0) + (p.esferas || 0) * 3 + bf('gritoFeira') * 3
         + (pesada ? hab('maestriaMontante') * 5 : 0) + Math.round(bf('cancaoCoragem') * 3 * musica)) * (1 + bf('gritoGuerra') * 0.06)),
       matk: Math.round((2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + b('matk')) * (1 + hab('menteAmpla') * 0.03)),
       prec: lv + s.des + 50 + (arco ? hab('olhoGaviao') : 0) + b('prec'),
       esq: lv + s.agi + hab('esquivaTreinada') * 3 + b('esq'),
       crit: Math.round((1 + s.sor * 0.3 + b('crit') + hab('sentidosAgucados') * 0.5 + (tipoArma === 'katar' ? hab('maestriaKatar') * 0.5 : 0)) * 10) / 10,
-      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6),
-      atraso: Math.round(Math.max(300, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100) * (1 - bf('melodiaVeloz') * 0.02 * musica))),
+      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6 + bf('revestir') * 5),
+      atraso: Math.round(Math.max(300, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100) * (1 - bf('melodiaVeloz') * 0.02 * musica) * (1 - bf('furiaFerreiro') * 0.04))),
       alcance: arco ? 5 + Math.floor(hab('olhoGaviao') / 3) + Math.floor(hab('sentidosAgucados') / 4) : 1.45,
       escudo: eq.escudo || null,
       conj: Math.max(0.3, 1 - hab('leituraRapida') * 0.05 - b('conj') / 100),
-      arco, drop: b('drop'),
+      arco, drop: b('drop'), elem: eq.elem || null,
       regenHp: Math.round((1 + Math.floor(hpMax / 100 + s.vit / 5) + hab('folego') * 3 + hab('vigorSagrado') * 5) * (1 + bf('baladaDescanso') * 0.1 * musica)),
       regenSp: Math.round((1 + Math.floor(spMax / 100 + s.int / 6) + hab('menteSerena') * 2) * (1 + bf('baladaDescanso') * 0.1 * musica)),
       vel: 3.4 * (bf('passoDivino') ? 1.25 : 1) * (1 + b('vel') / 100) * (buffs.montaria ? 1.35 : 1) * (buffs.muralhaEscudo ? 0.7 : 1) * (1 + bf('melodiaVeloz') * 0.02 * musica) * (buffs.corpoFerro ? 0.8 : 1) * (1 + bf('fugaRapida') * 0.1 + (buffs.fugaRapida ? 0.4 : 0)),
