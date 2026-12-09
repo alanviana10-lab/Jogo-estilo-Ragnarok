@@ -344,7 +344,9 @@
   G.PRIMEIRAS = ['espadachim', 'mago', 'patrulheiro', 'vidente', 'sombra', 'feirante'];
 
   G.nivelClasseMax = (p) => G.CLASSES[p.classe].max;
-  G.xpClasse = (lv, classe) => (classe && classe !== 'aprendiz'
+  G.xpClasse = (lv, classe) => (classe && G.CLASSES[classe] && G.CLASSES[classe].base
+    ? Math.floor(60 * Math.pow(lv, 1.65) + 60)
+    : classe && classe !== 'aprendiz'
     ? Math.floor(40 * Math.pow(lv, 1.6) + 30)
     : Math.floor(15 * Math.pow(lv, 1.5)));
 
@@ -358,7 +360,7 @@
   G.podeAprender = (p, id) => {
     const h = G.HABS[id];
     if (!h || h.ganha) return 'Não se aprende com pontos.';
-    if (h.classe !== p.classe) return 'É de outra classe.';
+    if (!G.familia(p.classe).includes(h.classe)) return 'É de outra classe.';
     const lv = p.hab[id] || 0;
     if (lv >= h.max) return 'Nível máximo.';
     if (h.req) for (const r in h.req) if ((p.hab[r] || 0) < h.req[r]) return `Precisa de ${G.HABS[r].nome} nível ${h.req[r]}.`;

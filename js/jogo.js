@@ -124,6 +124,8 @@
 
       this.barraConj = this.add.graphics().setDepth(1e6 - 3).setVisible(false);
       this.atualizarCarrinho();
+      this.armadilhas = []; this.tSom = 0; this.tDrena = 0; this.ave = null;
+      this.atualizarAve();
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
@@ -310,6 +312,7 @@
 
     habilidadesChefe(m, t, dh) {
       const d = m.d;
+      if (m.silencioAte > Date.now()) return;
       if (!m.proxInvoca) { m.proxInvoca = t + 4000; m.proxPisao = t + 5000; }
       if (d.invoca && t >= m.proxInvoca) {
         m.proxInvoca = t + d.invoca.cada;
@@ -338,7 +341,8 @@
       m.paradoAte = Date.now() + 1200;
       m.caminho = [];
       this.numero(m, ps.nome + '!', '#ff8a6a', true);
-      this.tweens.add({
+      m.aviso = { g };
+      m.aviso.tw = this.tweens.add({
         targets: prog, v: 1, duration: 1200,
         onUpdate: () => {
           g.clear();
@@ -347,7 +351,7 @@
           g.fillStyle(0xff3a2a, 0.32); g.fillEllipse(0, 0, rx * 2 * prog.v, ry * 2 * prog.v);
         },
         onComplete: () => {
-          g.destroy();
+          g.destroy(); m.aviso = null;
           if (!m.vivo || this.trocando) return;
           this.efeitoArea(cx, cy, ps.raio * 1.6, 0xff8a5a);
           this.cameras.main.shake(220, 0.008);
@@ -362,6 +366,15 @@
       dano = Math.max(1, dano);
       const gf = G.buffs.guardaFirme;
       if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
+      const mu = G.buffs.muralhaEscudo;
+      if (mu) dano = Math.max(1, Math.round(dano * (1 - mu.lv * 0.05)));
+      const eg = G.buffs.escudoGelo;
+      if (eg) {
+        const abs = Math.min(eg.escudo, dano);
+        eg.escudo -= abs; dano -= abs;
+        if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); G.ui.atualizar(); return; }
+      }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
@@ -543,7 +556,10 @@
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
-      if (this.treino && Date.now() > this.treino.fim) this.fimTreino(false);
+      if (this.treino && Date.now() > this.treino.fim) this.fimTreino(this.treino.tipo === 'ondas');
+      if (this.treino && this.treino.tipo === 'ondas' && Date.now() >= this.treino.prox) this.ondaTeste();
+      if (this.armadilhas.length) this.verificarArmadilhas();
+      this.tickCancoes(dt);
       if (this.h.escondido && Date.now() > this.h.escondidoAte) this.aparecer();
       this.tRegenHp += dt; this.tRegenSp += dt; this.tSalvar += dt;
       const p = this.p, der = this.der;
@@ -612,6 +628,7 @@
       const p = this.sync(h);
       this.nomeTxt.setPosition(p.x, p.y + 6);
       if (this.carro) this.moverCarrinho();
+      if (this.ave && !this.ave.ocupada) this.moverAve(t);
       if (this.conj) this.desenharConj(p);
       if (andando) for (const it of this.itens) if (it.vivo && dist(h, it) < 0.45) this.pegar(it);
     }
@@ -658,7 +675,7 @@
         this.aplicarDano(m, Math.max(3, Math.round(d.hp * 0.02)), '#9be36a', false, true);
         if (!m.vivo) return;
       }
-      if (m.congeladoAte > agora || m.paradoAte > agora) { m.caminho = []; this.sync(m); return; }
+      if (m.congeladoAte > agora || m.paradoAte > agora || m.presoAte > agora) { m.caminho = []; this.sync(m); return; }
       // escondido (Sumir nas Sombras) conta como fora de combate para os monstros
       const ativo = this.jogando && !this.morto && !this.trocando && !h.escondido;
 
@@ -698,7 +715,7 @@
       } else if (m.voltando) {
         if (!m.caminho.length) { m.voltando = false; m.hp = d.hp; m.barra.setVisible(false); }
       } else if (!m.fugindo) {
-        if (d.ladrao) this.corvoProcura(m, t);
+        if (d.ladrao && !(m.silencioAte > agora)) this.corvoProcura(m, t);
         m.timer -= dt;
         if (m.timer <= 0 && !m.caminho.length && !m.itemAlvo) {
           m.timer = rand(2, 6);
@@ -765,6 +782,7 @@
     }
 
     chamarAjuda(m) {
+      if (m.silencioAte > Date.now()) return;
       for (const o of this.monstros) {
         if (o !== m && o.vivo && o.id === m.id && !o.alvo && dist(o, m) < 7) { o.alvo = this.h; o.voltando = false; }
       }
@@ -783,6 +801,8 @@
     // ---------- combate ----------
     heroiAtaca(m, t) {
       this.aparecer(); this.levantar();
+      const fa = this.nivelHab('falcao');
+      if (fa && this.ave && !this.ave.ocupada && Math.random() * 100 < fa * 3) this.ataqueAve(m, 0.6 + fa * 0.05);
       if (this.der.arco) {
         this.flecha(m, () => this.danoFisico(m, 1));
         return;
@@ -809,19 +829,32 @@
       const der = this.der, d = m.d;
       this.acordar(m);
       const crit = Math.random() * 100 < der.crit;
-      const acerta = crit || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
+      const acerta = crit || o.sempre || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
       if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return 0; }
       let dano = der.atk * rand(0.9, 1.1) * mult;
-      dano = crit ? dano * 1.4 : dano - this.defMonstro(m);
-      return this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || '#ffffff', crit);
+      dano = crit ? dano * 1.4 : dano - this.defMonstro(m) * (1 - (o.ignoraDef || 0));
+      const feito = this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || '#ffffff', crit);
+      const enc = G.buffs.encantarArma;
+      if (enc && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(der.matk * enc.lv * 0.05)), '#e0a0ff', false, true);
+      return feito;
     }
 
     // Dano mágico: sempre acerta, a defesa conta pela metade
     danoMagico(m, mult, o = {}) {
       if (!m.vivo) return 0;
       this.acordar(m);
+      if (Date.now() < (this.ampAte || 0)) mult *= this.ampMult;
+      m.tMagico = Date.now();
       const dano = this.der.matk * rand(0.9, 1.1) * mult - this.defMonstro(m) / 2;
       return this.aplicarDano(m, Math.max(1, Math.round(dano)), o.cor || '#d8c8ff', false, o.sem);
+    }
+
+    // Dano sagrado do Guardião: média do ataque e do ataque mágico, nunca erra
+    danoSagrado(m, mult) {
+      if (!m.vivo) return 0;
+      this.acordar(m);
+      const dano = ((this.der.atk + this.der.matk) / 2) * rand(0.9, 1.1) * mult - this.defMonstro(m) / 2;
+      return this.aplicarDano(m, Math.max(1, Math.round(dano)), '#fff0a0', false);
     }
 
     danoFixo(m, v) { if (!m.vivo) return 0; this.acordar(m); return this.aplicarDano(m, v, '#ffffff', false); }
@@ -840,7 +873,7 @@
 
     tingirMonstro(m, agora) {
       if (m.piscaAte > agora) return;
-      const cor = m.congeladoAte > agora ? 0x9fdfff : m.venenoAte > agora ? 0xb8f090 : m.defRedAte > agora ? 0xffb0a0 : 0;
+      const cor = m.congeladoAte > agora ? 0x9fdfff : m.presoAte > agora ? 0xfff0a0 : m.silencioAte > agora ? 0xc8c0ff : m.venenoAte > agora ? 0xb8f090 : m.defRedAte > agora ? 0xffb0a0 : 0;
       if (cor !== (m.tinta || 0)) { m.tinta = cor; if (cor) m.spr.setTint(cor); else m.spr.clearTint(); }
     }
 
@@ -854,6 +887,16 @@
       let dano = Math.max(1, randi(d.atk[0], d.atk[1]) - der.def);
       const gf = G.buffs.guardaFirme;
       if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
+      const mu = G.buffs.muralhaEscudo;
+      if (mu) dano = Math.max(1, Math.round(dano * (1 - mu.lv * 0.05)));
+      const eg = G.buffs.escudoGelo;
+      if (eg) {
+        const abs = Math.min(eg.escudo, dano);
+        eg.escudo -= abs; dano -= abs;
+        if (Math.random() < 0.3) this.congelar(m, 2000);
+        if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); G.ui.atualizar(); }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); return; }
+      }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
@@ -867,7 +910,9 @@
       if (this.conj) this.cancelarConj('Interrompido!');
       this.levantar();
       if (d.lentidao && t >= h.lentoAte) { h.lentoAte = t + 3000; this.numero(h, 'Lento', '#b6f08a', false); }
-      if (d.empurra && !gf && p.hp > 0) this.empurrar(h, m, t);
+      if (d.empurra && !gf && !mu && p.hp > 0) this.empurrar(h, m, t);
+      const rv = G.buffs.revide;
+      if (rv && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(dano * rv.lv * 0.06)), '#ffb070', false, true);
       G.ui.atualizar();
       if (p.hp <= 0) this.morrer(m);
     }
@@ -893,6 +938,13 @@
           if (this.treino.restam <= 0) this.fimTreino(true);
           else G.ui.log(`Alvo acertado! ${this.treino.restam === 1 ? 'Falta 1' : `Faltam ${this.treino.restam}`}.`, 'nivel');
         }
+        return;
+      }
+      if (d.duelo) {
+        this.tweens.add({ targets: [m.spr, m.sombra], alpha: 0, duration: 400, onComplete: () => { m.spr.destroy(); m.sombra.destroy(); } });
+        this.monstros.splice(this.monstros.indexOf(m), 1);
+        G.ui.log('Você venceu o duelo!', 'nivel');
+        if (this.treino && this.treino.tipo === 'duelo') this.fimTreino(true);
         return;
       }
       G.ui.log(`Você venceu: ${d.nome}. +${d.xp} XP base, +${d.xpc} XP classe.`, 'xp');
@@ -940,7 +992,8 @@
       if (this.conj) this.cancelarConj(null);
       this.modo = null; G.ui.modoHab(null);
       this.levantar(); this.aparecer();
-      G.buffs = {}; this.recalcular();
+      G.buffs = {}; this.recalcular(); this.atualizarVisualHeroi();
+      if (this.treino) this.fimTreino(false);
       const te = this.p.teste;
       if (te && te.classe === 'espadachim' && !te.ok && te.conta > 0) { te.conta = 0; G.ui.log('Teste do Espadachim: a contagem recomeçou.', 'perigo'); }
       h.spr.setTint(0x9a9a9a).setAngle(h.spr.flipX ? 80 : -80);
@@ -1057,6 +1110,8 @@
       if (id === 'sentar') { this.alternarSentar(); return; }
       if (id === 'sumir' && this.h.escondido) { this.aparecer(); return; }
       if (hab.precisaArco && !this.der.arco) { G.ui.log(`${hab.nome} precisa de um arco equipado.`, 'perigo'); return; }
+      if (hab.precisaEscudo && !this.der.escudo) { G.ui.log(`${hab.nome} precisa de um escudo equipado.`, 'perigo'); return; }
+      if (hab.tipo === 'alterna' && G.buffs[id]) { this.desligar(id); return; }
       if (this.conj) return;
       const agora = Date.now();
       if ((G.recargas[id] || 0) > agora || (G.recargas._g || 0) > agora) return;
@@ -1083,7 +1138,7 @@
     iniciarConj(hp) {
       const hab = G.HABS[hp.id], lv = this.nivelHab(hp.id);
       if (this.p.sp < hab.sp(lv)) { G.ui.log('SP insuficiente.', 'perigo'); return; }
-      const ms = hab.conj(lv);
+      const ms = Math.round(hab.conj(lv) * this.der.conj);
       if (ms > 0) {
         this.conj = Object.assign({ lv, ini: Date.now(), fim: Date.now() + ms }, hp);
         this.numero(this.h, hab.nome, '#e8dcff', false);
@@ -1121,7 +1176,10 @@
       G.recargas[c.id] = agora + hab.recarga;
       G.recargas._g = agora + 300;
       if (!hab.conj(c.lv)) this.numero(this.h, hab.nome, '#fff2b8', false);
+      const amp = G.buffs.amplificar;
+      if (amp && c.id !== 'amplificar') { this.ampMult = 1 + amp.lv * 0.1; this.ampAte = agora + 4000; delete G.buffs.amplificar; }
       hab.efeito(this, c.lv, c.alvo, c.pt);
+      if (c.id === 'montaria') this.atualizarVisualHeroi();
       if (c.alvo && c.alvo.vivo && hab.id !== 'furtar') {
         // depois da habilidade, continua atacando o mesmo monstro
         this.h.alvo = c.alvo; this.anel.setVisible(true); G.ui.alvo(c.alvo);
@@ -1201,6 +1259,179 @@
       }
       m.caminho = [];
       this.tweens.add({ targets: m, gx: nx, gy: ny, duration: 180, ease: 'Quad.easeOut' });
+    }
+
+    // ---------- v0.6: ajudantes da 2ª classe ----------
+    desligar(id) {
+      delete G.buffs[id];
+      this.recalcular();
+      G.ui.log(id === 'montaria' ? 'Você desceu da montaria.' : `${G.HABS[id].nome} parou.`, 'info');
+      if (id === 'montaria') this.atualizarVisualHeroi();
+      G.ui.atualizar();
+    }
+
+    atordoar(m, ms, texto) {
+      if (!m.vivo) return;
+      if (m.d.chefe) { this.numero(m, 'Imune', '#fff0a0', false); return; }
+      m.presoAte = Date.now() + ms;
+      m.caminho = [];
+      this.numero(m, texto || 'Tonto!', '#fff0a0', false);
+    }
+
+    silenciar(m, lv) {
+      if (!m.vivo) return;
+      this.acordar(m);
+      const chance = (40 + lv * 6) * (m.d.chefe ? 0.5 : 1);
+      if (Math.random() * 100 >= chance) { this.numero(m, 'Resistiu', '#e8e8e8', false); return; }
+      m.silencioAte = Date.now() + (5 + lv) * 1000;
+      this.numero(m, 'Silêncio!', '#c8c0ff', true);
+    }
+
+    dissipar(m, lv) {
+      if (!m.vivo) return;
+      this.raio(m, () => {
+        this.danoMagico(m, 0.5 + lv * 0.1, { cor: '#ffffff' });
+        if (!m.vivo) return;
+        if (m.aviso) {
+          m.aviso.tw.stop(); m.aviso.g.destroy(); m.aviso = null;
+          m.paradoAte = 0;
+          this.numero(m, 'Cancelado!', '#ffffff', true);
+        }
+        if (m.d.pisao) m.proxPisao = (m.proxPisao || 0) + lv * 1000;
+      });
+    }
+
+    canalizar(lv) {
+      const p = this.p, perda = Math.round(this.der.hpMax * 0.1);
+      if (p.hp <= perda) { G.ui.log('Seu HP está baixo demais para Canalizar.', 'perigo'); return; }
+      const ganho = Math.round(perda * (0.3 + lv * 0.1));
+      p.hp -= perda; p.sp = Math.min(this.der.spMax, p.sp + ganho);
+      this.numero(this.h, '-' + perda, '#ff6b5b', false);
+      this.time.delayedCall(250, () => this.numero(this.h, '+' + ganho + ' SP', '#8ac4ff', false));
+      G.ui.atualizar();
+    }
+
+    investida(m, mult) {
+      const h = this.h, dx = h.gx - m.gx, dy = h.gy - m.gy, n = Math.hypot(dx, dy) || 1;
+      let tx = m.gx + dx / n, ty = m.gy + dy / n;
+      if (!G.livre(Math.round(tx), Math.round(ty))) { tx = h.gx; ty = h.gy; }
+      h.caminho = [];
+      this.tweens.add({
+        targets: h, gx: tx, gy: ty, duration: 170, ease: 'Quad.easeIn',
+        onComplete: () => {
+          if (!m.vivo) return;
+          this.golpe(h, m);
+          this.faiscas(m, 6);
+          if (this.danoFisico(m, mult, { acerto: 20 })) this.empurrarMonstro(m, h, 2);
+        },
+      });
+    }
+
+    arremessoEscudo(m, lv) {
+      const esc = this.der.escudo;
+      if (!esc) return;
+      this.projetil(m, 0, () => {
+        const v = Math.round(this.der.atk * (0.6 + lv * 0.1) + esc.defTotal * lv * 3);
+        if (this.danoFixo(m, v) && m.vivo && Math.random() * 100 < 20 + lv * 5) this.atordoar(m, 2000);
+      }, esc.id);
+    }
+
+    meteoro(pt, mult) {
+      const p = G.iso(pt.gx, pt.gy);
+      const area = this.add.image(p.x, p.y, 'area').setScale(1.5).setDepth(-3e4).setTint(0xff5a2a).setAlpha(0.8);
+      const b = this.add.image(p.x + 160, p.y - 360, 'brilho').setScale(1.2).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff7a3a);
+      this.tweens.add({
+        targets: b, x: p.x, y: p.y - 10, duration: 520, ease: 'Quad.easeIn',
+        onComplete: () => {
+          b.destroy();
+          this.tweens.add({ targets: area, alpha: 0, duration: 500, onComplete: () => area.destroy() });
+          this.efeitoArea(pt.gx, pt.gy, 5.5, 0xff8a3a);
+          this.cameras.main.shake(350, 0.012);
+          for (const m of this.monstrosEm(pt.gx, pt.gy, 3)) this.danoMagico(m, mult, { cor: '#ffb070' });
+        },
+      });
+    }
+
+    // Armadilhas do Caçador (até 3 no chão, somem em 60 s)
+    porArmadilha(tipo, pt, lv) {
+      if (this.armadilhas.length >= 3) this.armadilhas.shift().img.destroy();
+      const p = G.iso(pt.gx, pt.gy);
+      const img = this.add.image(p.x, p.y, tipo === 'laco' ? 'laco' : 'armadilha').setScale(0.5).setDepth(-3.5e4);
+      this.armadilhas.push({ tipo, gx: pt.gx, gy: pt.gy, lv, img, ate: Date.now() + 60000 });
+    }
+
+    verificarArmadilhas() {
+      const agora = Date.now(), der = this.der;
+      for (let i = this.armadilhas.length - 1; i >= 0; i--) {
+        const a = this.armadilhas[i];
+        if (a.ate <= agora) { a.img.destroy(); this.armadilhas.splice(i, 1); continue; }
+        const m = this.monstros.find((o) => o.vivo && !o.d.treino && Math.hypot(o.gx - a.gx, o.gy - a.gy) < 0.9);
+        if (!m) continue;
+        a.img.destroy(); this.armadilhas.splice(i, 1);
+        if (a.tipo === 'laco') { this.acordar(m); this.atordoar(m, a.lv * 1200, 'Preso!'); continue; }
+        this.efeitoArea(a.gx, a.gy, 2, 0xff9a3a);
+        const v = Math.round((der.atrEf.des * 2 + der.atrEf.int) * (1 + a.lv * 0.25));
+        for (const o of this.monstrosEm(a.gx, a.gy, 1.6)) this.danoFixo(o, v);
+      }
+    }
+
+    // Companheiro do Caçador (falcão, coruja ou corvo): voa junto e ataca
+    atualizarAve() {
+      const tem = G.familia(this.p.classe).includes('cacador') && this.nivelHab('falcao') > 0;
+      const tex = 'ave' + this.p.companheiro[0].toUpperCase() + this.p.companheiro.slice(1);
+      if (this.ave && (!tem || this.ave.tex !== tex)) { this.ave.spr.destroy(); this.ave.sombra.destroy(); this.ave = null; }
+      if (tem && !this.ave) {
+        this.ave = this.ent(tex, this.h.gx - 0.7, this.h.gy - 0.7, 0.4, 0.5);
+        this.ave.tex = tex; this.ave.vel = 6;
+      }
+    }
+
+    moverAve(t) {
+      const a = this.ave, h = this.h;
+      const tx = h.gx - 0.7, ty = h.gy - 0.7, dx = tx - a.gx, dy = ty - a.gy, d = Math.hypot(dx, dy);
+      if (d > 0.05) { const k = Math.min(1, 0.12 + d * 0.05); a.gx += dx * k; a.gy += dy * k; this.virar(a, dx - dy); }
+      a.oy = -48 + Math.sin(t / 260) * 4;
+      this.sync(a);
+    }
+
+    ataqueAve(m, mult) {
+      const s = this.der.atrEf, v = Math.round((s.des * 3 + s.agi + s.int) * mult);
+      const a = this.ave;
+      if (!a) { this.danoFixo(m, v); return; }
+      a.ocupada = true;
+      this.tweens.add({
+        targets: a, gx: m.gx, gy: m.gy, oy: -14, duration: 220, ease: 'Quad.easeIn', onUpdate: () => this.sync(a),
+        onComplete: () => {
+          if (m.vivo) { this.danoFixo(m, v); this.faiscas(m, 4); }
+          this.tweens.add({ targets: a, gx: this.h.gx - 0.7, gy: this.h.gy - 0.7, oy: -48, duration: 320, onUpdate: () => this.sync(a), onComplete: () => { a.ocupada = false; } });
+        },
+      });
+    }
+
+    // Canções do Bardo: só uma por vez, gastam SP enquanto tocam
+    tocar(id, lv) {
+      for (const c of G.CANCOES) if (c !== id && G.buffs[c]) delete G.buffs[c];
+      this.buff(id, lv, Infinity);
+      G.ui.log(`Tocando: ${G.HABS[id].nome}.`, 'info');
+    }
+
+    tickCancoes(dt) {
+      const ativa = G.CANCOES.find((c) => G.buffs[c]);
+      if (!ativa) return;
+      this.tSom += dt; this.tDrena += dt;
+      if (this.tSom > 0.7) {
+        this.tSom = 0;
+        const q = G.iso(this.h.gx, this.h.gy);
+        const n = this.add.image(q.x + rand(-14, 14), q.y - 50, 'nota').setScale(0.5).setDepth(1e6 - 2).setTint(Phaser.Display.Color.HexStringToColor(G.HABS[ativa].cor).color);
+        this.tweens.add({ targets: n, y: n.y - 34, x: n.x + rand(-12, 12), alpha: 0, duration: 1100, onComplete: () => n.destroy() });
+      }
+      if (this.tDrena >= 5) {
+        this.tDrena = 0;
+        const custo = G.HABS[ativa].drena;
+        if (this.p.sp < custo) { this.desligar(ativa); G.ui.log('Seu SP acabou e a música parou.', 'perigo'); return; }
+        this.p.sp -= custo;
+        G.ui.atualizar();
+      }
     }
 
     congelar(m, ms) {
@@ -1321,6 +1552,7 @@
       if (id === 'basicas' && p.hab.basicas === 3) { G.ui.log('Você aprendeu a Sentar!', 'nivel'); this.porNaBarraLivre('h:sentar'); }
       if (id === 'basicas' && p.hab.basicas === 9) { G.ui.log('Habilidades Básicas no máximo! No nível de classe 10, fale com um mestre na praça.', 'nivel'); this.atualizarMarcadoresNpc(); }
       if (id === 'carrinho' && p.hab.carrinho === 1) this.atualizarCarrinho();
+      if (id === 'falcao' && p.hab.falcao === 1) this.atualizarAve();
       this.recalcular();
       G.ui.atualizar();
       this.salvar();
@@ -1342,7 +1574,7 @@
 
     // ---------- carrinho do Feirante ----------
     atualizarCarrinho() {
-      const tem = this.p.classe === 'feirante' && this.nivelHab('carrinho') > 0;
+      const tem = G.familia(this.p.classe).includes('feirante') && this.nivelHab('carrinho') > 0;
       if (tem && !this.carro) {
         this.carro = this.ent('carrinho', this.h.gx - 0.8, this.h.gy, 0.8, 0.85);
       } else if (!tem && this.carro) {
@@ -1384,6 +1616,14 @@
       const te = this.p.teste;
       if (!te || te.ok) return;
       const t = G.CLASSES[te.classe].teste;
+      if (t.tipo === 'magia3' && m.tMagico && Date.now() - m.tMagico < 600) {
+        const agora = Date.now();
+        te.janela = (te.janela || []).filter((x) => agora - x < 5000);
+        te.janela.push(agora);
+        if (te.janela.length >= t.meta) this.passouTeste();
+        else G.ui.log(`Teste do Arcanjo: ${te.janela.length} de ${t.meta} com a mesma magia.`, 'nivel');
+        return;
+      }
       if (t.tipo === 'semPocao' || (t.tipo === 'matar' && m.id === t.monstro)) {
         te.conta = (te.conta || 0) + 1;
         if (te.conta >= t.meta) this.passouTeste();
@@ -1394,6 +1634,10 @@
     entregarTeste(t) {
       const inv = this.p.inv;
       if (t.tipo === 'entregar') { inv[t.item] -= t.meta; if (inv[t.item] <= 0) delete inv[t.item]; return; }
+      if (t.tipo === 'entregarVarios') {
+        for (const k in t.itens) { inv[k] -= t.itens[k]; if (inv[k] <= 0) delete inv[k]; }
+        return;
+      }
       let falta = t.meta;
       const ids = Object.keys(inv).filter((k) => this.ehMaterial(k) && inv[k] > 0).sort((a, b) => inv[b] - inv[a]);
       for (const k of ids) {
@@ -1424,6 +1668,37 @@
       G.ui.contagem(t.tempo);
     }
 
+    // Teste do Cavaleiro: duelo com o escudeiro no campo de treino
+    iniciarDuelo(t) {
+      if (this.treino) return;
+      const pt = G.livreProximo(63, 88, 4);
+      const m = this.gerarMonstro('escudeiro', { faixa: [0, 1] }, false, pt, true);
+      m.alvo = this.h;
+      this.treino = { tipo: 'duelo', fim: Date.now() + t.tempo * 1000, restam: 1, alvos: [m] };
+      G.ui.log(`O duelo começou! Vença o escudeiro em ${t.tempo} segundos.`, 'nivel');
+      G.ui.contagem(t.tempo);
+    }
+
+    // Teste do Guardião: aguentar ondas de monstros sem poção
+    iniciarOndas(t) {
+      if (this.treino) return;
+      this.treino = { tipo: 'ondas', fim: Date.now() + t.tempo * 1000, restam: 0, alvos: [], prox: 0 };
+      G.ui.log(`Aguente ${t.tempo} segundos! Sem poções.`, 'nivel');
+      G.ui.contagem(t.tempo);
+    }
+
+    ondaTeste() {
+      const tr = this.treino;
+      tr.prox = Date.now() + 9000;
+      const tipos = ['lobo', 'aranha', 'saqueador'];
+      for (let k = 0; k < 3; k++) {
+        const v = G.livreProximo(Math.round(63 + rand(-4, 4)), Math.round(88 + rand(-4, 4)), 4);
+        const m = v && this.gerarMonstro(tipos[k], { faixa: [0, 1] }, false, v, true);
+        if (m) { m.alvo = this.h; tr.alvos.push(m); }
+      }
+      this.numero(this.h, 'Onda!', '#ff8a6a', true);
+    }
+
     fimTreino(ok, silencioso) {
       const tr = this.treino;
       this.treino = null;
@@ -1434,8 +1709,9 @@
         this.monstros.splice(this.monstros.indexOf(m), 1);
         if (this.h.alvo === m) this.mirar(null);
       }
-      if (ok) this.passouTeste();
-      else if (!silencioso) G.ui.log('O tempo acabou! Fale com o Mestre Kael para tentar de novo.', 'perigo');
+      if (ok) { this.passouTeste(); return; }
+      const te = this.p.teste, mestre = te ? G.NPCS[G.CLASSES[te.classe].mestre].nome : 'o mestre';
+      if (!silencioso) G.ui.log(`${tr.tipo === 'ondas' ? 'O teste falhou!' : 'O tempo acabou!'} Fale com ${mestre} para tentar de novo.`, 'perigo');
     }
 
     mudarClasse(id) {
@@ -1448,10 +1724,13 @@
       this.recalcular();
       p.hp = this.der.hpMax; p.sp = this.der.spMax;
       this.conferirEquipamento();
-      const arma = G.novaPeca(p, G.ARMA_INICIAL[id]);
-      p.equipado.arma = arma.uid;
-      if (G.EQUIPS[arma.id].duasMaos) p.equipado.escudo = null;
-      G.ui.log(`${G.NPCS[c.mestre].nome} te deu: ${G.EQUIPS[arma.id].nome}.`, 'item');
+      const pr = G.novaPeca(p, G.ARMA_INICIAL[id]), dp = G.EQUIPS[pr.id];
+      G.ui.log(`${G.NPCS[c.mestre].nome} te deu: ${dp.nome}.`, 'item');
+      const motivo = G.podeEquipar(p, pr);
+      if (!motivo) {
+        p.equipado[G.lugares(dp.tipo)[0]] = pr.uid;
+        if (dp.duasMaos) p.equipado.escudo = null;
+      } else G.ui.log(`${dp.nome} ficou na mochila: ${motivo}`, 'info');
       this.recalcular();
       this.atualizarVisualHeroi();
       this.efeitoNivel(c.nome + '!', '#ffd23f');
@@ -1459,6 +1738,7 @@
       G.ui.log(`Você agora é ${id === 'sombra' || id === 'vidente' ? 'uma' : 'um'} ${c.nome}! Abra a janela de Habilidades (botão do livro) para aprender as habilidades novas.`, 'nivel');
       this.atualizarMarcadoresNpc();
       this.atualizarCarrinho();
+      this.atualizarAve();
       G.ui.atualizar();
       this.salvar();
     }
@@ -1515,6 +1795,7 @@
         this.numero(this.h, '+' + q + ' SP', '#8ac4ff', false);
       }
       const te = p.teste;
+      if (id.startsWith('pocao') && this.treino && this.treino.tipo === 'ondas') { G.ui.log('Você usou uma poção: o teste do Guardião falhou.', 'perigo'); this.fimTreino(false, true); }
       if (id.startsWith('pocao') && te && te.classe === 'espadachim' && !te.ok && te.conta > 0) {
         te.conta = 0;
         G.ui.log('Você usou uma poção: a contagem do teste do Espadachim recomeçou.', 'perigo');

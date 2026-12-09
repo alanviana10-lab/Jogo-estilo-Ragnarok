@@ -26,7 +26,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | ✅ Pronta |
 | **v0.4** | **Equipamentos (8 partes), cartas raras, refino que pode quebrar, Ferraria da Brígida** | ✅ Pronta |
 | **v0.5** | **4 chefes (voltam em 1 hora) e a Caverna de Âmbar com 2 andares** | ✅ Pronta |
-| v0.6 | 2ª classe (12 classes, nomes a decidir juntos) | Próxima |
+| **v0.6** | **2ª classe de Espadachim, Mago e Patrulheiro (6 classes, testes, montaria, companheiro)** | ✅ Pronta |
+| v0.7 | 2ª classe de Vidente, Sombra e Feirante (Sacerdote, Monge, Lâmina Oculta, Trapaceiro, Forjador, Alquimista) | Próxima |
 
 ---
 
@@ -367,7 +368,27 @@ herói fica clara) e tem dois andares de 120×120. Monstros novos: Morcego das G
 
 **Correção:** o Furtar da Sombra agora só pega materiais e poções (antes podia pegar cartas e equipamentos).
 
-## 8. Decisões já tomadas (histórico) ❓
+## 8. Segunda classe, parte 1 (v0.6)
+
+Requisito: nível de classe 40. A 2ª classe começa no nível de classe 1 (até 50), mantém as habilidades da 1ª
+e pode aprender o resto delas. Ganha uma arma de presente ao mudar.
+
+| 1ª classe | 2ª classe | Mestre | Teste | Habilidades |
+| --- | --- | --- | --- | --- |
+| Espadachim | Cavaleiro Rubro | Dama Rubra Helena | Duelo contra o Escudeiro (90 s) | Maestria do Montante, Montaria, Investida, Lâmina Giratória, Perfurar, Grito de Guerra |
+| Espadachim | Guardião | Sir Bruno | Aguentar 60 s de ondas, sem poção | Maestria do Escudo, Muralha de Escudo, Arremesso de Escudo, Golpe Sagrado, Revide, Vigor Sagrado |
+| Mago | Arcanjo | Arcanjo Seraphel | Derrotar 3 monstros com uma magia | Mente Ampla, Tempestade de Fogo, Nevasca, Meteoro, Amplificar, Escudo de Gelo |
+| Mago | Sábio | Velho Teodoro | 3 perguntas sobre Elúria | Leitura Rápida, Silenciar, Runa Elemental, Encantar Arma, Canalizar, Dissipar |
+| Patrulheiro | Caçador | Caçadora Iara | Entregar 3 Pelos e 3 Galhadas | Falcão, Ataque do Falcão, Armadilha Explosiva, Armadilha de Laço, Tiro Certeiro, Sentidos Aguçados |
+| Patrulheiro | Bardo | Lírio, o Bardo | Repetir notas (4 rodadas) | Maestria Musical, Canção da Coragem, Melodia Veloz, Balada do Descanso, Flecha Sonora, Nota Dissonante |
+
+- **Montaria e companheiro:** o Tonico, o Cavalariço (perto da ferraria) troca de graça a montaria
+  (cavalo, cervo, lobo) e o companheiro (falcão, coruja, corvo). A troca muda só a aparência.
+- **Canções:** só uma toca por vez e gasta SP a cada 5 s; para sozinha quando o SP acaba.
+- **Armadilhas:** até 3 no chão ao mesmo tempo.
+- Chefes não são atordoados nem presos, mas podem ser silenciados (param de chamar ajuda e de usar o golpe em área).
+
+## 9. Decisões já tomadas (histórico) ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.

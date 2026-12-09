@@ -29,6 +29,14 @@ button{font:inherit;color:inherit}
 #escuro{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(8,6,14,0) 0,rgba(8,6,14,0) 14vmax,rgba(8,6,14,.6) 28vmax,rgba(8,6,14,.92) 46vmax)}
 #mini.escuro{background:#0d0b12}
 #escuro[hidden]{display:none}
+#janMusica{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 24px));padding:16px;z-index:9;text-align:center}
+#janMusica[hidden]{display:none}
+#janMusica h2{margin:0 0 6px;font-family:Cinzel,Georgia,serif;font-size:22px}
+#musStatus{margin:0 0 12px;font-weight:800;min-height:1.4em}
+#notas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#notas button{height:76px;border-radius:14px;border:3px solid #2a1d15;background:var(--cor);color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35);opacity:.78;transition:transform .08s,opacity .08s,filter .08s}
+#notas button:disabled{opacity:.55}
+#notas button.acesa{opacity:1;filter:brightness(1.45);transform:scale(1.06)}
 .painel{background:rgba(251,245,230,.94);border:2px solid var(--couro);border-radius:10px;box-shadow:0 3px 0 rgba(43,33,24,.35),0 10px 22px rgba(0,0,0,.2)}
 
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -209,6 +217,12 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="jogo"></div>
 <div id="escuro" hidden></div>
 
+<section id="janMusica" class="painel" hidden aria-label="Teste do Bardo">
+  <h2>Repita as notas</h2>
+  <p id="musStatus" aria-live="polite"></p>
+  <div id="notas"></div>
+  <button id="musSair" class="mini">Desistir</button>
+</section>
 <div id="hud" hidden>
   <section id="status" class="painel" aria-label="Personagem">
     <div class="nome"><b id="hNome">Aventureiro</b><span id="hClasse">Aprendiz</span></div>
@@ -329,7 +343,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.5</p>
+    <p class="sub">Protótipo jogável · versão 0.6</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -345,6 +359,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/classes.js"></script>
 <script src="js/equipamentos.js"></script>
 <script src="js/chefes.js"></script>
+<script src="js/classes2.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/npcs.js"></script>

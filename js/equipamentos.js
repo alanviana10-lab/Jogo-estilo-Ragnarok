@@ -19,10 +19,10 @@
   const BONUS_NOME = {
     for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR',
     hp: 'HP máximo', sp: 'SP máximo', atk: 'ataque', matk: 'ataque mágico', def: 'defesa',
-    prec: 'precisão', esq: 'esquiva', crit: '% de crítico', aspd: '% de velocidade de ataque', vel: '% de velocidade', drop: '% de chance de drop',
+    prec: 'precisão', esq: 'esquiva', crit: '% de crítico', conj: '% de conjuração mais rápida', aspd: '% de velocidade de ataque', vel: '% de velocidade', drop: '% de chance de drop',
   };
   G.textoBonus = (b) => Object.keys(b || {}).map((k) => {
-    const v = b[k], pct = ['crit', 'aspd', 'vel', 'drop'].includes(k);
+    const v = b[k], pct = ['crit', 'aspd', 'vel', 'drop', 'conj'].includes(k);
     return `+${v}${pct ? '' : ' '}${BONUS_NOME[k]}`;
   }).join(', ');
 
@@ -125,7 +125,7 @@
     return (e.ref ? `+${e.ref} ` : '') + d.nome + (d.enc ? ` [${d.enc}]` : '');
   };
   G.lugares = (tipo) => LUGAR[tipo];
-  G.paraClasse = (d, classe) => !d.classes || d.classes.includes(classe);
+  G.paraClasse = (d, classe) => !d.classes || G.familia(classe).some((c) => d.classes.includes(c));
   G.nomesClasses = (d) => (d.classes ? d.classes.map((c) => G.CLASSES[c].nome).join(', ') : 'todas as classes');
 
   // Pode vestir esta peça? '' se pode, ou o motivo.
@@ -153,6 +153,7 @@
       if (!e) continue;
       const d = G.EQUIPS[e.id];
       t.atk += d.atk; t.matk += d.matk; t.def += d.def;
+      if (d.tipo === 'escudo') t.escudo = Object.assign({ defTotal: d.def + e.ref }, d);
       if (d.tipo === 'arma') { arma = d; t.atk += e.ref * G.refinoAtk(d); if (d.matk) t.matk += e.ref * G.refinoAtk(d); }
       else t.def += e.ref;
       add(d.bonus);

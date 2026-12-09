@@ -19,6 +19,25 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.6
+
+- **2ª classe:** no nível de classe 40, o mestre da sua classe manda você a um de dois mestres novos.
+  Cada um aplica um teste diferente:
+  - Espadachim → **Cavaleiro Rubro** (Dama Rubra Helena, duelo de 90 s) ou **Guardião**
+    (Sir Bruno, aguentar 60 s de ondas de monstros sem poção)
+  - Mago → **Arcanjo** (Arcanjo Seraphel, derrotar 3 monstros com uma só magia) ou **Sábio**
+    (Velho Teodoro, 3 perguntas sobre Elúria)
+  - Patrulheiro → **Caçador** (Caçadora Iara, entregar 3 Pelos e 3 Galhadas) ou **Bardo**
+    (Lírio, repetir sequências de notas em 4 rodadas)
+- 6 habilidades novas por classe, e a 2ª classe continua usando as habilidades e equipamentos da 1ª
+- Cavaleiro anda montado; o Caçador tem um falcão que ataca junto. Com o **Tonico, o Cavalariço**,
+  troque de graça a montaria (cavalo, cervo, lobo) ou o companheiro (falcão, coruja, corvo)
+- Armadilhas do Caçador, canções do Bardo (gastam SP enquanto tocam), Meteoro, Nevasca,
+  Silenciar, Muralha de Escudo e outras
+- Equipamentos novos na Ferraria: Montante, Escudo Torre, Cetro Arcano, Grimório e Arco Longo
+
+Da v0.5: 4 chefes e a Caverna de Âmbar. Da v0.4: equipamentos, cartas e refino.
+
 ## O que tem na versão 0.3
 
 - **Classes:** comece como Aprendiz. No nível de classe 10, com as Habilidades Básicas no
@@ -54,17 +73,18 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/classes.js` | Classes, habilidades e testes de mudança de classe |
 | `js/equipamentos.js` | Equipamentos, cartas, refino e as duas lojas |
 | `js/chefes.js` | Chefes, monstros da caverna e peças exclusivas |
+| `js/classes2.js` | As 6 segundas classes da v0.6: habilidades, testes, montarias e companheiros |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.5) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.6) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.6: 2ª classe (duas opções para cada classe; os nomes serão decididos juntos)
+- v0.7: 2ª classe de Vidente (Sacerdote, Monge), Sombra (Lâmina Oculta, Trapaceiro) e Feirante (Forjador, Alquimista)

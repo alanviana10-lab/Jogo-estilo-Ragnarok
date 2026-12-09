@@ -248,8 +248,8 @@
     const agora = Date.now();
     $('buffs').innerHTML = Object.keys(G.buffs || {}).map((id) => {
       const b = G.buffs[id], r = Math.max(0, Math.ceil((b.ate - agora) / 1000));
-      const extra = id === 'barreira' ? ` · ${b.escudo}` : '';
-      return `<span>${G.HABS[id].nome} ${r}s${extra}</span>`;
+      const extra = id === 'barreira' || id === 'escudoGelo' ? ` · ${b.escudo}` : '';
+      return `<span>${G.HABS[id].nome}${isFinite(b.ate) ? ' ' + r + 's' : ''}${extra}</span>`;
     }).join('');
   };
 
@@ -360,6 +360,7 @@
     $('pHab').textContent = p.pontosHab;
     $('habTitulo').textContent = 'Habilidades · ' + c.nome;
     let html = c.habs.map((id) => linhaHab(p, id)).join('');
+    if (c.base) html += `<p class="secao">${G.CLASSES[c.base].nome}</p>` + G.CLASSES[c.base].habs.map((id) => linhaHab(p, id)).join('');
     if (p.classe !== 'aprendiz') html += '<p class="secao">Aprendiz</p>' + G.CLASSES.aprendiz.habs.map((id) => linhaHab(p, id)).join('');
     $('listaHab').innerHTML = html;
     if (!selHab || !G.HABS[selHab]) { $('descHab').textContent = 'Toque numa habilidade para ver os detalhes. "+" gasta um ponto; "Barra" põe na barra de atalhos.'; return; }
@@ -540,6 +541,57 @@
     $('dialogo').hidden = false;
   };
   ui.fecharDialogo = function () { $('dialogo').hidden = true; };
+
+  // ---------- mini-jogo de música (teste do Bardo) ----------
+  // O mestre toca uma sequência de notas; o jogador repete. Cada rodada tem uma nota a mais.
+  const NOTAS = [['Dó', '#e0603a', 262], ['Ré', '#e0b03a', 294], ['Mi', '#3aa0d0', 330], ['Sol', '#60b080', 392]];
+  let audio = null;
+  function tocarNota(i) {
+    const b = document.querySelector(`#notas button[data-n="${i}"]`);
+    if (b) { b.classList.add('acesa'); setTimeout(() => b.classList.remove('acesa'), 320); }
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.value = NOTAS[i][2];
+      g.gain.setValueAtTime(0.18, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.42);
+    } catch (e) { /* sem som */ }
+  }
+  ui.abrirMusica = function (rodadas, fim) {
+    const box = $('janMusica'), st = $('musStatus');
+    $('notas').innerHTML = NOTAS.map(([n, cor], i) => `<button data-n="${i}" style="--cor:${cor}" disabled>${n}</button>`).join('');
+    box.hidden = false;
+    const seq = [];
+    let rodada = 0, pos = 0, ouvindo = false;
+    const botoes = () => document.querySelectorAll('#notas button');
+    const acabar = (ok) => { box.hidden = true; fim(ok); };
+    function proxima() {
+      rodada++;
+      if (rodada > rodadas) { st.textContent = 'Perfeito!'; setTimeout(() => acabar(true), 700); return; }
+      while (seq.length < rodada + 2) seq.push(Math.floor(Math.random() * NOTAS.length));
+      pos = 0; ouvindo = false;
+      botoes().forEach((b) => { b.disabled = true; });
+      st.textContent = `Rodada ${rodada} de ${rodadas}: escute...`;
+      seq.forEach((n, k) => setTimeout(() => tocarNota(n), 700 + k * 560));
+      setTimeout(() => {
+        ouvindo = true;
+        botoes().forEach((b) => { b.disabled = false; });
+        st.textContent = `Rodada ${rodada} de ${rodadas}: sua vez! (${seq.length} notas)`;
+      }, 700 + seq.length * 560);
+    }
+    $('notas').onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b || !ouvindo) return;
+      const n = Number(b.dataset.n);
+      tocarNota(n);
+      if (n !== seq[pos]) { ouvindo = false; st.textContent = 'Nota errada!'; setTimeout(() => acabar(false), 800); return; }
+      pos++;
+      if (pos >= seq.length) { ouvindo = false; st.textContent = 'Isso!'; setTimeout(proxima, 700); }
+    };
+    $('musSair').onclick = () => acabar(false);
+    ui.fecharDialogo();
+    proxima();
+  };
 
   // ---------- nome do mapa ----------
   let tBanner;
