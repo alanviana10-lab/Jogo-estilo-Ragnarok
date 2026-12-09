@@ -25,8 +25,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | ✅ Pronta |
 | **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | ✅ Pronta |
 | **v0.4** | **Equipamentos (8 partes), cartas raras, refino que pode quebrar, Ferraria da Brígida** | ✅ Pronta |
-| v0.5 | Chefes de campo (MVP) e masmorra | Próxima |
-| v0.6 | 2ª classe (12 classes, nomes a decidir juntos) | Futuro |
+| **v0.5** | **4 chefes (voltam em 1 hora) e a Caverna de Âmbar com 2 andares** | ✅ Pronta |
+| v0.6 | 2ª classe (12 classes, nomes a decidir juntos) | Próxima |
 
 ---
 
@@ -345,7 +345,29 @@ ataque à arma (2, 3 ou 5, conforme o nível da arma) ou +1 de defesa à armadur
 Acessórios não se refinam. A janela pede um segundo toque ("Confirmar") antes de um
 refino que pode quebrar.
 
-## 7. Decisões já tomadas (histórico) ❓
+## 7. Chefes e Caverna de Âmbar (v0.5)
+
+| Chefe | Onde | Nível | HP | Golpe em área | Chama |
+| --- | --- | --- | --- | --- | --- |
+| Rei Gosma | Campina, canto nordeste | 15 | 4.000 | Esmagão | 3 Gosminhas |
+| Rainha Vespa | Bosque, extremo norte | 22 | 8.000 | Chuva de Ferrões | 4 Vespinhas |
+| Colosso de Âmbar | Colinas, sul | 30 | 16.000 | Terremoto | 2 Gosmas de Âmbar |
+| Serpe de Cristal | Caverna, fundo do 2º andar | 40 | 30.000 | Explosão de Cristais | 2 Caranguejos de Cristal |
+
+- O chefe fica no covil e aparece no mini-mapa (ponto roxo). Os guardas de Valdora contam onde cada um vive.
+- **Golpe em área:** um círculo vermelho aparece no chão por pouco mais de 1 segundo. Quem sair de dentro não leva o dano.
+- Chefes não congelam e não são empurrados.
+- **Volta em 1 hora** (tempo real, guardado no save). Ao entrar no mapa, o jogo avisa quanto falta.
+- **Recompensa:** Pedras de Refino direto na mochila, carta com chance de **1 em 100** e uma peça exclusiva (15%):
+  Coroa Gelatinosa, Broche da Rainha / Ferrão Real, Escudo do Colosso, Manto de Cristal.
+
+**Caverna de Âmbar:** a entrada fica no fim da estrada do norte das Colinas. É escura (só a área em volta do
+herói fica clara) e tem dois andares de 120×120. Monstros novos: Morcego das Grutas (nível 22), Mineiro Perdido
+(25) e Caranguejo de Cristal (30). O 2º andar termina na arena da Serpe de Cristal.
+
+**Correção:** o Furtar da Sombra agora só pega materiais e poções (antes podia pegar cartas e equipamentos).
+
+## 8. Decisões já tomadas (histórico) ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.

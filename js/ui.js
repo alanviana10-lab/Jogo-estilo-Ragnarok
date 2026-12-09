@@ -13,8 +13,8 @@
   const aberta = (id) => !$(id).hidden;
 
   // Cores do mini-mapa por tipo de chão (mesma ordem de G.TIPOS) e por objeto
-  const COR_CHAO = ['#6cae4a', '#3f7d3a', '#bfae5e', '#c49a63', '#e2cf96', '#4a9edb', '#bab3a6', '#a09477'];
-  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a' };
+  const COR_CHAO = ['#6cae4a', '#3f7d3a', '#bfae5e', '#c49a63', '#e2cf96', '#4a9edb', '#bab3a6', '#a09477', '#5a5064', '#0d0b12'];
+  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff' };
   const COR_PREDIO = '#9a5a3c';
 
   // ---------- ligação com a cena (a cada mapa novo) ----------
@@ -22,6 +22,8 @@
     cena = c;
     if (!iniciada) { iniciada = true; ligarEventos(); ui.telaInicio(); }
     construirMini(c.m);
+    $('escuro').hidden = !c.m.def.escuro;
+    $('mini').classList.toggle('escuro', !!c.m.def.escuro);
     ui.alvo(null);
     ui.fecharDialogo();
     ui.morte(false);
@@ -510,7 +512,7 @@
     if (!m || !m.vivo) { box.hidden = true; return; }
     box.hidden = false;
     $('aNome').textContent = m.d.nome;
-    $('aNv').textContent = 'Nv. ' + m.d.nivel;
+    $('aNv').textContent = (m.d.chefe ? 'Chefe · ' : '') + 'Nv. ' + m.d.nivel;
     $('aHp').style.width = pct(m.hp, m.d.hp);
     const av = cena && cena.nivelHab('avaliar') > 0;
     $('aInfo').hidden = !av;
@@ -601,6 +603,7 @@
     const m = cn.m;
     c.clearRect(0, 0, m.W, m.H);
     for (const n of cn.npcs) if (n.visivel !== false) marcar(c, n.gx, n.gy, n.aviso && n.aviso.visible ? '#ff8a2a' : '#ffd23f', grande ? 2 : 1);
+    for (const mo of cn.monstros) if (mo.d.chefe && mo.vivo) marcar(c, mo.gx, mo.gy, '#e040ff', grande ? 3 : 2);
     marcar(c, cn.h.gx, cn.h.gy, '#ffffff', grande ? 3 : 1);
     marcar(c, cn.h.gx, cn.h.gy, '#ff3a2a', grande ? 1 : 0);
   }

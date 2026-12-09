@@ -87,14 +87,15 @@
     corvo: ['acessorio', { drop: 10 }, '#333344'], golem: ['corpo', { def: 6 }, '#6fd2ff'], saqueador: ['arma', { crit: 5 }, '#b53a32'],
   };
   G.cartaDe = (monstro) => 'carta' + monstro[0].toUpperCase() + monstro.slice(1);
-  for (const m in CARTAS) {
-    const [lugar, bonus, cor] = CARTAS[m], id = G.cartaDe(m);
+  G.criarCarta = (m, lugar, bonus, cor, chance) => {
+    const id = G.cartaDe(m);
     G.ITENS[id] = {
-      nome: 'Carta ' + G.MONSTROS[m].nome, carta: true, encaixe: lugar, bonus, cor, preco: 1000,
+      nome: 'Carta ' + G.MONSTROS[m].nome, carta: true, encaixe: lugar, bonus, cor, preco: chance > G.CHANCE_CARTA ? 5000 : 1000,
       desc: `Encaixa em: ${G.NOME_LUGAR[lugar]}. ${G.textoBonus(bonus)}. Depois de encaixada, não sai mais.`,
     };
-    G.MONSTROS[m].drops.push([id, G.CHANCE_CARTA]);
-  }
+    G.MONSTROS[m].drops.push([id, chance || G.CHANCE_CARTA]);
+  };
+  for (const m in CARTAS) G.criarCarta(m, ...CARTAS[m]);
 
   // ----- pedra de refino e drops novos -----
   G.ITENS.pedraRefino = { nome: 'Pedra de Refino', desc: 'Minério usado pela Ferreira Brígida para refinar equipamentos.', preco: 250 };

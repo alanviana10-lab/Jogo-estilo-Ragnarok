@@ -18,6 +18,7 @@
     arbusto: { ori: 0.85, sombra: 0.6 }, arbustoSeco: { ori: 0.9, sombra: 0 },
     canteiro: { ori: 0.6, sombra: 0, dy: 0 }, lanterna: { ori: 0.96, sombra: 0.3 },
     barricada: { ori: 0.9, sombra: 0.9 },
+    paredeCaverna: { ori: 0.92, sombra: 0 }, estalagmite: { ori: 0.92, sombra: 0.4 }, cristal: { ori: 0.9, sombra: 0 },
   };
 
   // ---------- pedaços do mapa: só o que está perto da câmera existe ----------
@@ -110,7 +111,7 @@
       this.trocando = false;
       this.cdItem = 0;
       this.conj = null; this.modo = null; this.treino = null;
-      this.tRegenHp = 0; this.tRegenSp = 0; this.tSalvar = 0; this.tMini = 0; this.tBuffs = 0; this.tBarra = 0;
+      this.tRegenHp = 0; this.tRegenSp = 0; this.tSalvar = 0; this.tMini = 0; this.tBuffs = 0; this.tBarra = 0; this.tChefe = 0;
 
       this.pedacos = new Pedacos(this);
       this.criarHeroi(x, y);
@@ -118,6 +119,8 @@
       this.criarPortais();
       this.monstros = []; this.itens = [];
       this.popularMonstros();
+      this.chefe = null;
+      this.verificarChefe(true);
 
       this.barraConj = this.add.graphics().setDepth(1e6 - 3).setVisible(false);
       this.atualizarCarrinho();
@@ -126,6 +129,7 @@
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
 
       const cam = this.cameras.main;
+      cam.setBackgroundColor(m.def.escuro ? '#0d0b12' : '#1d2a1a');
       cam.setBounds(0, 0, G.larguraMundo(), G.alturaMundo());
       this.ajustarZoom();
       cam.centerOn(this.h.sombra.x, this.h.sombra.y);
@@ -272,12 +276,106 @@
       });
       m.vel = d.vel;
       m.barra = this.add.graphics().setDepth(9e5).setVisible(false);
+      if (d.chefe) {
+        m.nomeTxt = this.add.text(0, 0, d.nome, {
+          fontFamily: FONTE, fontSize: '14px', fontStyle: '900', color: '#ffd23f', stroke: '#2a1d15', strokeThickness: 4, resolution: 2,
+        }).setOrigin(0.5, 1).setDepth(9e5);
+        m.filhos = [];
+        this.posNome(m, G.iso(m.gx, m.gy));
+      }
       this.monstros.push(m);
       if (!inicial) {
         m.spr.setAlpha(0); m.sombra.setAlpha(0);
         this.tweens.add({ targets: [m.spr, m.sombra], alpha: 1, duration: 600 });
       }
       return m;
+    }
+
+    // Chefe do mapa: aparece no covil se já passou o tempo de voltar
+    verificarChefe(entrando) {
+      const def = this.m.def.chefe;
+      if (!def || (this.chefe && this.chefe.vivo)) return;
+      const d = G.MONSTROS[def.id], falta = G.faltaChefe(this.p, def.id);
+      if (falta > 0) {
+        if (entrando && this.jogando) G.ui.log(`${d.nome} foi derrotado há pouco. Volta em ${G.textoTempo(falta)}.`, 'info');
+        return;
+      }
+      const pt = G.livreProximo(def.x, def.y, 8);
+      if (!pt) return;
+      this.chefe = this.gerarMonstro(def.id, { faixa: [0, 1] }, entrando, pt);
+      if (!this.jogando) return;
+      if (entrando) G.ui.log(`Um chefe ronda este lugar: ${d.nome}!`, 'perigo');
+      else { G.ui.log(`${d.nome} voltou ao covil!`, 'perigo'); G.ui.banner(`${d.nome} apareceu!`); }
+    }
+
+    habilidadesChefe(m, t, dh) {
+      const d = m.d;
+      if (!m.proxInvoca) { m.proxInvoca = t + 4000; m.proxPisao = t + 5000; }
+      if (d.invoca && t >= m.proxInvoca) {
+        m.proxInvoca = t + d.invoca.cada;
+        m.filhos = m.filhos.filter((f) => f.vivo);
+        const n = Math.min(d.invoca.n, d.invoca.n * 2 - m.filhos.length);
+        let feitos = 0;
+        for (let k = 0; k < n; k++) {
+          const v = G.livreProximo(Math.round(m.gx + rand(-2, 2)), Math.round(m.gy + rand(-2, 2)), 3);
+          const f = v && this.gerarMonstro(d.invoca.id, m.ent, false, v, true);
+          if (f) { f.alvo = this.h; f.casa = { x: m.casa.x, y: m.casa.y }; m.filhos.push(f); feitos++; }
+        }
+        if (feitos) this.numero(m, 'Guardas!', '#ffb0ff', true);
+      }
+      if (d.pisao && t >= m.proxPisao && dh <= d.pisao.raio + 2) {
+        m.proxPisao = t + d.pisao.cada;
+        this.pisao(m);
+      }
+    }
+
+    // Golpe em área: um círculo vermelho avisa onde vai acertar; dá tempo de sair de baixo
+    pisao(m) {
+      const ps = m.d.pisao, cx = m.gx, cy = m.gy, p = G.iso(cx, cy);
+      const rx = (ps.raio * G.TW) / Math.SQRT2, ry = (ps.raio * G.TH) / Math.SQRT2;
+      const g = this.add.graphics().setDepth(-3.9e4).setPosition(p.x, p.y);
+      const prog = { v: 0 };
+      m.paradoAte = Date.now() + 1200;
+      m.caminho = [];
+      this.numero(m, ps.nome + '!', '#ff8a6a', true);
+      this.tweens.add({
+        targets: prog, v: 1, duration: 1200,
+        onUpdate: () => {
+          g.clear();
+          g.fillStyle(0xff3a2a, 0.16); g.fillEllipse(0, 0, rx * 2, ry * 2);
+          g.lineStyle(2, 0xff5a3a, 0.9); g.strokeEllipse(0, 0, rx * 2, ry * 2);
+          g.fillStyle(0xff3a2a, 0.32); g.fillEllipse(0, 0, rx * 2 * prog.v, ry * 2 * prog.v);
+        },
+        onComplete: () => {
+          g.destroy();
+          if (!m.vivo || this.trocando) return;
+          this.efeitoArea(cx, cy, ps.raio * 1.6, 0xff8a5a);
+          this.cameras.main.shake(220, 0.008);
+          if (!this.morto && Math.hypot(this.h.gx - cx, this.h.gy - cy) <= ps.raio) this.sofrer(m, randi(ps.dano[0], ps.dano[1]) - this.der.def);
+        },
+      });
+    }
+
+    // Dano que não dá para esquivar (golpes em área dos chefes)
+    sofrer(m, dano) {
+      const p = this.p, h = this.h;
+      dano = Math.max(1, dano);
+      const gf = G.buffs.guardaFirme;
+      if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
+      const ba = G.buffs.barreira;
+      if (ba) {
+        const abs = Math.min(ba.escudo, dano);
+        ba.escudo -= abs; dano -= abs;
+        if (ba.escudo <= 0) { delete G.buffs.barreira; G.ui.log('A Barreira Arcana quebrou.', 'info'); }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); G.ui.atualizar(); return; }
+      }
+      p.hp = Math.max(0, p.hp - dano);
+      this.piscar(h.spr, 0xff7060);
+      this.numero(h, dano, '#ff6b5b', true);
+      if (this.conj) this.cancelarConj('Interrompido!');
+      this.levantar();
+      G.ui.atualizar();
+      if (p.hp <= 0) this.morrer(m);
     }
 
     ajustarZoom() {
@@ -439,6 +537,8 @@
 
       this.verificarPortais();
       this.atualizarConj();
+      this.tChefe += dt;
+      if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
@@ -548,7 +648,7 @@
       const d = m.d, h = this.h;
       const dh = dist(m, h);
       const perto = dh < RAIO_VISIVEL;
-      if (m.spr.visible !== perto) { m.spr.setVisible(perto); m.sombra.setVisible(perto); }
+      if (m.spr.visible !== perto) { m.spr.setVisible(perto); m.sombra.setVisible(perto); if (m.nomeTxt) m.nomeTxt.setVisible(perto); }
       if (dh > RAIO_ATIVO && !m.alvo) return;
       const agora = Date.now();
       this.tingirMonstro(m, agora);
@@ -558,7 +658,7 @@
         this.aplicarDano(m, Math.max(3, Math.round(d.hp * 0.02)), '#9be36a', false, true);
         if (!m.vivo) return;
       }
-      if (m.congeladoAte > agora) { m.caminho = []; this.sync(m); return; }
+      if (m.congeladoAte > agora || m.paradoAte > agora) { m.caminho = []; this.sync(m); return; }
       // escondido (Sumir nas Sombras) conta como fora de combate para os monstros
       const ativo = this.jogando && !this.morto && !this.trocando && !h.escondido;
 
@@ -568,7 +668,7 @@
       }
 
       const longeDeCasa = Math.hypot(m.gx - m.casa.x, m.gy - m.casa.y);
-      if (m.alvo && (!ativo || dh > 12 || longeDeCasa > 16)) {
+      if (m.alvo && (!ativo || dh > (d.chefe ? 18 : 12) || longeDeCasa > (d.chefe ? 22 : 16))) {
         m.alvo = null; m.voltando = true; m.fugindo = 0;
         m.caminho = G.caminho(m.gx, m.gy, m.casa.x, m.casa.y, 900);
       }
@@ -586,7 +686,8 @@
       if (m.fugindo && t > m.fugindo) m.fugindo = 0;
 
       if (m.alvo) {
-        if (dh <= ALCANCE_MONSTRO) {
+        if (d.chefe) this.habilidadesChefe(m, t, dh);
+        if (m.paradoAte > Date.now()) { /* preparando o golpe em área */ } else if (dh <= ALCANCE_MONSTRO) {
           m.caminho = [];
           this.virarPara(m, h);
           if (t >= m.proxAtaque) { this.monstroAtaca(m, t); m.proxAtaque = t + d.atraso; }
@@ -611,13 +712,18 @@
       this.animarMonstro(m, andando, dt);
       const p = this.sync(m);
       m.barra.setPosition(p.x, p.y + 5);
+      this.posNome(m, p);
+    }
+
+    posNome(m, p) {
+      if (m.nomeTxt) m.nomeTxt.setPosition(p.x, p.y + m.oy - m.spr.displayHeight * m.d.ori - 2);
     }
 
     animarMonstro(m, andando, dt) {
       const d = m.d;
       m.fase += dt * (andando ? d.passo : 2.5);
       const voo = d.voa ? -14 + Math.sin(m.fase * 1.3) * 3 : 0;
-      if (m.id === 'gosminha' || m.id === 'gosmaAmbar') {
+      if (m.id === 'gosminha' || m.id === 'gosmaAmbar' || m.id === 'reiGosma') {
         const s = Math.abs(Math.sin(m.fase));
         m.oy = -s * (andando ? 7 : 2);
         const q = Math.cos(m.fase * 2) * (andando ? 0.07 : 0.04);
@@ -797,10 +903,19 @@
         G.ui.log(p.contaLia >= 5 ? 'Missão completa! Volte para a Instrutora Lia em Valdora.' : `Missão: ${p.contaLia} de 5 Gosminhas.`, 'nivel');
         this.atualizarMarcadoresNpc();
       }
+      if (d.chefe) {
+        p.chefes[m.id] = Date.now() + G.RENASCER_CHEFE;
+        if (m.nomeTxt) m.nomeTxt.destroy();
+        if (this.chefe === m) this.chefe = null;
+        this.cameras.main.shake(450, 0.012);
+        this.efeitoNivel('Chefe derrotado!', '#ffd23f');
+        G.ui.log(`Você derrotou o chefe ${d.nome}! Ele volta em 1 hora.`, 'nivel');
+        for (const [item, q] of d.premio || []) { this.ganharItem(item, q); G.ui.log(`Prêmio do chefe: ${q}× ${G.nomeItem(item)}.`, 'nivel'); }
+      }
       const sorte = 1 + this.nivelHab('olhoClinico') * 0.04 + this.der.drop / 100;
       for (const [item, chance] of d.drops) {
         if (Math.random() >= chance * sorte) continue;
-        this.soltarItem(item, m.gx, m.gy);
+        this.soltarItem(item, m.gx + (d.chefe ? rand(-1.2, 1.2) : 0), m.gy + (d.chefe ? rand(-1.2, 1.2) : 0));
         if (G.ITENS[item] && G.ITENS[item].carta) { G.ui.log(`Uma carta caiu! ${G.ITENS[item].nome}!`, 'nivel'); this.efeitoNivel('Carta!', '#ffd23f'); }
         else if (G.EQUIPS[item]) G.ui.log(`Caiu um equipamento: ${G.EQUIPS[item].nome}!`, 'nivel');
       }
@@ -814,7 +929,8 @@
       this.tweens.add({ targets: m.spr, alpha: 0, scaleY: 0.08, scaleX: 0.7, duration: 360, onComplete: () => m.spr.destroy() });
       this.tweens.add({ targets: m.sombra, alpha: 0, duration: 360, onComplete: () => m.sombra.destroy() });
       this.monstros.splice(this.monstros.indexOf(m), 1);
-      if (!m.temp) this.time.delayedCall(randi(9000, 16000), () => this.gerarMonstro(m.id, m.ent, false));
+      if (d.chefe) this.salvar();
+      else if (!m.temp) this.time.delayedCall(randi(9000, 16000), () => this.gerarMonstro(m.id, m.ent, false));
     }
 
     morrer(m) {
@@ -1075,7 +1191,7 @@
     }
 
     empurrarMonstro(m, de, casas) {
-      if (!m.vivo || m.d.treino) return;
+      if (!m.vivo || m.d.treino || m.d.chefe) return;
       const dx = m.gx - de.gx, dy = m.gy - de.gy, n = Math.hypot(dx, dy) || 1;
       let nx = m.gx, ny = m.gy;
       for (let k = 1; k <= casas; k++) {
@@ -1088,6 +1204,7 @@
     }
 
     congelar(m, ms) {
+      if (m.d.chefe) { this.numero(m, 'Imune', '#bfefff', false); return; }
       m.congeladoAte = Date.now() + ms;
       m.caminho = [];
       this.numero(m, 'Congelou!', '#bfefff', false);
@@ -1111,11 +1228,12 @@
     furtar(m, lv) {
       if (!m.vivo) return;
       this.acordar(m);
-      if (m.furtado || !m.d.drops.length) { this.numero(m, 'Nada', '#e8e8e8', false); G.ui.log('Não há mais nada para furtar deste monstro.', 'info'); return; }
+      const furtaveis = m.d.drops.filter(([i]) => G.ITENS[i] && !G.ITENS[i].carta);
+      if (m.furtado || !furtaveis.length) { this.numero(m, 'Nada', '#e8e8e8', false); G.ui.log('Não há mais nada para furtar deste monstro.', 'info'); return; }
       const chance = 10 + lv * 6 + (this.der.atrEf.des - m.d.nivel) / 2;
       if (Math.random() * 100 >= chance) { this.numero(m, 'Falhou', '#e8e8e8', false); return; }
       m.furtado = true;
-      const [id] = m.d.drops[Math.floor(Math.random() * m.d.drops.length)];
+      const [id] = furtaveis[Math.floor(Math.random() * furtaveis.length)];
       this.ganharItem(id, 1);
       this.numero(m, 'Furtou!', '#ffd23f', false);
       G.ui.log(`Você furtou: ${G.nomeItem(id)}.`, 'item');
@@ -1584,10 +1702,10 @@
     }
 
     desenharBarra(m) {
-      const g = m.barra, r = Math.max(0, m.hp / m.d.hp);
+      const g = m.barra, r = Math.max(0, m.hp / m.d.hp), w = m.d.chefe ? 64 : 34;
       g.clear();
-      g.fillStyle(0x2a1d15, 0.85); g.fillRect(-17, 0, 34, 6);
-      g.fillStyle(r > 0.3 ? 0x5ad04a : 0xe0503c, 1); g.fillRect(-16, 1, 32 * r, 4);
+      g.fillStyle(0x2a1d15, 0.85); g.fillRect(-w / 2, 0, w, 6);
+      g.fillStyle(r > 0.3 ? 0x5ad04a : 0xe0503c, 1); g.fillRect(-w / 2 + 1, 1, (w - 2) * r, 4);
       g.setVisible(true);
     }
 

@@ -156,9 +156,9 @@
         };
       },
     },
-    guardaLeste: guarda('A leste fica a Campina de Valdora. Gosminhas, lebres e cogumelos perto da estrada; lobos lá no fundo. Ótima para aprendizes.'),
-    guardaNorte: guarda('Ao norte começa o Bosque Sussurrante. Monstros de nível 6 a 14. Cuidado com as Aranhas-Musgo: elas atacam sem aviso e deixam você lento.'),
-    guardaOeste: guarda('A oeste ficam as Colinas de Âmbar, para aventureiros de nível 12 a 20. Os Saqueadores das Colinas e os Corvos Ladrões atacam quem passa.'),
+    guardaLeste: guarda('A leste fica a Campina de Valdora. Gosminhas, lebres e cogumelos perto da estrada; lobos lá no fundo. Ótima para aprendizes. E dizem que o Rei Gosma vive no canto nordeste da campina...'),
+    guardaNorte: guarda('Ao norte começa o Bosque Sussurrante. Monstros de nível 6 a 14. Cuidado com as Aranhas-Musgo: elas atacam sem aviso e deixam você lento. No extremo norte mora a Rainha Vespa, cercada de vespinhas.'),
+    guardaOeste: guarda('A oeste ficam as Colinas de Âmbar, para aventureiros de nível 12 a 20. Os Saqueadores das Colinas e os Corvos Ladrões atacam quem passa. No sul delas dorme o Colosso de Âmbar, e no norte fica a entrada da Caverna de Âmbar, para os mais fortes.'),
     guardaSul: guarda('A estrada do sul está fechada para reformas. Volte outro dia.'),
     mEspadachim: mestre('Mestre Torvan', 'npcEspadachim', 'espadachim', 'Espadachins lutam na linha de frente, com força e muito HP.'),
     mMago: mestre('Mestra Isolde', 'npcMago', 'mago', 'Magos dominam o fogo, o gelo e o raio, e atacam de longe.'),

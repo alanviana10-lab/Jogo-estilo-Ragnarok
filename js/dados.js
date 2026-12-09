@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.4';
+  G.VERSAO = '0.5';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -135,7 +135,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 4, nome: nome || 'Aventureiro',
+    v: 5, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -148,13 +148,14 @@
     teste: null,
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
+    chefes: {}, // quando cada chefe pode voltar (Date.now())
   });
 
   const CHAVE = 'eluria-save-v1';
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3, 4].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4, 5].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
@@ -163,6 +164,7 @@
         hab: Object.assign({}, s.hab || {}),
         equips: s.v >= 4 ? s.equips : base.equips,
         equipado: Object.assign(base.equipado, s.v >= 4 ? s.equipado : {}),
+        chefes: Object.assign({}, s.chefes || {}),
       });
       if (s.v === 1) {
         // O mapa da v0.1 não existe mais: o personagem acorda em Valdora.
@@ -180,7 +182,7 @@
         p.equipado.arma = e.uid;
       }
       if (!Array.isArray(p.barra) || p.barra.length !== 6) p.barra = base.barra;
-      p.v = 4;
+      p.v = 5;
       return p;
     } catch (e) {
       return null;

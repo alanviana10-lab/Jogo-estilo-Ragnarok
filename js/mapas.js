@@ -36,6 +36,47 @@
     }
   }
 
+  // Caverna: tudo é rocha; cavamos salas (discos com borda irregular) e túneis entre elas.
+  // A rocha que encosta no chão vira parede; o resto fica escuro.
+  function caverna(m, seed, salas, tuneis) {
+    const r = G.rng(seed), rn = G.ruido(seed);
+    for (let i = 0; i < m.tipo.length; i++) { m.tipo[i] = G.T.x; m.bloq[i] = 1; m.vari[i] = Math.floor(r() * 4); }
+    const cavar = (x, y) => {
+      if (x < 2 || y < 2 || x >= m.W - 2 || y >= m.H - 2) return;
+      const i = y * m.W + x; m.tipo[i] = G.T.k; m.bloq[i] = 0;
+    };
+    for (const [cx, cy, raio] of salas) {
+      for (let y = Math.floor(cy - raio - 2); y <= cy + raio + 2; y++) for (let x = Math.floor(cx - raio - 2); x <= cx + raio + 2; x++) {
+        const d = Math.hypot(x - cx, y - cy) / raio + (rn(x / 4, y / 4, 2) - 0.5) * 0.45;
+        if (d < 1) cavar(x, y);
+      }
+    }
+    for (const [a, b] of tuneis) {
+      const [x0, y0] = salas[a], [x1, y1] = salas[b];
+      const len = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(len * 2);
+      const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, desvio = (rn(t * 4 + a * 7, b * 3) - 0.5) * 8 * Math.sin(t * Math.PI);
+        const cx = x0 + (x1 - x0) * t + nx * desvio, cy = y0 + (y1 - y0) * t + ny * desvio;
+        const lr = 1.3 + rn(t * 6, a + b) * 0.9;
+        for (let y = Math.floor(cy - lr); y <= Math.ceil(cy + lr); y++) for (let x = Math.floor(cx - lr); x <= Math.ceil(cx + lr); x++) {
+          if (Math.hypot(x - cx, y - cy) <= lr) cavar(x, y);
+        }
+      }
+    }
+    // paredes: rocha com chão encostado (8 vizinhos)
+    for (let y = 1; y < m.H - 1; y++) for (let x = 1; x < m.W - 1; x++) {
+      const i = y * m.W + x;
+      if (m.tipo[i] !== G.T.x) continue;
+      let enc = false;
+      for (let dy = -1; dy <= 1 && !enc; dy++) for (let dx = -1; dx <= 1; dx++) if (m.tipo[i + dy * m.W + dx] === G.T.k) { enc = true; break; }
+      if (!enc) continue;
+      m.obj[i] = 1;
+      m.objs.push({ x, y, tipo: 'paredeCaverna', w: 1, h: 1, esc: 0.85 + r() * 0.3, dx: (r() - 0.5) * 6 });
+    }
+    return { r, rn };
+  }
+
   function portal(m, x0, y0, x1, y1, para, chegada, rotulo) {
     m.portais.push({ x0, y0, x1, y1, para, chegada, rotulo });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m.prot[y * m.W + x] = 1;
@@ -141,6 +182,7 @@
     campina: {
       id: 'campina', nome: 'Campina de Valdora', W: 200, H: 200,
       spawn: [5, 100],
+      chefe: { id: 'reiGosma', x: 183, y: 44 },
       regiao: (x, y) => G.clamp(Math.hypot(x, (y - 100) * 0.9) / 190, 0, 1),
       monstros: [
         { id: 'gosminha', qtd: 40, faixa: [0.04, 0.45] },
@@ -154,6 +196,7 @@
         F.preencher(m, 'g', r, 0.03);
         portal(m, 0, 98, 1, 102, 'valdora', [133, 70], 'Valdora');
         F.disco(m, 6, 100, 5, null, true);
+        F.disco(m, 183, 44, 7, 'g', true); // covil do Rei Gosma
         F.estrada(m, [[0, 100], [35, 96], [70, 106], [100, 100], [135, 78], [170, 55], [190, 40]], 3, 'd', rn, 4);
         F.estrada(m, [[100, 100], [125, 132], [160, 158], [185, 182]], 3, 'd', rn, 4);
         F.estrada(m, [[70, 106], [55, 140], [40, 175]], 2, 'd', rn, 3);
@@ -175,6 +218,7 @@
     bosque: {
       id: 'bosque', nome: 'Bosque Sussurrante', W: 200, H: 200,
       spawn: [100, 194],
+      chefe: { id: 'rainhaVespa', x: 90, y: 18 },
       regiao: (x, y) => G.clamp(Math.hypot((x - 100) * 0.8, 199 - y) / 190, 0, 1),
       monstros: [
         { id: 'vespinha', qtd: 36, faixa: [0.04, 0.5] },
@@ -216,6 +260,7 @@
     colinas: {
       id: 'colinas', nome: 'Colinas de Âmbar', W: 200, H: 200,
       spawn: [194, 100],
+      chefe: { id: 'colosso', x: 63, y: 178 },
       regiao: (x, y) => G.clamp(Math.hypot(199 - x, (y - 100) * 0.9) / 190, 0, 1),
       monstros: [
         { id: 'tatu', qtd: 36, faixa: [0.04, 0.5] },
@@ -238,6 +283,12 @@
         F.estrada(m, [[90, 112], [100, 152], [62, 182]], 2, 'd', rn, 3);
         F.estrada(m, [[160, 106], [170, 160]], 2, 'd', rn, 3);
         F.lago(m, 140, 150, 7, 5, rn);
+        F.disco(m, 63, 178, 7, 'd', true); // covil do Colosso
+        // Entrada da Caverna de Âmbar, no fim da estrada do norte
+        F.disco(m, 80, 15, 4, 'd', true);
+        portal(m, 79, 10, 81, 11, 'caverna1', [60, 111], 'Caverna de Âmbar');
+        for (const [x, y] of [[77, 9], [78, 9], [82, 9], [83, 9], [77, 11], [83, 11], [76, 13], [84, 13]]) F.por(m, x, y, 'rochedo', { forcar: true, esc: 1.05 });
+        for (let x = 79; x <= 81; x++) F.por(m, x, 9, 'rochedo', { forcar: true, esc: 1.15 });
         // Cristas de pedra formando paredões, com passagens onde há estrada
         for (let y = 3; y < m.H - 3; y++) for (let x = 3; x < m.W - 3; x++) {
           const i = y * m.W + x;
@@ -251,6 +302,50 @@
         flores(m, r, rn, 'c');
         F.borda(m, 3, r, 0.8);
       },
+    },
+  };
+
+  // ------------------------------------------------------------------ caverna
+  const distEntrada = (x, y) => G.clamp(Math.hypot(x - 60, y - 112) / 108, 0, 1);
+  G.MAPAS.caverna1 = {
+    id: 'caverna1', nome: 'Caverna de Âmbar — 1º andar', W: 120, H: 120, escuro: true,
+    spawn: [60, 111], regiao: distEntrada,
+    monstros: [
+      { id: 'morcego', qtd: 30, faixa: [0.08, 1], grupo: 2 },
+      { id: 'golem', qtd: 14, faixa: [0.2, 1] },
+      { id: 'mineiro', qtd: 22, faixa: [0.3, 1] },
+    ],
+    gerar(m) {
+      const salas = [[60, 110, 7], [45, 92, 9], [75, 78, 10], [40, 62, 11], [80, 50, 9], [55, 35, 10], [84, 22, 8], [60, 9, 6],
+        [18, 86, 8], [102, 94, 8], [102, 40, 9], [20, 30, 9], [60, 115, 3], [60, 5, 3]];
+      const tuneis = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [1, 8], [2, 9], [4, 10], [5, 11], [3, 11]];
+      const { r } = caverna(m, 505, salas, tuneis);
+      portal(m, 59, 115, 61, 116, 'colinas', [80, 14], 'Colinas de Âmbar');
+      portal(m, 59, 5, 61, 6, 'caverna2', [60, 111], 'Descer: 2º andar');
+      F.disco(m, 60, 111, 3, null, true); F.disco(m, 60, 8, 2, null, true);
+      espalhar(m, r, 0.012, 'estalagmite', 0.7, 0.5, 'k');
+      espalhar(m, r, 0.006, 'cristal', 0.7, 0.5, 'k');
+    },
+  };
+  G.MAPAS.caverna2 = {
+    id: 'caverna2', nome: 'Caverna de Âmbar — 2º andar', W: 120, H: 120, escuro: true,
+    spawn: [60, 111], regiao: distEntrada,
+    chefe: { id: 'serpe', x: 60, y: 16 },
+    monstros: [
+      { id: 'morcego', qtd: 20, faixa: [0.05, 1], grupo: 2 },
+      { id: 'mineiro', qtd: 22, faixa: [0.1, 0.8] },
+      { id: 'cristalino', qtd: 22, faixa: [0.2, 0.78] },
+    ],
+    gerar(m) {
+      const salas = [[60, 110, 7], [80, 93, 9], [50, 78, 10], [86, 62, 10], [40, 50, 10], [74, 38, 9], [60, 16, 13],
+        [20, 100, 8], [104, 80, 8], [16, 62, 9], [100, 30, 8], [60, 115, 3]];
+      const tuneis = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [0, 7], [7, 2], [1, 8], [8, 3], [4, 9], [5, 10]];
+      const { r } = caverna(m, 606, salas, tuneis);
+      F.disco(m, 60, 16, 9, null, true); // arena da Serpe sem pedras no meio
+      portal(m, 59, 115, 61, 116, 'caverna1', [60, 8], 'Subir: 1º andar');
+      F.disco(m, 60, 111, 3, null, true);
+      espalhar(m, r, 0.01, 'estalagmite', 0.7, 0.5, 'k');
+      espalhar(m, r, 0.012, 'cristal', 0.7, 0.6, 'k');
     },
   };
 

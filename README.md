@@ -53,18 +53,18 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/dados.js` | Itens, preços, monstros, fórmulas de atributos e salvamento |
 | `js/classes.js` | Classes, habilidades e testes de mudança de classe |
 | `js/equipamentos.js` | Equipamentos, cartas, refino e as duas lojas |
+| `js/chefes.js` | Chefes, monstros da caverna e peças exclusivas |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
-| `js/mapas.js` | Os quatro mapas: tamanho, portais, monstros e como cada um é gerado |
+| `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.4) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.5) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.5: chefes de campo e masmorra
 - v0.6: 2ª classe (duas opções para cada classe; os nomes serão decididos juntos)

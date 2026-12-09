@@ -8,7 +8,8 @@
   G.PEDACO = 12; // casas por lado de cada pedaço desenhado
 
   // Tipos de chão: g grama · f grama de bosque · c capim seco · d terra · s areia · a água · p calçamento · r chão de pedra
-  const TIPOS = 'gfcdsapr';
+  // k chão de caverna · x rocha maciça (o escuro em volta da caverna)
+  const TIPOS = 'gfcdsaprkx';
   G.TIPOS = TIPOS;
   G.T = {};
   for (let i = 0; i < TIPOS.length; i++) G.T[TIPOS[i]] = i;
