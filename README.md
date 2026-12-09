@@ -21,6 +21,16 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.11
+
+- **Guardiã Nina** (praça de Valdora) e **Guardiã Tânia** (Colinas, na porta da Caverna):
+  - **Baú:** guarde até 100 tipos de item e peças de equipamento (30 moedas para abrir).
+    Peças vestidas e itens de missão não vão para o baú
+  - **Teleporte:** Valdora e Campina (100 moedas), Bosque e Colinas (200), Entrada da Caverna (400).
+    Só aparecem os lugares que você já visitou a pé
+  - **Ponto de retorno:** salve com uma Guardiã. É onde você volta quando cai
+- A **Pena de Retorno** (loja do Seu Bento) agora leva ao seu ponto de retorno
+
 ## O que tem na versão 0.10
 
 - **A história "O Coração de Elúria" está completa**, do Prólogo ao Capítulo 6:
@@ -144,6 +154,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
 | `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
@@ -155,4 +166,6 @@ Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- Próxima versão: a decidir juntos. A história principal está pronta e deixa o gancho do Colecionador para uma expansão
+- v0.12 Bichinho de estimação · v0.13 Ajudantes · v0.14 Chapéus e visual · v0.15 Conquistas e títulos
+  · v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
+- Depois: acabamento (som, música, opções) e a expansão do Colecionador

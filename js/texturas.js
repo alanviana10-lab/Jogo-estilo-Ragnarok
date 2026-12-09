@@ -259,6 +259,7 @@
     heroiVidente: { roupa: '#eef1f6', sombraRoupa: '#c9d2e0', saia: true, detalhe: '#4a7fc4', emblema: '#e8c04a', arma: 'maca', cinto: '#4a7fc4' },
     heroiSombra: { roupa: '#3c3a44', sombraRoupa: '#2c2a33', manga: '#3c3a44', calca: '#2c2a33', chapeu: 'bandana', corChapeu: '#7a2f3a', arma: 'adagas', lenco: true, detalhe: '#7a2f3a', cinto: '#6b4a2a' },
     heroiFeirante: { roupa: '#c08a4a', sombraRoupa: '#a3733a', calca: '#5a3a22', chapeu: 'gorro', corChapeu: '#3f7a5a', arma: 'machado', detalhe: '#3f7a5a' },
+    npcGuardia: { roupa: '#3d6fb0', sombraRoupa: '#2f5a94', saia: true, cabelo: '#2a1d15', cabeloLongo: true, chapeu: 'tiara', detalhe: '#ffd23f', cinto: '#ffd23f', emblema: '#ffd23f', capa: '#2a4a7a' },
     npcJoca: { roupa: '#5a7fb0', sombraRoupa: '#486a96', manga: '#e8dcc0', calca: '#4a6a9a', chapeu: 'palha', corChapeu: '#e8c86a', cabelo: '#6a4a2a', barba: '#8a6a4a', cinto: '#7a4d28' },
     npcTiao: { roupa: '#b53a32', sombraRoupa: '#94302a', manga: '#b53a32', calca: '#3c4652', chapeu: 'gorro', corChapeu: '#4a6630', cabelo: '#3b2a1e', barba: '#3b2a1e', arma: 'machado', cinto: '#5a3a22', detalhe: '#2a2a2a' },
     npcVendedor: { roupa: '#f1ead8', sombraRoupa: '#d8cfba', manga: '#7a9a5a', calca: '#4a3a2a', chapeu: 'gorro', corChapeu: '#b53a32', cabelo: '#9a8a7a', barba: '#9a8a7a', cinto: '#7a4d28' },

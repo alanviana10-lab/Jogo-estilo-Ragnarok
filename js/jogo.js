@@ -98,6 +98,7 @@
       const m = (this.m = G.obterMapa(G.MAPAS[idMapa] ? idMapa : G.INICIO.mapa));
       G.definirMapa(m);
       p.mapa = m.id;
+      if (p.visitados) p.visitados[m.id] = 1;
       let x = this.dados.x != null ? this.dados.x : p.x, y = this.dados.y != null ? this.dados.y : p.y;
       if (!G.alcancavel(x, y)) {
         const q = G.livreProximo(Math.round(x), Math.round(y), 6);
@@ -1078,14 +1079,15 @@
       p.sp = Math.max(p.sp, Math.round(this.der.spMax * 0.5));
       h.spr.clearTint().setAngle(0);
       G.ui.morte(false);
-      G.ui.log('Você voltou à vida na praça de Valdora.', 'info');
+      const r = G.pontoRetorno(p);
+      G.ui.log(`Você voltou à vida: ${G.nomeRetorno(p)}.`, 'info');
       G.ui.atualizar();
-      if (this.m.id !== G.INICIO.mapa) {
+      if (this.m.id !== r.mapa) {
         this.morto = false;
-        this.trocarMapa(G.INICIO.mapa, G.INICIO.x, G.INICIO.y);
+        this.trocarMapa(r.mapa, r.x, r.y);
         return;
       }
-      h.gx = G.INICIO.x; h.gy = G.INICIO.y; h.caminho = [];
+      h.gx = r.x; h.gy = r.y; h.caminho = [];
       this.morto = false;
       this.salvar();
     }
@@ -2111,10 +2113,12 @@
         return;
       }
       if (item.retorno) {
-        if (this.m.id === G.INICIO.mapa && dist(this.h, { gx: G.INICIO.x, gy: G.INICIO.y }) < 4) { G.ui.log('Você já está na praça de Valdora.', 'info'); return; }
+        const r = G.pontoRetorno(p);
+        if (this.m.id === r.mapa && dist(this.h, { gx: r.x, gy: r.y }) < 4) { G.ui.log('Você já está no seu ponto de retorno.', 'info'); return; }
         p.inv[id]--;
-        G.ui.log('A pena brilha e leva você para Valdora.', 'info');
-        this.trocarMapa(G.INICIO.mapa, G.INICIO.x, G.INICIO.y);
+        if (p.inv[id] <= 0) delete p.inv[id];
+        G.ui.log(`A pena brilha e leva você ao seu ponto de retorno: ${G.nomeRetorno(p)}.`, 'info');
+        this.trocarMapa(r.mapa, r.x, r.y);
         G.ui.atualizar();
         return;
       }

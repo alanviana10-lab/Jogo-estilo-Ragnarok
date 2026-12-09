@@ -7,7 +7,7 @@
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
   let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario'];
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -37,6 +37,18 @@
     $('btAtr').onclick = () => ui.alternar('janAtr');
     $('btBag').onclick = () => ui.alternar('janBag');
     $('btDiario').onclick = () => ui.alternar('janDiario');
+    $('abaBauMochila').onclick = () => { abaBau = 'mochila'; renderBau(); };
+    $('abaBau').onclick = () => { abaBau = 'bau'; renderBau(); };
+    $('listaBau').onclick = (ev) => {
+      const b = ev.target.closest('button[data-f]');
+      if (!b) return;
+      const { f, i, q, u } = b.dataset, p = cena.p;
+      if (f === 'gi') G.Bau.guardarItem(cena, i, q === 'todos' ? p.inv[i] || 0 : Number(q));
+      else if (f === 'ti') G.Bau.tirarItem(cena, i, q === 'todos' ? p.bau.itens[i] || 0 : Number(q));
+      else if (f === 'gp') G.Bau.guardarPeca(cena, Number(u));
+      else if (f === 'tp') G.Bau.tirarPeca(cena, Number(u));
+      ui.atualizar();
+    };
     $('rastro').onclick = () => ui.abrir('janDiario');
     $('listaDiario').onclick = (ev) => {
       const ab = ev.target.closest('button[data-aba]');
@@ -349,6 +361,7 @@
     if (aberta('janLoja')) renderLoja();
     if (aberta('janRefino')) renderRefino();
     if (aberta('janDiario')) renderDiario();
+    if (aberta('janBau')) renderBau();
     ui.atualizarRastro();
     if (aberta('janFab')) renderFab();
   };
@@ -494,6 +507,31 @@
     }).join('');
     if (forja && cena.nivelHab('maosFirmes')) html += '<div class="bts" style="margin-top:10px"><button class="mini" id="btRefinoProprio">Refinar suas peças aqui</button></div>';
     $('listaFab').innerHTML = html;
+  }
+
+  // ---------- baú das Guardiãs (v0.11) ----------
+  let abaBau = 'mochila';
+  ui.abrirBau = function () { abaBau = 'mochila'; ui.abrir('janBau'); };
+  function renderBau() {
+    const p = cena.p, mochila = abaBau === 'mochila';
+    $('abaBauMochila').setAttribute('aria-selected', mochila);
+    $('abaBau').setAttribute('aria-selected', !mochila);
+    $('bauInfo').innerHTML = `Espaços do baú: <b>${G.bauUsado(p)}</b> de ${G.BAU_LIMITE}`;
+    const linha = (img, nome, sub, bts) => `<div class="prod"><img src="${img}" alt=""><div><b>${nome}</b><small>${sub}</small></div><div class="bts">${bts}</div></div>`;
+    let html = '';
+    if (mochila) {
+      html += p.equips.filter((e) => !G.slotDe(p, e.uid)).map((e) => linha(G.icones[e.id], G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
+        `<button class="mini" data-f="gp" data-u="${e.uid}">Guardar</button>`)).join('');
+      html += Object.keys(p.inv).filter((id) => p.inv[id] > 0 && G.ITENS[id] && G.podeGuardar(id)).map((id) => linha(G.icones[id], `${G.ITENS[id].nome} ×${p.inv[id]}`, `No baú: ${p.bau.itens[id] || 0}`,
+        `<button class="mini" data-f="gi" data-i="${id}" data-q="1">1</button><button class="mini" data-f="gi" data-i="${id}" data-q="todos">Todos</button>`)).join('');
+      $('listaBau').innerHTML = html || '<p class="vazia">Nada para guardar. Peças vestidas e itens de missão não vão para o baú.</p>';
+    } else {
+      html += p.bau.equips.map((e) => linha(G.icones[e.id], G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
+        `<button class="mini" data-f="tp" data-u="${e.uid}">Tirar</button>`)).join('');
+      html += Object.keys(p.bau.itens).map((id) => linha(G.icones[id], `${G.ITENS[id].nome} ×${p.bau.itens[id]}`, `Na mochila: ${p.inv[id] || 0}`,
+        `<button class="mini" data-f="ti" data-i="${id}" data-q="1">1</button><button class="mini" data-f="ti" data-i="${id}" data-q="todos">Todos</button>`)).join('');
+      $('listaBau').innerHTML = html || '<p class="vazia">O baú está vazio.</p>';
+    }
   }
 
   // ---------- diário de missões ----------

@@ -31,7 +31,13 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.8** | **2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções** | ✅ Pronta |
 | **v0.9** | **Missões: Diário, Mural, 8 missões dos moradores e a história até o Capítulo 3** | ✅ Pronta |
 | **v0.10** | **História: capítulos 4 a 6 (o Colecionador, a Serpe e o final com o título)** | ✅ Pronta |
-| v0.11 | A decidir juntos | — |
+| **v0.11** | **Armazém (baú), teleporte e ponto de retorno com as Guardiãs** | ✅ Pronta |
+| v0.12 | Bichinho de estimação (domar, fome, intimidade, foge se passar fome) | Próxima |
+| v0.13 | Ajudantes (mercenários): espadachim, arqueira, curandeira | — |
+| v0.14 | Chapéus e visual: ~12 chapéus, espaço "Rosto", tintura | — |
+| v0.15 | Conquistas e títulos escolhíveis | — |
+| v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | — |
+| v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | — |
 
 ---
 
@@ -485,6 +491,14 @@ trazer 4 a 7 materiais). Ao entregar um, entra outro no lugar.
 
 **Save v7:** `p.miss = { ativas, feitas, historia, mural, seq, rastro }`. Saves antigos começam no
 Prólogo; quem já tinha terminado a missão da Lia recebe a Pedrinha e vai direto para a Irmã Clara.
+
+## 13. Serviços das Guardiãs (v0.11)
+
+- Guardiã Nina (Valdora, praça) e Guardiã Tânia (Colinas, perto da entrada da Caverna).
+- Baú: 100 espaços (cada tipo de item ou peça ocupa 1), 30 moedas por abertura. Não guarda peças vestidas nem itens de missão.
+- Teleporte só para mapas já visitados a pé (`p.visitados`). Preços: Valdora/Campina 100, Bosque/Colinas 200, Caverna 400.
+- Ponto de retorno (`p.retorno`): onde o herói revive e para onde a Pena de Retorno leva. Sem ponto salvo, é a praça de Valdora.
+- No lugar da "Asa da Volta" planejada, a Pena de Retorno, que já existia, passou a usar o ponto de retorno.
 
 ## 11. Decisões já tomadas (histórico) ❓
 
