@@ -29,6 +29,9 @@ button{font:inherit;color:inherit}
 #escuro{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(8,6,14,0) 0,rgba(8,6,14,0) 14vmax,rgba(8,6,14,.6) 28vmax,rgba(8,6,14,.92) 46vmax)}
 #mini.escuro{background:#0d0b12}
 #escuro[hidden]{display:none}
+#escuro.lanterna{background:radial-gradient(circle at 50% 50%,rgba(8,6,14,0) 0,rgba(8,6,14,0) 24vmax,rgba(8,6,14,.45) 38vmax,rgba(8,6,14,.85) 56vmax)}
+#buffs.comTitulo{top:calc(140px + var(--st))}
+#hTitulo:not([hidden]){display:block;font-size:12px;font-weight:900;color:#a8741a;margin-top:-2px}
 #janMusica{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 24px));padding:16px;z-index:9;text-align:center}
 #janMusica[hidden]{display:none}
 #janMusica h2{margin:0 0 6px;font-family:Cinzel,Georgia,serif;font-size:22px}
@@ -221,7 +224,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   #dialogo{bottom:calc(146px + var(--sb))}
   .bt{width:52px;height:52px}
   .slot{height:48px}
-  #buffs{top:calc(112px + var(--st))}
+  #buffs{top:calc(112px + var(--st))}#buffs.comTitulo{top:calc(132px + var(--st))}
   #log{font-size:13px}
   #log div:nth-last-child(n+4){display:none}
 }
@@ -241,6 +244,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="hud" hidden>
   <section id="status" class="painel" aria-label="Personagem">
     <div class="nome"><b id="hNome">Aventureiro</b><span id="hClasse">Aprendiz</span></div>
+    <small id="hTitulo" hidden></small>
     <div class="niveis"><span>Nv. base <b id="hNv">1</b></span><span>Nv. classe <b id="hNc">1</b></span></div>
     <div class="barra" aria-label="HP"><i id="bHp"></i><span id="tHp"></span></div>
     <div class="barra sp" aria-label="SP"><i id="bSp"></i><span id="tSp"></span></div>
@@ -378,7 +382,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.9</p>
+    <p class="sub">Protótipo jogável · versão 0.10</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>

@@ -181,8 +181,8 @@
         vel: 3.4, alvo: null, alvoItem: null, alvoNpc: null, habPendente: null, proxAtaque: 0, repath: 0, lentoAte: 0, rapidoAte: 0,
         sentado: false, escondido: false, escondidoAte: 0,
       });
-      this.nomeTxt = this.add.text(0, 0, this.p.nome, {
-        fontFamily: FONTE, fontSize: '13px', fontStyle: '800', color: '#ffffff',
+      this.nomeTxt = this.add.text(0, 0, this.nomeComTitulo(), {
+        align: 'center', fontFamily: FONTE, fontSize: '13px', fontStyle: '800', color: '#ffffff',
         stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
       }).setOrigin(0.5, 0).setDepth(9e5);
       this.marca = this.add.image(0, 0, 'marca').setScale(0.5).setDepth(-4e4).setAlpha(0);
@@ -240,9 +240,35 @@
     // Toca o NPC de um lugar a explorar quando o herói chega perto
     checarPontos() {
       for (const e of this.npcs) {
-        if (!e.id.startsWith('ponto_') || !e.visivel) continue;
+        if (!e.id.startsWith('ponto_') || !e.visivel || (e.npc.auto && !e.npc.auto(this.p))) continue;
         if (Math.hypot(e.gx - this.h.gx, e.gy - this.h.gy) < 2.2 && !e.tocado) { e.tocado = true; this.falar(e); }
         else if (Math.hypot(e.gx - this.h.gx, e.gy - this.h.gy) > 4) e.tocado = false;
+      }
+    }
+
+    nomeComTitulo() { return this.p.titulo ? `${this.p.nome}\n« ${this.p.titulo} »` : this.p.nome; }
+    atualizarTitulo() {
+      this.nomeTxt.setText(this.nomeComTitulo()).setAlign('center');
+      G.ui.atualizar();
+    }
+
+    // Fogos de artifício em volta do herói (festa do fim da história)
+    fogos() {
+      const cores = [0xffd23f, 0xff5a8a, 0x5ad0ff, 0x9aff6a, 0xffffff, 0xff9a3a];
+      for (let i = 0; i < 14; i++) {
+        this.time.delayedCall(i * 380, () => {
+          const c = G.iso(this.h.gx + (Math.random() - 0.5) * 12, this.h.gy + (Math.random() - 0.5) * 12);
+          const y = c.y - 140 - Math.random() * 80, cor = cores[i % cores.length];
+          const sobe = this.add.circle(c.x, c.y, 3, 0xfff0c0).setDepth(1e6);
+          this.tweens.add({ targets: sobe, y, duration: 500, ease: 'Quad.easeOut', onComplete: () => {
+            sobe.destroy();
+            for (let k = 0; k < 16; k++) {
+              const a = (k / 16) * Math.PI * 2, r = 50 + Math.random() * 25;
+              const f = this.add.circle(c.x, y, 3.5, cor).setDepth(1e6);
+              this.tweens.add({ targets: f, x: c.x + Math.cos(a) * r, y: y + Math.sin(a) * r + 20, alpha: 0, scale: 0.4, duration: 900, ease: 'Quad.easeOut', onComplete: () => f.destroy() });
+            }
+          } });
+        });
       }
     }
 
@@ -1114,6 +1140,7 @@
       if (subiu) {
         p.hp = this.der.hpMax; p.sp = this.der.spMax;
         this.efeitoNivel('Nível de base!', '#ffd23f');
+        if (p.miss) this.atualizarMarcadoresNpc();
         this.salvar();
       }
       G.ui.atualizar();
@@ -2044,6 +2071,8 @@
     // ---------- NPCs ----------
     falar(npc) {
       const fala = npc.npc.falar(this);
+      const fe = this.p.miss && this.p.miss.festa;
+      if (fe && G.FALAS_FESTA[npc.id] && !fe[npc.id]) { fe[npc.id] = 1; fala.texto = G.FALAS_FESTA[npc.id]; this.salvar(); }
       const extra = G.Miss.opcoes(this, npc.id);
       if (extra.length) fala.opcoes = extra.concat(fala.opcoes || []);
       G.ui.dialogo(npc.npc.nome, fala.texto, fala.opcoes);

@@ -30,7 +30,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.7** | **2ª classe de Vidente e Sombra (Sacerdote, Monge, Lâmina Oculta, Trapaceiro)** | ✅ Pronta |
 | **v0.8** | **2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções** | ✅ Pronta |
 | **v0.9** | **Missões: Diário, Mural, 8 missões dos moradores e a história até o Capítulo 3** | ✅ Pronta |
-| v0.10 | História: capítulos 4 a 6 (o Colecionador e o final) | Próxima |
+| **v0.10** | **História: capítulos 4 a 6 (o Colecionador, a Serpe e o final com o título)** | ✅ Pronta |
+| v0.11 | A decidir juntos | — |
 
 ---
 
@@ -449,7 +450,14 @@ Colinas. O selo está rachando e lascas escapam: os monstros que tocam nelas cre
 | 1 | 5–10 | Virar 1ª classe → falar com o seu mestre | 2 Pedras de Refino |
 | 2 | 10–15 | Falar com o Fazendeiro Joca → derrotar o Rei Gosma | 1ª Lasca do Coração, 2000 moedas |
 | 3 | 15–22 | Velho Teodoro conta a lenda → Tábua Antiga no Bosque → Rainha Vespa | 2ª Lasca, 4000 moedas |
-| 4–6 (v0.10) | 22–40+ | Carta do Colecionador, Colosso, Lanterna de Cristal, diário do mineiro, 2ª classe, Serpe, festa | Título "Herói de Elúria", Amuleto do Eco |
+| 4 (v0.10) | 22–30 | Velho Gusmão → Carta do Colecionador (Saqueadores) → Colosso de Âmbar | 3ª Lasca, Lanterna de Cristal |
+| 5 (v0.10) | 30–35 | Diário do Mineiro (Caverna, 1º andar) → nível de base 35 → 4 Pedaços de Mapa (Mineiros) | XP |
+| 6 (v0.10) | 35–40+ | Serpe de Cristal → refazer o selo no Coração → festa com o Teodoro | Título "Herói de Elúria", Amuleto do Eco, 20000 moedas |
+
+**Decisões da v0.10:** o título fica só "Herói de Elúria" (pode mudar nas expansões); o Colecionador
+aparece só em cartas e bilhetes; o Capítulo 5 pede nível de base 35, não 2ª classe; o final avisa
+que a história continua numa expansão. Tipos novos de missão: `drop` (item que cai de um monstro
+só durante a missão) e `nivel` (chegar a um nível de base).
 
 **Regras:**
 - Uma missão da história por vez, sempre no topo do Diário e seguida no mini-mapa (se você não escolher outra).

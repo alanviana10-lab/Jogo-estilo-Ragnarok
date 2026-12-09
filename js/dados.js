@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.9';
+  G.VERSAO = '0.10';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -156,6 +156,7 @@
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
     miss: G.novoMiss ? G.novoMiss() : null, // v0.9: missões e história
+    titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
     montaria: 'cavalo', companheiro: 'falcao', // escolhidos no Estábulo
   });
@@ -204,6 +205,11 @@
         if (p.miss.ativas.h0_gosminhas && p.miss.ativas.h0_gosminhas.conta >= 5) p.inv.pedraBrilhante = 1;
       }
       p.miss.ativas = p.miss.ativas || {}; p.miss.feitas = p.miss.feitas || {}; p.miss.mural = p.miss.mural || [];
+      if (!p.miss.historia && p.miss.feitas.h3_rainha && !p.miss.feitas.h4_gusmao) {
+        // v0.10: quem terminou o Capítulo 3 na v0.9 continua no Capítulo 4
+        p.miss.historia = 'h4_gusmao';
+        p.miss.ativas.h4_gusmao = { conta: 0, vistos: {} };
+      }
       p.v = 7;
       return p;
     } catch (e) {

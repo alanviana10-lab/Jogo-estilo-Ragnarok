@@ -21,6 +21,22 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.10
+
+- **A história "O Coração de Elúria" está completa**, do Prólogo ao Capítulo 6:
+  - Capítulo 4, O Colecionador: o Velho Gusmão, a carta achada nos Saqueadores, o Colosso de Âmbar
+    (3ª Lasca) e a **Lanterna de Cristal**, que ilumina mais longe nas cavernas
+  - Capítulo 5, Fundo da Terra: o Diário do Mineiro na Caverna, chegar ao nível de base 35
+    e juntar 4 Pedaços de Mapa dos Mineiros Perdidos
+  - Capítulo 6, O Coração de Elúria: a Serpe de Cristal, o selo refeito, o bilhete do Colecionador
+    e a festa em Valdora (fogos, música e falas novas dos moradores)
+- **Título "Herói de Elúria"** embaixo do seu nome e **Amuleto do Eco** (+2 em todos os atributos)
+- O final deixa claro que a história continua numa próxima expansão: o Colecionador fugiu com um pedaço do Coração
+- **Livro da história** no Diário: releia o resumo de cada capítulo terminado
+- 2 missões novas: Madre Celeste (Asas de Morcego) e Velho Gusmão (Fragmentos de Cristal)
+- Mural: pedidos novos de levar poções para um morador da cidade
+- Quem terminou o Capítulo 3 na v0.9 continua direto no Capítulo 4
+
 ## O que tem na versão 0.9
 
 - **História principal "O Coração de Elúria"**, que começa já no primeiro minuto de jogo.
@@ -132,11 +148,11 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.9) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.10) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.10: capítulos 4 a 6 da história (o Colecionador, o Colosso, a Serpe e o final)
+- Próxima versão: a decidir juntos. A história principal está pronta e deixa o gancho do Colecionador para uma expansão

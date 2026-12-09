@@ -39,6 +39,8 @@
     $('btDiario').onclick = () => ui.alternar('janDiario');
     $('rastro').onclick = () => ui.abrir('janDiario');
     $('listaDiario').onclick = (ev) => {
+      const ab = ev.target.closest('button[data-aba]');
+      if (ab) { abaDiario = ab.dataset.aba; renderDiario(); return; }
       const b = ev.target.closest('button[data-m]');
       if (!b) return;
       const id = b.dataset.m;
@@ -316,6 +318,11 @@
     if (!cena) return;
     const p = cena.p, d = cena.der;
     $('hNome').textContent = p.nome;
+    $('hTitulo').hidden = !p.titulo;
+    $('hTitulo').textContent = p.titulo || '';
+    $('buffs').classList.toggle('comTitulo', !!p.titulo);
+    const lanterna = ['acess1', 'acess2'].some((l) => { const e = G.equipado(p, l); return e && e.id === 'lanternaCristal'; });
+    $('escuro').classList.toggle('lanterna', lanterna);
     $('hClasse').textContent = G.CLASSES[p.classe].nome;
     $('hNv').textContent = p.nivel;
     $('hNc').textContent = p.nivelClasse;
@@ -506,13 +513,25 @@
       ${bts.length ? `<div class="bts">${bts.join('')}</div>` : ''}
     </div>`;
   }
+  let abaDiario = 'missoes';
   function renderDiario() {
     const p = cena.p, mi = p.miss, rastro = G.Miss.rastreada(p);
-    let html = '<h4 class="secao" style="margin-top:0">História: O Coração de Elúria</h4>';
+    let html = `<div class="abas"><button data-aba="missoes" aria-selected="${abaDiario === 'missoes'}">Missões</button><button data-aba="livro" aria-selected="${abaDiario === 'livro'}">Livro da história</button></div>`;
+    if (abaDiario === 'livro') {
+      const caps = G.CAPITULOS.filter((c) => mi.feitas[c.ultima]);
+      html += caps.length ? caps.map((c) => `<div class="miss"><h3>${esc(c.nome)}</h3><p>${esc(c.resumo)}</p></div>`).join('')
+        : '<p class="vazia">Os capítulos que você terminar aparecem aqui, para reler quando quiser.</p>';
+      if (mi.feitas.h6_festa) html += '<p class="dicaRef" style="margin-top:10px"><b>A história continua numa próxima expansão do jogo.</b></p>';
+      $('listaDiario').innerHTML = html;
+      return;
+    }
+    html += '<h4 class="secao" style="margin-top:0">História: O Coração de Elúria</h4>';
     if (mi.historia && mi.ativas[mi.historia]) {
       html += cartaoMissao(p, mi.historia, rastro);
       if (p.nivel < G.MISSOES[mi.historia].nivel) html += `<p class="dicaRef">Nível recomendado: ${G.MISSOES[mi.historia].nivel}. Você pode tentar antes, mas vai ser difícil.</p>`;
-    } else html += '<p class="vazia">Você terminou tudo o que existe da história por enquanto. Ela continua na próxima versão!</p>';
+    } else html += mi.feitas.h6_festa
+      ? '<p class="vazia">Você terminou "O Coração de Elúria" e virou o Herói de Elúria! Mas o Colecionador fugiu com um pedaço do Coração. <b>A história continua numa próxima expansão do jogo.</b></p>'
+      : '<p class="vazia">Você terminou tudo o que existe da história por enquanto.</p>';
     const outras = Object.keys(mi.ativas).filter((id) => id !== mi.historia && G.defMissao(p, id));
     html += `<h4 class="secao">Missões (${outras.length} de 5)</h4>`;
     html += outras.length ? outras.map((id) => cartaoMissao(p, id, rastro)).join('')
@@ -667,6 +686,18 @@
       o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.42);
     } catch (e) { /* sem som */ }
   }
+  // Melodia curta da festa (fim da história)
+  ui.melodia = function () {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [262, 330, 392, 523, 392, 523, 659, 784].forEach((f, i) => {
+        const t = audio.currentTime + i * 0.18, o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.37);
+      });
+    } catch (e) { /* sem som */ }
+  };
   ui.abrirMusica = function (rodadas, fim) {
     const box = $('janMusica'), st = $('musStatus');
     $('notas').innerHTML = NOTAS.map(([n, cor], i) => `<button data-n="${i}" style="--cor:${cor}" disabled>${n}</button>`).join('');

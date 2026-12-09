@@ -903,6 +903,36 @@
       c.strokeStyle = '#8a7a60'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2.5, 4); c.lineTo(12, 11); c.lineTo(21.5, 4); c.stroke();
       c.fillStyle = '#b53a32'; circ(c, 12, 11, 2.4); c.fill();
     }],
+    cartaColecionador: [24, 18, (c) => {
+      rr(c, 2, 3, 20, 13, 2); pinta(c, '#e8dcc8', 1.6);
+      c.strokeStyle = '#6a5a80'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2.5, 4); c.lineTo(12, 11); c.lineTo(21.5, 4); c.stroke();
+      c.fillStyle = '#3a2a5a'; circ(c, 12, 11, 3); c.fill(); c.fillStyle = '#e8c04a'; c.font = 'bold 5px serif'; c.fillText('C', 10.4, 12.8);
+    }],
+    bilheteColecionador: [22, 20, (c) => {
+      poli(c, [[3, 4], [19, 2], [20, 17], [4, 18]]); pinta(c, '#efe6d2', 1.6);
+      c.fillStyle = '#6a5a80'; c.fillRect(6, 7, 10, 1.2); c.fillRect(6, 10, 8, 1.2);
+      c.fillStyle = '#3a2a5a'; c.font = 'bold 6px serif'; c.fillText('C.', 12, 16);
+    }],
+    pedacoMapa: [22, 20, (c) => {
+      poli(c, [[2, 5], [12, 2], [20, 6], [18, 18], [9, 16], [3, 17]]); pinta(c, '#e8d5a8', 1.6);
+      c.strokeStyle = '#a0603a'; c.lineWidth = 1.2; c.setLineDash([2, 1.5]); c.beginPath(); c.moveTo(5, 13); c.quadraticCurveTo(10, 6, 16, 9); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = '#c0302a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14.5, 7.5); c.lineTo(17.5, 10.5); c.moveTo(17.5, 7.5); c.lineTo(14.5, 10.5); c.stroke();
+    }],
+    diarioMineiro: [36, 34, (c) => {
+      poli(c, [[18, 22], [34, 28], [18, 34], [2, 28]]); pinta(c, '#5a5048', 1.4);
+      c.save(); c.translate(18, 22); c.rotate(-0.2); rr(c, -10, -9, 20, 14, 2); pinta(c, '#7a4a2a', 1.6);
+      c.fillStyle = '#e8dcc0'; c.fillRect(-8, -7, 16, 10); c.fillStyle = '#7a4a2a'; c.fillRect(-0.6, -7, 1.2, 10);
+      c.fillStyle = '#9a8a70'; for (let y = -5; y < 2; y += 2.2) { c.fillRect(-7, y, 5.5, 0.8); c.fillRect(1.5, y, 5.5, 0.8); } c.restore();
+      c.fillStyle = 'rgba(255,230,140,.35)'; circ(c, 18, 14, 10); c.fill();
+    }],
+    coracaoEluria: [80, 110, (c) => {
+      c.fillStyle = 'rgba(255,70,140,.22)'; circ(c, 40, 52, 38); c.fill();
+      poli(c, [[40, 104], [70, 92], [40, 80], [10, 92]]); pinta(c, '#5a4a5a', 1.6);
+      poli(c, [[40, 6], [64, 40], [56, 88], [40, 96], [24, 88], [16, 40]]); pinta(c, grad(c, 6, 96, '#ffd0ea', '#b0206a'), 2.4);
+      poli(c, [[40, 6], [48, 44], [40, 96], [32, 44]]); c.fillStyle = 'rgba(255,255,255,.25)'; c.fill();
+      c.strokeStyle = '#4a1030'; c.lineWidth = 2; c.beginPath(); c.moveTo(42, 14); c.lineTo(36, 34); c.lineTo(44, 50); c.lineTo(37, 66); c.lineTo(42, 84); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.8)'; poli(c, [[30, 22], [35, 18], [32, 34]]); c.fill();
+    }],
     mural: [56, 70, (c) => {
       c.fillStyle = OUT; c.fillRect(8, 30, 6, 40); c.fillRect(42, 30, 6, 40);
       c.fillStyle = '#7a4d28'; c.fillRect(9.5, 31, 3, 38); c.fillRect(43.5, 31, 3, 38);
