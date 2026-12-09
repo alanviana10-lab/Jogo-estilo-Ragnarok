@@ -21,6 +21,20 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.13
+
+- **Capitão Duarte** (Valdora) aluga **ajudantes** por 30 minutos:
+  - **Bruto, o Espadachim:** luta de perto e chama os monstros para ele (Provocar).
+    No nível 25 ganha o Golpe Giratório
+  - **Lina, a Arqueira:** atira de longe (Flecha Dupla; Chuva de Flechas no nível 25)
+  - **Irmã Rosa, a Curandeira:** cura você quando a vida cai abaixo de 60% e dá a Bênção
+    (+3 de FOR, INT e DES). No nível 40 também dá Proteção (+8 de defesa)
+- Três níveis de contrato: nível 10 (você precisa do nível 5, 1000 moedas),
+  nível 25 (nível 20, 5000) e nível 40 (nível 35, 15000)
+- Só um ajudante por vez. Ele segue você entre os mapas e continua depois de fechar o jogo
+- Se ele cair, o contrato acaba. Para contratar de novo, volte ao Capitão Duarte
+- **Janela do ajudante** (tecla `U` ou tocando nele): vida, tempo que falta, habilidades e Dispensar
+
 ## O que tem na versão 0.12
 
 - **Bichinhos de estimação:** Gosminha, Lebrinha, Cogumelo, Vespinha, Lobo e Fada
@@ -167,19 +181,20 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/ajudantes.js` | Ajudantes (v0.13): Capitão Duarte, espadachim, arqueira e curandeira |
 | `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
 | `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
 | `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.10) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.13) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.13 Ajudantes · v0.14 Chapéus e visual · v0.15 Conquistas e títulos
+- v0.14 Chapéus e visual · v0.15 Conquistas e títulos
   · v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

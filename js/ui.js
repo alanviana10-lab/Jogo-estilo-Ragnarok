@@ -7,7 +7,7 @@
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
   let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet'];
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet', 'janAj'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -38,6 +38,12 @@
     $('btBag').onclick = () => ui.alternar('janBag');
     $('btDiario').onclick = () => ui.alternar('janDiario');
     $('bagPet').onclick = () => ui.abrirPet();
+    $('corpoAj').onclick = (ev) => {
+      const b = ev.target.closest('button[data-f="dispensar"]');
+      if (!b || !cena.p.aj) return;
+      const nome = G.AJUDANTES[cena.p.aj.tipo].nome;
+      ui.dialogo('Ajudante', `Dispensar ${nome}? O dinheiro do contrato não volta.`, [{ texto: 'Dispensar', acao: () => { G.Aj.remover(cena, null); G.ui.log(`${nome} foi dispensado.`, 'info'); } }, { texto: 'Manter' }]);
+    };
     $('corpoPet').onclick = (ev) => {
       const b = ev.target.closest('button[data-f]');
       if (!b) return;
@@ -169,6 +175,7 @@
       else if (k === 'h') ui.alternar('janHab');
       else if (k === 'j') ui.alternar('janDiario');
       else if (k === 'p') ui.alternar('janPet');
+      else if (k === 'u') ui.alternar('janAj');
       else if (k === 'm') { if ($('mapaG').hidden) ui.abrirMapa(); else $('mapaG').hidden = true; }
       else if (k >= '1' && k <= '6') tocarSlot(Number(k) - 1);
       else if (k === 'escape') {
@@ -375,6 +382,7 @@
     if (aberta('janDiario')) renderDiario();
     if (aberta('janBau')) renderBau();
     if (aberta('janPet')) renderPet();
+    if (aberta('janAj')) renderAj();
     ui.atualizarRastro();
     if (aberta('janFab')) renderFab();
   };
@@ -544,6 +552,20 @@
       <div class="bts"><button class="mini" data-f="chocar" data-i="${i}">${pet ? 'Trocar' : 'Chocar'}</button></div></div>`).join('')
       : '<p class="vazia">Nenhum ovo. Dentro do ovo, o bichinho não sente fome.</p>';
     $('corpoPet').innerHTML = html;
+  }
+
+  // ---------- ajudante (v0.13) ----------
+  ui.abrirAj = function () { ui.abrir('janAj'); };
+  function renderAj() {
+    const p = cena.p, a = p.aj;
+    if (!a) { $('corpoAj').innerHTML = '<p class="vazia">Nenhum ajudante agora. Contrate um com o Capitão Duarte, perto do portão leste de Valdora.</p>'; return; }
+    const d = G.AJUDANTES[a.tipo], max = d.hp(a.nivel), min = Math.floor(a.resta / 60), seg = Math.floor(a.resta % 60);
+    $('corpoAj').innerHTML = `<div class="petTopo"><img src="${iconePet(d.sprite)}" alt=""><div><h3>${d.nome}</h3><small>${d.papel} · nível ${a.nivel}</small>
+      <small>Vida: ${Math.max(0, Math.round(a.hp))} / ${max}</small><div class="barraPet"><i style="width:${Math.round(Math.max(0, a.hp) / max * 100)}%;background:#5ab0ff"></i></div>
+      <small>Contrato: faltam <b>${min}:${String(seg).padStart(2, '0')}</b></small></div></div>
+      <h4 class="secao">Habilidades (usa sozinho)</h4>${d.habs(a.nivel).map((t) => `<p class="dicaRef" style="margin:4px 0">${esc(t)}</p>`).join('')}
+      <p class="dicaRef" style="margin-top:8px">Quando o contrato acabar, fale com o Capitão Duarte em Valdora para contratar de novo.</p>
+      <div class="bts" style="display:flex;gap:6px"><button class="mini" data-f="dispensar">Dispensar</button></div>`;
   }
 
   // ---------- baú das Guardiãs (v0.11) ----------

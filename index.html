@@ -387,6 +387,11 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="corpo" id="corpoPet"></div>
 </div>
 
+<div id="janAj" class="janela painel" hidden role="dialog" aria-label="Ajudante">
+  <header><span>Ajudante</span> <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo" id="corpoAj"></div>
+</div>
+
 <div id="mapaG" hidden role="dialog" aria-label="Mapa">
   <h2 id="mapaNome"></h2>
   <div id="mapaIn"><div id="mapaRot"><canvas id="mapaC"></canvas><canvas id="mapaM"></canvas></div></div>
@@ -405,7 +410,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.12</p>
+    <p class="sub">Protótipo jogável · versão 0.13</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -430,6 +435,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/missoes.js"></script>
 <script src="js/servicos.js"></script>
 <script src="js/bichinhos.js"></script>
+<script src="js/ajudantes.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

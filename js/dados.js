@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.12';
+  G.VERSAO = '0.13';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -123,7 +123,7 @@
       prec: lv + s.des + 50 + (arco ? hab('olhoGaviao') : 0) + b('prec'),
       esq: lv + s.agi + hab('esquivaTreinada') * 3 + b('esq'),
       crit: Math.round((1 + s.sor * 0.3 + b('crit') + hab('sentidosAgucados') * 0.5 + (tipoArma === 'katar' ? hab('maestriaKatar') * 0.5 : 0)) * 10) / 10,
-      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6 + bf('revestir') * 5),
+      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6 + bf('revestir') * 5 + bf('protecaoAj') * 8),
       atraso: Math.round(Math.max(300, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100) * (1 - bf('melodiaVeloz') * 0.02 * musica) * (1 - bf('furiaFerreiro') * 0.04))),
       alcance: arco ? 5 + Math.floor(hab('olhoGaviao') / 3) + Math.floor(hab('sentidosAgucados') / 4) : 1.45,
       escudo: eq.escudo || null,
@@ -156,6 +156,7 @@
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
     miss: G.novoMiss ? G.novoMiss() : null, // v0.9: missões e história
+    aj: null, // v0.13: ajudante contratado
     pet: null, ovos: [], // v0.12: bichinho solto e ovos guardados
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
     titulo: null, // v0.10: "Herói de Elúria" no fim da história

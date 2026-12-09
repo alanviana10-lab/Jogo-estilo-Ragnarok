@@ -128,6 +128,7 @@
       this.armadilhas = []; this.zonas = []; this.gEsferas = null; this.planta = null; this.tSom = 0; this.tDrena = 0; this.ave = null;
       this.atualizarAve();
       this.petE = null; this.tPet = 0; this.atualizarPet();
+      this.ajE = null; G.Aj.criar(this);
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
@@ -467,6 +468,7 @@
           return;
         }
         if (this.petE && Math.hypot(w.x - this.petE.spr.x, w.y - (this.petE.spr.y - 12)) < 26) { G.ui.abrirPet(); return; }
+        if (this.ajE && Math.hypot(w.x - this.ajE.spr.x, w.y - (this.ajE.spr.y - 24)) < 26) { G.ui.abrirAj(); return; }
         const npc = this.npcEm(w.x, w.y);
         if (npc) { this.irAteNpc(npc); return; }
         const m = this.monstroEm(w.x, w.y);
@@ -607,7 +609,7 @@
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
       this.tPet += dt;
-      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); this.tPet = 0; }
+      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); this.tPet = 0; }
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
@@ -688,6 +690,7 @@
       if (this.carro) this.moverCarrinho();
       if (this.ave && !this.ave.ocupada) this.moverAve(t);
       if (this.petE) this.moverPet(t, dt);
+      if (this.ajE) G.Aj.atualizar(this, t, dt);
       this.desenharEsferas(t, p);
       if (this.conj) this.desenharConj(p);
       if (andando) for (const it of this.itens) if (it.vivo && dist(h, it) < 0.45) this.pegar(it);
@@ -764,12 +767,14 @@
 
       if (m.alvo) {
         if (d.chefe) this.habilidadesChefe(m, t, dh);
-        if (m.paradoAte > Date.now()) { /* preparando o golpe em área */ } else if (dh <= ALCANCE_MONSTRO) {
+        // v0.13: provocado pelo ajudante, o monstro vai atrás dele
+        const vaiAj = m.alvoAj && this.ajE && this.ajE.vivo, tg = vaiAj ? this.ajE : h, dt2 = vaiAj ? dist(m, tg) : dh;
+        if (m.paradoAte > Date.now()) { /* preparando o golpe em área */ } else if (dt2 <= ALCANCE_MONSTRO) {
           m.caminho = [];
-          this.virarPara(m, h);
-          if (t >= m.proxAtaque) { this.monstroAtaca(m, t); m.proxAtaque = t + d.atraso; }
+          this.virarPara(m, tg);
+          if (t >= m.proxAtaque) { if (vaiAj) G.Aj.sofrer(this, m); else this.monstroAtaca(m, t); m.proxAtaque = t + d.atraso; }
         } else if (t >= m.repath) {
-          m.caminho = G.caminho(m.gx, m.gy, h.gx, h.gy, 700);
+          m.caminho = G.caminho(m.gx, m.gy, tg.gx, tg.gy, 700);
           m.repath = t + 500;
         }
       } else if (m.voltando) {

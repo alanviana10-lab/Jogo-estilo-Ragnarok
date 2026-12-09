@@ -354,6 +354,7 @@
     { id: 'lia', x: 77, y: 73 },
     { id: 'curandeira', x: 58, y: 55 },
     { id: 'guardaLeste', x: 128, y: 66 },
+    { id: 'duarte', x: 124, y: 74 },
     { id: 'guardaNorte', x: 66, y: 12 },
     { id: 'guardaOeste', x: 12, y: 73 },
     { id: 'guardaSul', x: 73, y: 128 },

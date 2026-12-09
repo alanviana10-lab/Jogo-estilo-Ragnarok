@@ -33,8 +33,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.10** | **História: capítulos 4 a 6 (o Colecionador, a Serpe e o final com o título)** | ✅ Pronta |
 | **v0.11** | **Armazém (baú), teleporte e ponto de retorno com as Guardiãs** | ✅ Pronta |
 | **v0.12** | **Bichinho de estimação (domar, fome, intimidade, foge se passar fome)** | ✅ Pronta |
-| v0.13 | Ajudantes (mercenários): espadachim, arqueira, curandeira | Próxima |
-| v0.14 | Chapéus e visual: ~12 chapéus, espaço "Rosto", tintura | — |
+| **v0.13** | **Ajudantes (mercenários): espadachim, arqueira, curandeira** | ✅ Pronta |
+| v0.14 | Chapéus e visual: ~12 chapéus, espaço "Rosto", tintura | Próxima |
 | v0.15 | Conquistas e títulos escolhíveis | — |
 | v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | — |
 | v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | — |
@@ -517,6 +517,24 @@ Prólogo; quem já tinha terminado a missão da Lia recebe a Pedrinha e vai dire
 - Comer com fome < 25: +50 · < 75: +30 · 75–90: +5 · cheio (> 90): −50. Bem alimentado (fome ≥ 50): +2 por minuto.
 - Fome em 0: −10 de intimidade por minuto, com avisos. Intimidade 0: foge para sempre.
 - Save: `p.pet` (solto) e `p.ovos` (guardados, cada um com nome, fome e intimidade).
+
+## 15. Ajudantes (v0.13)
+
+| Nível do ajudante | Nível do herói | Preço |
+| --- | --- | --- |
+| 10 | 5 | 1000 |
+| 25 | 20 | 5000 |
+| 40 | 35 | 15000 |
+
+| Ajudante | Papel | Habilidades |
+| --- | --- | --- |
+| Bruto (Espadachim) | Luta de perto, segura os monstros | Provocar a cada 12 s (os monstros perto atacam ele); Golpe Giratório no nível 25+ |
+| Lina (Arqueira) | Ataca de longe (alcance 5) | Flecha Dupla; Chuva de Flechas no nível 25+ |
+| Irmã Rosa (Curandeira) | Cura e reforço | Cura 40 + 8×nível quando o HP do herói < 60%; Bênção (+3 FOR/INT/DES, 2 min); Proteção (+8 def) no nível 40 |
+
+- Contrato de 30 minutos, com aviso aos 3 minutos do fim. Só renova voltando ao Capitão Duarte.
+- Recupera 1% da vida por segundo. Se cair, o contrato termina.
+- Segue o herói entre mapas e fica salvo em `p.aj = {tipo, nivel, hp, resta}`.
 
 ## 11. Decisões já tomadas (histórico) ❓
 
