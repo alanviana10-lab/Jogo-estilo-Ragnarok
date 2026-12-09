@@ -147,6 +147,15 @@
         };
       },
     },
+    ferreira: {
+      nome: 'Brígida, a Ferreira', sprite: 'npcFerreira',
+      falar() {
+        return {
+          texto: 'Bem-vindo à minha ferraria! Vendo armas e armaduras, e refino o seu equipamento com Pedras de Refino. Até o +4 é garantido. Do +5 em diante… pode dar certo, ou a peça quebra e vira sucata. Coragem?',
+          opcoes: [{ texto: 'Comprar', acao: () => G.ui.abrirLoja('comprar', 'brigida') }, { texto: 'Refinar', acao: () => G.ui.abrirRefino() }, { texto: 'Vender', acao: () => G.ui.abrirLoja('vender', 'brigida') }, tchau],
+        };
+      },
+    },
     guardaLeste: guarda('A leste fica a Campina de Valdora. Gosminhas, lebres e cogumelos perto da estrada; lobos lá no fundo. Ótima para aprendizes.'),
     guardaNorte: guarda('Ao norte começa o Bosque Sussurrante. Monstros de nível 6 a 14. Cuidado com as Aranhas-Musgo: elas atacam sem aviso e deixam você lento.'),
     guardaOeste: guarda('A oeste ficam as Colinas de Âmbar, para aventureiros de nível 12 a 20. Os Saqueadores das Colinas e os Corvos Ladrões atacam quem passa.'),

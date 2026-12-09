@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.3';
+  G.VERSAO = '0.4';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -99,28 +99,32 @@
     buffs = buffs || {};
     const c = G.CLASSES[p.classe] || G.CLASSES.aprendiz, lv = p.nivel;
     const hab = (id) => p.hab[id] || 0, bf = (id) => (buffs[id] ? buffs[id].lv : 0);
+    const eq = G.bonusEquip(p), b = (k) => eq[k] || 0;
     const s = Object.assign({}, p.atr);
+    for (const k of ['for', 'agi', 'vit', 'int', 'des', 'sor']) s[k] += b(k);
     s.for += bf('bencao') + bf('gritoFeira');
     s.int += bf('bencao');
     s.des += bf('bencao') + bf('concentracao');
     s.agi += bf('concentracao') + bf('passoDivino');
-    const hpMax = Math.floor((40 + lv * 12 * c.hp) * (1 + s.vit * 0.03));
-    const spMax = Math.floor((10 + lv * 3 * c.sp) * (1 + s.int * 0.04)) + hab('fe') * 10;
-    // Arco: o dano vem da Destreza; nas outras armas, da Força
-    const forte = c.distancia ? s.des : s.for, fraco = c.distancia ? s.for : s.des;
+    const hpMax = Math.floor((40 + lv * 12 * c.hp) * (1 + s.vit * 0.03)) + b('hp');
+    const spMax = Math.floor((10 + lv * 3 * c.sp) * (1 + s.int * 0.04)) + hab('fe') * 10 + b('sp');
+    // Arco: ataca de longe e o dano vem da Destreza; nas outras armas, da Força
+    const arco = !!(eq.arma && eq.arma.arma === 'arco');
+    const forte = arco ? s.des : s.for, fraco = arco ? s.for : s.des;
     return {
       atrEf: s, hpMax, spMax,
-      atk: 4 + forte * 2 + Math.floor(fraco / 4) + Math.floor(s.sor / 5) + (c.atkArma || 0) + hab('maestria') * 4 + bf('gritoFeira') * 3,
-      matk: 2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + (c.matkArma || 0),
-      prec: lv + s.des + 50 + hab('olhoGaviao'),
-      esq: lv + s.agi + hab('esquivaTreinada') * 3,
-      crit: Math.round((1 + s.sor * 0.3) * 10) / 10,
-      def: Math.floor(s.vit / 2) + Math.floor(lv / 4),
-      atraso: Math.round(Math.max(350, (1300 - s.agi * 14 - s.des * 4) * c.aspd)),
-      alcance: c.distancia ? 5 + Math.floor(hab('olhoGaviao') / 3) : 1.45,
+      atk: 4 + forte * 2 + Math.floor(fraco / 4) + Math.floor(s.sor / 5) + b('atk') + (eq.arma && eq.arma.arma === 'espada' ? hab('maestria') * 4 : 0) + bf('gritoFeira') * 3,
+      matk: 2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + b('matk'),
+      prec: lv + s.des + 50 + (arco ? hab('olhoGaviao') : 0) + b('prec'),
+      esq: lv + s.agi + hab('esquivaTreinada') * 3 + b('esq'),
+      crit: Math.round((1 + s.sor * 0.3 + b('crit')) * 10) / 10,
+      def: Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def'),
+      atraso: Math.round(Math.max(350, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100))),
+      alcance: arco ? 5 + Math.floor(hab('olhoGaviao') / 3) : 1.45,
+      arco, drop: b('drop'),
       regenHp: 1 + Math.floor(hpMax / 100 + s.vit / 5) + hab('folego') * 3,
       regenSp: 1 + Math.floor(spMax / 100 + s.int / 6) + hab('menteSerena') * 2,
-      vel: 3.4 * (bf('passoDivino') ? 1.25 : 1),
+      vel: 3.4 * (bf('passoDivino') ? 1.25 : 1) * (1 + b('vel') / 100),
     };
   };
 
@@ -131,7 +135,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 3, nome: nome || 'Aventureiro',
+    v: 4, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -139,6 +143,8 @@
     inv: { pocao: 3 }, dinheiro: 100,
     classe: 'aprendiz', hab: {},
     barra: ['i:pocao', null, null, null, null, null],
+    equips: [{ uid: 1, id: 'faca', ref: 0, cartas: [] }, { uid: 2, id: 'roupaAlgodao', ref: 0, cartas: [] }], uidSeq: 2,
+    equipado: { arma: 1, escudo: null, cabeca: null, corpo: 2, capa: null, pes: null, acess1: null, acess2: null },
     teste: null,
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
@@ -148,13 +154,15 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
         inv: Object.assign({}, s.inv || {}),
         missoes: Object.assign(base.missoes, s.missoes || {}),
         hab: Object.assign({}, s.hab || {}),
+        equips: s.v >= 4 ? s.equips : base.equips,
+        equipado: Object.assign(base.equipado, s.v >= 4 ? s.equipado : {}),
       });
       if (s.v === 1) {
         // O mapa da v0.1 não existe mais: o personagem acorda em Valdora.
@@ -166,8 +174,13 @@
         if (p.inv.pocaoLaranja > 0) p.barra[1] = 'i:pocaoLaranja';
       }
       if (!G.CLASSES[p.classe]) p.classe = 'aprendiz';
+      if (s.v < 4 && p.classe !== 'aprendiz') {
+        // v0.4: armas viraram equipamento. Quem já tem classe ganha a primeira arma dela.
+        const e = G.novaPeca(p, G.ARMA_INICIAL[p.classe]);
+        p.equipado.arma = e.uid;
+      }
       if (!Array.isArray(p.barra) || p.barra.length !== 6) p.barra = base.barra;
-      p.v = 3;
+      p.v = 4;
       return p;
     } catch (e) {
       return null;

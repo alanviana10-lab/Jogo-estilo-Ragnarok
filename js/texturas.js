@@ -153,6 +153,7 @@
     if (o.detalhe) { rr(c, 10.5, 25.5, 19, 5, 2.5); pinta(c, o.detalhe, 1.8); }
     if (o.lenco) { rr(c, 24, 28, 5, 11, 2); pinta(c, o.detalhe, 1.5); }
     if (o.emblema) { circ(c, 16, 34, 2.6); pinta(c, o.emblema, 1.2); }
+    if (o.arma === 'faca') { c.save(); c.translate(32, 44); c.rotate(-0.4); rr(c, -1.2, -10, 2.6, 10, 1); pinta(c, '#dfe4ea', 1.4); rr(c, -2.6, -1, 5.4, 3, 1); pinta(c, '#7a4d28', 1.2); c.restore(); }
     if (o.arma === 'adagas') {
       for (const [x, ang] of [[32, -0.35], [8, 0.35]]) { c.save(); c.translate(x, 44); c.rotate(ang); rr(c, -1.3, -12, 3, 12, 1); pinta(c, '#dfe4ea', 1.5); rr(c, -3, -1, 6.4, 2.6, 1); pinta(c, '#7a2f3a', 1.3); c.restore(); }
     }
@@ -187,6 +188,11 @@
     if (o.chapeu === 'elmo') { c.beginPath(); c.arc(20, 14, 10.5, Math.PI, 0); c.closePath(); pinta(c, '#aab1ba'); c.fillStyle = '#d0d5db'; c.fillRect(12, 9, 4, 3); rr(c, 9, 13, 22, 3, 1); pinta(c, '#8a929c', 1.4); }
     if (o.chapeu === 'bandana') { rr(c, 9.5, 8, 21, 5, 2); pinta(c, o.corChapeu, 1.6); poli(c, [[29, 10], [35, 8], [34, 14]]); pinta(c, o.corChapeu, 1.4); }
     if (o.chapeu === 'tiara') { c.fillStyle = '#e8c04a'; rr(c, 11, 8, 18, 2.6, 1.2); c.fill(); circ(c, 20, 8.5, 1.8); c.fillStyle = '#8fd3ff'; c.fill(); }
+    if (o.chapeu === 'palha') {
+      ell(c, 20, 11, 15, 4.2); pinta(c, o.corChapeu || '#e8c86a', 1.6);
+      c.beginPath(); c.arc(20, 10, 8, Math.PI, 0); c.closePath(); pinta(c, o.corChapeu || '#e8c86a', 1.6);
+      c.fillStyle = '#c2453b'; c.fillRect(12.2, 7.5, 15.6, 2.4);
+    }
     if (o.chapeu === 'gorro') { c.beginPath(); c.arc(20, 11, 10, Math.PI, 0); c.closePath(); pinta(c, o.corChapeu); }
     c.fillStyle = OUT; rr(c, 15, 17, 2.4, 3.6, 1.2); c.fill(); rr(c, 22.6, 17, 2.4, 3.6, 1.2); c.fill();
     if (o.barba) { c.beginPath(); c.moveTo(12, 21); c.quadraticCurveTo(20, 32, 28, 21); c.quadraticCurveTo(20, 25, 12, 21); pinta(c, o.barba, 1.4); }
@@ -210,6 +216,7 @@
     heroiFeirante: { roupa: '#c08a4a', sombraRoupa: '#a3733a', calca: '#5a3a22', chapeu: 'gorro', corChapeu: '#3f7a5a', arma: 'machado', detalhe: '#3f7a5a' },
     npcVendedor: { roupa: '#f1ead8', sombraRoupa: '#d8cfba', manga: '#7a9a5a', calca: '#4a3a2a', chapeu: 'gorro', corChapeu: '#b53a32', cabelo: '#9a8a7a', barba: '#9a8a7a', cinto: '#7a4d28' },
     npcViajante: { roupa: '#9a7a5a', sombraRoupa: '#7f6448', calca: '#4a3a2a', capa: '#6b5a44', cabelo: '#3b2a1e', detalhe: '#f4efe2', lenco: true },
+    npcFerreira: { roupa: '#8a5a3a', sombraRoupa: '#704630', manga: '#f0c6a0', saia: true, cabelo: '#c4522a', cabeloLongo: true, detalhe: '#3a2e24', arma: 'maca', cinto: '#3a2e24' },
     npcSombra: { roupa: '#3c3a44', sombraRoupa: '#2c2a33', manga: '#3c3a44', calca: '#2c2a33', chapeu: 'capuz', corChapeu: '#2c2a33', detalhe: '#7a2f3a', cinto: '#6b4a2a' },
     npcFeirante: { roupa: '#c08a4a', sombraRoupa: '#a3733a', calca: '#5a3a22', chapeu: 'gorro', corChapeu: '#7a4d28', detalhe: '#3f7a5a', cabelo: '#5a3a22', barba: '#5a3a22' },
     saqueador: { roupa: '#7a5a3a', sombraRoupa: '#634830', manga: '#f0c6a0', calca: '#3a2e24', chapeu: 'bandana', corChapeu: '#b53a32', arma: 'espada', barba: '#2a1d15', pele: '#d9a57c' },
@@ -686,6 +693,53 @@
   };
   for (const id in PESSOAS) if (!DESENHOS[id]) DESENHOS[id] = [40, 60, (c) => pessoa(c, PESSOAS[id])];
 
+  // ---------- ícones de equipamentos e cartas ----------
+  function iconeEquip(c, d) {
+    const cor = d.cor || '#cfd5dc', madeira = '#8a6038';
+    const linha = (x1, y1, x2, y2, w, col) => { c.strokeStyle = OUT; c.lineWidth = w + 2; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+    const t = d.tipo === 'arma' ? d.arma : d.tipo;
+    if (t === 'espada') { linha(4, 20, 18, 6, 3.2, cor); linha(5, 15, 9, 19, 2, '#c9a13a'); }
+    else if (t === 'faca' || t === 'adagas') { linha(6, 18, 16, 8, 3, cor); linha(4, 20, 7, 17, 2.4, '#7a4d28'); }
+    else if (t === 'cajado') { linha(5, 21, 16, 7, 2.4, madeira); circ(c, 17, 6, 3.6); pinta(c, cor, 1.4); }
+    else if (t === 'arco') { c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.arc(5, 12, 11, -1.1, 1.1); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2.2; c.stroke(); linha(10, 2.4, 10, 21.6, 0.6, '#f4efe2'); }
+    else if (t === 'maca') { linha(5, 20, 14, 10, 2.4, madeira); circ(c, 16, 8, 5); pinta(c, cor, 1.6); }
+    else if (t === 'machado') { linha(5, 21, 15, 5, 2.4, madeira); c.beginPath(); c.moveTo(13, 4); c.quadraticCurveTo(22, 4, 21, 13); c.quadraticCurveTo(17, 10, 13, 10); c.closePath(); pinta(c, cor, 1.4); }
+    else if (t === 'corpo') { poli(c, [[6, 4], [10, 3], [12, 6], [14, 3], [18, 4], [21, 9], [18, 11], [18, 21], [6, 21], [6, 11], [3, 9]]); pinta(c, cor, 1.6); }
+    else if (t === 'escudo') { c.beginPath(); c.moveTo(4, 4); c.lineTo(20, 4); c.lineTo(20, 12); c.quadraticCurveTo(20, 19, 12, 22); c.quadraticCurveTo(4, 19, 4, 12); c.closePath(); pinta(c, cor, 1.6); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(11, 6, 2, 13); }
+    else if (t === 'cabeca') { ell(c, 12, 16, 10, 3.5); pinta(c, cor, 1.5); c.beginPath(); c.arc(12, 15, 6.5, Math.PI, 0); c.closePath(); pinta(c, cor, 1.5); }
+    else if (t === 'capa') { poli(c, [[8, 3], [16, 3], [21, 21], [3, 21]]); pinta(c, cor, 1.6); c.fillStyle = '#e8c04a'; circ(c, 12, 5, 1.8); c.fill(); }
+    else if (t === 'pes') { c.beginPath(); c.moveTo(6, 4); c.lineTo(13, 4); c.lineTo(13, 14); c.lineTo(21, 16); c.lineTo(21, 20); c.lineTo(5, 20); c.closePath(); pinta(c, cor, 1.6); }
+    else { circ(c, 12, 14, 6.5); c.strokeStyle = OUT; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#e8c04a'; c.lineWidth = 2.4; c.stroke(); circ(c, 12, 7, 3.2); pinta(c, cor, 1.4); }
+  }
+  function iconeCarta(c, cor) {
+    rr(c, 3, 1, 16, 22, 2.5); pinta(c, '#f4ecd8', 1.6);
+    rr(c, 5.5, 3.5, 11, 11, 1.5); c.fillStyle = cor; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; circ(c, 9, 7, 2); c.fill();
+    c.fillStyle = '#c9a13a'; c.fillRect(6, 17, 10, 1.6); c.fillRect(6, 19.6, 7, 1.6);
+  }
+  G.registrarIcones = function () {
+    for (const id in G.EQUIPS) DESENHOS[id] = [24, 24, (c) => iconeEquip(c, G.EQUIPS[id])];
+    for (const id in G.ITENS) if (G.ITENS[id].carta) DESENHOS[id] = [22, 24, (c) => iconeCarta(c, G.ITENS[id].cor)];
+    DESENHOS.pedraRefino = [22, 20, (c) => { poli(c, [[3, 14], [7, 4], [15, 2], [20, 9], [17, 18], [7, 18]]); pinta(c, '#7a8aa0', 1.6); c.fillStyle = '#bfe0ff'; poli(c, [[8, 7], [13, 5], [15, 10], [10, 12]]); c.fill(); }];
+  };
+
+  // Herói desenhado com a roupa da classe, a arma e o chapéu que está usando
+  G.texturaHeroi = function (scene, p) {
+    const o = Object.assign({}, PESSOAS[G.CLASSES[p.classe].sprite]);
+    const arma = G.equipado(p, 'arma'), chapeu = G.equipado(p, 'cabeca');
+    o.arma = arma ? G.EQUIPS[arma.id].arma : null;
+    if (chapeu) { const d = G.EQUIPS[chapeu.id]; o.chapeu = d.visual; o.corChapeu = d.cor; }
+    const chave = `h_${p.classe}_${o.arma || '-'}_${chapeu ? chapeu.id : '-'}`;
+    const T = scene.textures;
+    if (!T.exists(chave)) {
+      const t = T.createCanvas(chave, 40 * K, 60 * K), c = t.getContext();
+      c.save(); c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
+      pessoa(c, o);
+      c.restore(); t.refresh();
+    }
+    return chave;
+  };
+
   G.criarTexturas = function (scene) {
     const T = scene.textures;
     function tela(chave, w, h, desenho) {
@@ -712,6 +766,7 @@
     });
     quadros.forEach((q, i) => chao.add(q, 0, i * FW * K, 0, FW * K, FH * K));
 
+    G.registrarIcones();
     for (const chave in DESENHOS) {
       const [w, h, fn] = DESENHOS[chave];
       tela(chave, w, h, fn);
@@ -732,6 +787,7 @@
 
     G.icones = {};
     for (const id in G.ITENS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
+    for (const id in G.EQUIPS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
   };
 
   // Quadro do chão para um tipo/variante

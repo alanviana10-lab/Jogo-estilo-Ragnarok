@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Reinos de Elúria</title>
-<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica, no estilo dos MMORPGs clássicos: o jogador toca no chão para andar, conversa com NPCs, ataca monstros, sobe de nível e distribui atributos. Começa como Aprendiz e, depois de um teste com um mestre, vira Espadachim, Mago, Patrulheiro, Vidente, Sombra ou Feirante, com habilidades que gastam SP numa barra de atalhos. Tem cidade murada com loja, três campos grandes e quinze monstros.">
+<meta name="claude:search" content="Protótipo de RPG de ação em navegador com visão isométrica, no estilo dos MMORPGs clássicos: o jogador toca no chão para andar, conversa com NPCs, ataca monstros, sobe de nível e distribui atributos. Começa como Aprendiz e, depois de um teste com um mestre, vira Espadachim, Mago, Patrulheiro, Vidente, Sombra ou Feirante, com habilidades que gastam SP numa barra de atalhos. Equipamentos em oito partes do corpo, cartas raras que se encaixam nas peças e refino na ferreira, que pode quebrar a peça. Tem cidade murada com loja, três campos grandes e quinze monstros.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -129,6 +129,19 @@ button{font:inherit;color:inherit}
 .prod small{display:block;font-size:12.5px;color:#5a4a3c}
 .prod .bts{display:flex;gap:6px}
 #bagBarra{width:100%;margin-top:8px}
+.peca{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px;padding:4px 8px;border-bottom:1px solid rgba(91,70,54,.2);cursor:pointer}
+.peca.sel{background:#eef7ee}
+.peca img{width:24px;height:24px;justify-self:center}
+.peca b{display:block;font-size:14.5px;line-height:1.2}
+.peca small{display:block;font-size:12px;color:#5a4a3c;line-height:1.25}
+.peca .vaz{color:#9a8a7a;font-weight:700}
+.peca .slotN{font-size:11.5px;font-weight:900;color:var(--verde);text-transform:uppercase;letter-spacing:.03em}
+#detEquip{margin-top:10px;font-size:14px;line-height:1.4}
+#detEquip:empty{display:none}
+#detEquip .bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ruim{color:#b53a32!important}
+.dicaRef{font-size:13px;color:#5a4a3c;margin:0 0 8px}
+.mini.perigo{background:#ffd8d0;border-color:#b53a32}
 #xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #xp .barra{height:15px;margin:0;border:1.5px solid var(--couro)}
 #xp .barra span{line-height:12px}
@@ -253,10 +266,17 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="janBag" class="janela painel" hidden role="dialog" aria-label="Mochila">
   <header>Mochila <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
+    <div class="abas" role="tablist"><button id="abaItens" role="tab">Itens</button><button id="abaEquip" role="tab">Equipamentos</button></div>
     <p class="livres">Moedas: <b class="ouro" id="bagOuro">0</b></p>
-    <div id="listaBag"></div>
-    <p id="descBag"></p>
-    <button id="bagBarra" class="secundario" hidden>Pôr na barra de atalhos</button>
+    <div id="painelItens">
+      <div id="listaBag"></div>
+      <p id="descBag"></p>
+      <button id="bagBarra" class="secundario" hidden>Pôr na barra de atalhos</button>
+    </div>
+    <div id="painelEquip" hidden>
+      <div id="listaEquip"></div>
+      <div id="detEquip"></div>
+    </div>
   </div>
 </div>
 
@@ -270,11 +290,20 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 </div>
 
 <div id="janLoja" class="janela painel" hidden role="dialog" aria-label="Loja">
-  <header>Loja do Seu Bento <button class="fechar" aria-label="Fechar">×</button></header>
+  <header><span id="lojaTitulo">Loja</span> <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
     <div class="abas" role="tablist"><button id="abaComprar" role="tab">Comprar</button><button id="abaVender" role="tab">Vender</button></div>
     <p class="livres">Suas moedas: <b class="ouro" id="lojaOuro">0</b></p>
     <div id="listaLoja"></div>
+  </div>
+</div>
+
+<div id="janRefino" class="janela painel" hidden role="dialog" aria-label="Refino">
+  <header>Refino da Brígida <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo">
+    <p class="livres">Pedras de Refino: <b id="refPedras">0</b> · Moedas: <b class="ouro" id="refOuro">0</b></p>
+    <p class="dicaRef">Até o +4 é garantido. Do +5 em diante, se falhar, a peça <b>quebra</b> e some, com as cartas. Acessórios não se refinam.</p>
+    <div id="listaRefino"></div>
   </div>
 </div>
 
@@ -296,7 +325,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.3</p>
+    <p class="sub">Protótipo jogável · versão 0.4</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -310,6 +339,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="lib/phaser.min.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/classes.js"></script>
+<script src="js/equipamentos.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/npcs.js"></script>

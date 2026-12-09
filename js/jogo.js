@@ -170,7 +170,7 @@
     }
 
     criarHeroi(x, y) {
-      const h = (this.h = this.ent(G.CLASSES[this.p.classe].sprite, x, y, 1, 0.94));
+      const h = (this.h = this.ent(G.texturaHeroi(this, this.p), x, y, 1, 0.94));
       Object.assign(h, {
         vel: 3.4, alvo: null, alvoItem: null, alvoNpc: null, habPendente: null, proxAtaque: 0, repath: 0, lentoAte: 0, rapidoAte: 0,
         sentado: false, escondido: false, escondidoAte: 0,
@@ -677,7 +677,7 @@
     // ---------- combate ----------
     heroiAtaca(m, t) {
       this.aparecer(); this.levantar();
-      if (G.CLASSES[this.p.classe].distancia) {
+      if (this.der.arco) {
         this.flecha(m, () => this.danoFisico(m, 1));
         return;
       }
@@ -797,8 +797,13 @@
         G.ui.log(p.contaLia >= 5 ? 'Missão completa! Volte para a Instrutora Lia em Valdora.' : `Missão: ${p.contaLia} de 5 Gosminhas.`, 'nivel');
         this.atualizarMarcadoresNpc();
       }
-      const sorte = 1 + this.nivelHab('olhoClinico') * 0.04;
-      for (const [item, chance] of d.drops) if (Math.random() < chance * sorte) this.soltarItem(item, m.gx, m.gy);
+      const sorte = 1 + this.nivelHab('olhoClinico') * 0.04 + this.der.drop / 100;
+      for (const [item, chance] of d.drops) {
+        if (Math.random() >= chance * sorte) continue;
+        this.soltarItem(item, m.gx, m.gy);
+        if (G.ITENS[item] && G.ITENS[item].carta) { G.ui.log(`Uma carta caiu! ${G.ITENS[item].nome}!`, 'nivel'); this.efeitoNivel('Carta!', '#ffd23f'); }
+        else if (G.EQUIPS[item]) G.ui.log(`Caiu um equipamento: ${G.EQUIPS[item].nome}!`, 'nivel');
+      }
       if (d.divide) {
         for (let k = 0; k < 2; k++) {
           const v = G.livreProximo(Math.round(m.gx) + (k ? 1 : -1), Math.round(m.gy), 2);
@@ -935,6 +940,7 @@
       if (hab.tipo === 'passiva') { G.ui.log(`${hab.nome} é passiva: funciona sozinha.`, 'info'); return; }
       if (id === 'sentar') { this.alternarSentar(); return; }
       if (id === 'sumir' && this.h.escondido) { this.aparecer(); return; }
+      if (hab.precisaArco && !this.der.arco) { G.ui.log(`${hab.nome} precisa de um arco equipado.`, 'perigo'); return; }
       if (this.conj) return;
       const agora = Date.now();
       if ((G.recargas[id] || 0) > agora || (G.recargas._g || 0) > agora) return;
@@ -1110,9 +1116,9 @@
       if (Math.random() * 100 >= chance) { this.numero(m, 'Falhou', '#e8e8e8', false); return; }
       m.furtado = true;
       const [id] = m.d.drops[Math.floor(Math.random() * m.d.drops.length)];
-      this.p.inv[id] = (this.p.inv[id] || 0) + 1;
+      this.ganharItem(id, 1);
       this.numero(m, 'Furtou!', '#ffd23f', false);
-      G.ui.log(`Você furtou: ${G.ITENS[id].nome}.`, 'item');
+      G.ui.log(`Você furtou: ${G.nomeItem(id)}.`, 'item');
     }
 
     revelarPerto(r) {
@@ -1271,7 +1277,7 @@
       const inv = this.p.inv;
       if (t.tipo === 'entregar') { inv[t.item] -= t.meta; if (inv[t.item] <= 0) delete inv[t.item]; return; }
       let falta = t.meta;
-      const ids = Object.keys(inv).filter((k) => G.ITENS[k] && !G.ITENS[k].usavel && inv[k] > 0).sort((a, b) => inv[b] - inv[a]);
+      const ids = Object.keys(inv).filter((k) => this.ehMaterial(k) && inv[k] > 0).sort((a, b) => inv[b] - inv[a]);
       for (const k of ids) {
         const q = Math.min(falta, inv[k]);
         inv[k] -= q; falta -= q;
@@ -1323,7 +1329,13 @@
       this.modo = null; G.ui.modoHab(null);
       this.recalcular();
       p.hp = this.der.hpMax; p.sp = this.der.spMax;
-      this.h.spr.setTexture(c.sprite);
+      this.conferirEquipamento();
+      const arma = G.novaPeca(p, G.ARMA_INICIAL[id]);
+      p.equipado.arma = arma.uid;
+      if (G.EQUIPS[arma.id].duasMaos) p.equipado.escudo = null;
+      G.ui.log(`${G.NPCS[c.mestre].nome} te deu: ${G.EQUIPS[arma.id].nome}.`, 'item');
+      this.recalcular();
+      this.atualizarVisualHeroi();
       this.efeitoNivel(c.nome + '!', '#ffd23f');
       this.cameras.main.flash(300, 255, 240, 200);
       G.ui.log(`Você agora é ${id === 'sombra' || id === 'vidente' ? 'uma' : 'um'} ${c.nome}! Abra a janela de Habilidades (botão do livro) para aprender as habilidades novas.`, 'nivel');
@@ -1351,8 +1363,8 @@
       if (!it.vivo) return;
       it.vivo = false;
       this.tweens.add({ targets: it.spr, y: it.spr.y - 26, alpha: 0, duration: 300, onComplete: () => it.spr.destroy() });
-      this.p.inv[it.id] = (this.p.inv[it.id] || 0) + 1;
-      G.ui.log(`Você pegou: ${G.ITENS[it.id].nome}.`, 'item');
+      this.ganharItem(it.id, 1);
+      G.ui.log(`Você pegou: ${G.nomeItem(it.id)}.`, 'item');
       G.ui.atualizar();
     }
 
@@ -1394,18 +1406,25 @@
     }
 
     totalItens() { let n = 0; for (const k in this.p.inv) n += this.p.inv[k] || 0; return n; }
-    contarMateriais() { let n = 0; for (const k in this.p.inv) if (G.ITENS[k] && !G.ITENS[k].usavel) n += this.p.inv[k] || 0; return n; }
+    ehMaterial(k) { const it = G.ITENS[k]; return !!it && !it.usavel && !it.carta && k !== 'pedraRefino'; }
+    contarMateriais() { let n = 0; for (const k in this.p.inv) if (this.ehMaterial(k)) n += this.p.inv[k] || 0; return n; }
+
+    // Itens comuns se empilham; equipamentos viram peças únicas
+    ganharItem(id, qtd) {
+      if (G.EQUIPS[id]) { for (let i = 0; i < qtd; i++) G.novaPeca(this.p, id); return; }
+      this.p.inv[id] = (this.p.inv[id] || 0) + qtd;
+    }
 
     // ---------- loja ----------
-    precoCompra(id) { return Math.ceil(G.ITENS[id].preco * (1 - this.nivelHab('pechincha') * 0.02)); }
-    precoVenda(id) { return Math.floor((G.ITENS[id].preco / 2) * (1 + this.nivelHab('pechincha') * 0.02)); }
+    precoCompra(id) { return Math.ceil((G.EQUIPS[id] || G.ITENS[id]).preco * (1 - this.nivelHab('pechincha') * 0.02)); }
+    precoVenda(id) { return Math.floor(((G.EQUIPS[id] || G.ITENS[id]).preco / 2) * (1 + this.nivelHab('pechincha') * 0.02)); }
 
     comprar(id, qtd) {
       const p = this.p, total = this.precoCompra(id) * qtd;
       if (p.dinheiro < total) { G.ui.log('Dinheiro insuficiente.', 'perigo'); return false; }
       p.dinheiro -= total;
-      p.inv[id] = (p.inv[id] || 0) + qtd;
-      G.ui.log(`Você comprou ${qtd}× ${G.ITENS[id].nome} por ${total} moedas.`, 'item');
+      this.ganharItem(id, qtd);
+      G.ui.log(`Você comprou ${qtd > 1 ? qtd + '× ' : ''}${G.nomeItem(id)} por ${total} moedas.`, 'item');
       this.salvar(); G.ui.atualizar();
       return true;
     }
@@ -1421,6 +1440,103 @@
       G.ui.log(`Você vendeu ${qtd}× ${G.ITENS[id].nome} por ${total} moedas.`, 'item');
       this.salvar(); G.ui.atualizar();
       return true;
+    }
+
+    venderPeca(uid) {
+      const p = this.p, e = G.peca(p, uid);
+      if (!e || G.slotDe(p, uid)) return false;
+      const total = this.precoVenda(e.id);
+      p.equips.splice(p.equips.indexOf(e), 1);
+      p.dinheiro += total;
+      G.ui.log(`Você vendeu ${G.nomePeca(e)} por ${total} moedas.`, 'item');
+      this.salvar(); G.ui.atualizar();
+      return true;
+    }
+
+    // ---------- equipamentos ----------
+    equipar(uid) {
+      const p = this.p, e = G.peca(p, uid);
+      if (!e || G.slotDe(p, uid)) return;
+      const motivo = G.podeEquipar(p, e);
+      if (motivo) { G.ui.log(motivo, 'perigo'); return; }
+      const d = G.EQUIPS[e.id], lugares = G.lugares(d.tipo);
+      const slot = lugares.find((l) => !p.equipado[l]) || lugares[0];
+      p.equipado[slot] = uid;
+      if (d.duasMaos && p.equipado.escudo) { p.equipado.escudo = null; G.ui.log('Você guardou o escudo: essa arma usa as duas mãos.', 'info'); }
+      G.ui.log(`Você equipou: ${G.nomePeca(e)}.`, 'item');
+      this.mudouEquipamento();
+    }
+
+    desequipar(slot) {
+      if (!this.p.equipado[slot]) return;
+      const e = G.equipado(this.p, slot);
+      this.p.equipado[slot] = null;
+      G.ui.log(`Você tirou: ${G.nomePeca(e)}.`, 'item');
+      this.mudouEquipamento();
+    }
+
+    // Guarda o que a classe nova não pode usar
+    conferirEquipamento() {
+      const p = this.p;
+      for (const s of G.SLOTS) {
+        const e = G.equipado(p, s.id);
+        if (e && !G.paraClasse(G.EQUIPS[e.id], p.classe)) {
+          p.equipado[s.id] = null;
+          G.ui.log(`Você guardou ${G.nomePeca(e)}: não serve para ${G.CLASSES[p.classe].nome}.`, 'info');
+        }
+      }
+    }
+
+    mudouEquipamento() {
+      this.recalcular();
+      this.atualizarVisualHeroi();
+      G.ui.atualizar();
+      this.salvar();
+    }
+
+    atualizarVisualHeroi() {
+      if (this.h) this.h.spr.setTexture(G.texturaHeroi(this, this.p));
+    }
+
+    encaixarCarta(uid, carta) {
+      const p = this.p, e = G.peca(p, uid), c = G.ITENS[carta];
+      if (!e || !c || !(p.inv[carta] > 0)) return;
+      const d = G.EQUIPS[e.id];
+      if (c.encaixe !== d.tipo) { G.ui.log(`Essa carta só encaixa em: ${G.NOME_LUGAR[c.encaixe]}.`, 'perigo'); return; }
+      if (e.cartas.length >= d.enc) { G.ui.log('Não há encaixe livre nessa peça.', 'perigo'); return; }
+      p.inv[carta]--;
+      if (p.inv[carta] <= 0) delete p.inv[carta];
+      e.cartas.push(carta);
+      G.ui.log(`${c.nome} encaixada em ${d.nome}!`, 'nivel');
+      this.mudouEquipamento();
+    }
+
+    refinar(uid) {
+      const p = this.p, e = G.peca(p, uid);
+      if (!e || !G.podeRefinar(e)) return null;
+      const custo = G.custoRefino(e.ref);
+      if (!(p.inv.pedraRefino > 0)) { G.ui.log('Você precisa de uma Pedra de Refino.', 'perigo'); return null; }
+      if (p.dinheiro < custo) { G.ui.log('Dinheiro insuficiente.', 'perigo'); return null; }
+      p.inv.pedraRefino--;
+      if (p.inv.pedraRefino <= 0) delete p.inv.pedraRefino;
+      p.dinheiro -= custo;
+      const ok = Math.random() * 100 < G.chanceRefino(e.ref);
+      const q = G.iso(this.h.gx, this.h.gy);
+      if (ok) {
+        e.ref++;
+        G.ui.log(`Sucesso! Agora é ${G.nomePeca(e)}.`, 'nivel');
+        const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe080);
+        this.tweens.add({ targets: b, scale: 1.8, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      } else {
+        const slot = G.slotDe(p, uid);
+        if (slot) p.equipado[slot] = null;
+        p.equips.splice(p.equips.indexOf(e), 1);
+        G.ui.log(`O refino falhou e ${G.nomePeca(e)} quebrou!`, 'perigo');
+        this.cameras.main.shake(200, 0.006);
+        this.faiscas(this.h, 8);
+      }
+      this.mudouEquipamento();
+      return ok;
     }
 
     // ---------- efeitos ----------

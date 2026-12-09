@@ -5,8 +5,9 @@
   const $ = (id) => document.getElementById(id);
   const ui = (G.ui = {});
   let cena = null, iniciada = false;
-  let selHab = null, selBag = null, abaLoja = 'comprar', escolhendo = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja'];
+  let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
+  let abaBag = 'itens', selPeca = null, confirmar = null;
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -56,6 +57,37 @@
       if (novo) novo.classList.add('sel');
     };
     $('bagBarra').onclick = () => { if (selBag) ui.escolherSlot('i:' + selBag); };
+    $('abaItens').onclick = () => { abaBag = 'itens'; confirmar = null; renderBag(); };
+    $('abaEquip').onclick = () => { abaBag = 'equip'; confirmar = null; renderBag(); };
+    $('listaEquip').onclick = (ev) => {
+      const b = ev.target.closest('[data-u]');
+      if (!b) return;
+      selPeca = Number(b.dataset.u) || null; confirmar = null;
+      renderBag();
+    };
+    $('detEquip').onclick = (ev) => {
+      const b = ev.target.closest('button[data-acao]');
+      if (!b) return;
+      const a = b.dataset.acao;
+      if (a === 'equipar') cena.equipar(selPeca);
+      else if (a === 'tirar') cena.desequipar(G.slotDe(cena.p, selPeca));
+      else if (a === 'carta') {
+        const k = 'c:' + b.dataset.c;
+        if (confirmar !== k) { confirmar = k; renderBag(); return; }
+        cena.encaixarCarta(selPeca, b.dataset.c);
+      }
+      confirmar = null;
+      renderBag();
+    };
+    $('listaRefino').onclick = (ev) => {
+      const b = ev.target.closest('button[data-u]');
+      if (!b) return;
+      const uid = Number(b.dataset.u), e = G.peca(cena.p, uid);
+      if (e && G.chanceRefino(e.ref) < 100 && confirmar !== 'r:' + uid) { confirmar = 'r:' + uid; renderRefino(); return; }
+      confirmar = null;
+      cena.refinar(uid);
+      renderRefino();
+    };
     $('listaHab').onclick = (ev) => {
       const b = ev.target.closest('[data-h]');
       if (!b) return;
@@ -71,7 +103,8 @@
       const b = ev.target.closest('button[data-i]');
       if (!b) return;
       const id = b.dataset.i, q = b.dataset.q;
-      if (abaLoja === 'comprar') cena.comprar(id, Number(q));
+      if (b.dataset.u) cena.venderPeca(Number(b.dataset.u));
+      else if (abaLoja === 'comprar') cena.comprar(id, Number(q));
       else cena.vender(id, q === 'todos' ? cena.p.inv[id] || 0 : Number(q));
       renderLoja();
     };
@@ -281,6 +314,7 @@
     if (aberta('janBag')) renderBag();
     if (aberta('janHab')) renderHab();
     if (aberta('janLoja')) renderLoja();
+    if (aberta('janRefino')) renderRefino();
   };
 
   function renderAtr() {
@@ -340,35 +374,109 @@
     $('descHab').innerHTML = partes.join('<br>');
   }
 
+  function resumoEquip(d) {
+    const partes = [];
+    if (d.atk) partes.push(`Ataque ${d.atk}`);
+    if (d.matk) partes.push(`At. mágico ${d.matk}`);
+    if (d.def) partes.push(`Defesa ${d.def}`);
+    if (d.bonus) partes.push(G.textoBonus(d.bonus));
+    if (d.nivel > 1) partes.push(`Nv. ${d.nivel}`);
+    return partes.join(' · ');
+  }
+
   function renderLoja() {
-    const p = cena.p;
+    const p = cena.p, loja = G.LOJAS[lojaId];
+    $('lojaTitulo').textContent = loja.nome;
     $('lojaOuro').textContent = p.dinheiro;
     $('abaComprar').setAttribute('aria-selected', abaLoja === 'comprar');
     $('abaVender').setAttribute('aria-selected', abaLoja === 'vender');
     if (abaLoja === 'comprar') {
-      $('listaLoja').innerHTML = G.LOJA.map((id) => {
-        const it = G.ITENS[id], pr = cena.precoCompra(id);
-        return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${it.nome}</b><small>${pr} moedas · você tem ${p.inv[id] || 0}</small></div>
-          <div class="bts"><button class="mini" data-i="${id}" data-q="1" ${p.dinheiro < pr ? 'disabled' : ''}>+1</button><button class="mini" data-i="${id}" data-q="10" ${p.dinheiro < pr * 10 ? 'disabled' : ''}>+10</button></div></div>`;
+      // Na ferraria, só aparece o que a sua classe pode usar
+      const ids = loja.itens.filter((id) => !G.EQUIPS[id] || G.paraClasse(G.EQUIPS[id], p.classe));
+      $('listaLoja').innerHTML = ids.map((id) => {
+        const eq = G.EQUIPS[id], pr = cena.precoCompra(id);
+        const sub = eq ? `${pr} moedas · ${resumoEquip(eq)}${eq.enc ? ` · ${eq.enc} encaixe` : ''}` : `${pr} moedas · você tem ${p.inv[id] || 0}`;
+        const nivelRuim = eq && p.nivel < eq.nivel;
+        return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${G.nomeItem(id)}</b><small${nivelRuim ? ' class="ruim"' : ''}>${sub}</small></div>
+          <div class="bts"><button class="mini" data-i="${id}" data-q="1" ${p.dinheiro < pr ? 'disabled' : ''}>+1</button>${eq ? '' : `<button class="mini" data-i="${id}" data-q="10" ${p.dinheiro < pr * 10 ? 'disabled' : ''}>+10</button>`}</div></div>`;
       }).join('');
       return;
     }
     const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
-    $('listaLoja').innerHTML = ids.length ? ids.map((id) => {
+    const pecas = p.equips.filter((e) => !G.slotDe(p, e.uid));
+    let html = pecas.map((e) => `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}</b><small>${cena.precoVenda(e.id)} moedas${e.cartas.length ? ' · as cartas vão junto!' : ''}</small></div>
+      <div class="bts"><button class="mini" data-i="${e.id}" data-u="${e.uid}">Vender</button></div></div>`).join('');
+    html += ids.map((id) => {
       const it = G.ITENS[id], pr = cena.precoVenda(id);
       return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${it.nome} ×${p.inv[id]}</b><small>${pr} moedas cada</small></div>
         <div class="bts"><button class="mini" data-i="${id}" data-q="1">1</button><button class="mini" data-i="${id}" data-q="todos">Todos</button></div></div>`;
-    }).join('') : '<p class="vazia">Você não tem nada para vender.</p>';
+    }).join('');
+    $('listaLoja').innerHTML = html || '<p class="vazia">Você não tem nada para vender. Equipamentos vestidos não aparecem aqui.</p>';
   }
 
-  ui.abrirLoja = function (aba) {
+  ui.abrirLoja = function (aba, loja) {
     abaLoja = aba;
+    lojaId = loja || 'bento';
     ui.abrir('janLoja');
   };
+
+  ui.abrirRefino = function () { confirmar = null; ui.abrir('janRefino'); };
+
+  function renderRefino() {
+    const p = cena.p;
+    $('refPedras').textContent = p.inv.pedraRefino || 0;
+    $('refOuro').textContent = p.dinheiro;
+    const pecas = p.equips.filter((e) => G.EQUIPS[e.id].tipo !== 'acessorio');
+    $('listaRefino').innerHTML = pecas.length ? pecas.map((e) => {
+      const vestido = G.slotDe(p, e.uid), max = e.ref >= G.REFINO_MAX;
+      const ch = G.chanceRefino(e.ref), custo = G.custoRefino(e.ref);
+      const pode = !max && p.inv.pedraRefino > 0 && p.dinheiro >= custo;
+      const conf = confirmar === 'r:' + e.uid;
+      const sub = max ? 'Refino máximo.' : `Para +${e.ref + 1}: ${ch}% de chance${ch < 100 ? ' (pode quebrar)' : ''} · 1 pedra + ${custo} moedas`;
+      return `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}${vestido ? ' · vestido' : ''}</b><small${ch < 100 && !max ? ' class="ruim"' : ''}>${sub}</small></div>
+        <div class="bts"><button class="mini${conf ? ' perigo' : ''}" data-u="${e.uid}" ${pode ? '' : 'disabled'}>${conf ? 'Confirmar' : 'Refinar'}</button></div></div>`;
+    }).join('') + (confirmar ? '<p class="dicaRef ruim">Toque em Confirmar para arriscar. Se falhar, a peça quebra.</p>' : '')
+      : '<p class="vazia">Você não tem equipamentos para refinar.</p>';
+  }
+
+  function renderEquip() {
+    const p = cena.p;
+    const linha = (e, rotulo) => {
+      const d = e && G.EQUIPS[e.id];
+      const extra = e ? [resumoEquip(d), e.cartas.length ? e.cartas.map((c) => G.ITENS[c].nome).join(', ') : ''].filter(Boolean).join(' · ') : '';
+      return `<div class="peca${e && selPeca === e.uid ? ' sel' : ''}" ${e ? `data-u="${e.uid}"` : ''} role="button" tabindex="0">
+        ${e ? `<img src="${G.icones[e.id]}" alt="">` : '<span></span>'}
+        <div>${rotulo ? `<span class="slotN">${rotulo}</span>` : ''}<b class="${e ? '' : 'vaz'}">${e ? G.nomePeca(e) : '—'}</b>${extra ? `<small>${extra}</small>` : ''}</div><span></span></div>`;
+    };
+    let html = '<p class="secao">Vestido</p>' + G.SLOTS.map((s) => linha(G.equipado(p, s.id), s.nome)).join('');
+    const soltas = p.equips.filter((e) => !G.slotDe(p, e.uid));
+    html += '<p class="secao">Na mochila</p>' + (soltas.length ? soltas.map((e) => linha(e)).join('') : '<p class="vazia">Nenhum equipamento guardado.</p>');
+    $('listaEquip').innerHTML = html;
+    const e = selPeca && G.peca(p, selPeca);
+    if (!e) { selPeca = null; $('detEquip').textContent = 'Toque numa peça para ver os detalhes, vestir, tirar ou encaixar cartas.'; return; }
+    const d = G.EQUIPS[e.id], vestido = G.slotDe(p, e.uid), motivo = G.podeEquipar(p, e);
+    const linhas = [`<b>${G.nomePeca(e)}</b> (${G.NOME_LUGAR[d.tipo]}${d.duasMaos ? ', duas mãos' : ''})`];
+    if (resumoEquip(d)) linhas.push(resumoEquip(d));
+    if (e.ref) linhas.push(d.tipo === 'arma' ? `Refino: +${e.ref * G.refinoAtk(d)} de ataque` : `Refino: +${e.ref} de defesa`);
+    linhas.push(`Classes: ${G.nomesClasses(d)}.`);
+    if (d.enc) linhas.push(`Cartas: ${e.cartas.length ? e.cartas.map((c) => `${G.ITENS[c].nome} (${G.textoBonus(G.ITENS[c].bonus)})`).join(', ') : 'nenhuma'} · encaixes livres: ${d.enc - e.cartas.length}`);
+    if (motivo && !vestido) linhas.push(`<span class="ruim">${motivo}</span>`);
+    let bts = vestido ? '<button class="mini" data-acao="tirar">Tirar</button>' : `<button class="mini" data-acao="equipar" ${motivo ? 'disabled' : ''}>Vestir</button>`;
+    if (e.cartas.length < d.enc) {
+      const cartas = Object.keys(p.inv).filter((k) => p.inv[k] > 0 && G.ITENS[k] && G.ITENS[k].carta && G.ITENS[k].encaixe === d.tipo);
+      bts += cartas.map((k) => `<button class="mini${confirmar === 'c:' + k ? ' perigo' : ''}" data-acao="carta" data-c="${k}">${confirmar === 'c:' + k ? 'Confirmar (não sai mais)' : 'Encaixar ' + G.ITENS[k].nome}</button>`).join('');
+    }
+    $('detEquip').innerHTML = linhas.join('<br>') + `<div class="bts">${bts}</div>`;
+  }
 
   function renderBag() {
     const p = cena.p;
     $('bagOuro').textContent = p.dinheiro;
+    $('abaItens').setAttribute('aria-selected', abaBag === 'itens');
+    $('abaEquip').setAttribute('aria-selected', abaBag === 'equip');
+    $('painelItens').hidden = abaBag !== 'itens';
+    $('painelEquip').hidden = abaBag !== 'equip';
+    if (abaBag === 'equip') { renderEquip(); return; }
     const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
     $('listaBag').innerHTML = ids.length
       ? ids.map((id) => `<button class="item" data-i="${id}" aria-label="${G.ITENS[id].nome}">
@@ -406,7 +514,7 @@
     $('aHp').style.width = pct(m.hp, m.d.hp);
     const av = cena && cena.nivelHab('avaliar') > 0;
     $('aInfo').hidden = !av;
-    if (av) $('aInfo').textContent = `HP ${Math.max(0, m.hp)}/${m.d.hp}` + (m.d.drops.length ? ' · ' + m.d.drops.map(([i]) => G.ITENS[i].nome).join(', ') : '');
+    if (av) $('aInfo').textContent = `HP ${Math.max(0, m.hp)}/${m.d.hp}` + (m.d.drops.length ? ' · ' + m.d.drops.filter(([i]) => !(G.ITENS[i] && G.ITENS[i].carta)).map(([i]) => G.nomeItem(i)).join(', ') : '');
   };
 
   ui.morte = function (mostrar) {

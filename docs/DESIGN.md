@@ -24,7 +24,9 @@ os monstros, os mapas e os nomes são todos nossos**.
 | v0.1 | Protótipo: um campo pequeno, 3 monstros, combate, níveis, atributos, poção | ✅ Pronta |
 | **v0.2** | **Mapas grandes (200×200), cidade principal, 3 campos, portais, mini-mapa, novos monstros** | ✅ Pronta |
 | **v0.3** | **Progressão completa: Aprendiz → 6 classes, habilidades com SP, barra de atalhos, nível de classe até 50** | ✅ Pronta |
-| v0.4+ | Equipamentos, cartas e refino, loja e dinheiro, 2ª classe, chefes (MVP), masmorra | Futuro |
+| **v0.4** | **Equipamentos (8 partes), cartas raras, refino que pode quebrar, Ferraria da Brígida** | ✅ Pronta |
+| v0.5 | Chefes de campo (MVP) e masmorra | Próxima |
+| v0.6 | 2ª classe (12 classes, nomes a decidir juntos) | Futuro |
 
 ---
 
@@ -313,7 +315,37 @@ atributo são devolvidos** para redistribuir no sistema novo.
   Poção Azul (SP) e Pena de Retorno (volta para Valdora).
 - **Barra de atalhos** com 6 espaços para habilidades e itens. Segurar o dedo num espaço limpa.
 
-## 6. Decisões em aberto ❓
+## 6. Equipamentos, cartas e refino (v0.4)
+
+**Partes do corpo:** arma, escudo, cabeça, armadura, capa, calçado e dois acessórios.
+O chapéu e a arma aparecem no boneco do herói. Arma de duas mãos (arcos, Machado de
+Guerra) tira o escudo.
+
+**Arma inicial:** ao mudar de classe, o mestre dá uma arma: Espada Curta (Espadachim),
+Cajado (Mago), Arco Curto (Patrulheiro), Maça (Vidente), Adaga (Sombra), Machado (Feirante).
+O Patrulheiro só ataca de longe e só usa as habilidades de flecha com um arco.
+
+**Onde conseguir:** a Ferraria da Brígida, ao lado da loja do Seu Bento, vende as peças
+comuns e a Pedra de Refino (250 moedas). As melhores peças (Espada de Âmbar, Arco de
+Galhada, Couraça de Pedra, Chapéu Pontudo, Capa de Pena, Anel de Âmbar e outras) só
+caem de monstros, com chance de 0,3% a 1%.
+
+**Cartas:** cada um dos 15 monstros tem uma carta, com **chance de 1 em 1000**. Ela entra
+num encaixe vazio da peça certa (por exemplo, a Carta Gosminha vai na armadura e dá
++100 HP) e não sai mais.
+
+**Refino:** custa 1 Pedra de Refino e (nível + 1) × 100 moedas. Até o +4 é garantido. Depois:
+
+| Para | +5 | +6 | +7 | +8 | +9 | +10 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chance | 60% | 45% | 35% | 25% | 15% | 10% |
+
+Se falhar, **a peça quebra e some, com as cartas** (como no Ragnarok). Cada +1 dá
+ataque à arma (2, 3 ou 5, conforme o nível da arma) ou +1 de defesa à armadura.
+Acessórios não se refinam. A janela pede um segundo toque ("Confirmar") antes de um
+refino que pode quebrar.
+
+## 7. Decisões já tomadas (histórico) ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.

@@ -269,6 +269,7 @@
     { id: 'mSombra', x: 79, y: 66 },
     { id: 'mFeirante', x: 74, y: 60 },
     { id: 'vendedor', x: 64, y: 60 },
+    { id: 'ferreira', x: 67, y: 57 },
     { id: 'viajante1', x: 98, y: 42 },
     { id: 'viajante2', x: 42, y: 98 },
     { id: 'viajante3', x: 101, y: 99 },

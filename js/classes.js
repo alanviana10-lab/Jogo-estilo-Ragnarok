@@ -40,7 +40,7 @@
     // -------------------------------------------------------------- Espadachim
     maestria: H({
       nome: 'Maestria com Espada', classe: 'espadachim', sigla: 'ME', cor: '#9aa3ad',
-      resumo: 'Treino com a espada: mais ataque.',
+      resumo: 'Treino com a espada: mais ataque quando estiver usando uma espada.',
       desc: (lv) => `+${lv * 4} de ataque.`,
     }),
     folego: H({
@@ -139,7 +139,7 @@
       efeito: (c, lv) => { c.buff('concentracao', lv, 60000); c.revelarPerto(8); },
     }),
     flechaDupla: H({
-      nome: 'Flecha Dupla', classe: 'patrulheiro', tipo: 'alvo', alcance: 'arma', sigla: 'FD', cor: '#8a9a3a',
+      precisaArco: true, nome: 'Flecha Dupla', classe: 'patrulheiro', tipo: 'alvo', alcance: 'arma', sigla: 'FD', cor: '#8a9a3a',
       sp: () => 12, recarga: 400,
       resumo: 'Duas flechas num disparo só.',
       desc: (lv) => `2 flechas de ${90 + lv * 10}% de dano cada.`,
@@ -149,14 +149,14 @@
       },
     }),
     disparoRepelente: H({
-      nome: 'Disparo Repelente', classe: 'patrulheiro', tipo: 'alvo', alcance: 'arma', sigla: 'DR', cor: '#5a7a9a',
+      precisaArco: true, nome: 'Disparo Repelente', classe: 'patrulheiro', tipo: 'alvo', alcance: 'arma', sigla: 'DR', cor: '#5a7a9a',
       sp: () => 15, recarga: 1200,
       resumo: 'Uma flecha pesada que joga o monstro para longe.',
       desc: (lv) => `Dano de ${100 + lv * 20}% e empurra 3 casas.`,
       efeito: (c, lv, m) => c.flecha(m, () => { if (c.danoFisico(m, 1 + lv * 0.2, { acerto: 20 })) c.empurrarMonstro(m, c.h, 3); }),
     }),
     chuvaFlechas: H({
-      nome: 'Chuva de Flechas', classe: 'patrulheiro', tipo: 'area', alcance: 9, req: { flechaDupla: 5 }, sigla: 'CA', cor: '#7a8a5a',
+      precisaArco: true, nome: 'Chuva de Flechas', classe: 'patrulheiro', tipo: 'area', alcance: 9, req: { flechaDupla: 5 }, sigla: 'CA', cor: '#7a8a5a',
       sp: () => 15, recarga: 1000,
       resumo: 'Flechas caem do céu sobre uma área.',
       desc: (lv) => `${80 + lv * 20}% de dano em todos numa área de 2 casas.`,

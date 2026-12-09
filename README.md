@@ -52,19 +52,19 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `index.html` | Página, HUD e estilo |
 | `js/dados.js` | Itens, preços, monstros, fórmulas de atributos e salvamento |
 | `js/classes.js` | Classes, habilidades e testes de mudança de classe |
+| `js/equipamentos.js` | Equipamentos, cartas, refino e as duas lojas |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os quatro mapas: tamanho, portais, monstros e como cada um é gerado |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design da v0.2 e da v0.3 |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
-## Próximos passos (v0.4, ver `docs/DESIGN.md`)
+## Próximos passos (ver `docs/DESIGN.md`)
 
-- Equipamentos, cartas e refino
-- 2ª classe (duas opções para cada classe)
-- Chefes de campo e masmorra
+- v0.5: chefes de campo e masmorra
+- v0.6: 2ª classe (duas opções para cada classe; os nomes serão decididos juntos)
