@@ -4,7 +4,7 @@
   'use strict';
   const G = window.G;
   const tchau = { texto: 'Até mais' };
-  const artigo = (c) => (c === 'sombra' || c === 'vidente' ? 'uma' : 'um');
+  const artigo = (c) => (c === 'sombra' || c === 'vidente' || c === 'lamina' ? 'uma' : 'um');
 
   function guarda(texto) {
     return { nome: 'Guarda de Valdora', sprite: 'npcGuarda', falar: () => ({ texto, opcoes: [tchau] }) };
@@ -94,7 +94,7 @@
         };
         if (p.classe === id) return { texto: `Continue firme, ${c.nome}! Cada nível de classe dá 1 ponto de habilidade, e você ainda pode usar pontos nas habilidades de ${base.nome}.`, opcoes: [tchau] };
         if (p.classe !== c.base) {
-          return { texto: `${apresentacao} Só ${({ espadachim: 'Espadachins', mago: 'Magos', patrulheiro: 'Patrulheiros' })[c.base]} com nível de classe ${G.NIVEL_SEGUNDA} podem seguir o caminho de ${c.nome}.`, opcoes: [ver, tchau] };
+          return { texto: `${apresentacao} Só ${({ espadachim: 'Espadachins', mago: 'Magos', patrulheiro: 'Patrulheiros', vidente: 'Videntes', sombra: 'Sombras' })[c.base]} com nível de classe ${G.NIVEL_SEGUNDA} podem seguir o caminho de ${c.nome}.`, opcoes: [ver, tchau] };
         }
         if (!G.podeSegunda(p, id)) {
           return { texto: `${apresentacao} Volte quando chegar ao nível de classe ${G.NIVEL_SEGUNDA} (você está no ${p.nivelClasse}).`, opcoes: [ver, tchau] };
@@ -106,7 +106,7 @@
         };
         if (teste && teste.classe === id) {
           if (teste.ok) return virar;
-          if (t.tipo === 'entregarVarios') {
+          if (t.tipo === 'entregarVarios' || t.tipo === 'bolsa') {
             const falta = Object.keys(t.itens).filter((k) => (p.inv[k] || 0) < t.itens[k]);
             if (!falta.length) {
               return {
@@ -124,7 +124,8 @@
           if (t.tipo === 'musica') {
             return { texto: t.texto, opcoes: [{ texto: 'Vamos tocar', acao: () => G.ui.abrirMusica(t.meta, (ok) => { if (ok) cena.passouTeste(); else G.ui.log(`Errou a nota! Fale com ${nome} para tentar de novo.`, 'perigo'); }) }, { texto: 'Agora não' }] };
           }
-          return { texto: `${t.texto} Progresso: ${(teste.janela || []).length} de ${t.meta}.`, opcoes: [tchau] };
+          const feito = t.tipo === 'magia3' ? (teste.janela || []).length : t.tipo === 'altares' ? Object.keys(teste.feitos || {}).length : teste.conta || 0;
+          return { texto: `${t.texto} Progresso: ${feito} de ${t.meta}.`, opcoes: [tchau] };
         }
         const outro = teste ? ` (Você vai desistir do teste de ${G.CLASSES[teste.classe].nome}.)` : '';
         return {
@@ -174,6 +175,21 @@
           tchau,
         ],
       }),
+    };
+  }
+
+  // ---------- altares da Peregrinação (teste do Sacerdote) ----------
+  function altar() {
+    const ativo = (p) => !!(p.teste && p.teste.classe === 'sacerdote' && !p.teste.ok);
+    return {
+      nome: 'Altar Antigo', sprite: 'altar',
+      visivel: ativo,
+      aviso: (p) => ativo(p) && !(p.teste.feitos || {})[p.mapa],
+      falar(cena) {
+        const p = cena.p;
+        if ((p.teste.feitos || {})[p.mapa]) return { texto: 'A pedra do altar ainda está morna. Você já rezou aqui.', opcoes: [tchau] };
+        return { texto: 'Um altar de pedra coberto de musgo. Uma luz fraca pulsa no centro.', opcoes: [{ texto: 'Tocar o altar e rezar', acao: () => cena.tocarAltar() }, { texto: 'Agora não' }] };
+      },
     };
   }
 
@@ -279,6 +295,11 @@
     mCacador: mestre2('Caçadora Iara', 'npcCacador', 'cacador', 'Caçadores conhecem a mata: armadilhas, arco e um companheiro fiel.'),
     mBardo: mestre2('Lírio, o Bardo', 'npcBardo', 'bardo', 'Bardos lutam com o arco e com a música.'),
     estabulo: estabulo(),
+    mSacerdote: mestre2('Madre Celeste', 'npcSacerdote', 'sacerdote', 'Sacerdotes curam com força, protegem com a fé e expulsam as trevas.'),
+    mMonge: mestre2('Mestre Ondo', 'npcMonge', 'monge', 'Monges lutam com os punhos e com a energia do próprio corpo.'),
+    mLamina: mestre2('Corvo Cinzento', 'npcLamina', 'lamina', 'Lâminas Ocultas atacam das sombras, com o katar e com veneno.'),
+    mTrapaceiro: mestre2('Dona Mirela, a Esperta', 'npcTrapaceiro', 'trapaceiro', 'Trapaceiros vencem na esperteza: roubam, cegam e desarmam.'),
+    altar: altar(),
     viajante1: viajante(1, 'Ai… fui atacado por um lobo na estrada. Você teria algo para a dor?'),
     viajante2: viajante(2, 'Uma Vespinha me picou o braço inteiro. Está doendo muito…'),
     viajante3: viajante(3, 'Caí de um barranco nas Colinas. Mal consigo ficar em pé.'),

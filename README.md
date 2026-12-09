@@ -19,6 +19,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.7
+
+- **2ª classe da Vidente e da Sombra** (nível de classe 40, com teste):
+  - Vidente → **Sacerdote** (Madre Celeste, Peregrinação pelos 4 altares escondidos) ou **Monge**
+    (Mestre Ondo, derrotar 10 monstros sem arma)
+  - Sombra → **Lâmina Oculta** (Corvo Cinzento, 5 monstros atacados saindo das sombras) ou
+    **Trapaceiro** (Dona Mirela, furtar a bolsa do Seu Bento de um Corvo Ladrão)
+- Santuário, Escudo da Fé, Exorcismo e a Graça Divina (levanta você ao cair, uma vez a cada 5 minutos)
+- Esferas de Energia que giram em volta do Monge, Palma Explosiva, Passo Relâmpago, Meditação
+- Emboscada, Arma Envenenada, Nuvem Venenosa, Passo Fantasma e andar escondido com o Rastro Oculto
+- Roubar Moedas, Areia nos Olhos, Desarmar, Fuga Rápida e Tiro Traiçoeiro (o Trapaceiro usa arco)
+- Armas novas na Ferraria: Maça Sagrada, Manoplas, Katar e Arco do Trapaceiro
+
 ## O que tem na versão 0.6
 
 - **2ª classe:** no nível de classe 40, o mestre da sua classe manda você a um de dois mestres novos.
@@ -74,17 +87,18 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/equipamentos.js` | Equipamentos, cartas, refino e as duas lojas |
 | `js/chefes.js` | Chefes, monstros da caverna e peças exclusivas |
 | `js/classes2.js` | As 6 segundas classes da v0.6: habilidades, testes, montarias e companheiros |
+| `js/classes3.js` | As 4 segundas classes da v0.7 (Sacerdote, Monge, Lâmina Oculta, Trapaceiro) |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.6) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.7) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.7: 2ª classe de Vidente (Sacerdote, Monge), Sombra (Lâmina Oculta, Trapaceiro) e Feirante (Forjador, Alquimista)
+- v0.8: 2ª classe do Feirante: Forjador (fabrica armas) e Alquimista (prepara poções)

@@ -248,7 +248,7 @@
     const agora = Date.now();
     $('buffs').innerHTML = Object.keys(G.buffs || {}).map((id) => {
       const b = G.buffs[id], r = Math.max(0, Math.ceil((b.ate - agora) / 1000));
-      const extra = id === 'barreira' || id === 'escudoGelo' ? ` · ${b.escudo}` : '';
+      const extra = id === 'barreira' || id === 'escudoGelo' || id === 'escudoFe' ? ` · ${b.escudo}` : '';
       return `<span>${G.HABS[id].nome}${isFinite(b.ate) ? ' ' + r + 's' : ''}${extra}</span>`;
     }).join('');
   };
@@ -405,7 +405,7 @@
       }).join('');
       return;
     }
-    const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
+    const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0 && !G.ITENS[id].missao);
     const pecas = p.equips.filter((e) => !G.slotDe(p, e.uid));
     let html = pecas.map((e) => `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}</b><small>${cena.precoVenda(e.id)} moedas${e.cartas.length ? ' · as cartas vão junto!' : ''}</small></div>
       <div class="bts"><button class="mini" data-i="${e.id}" data-u="${e.uid}">Vender</button></div></div>`).join('');
@@ -480,7 +480,7 @@
     $('painelItens').hidden = abaBag !== 'itens';
     $('painelEquip').hidden = abaBag !== 'equip';
     if (abaBag === 'equip') { renderEquip(); return; }
-    const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0);
+    const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0 && !G.ITENS[id].missao);
     $('listaBag').innerHTML = ids.length
       ? ids.map((id) => `<button class="item" data-i="${id}" aria-label="${G.ITENS[id].nome}">
           <img src="${G.icones[id]}" alt=""><span>${G.ITENS[id].nome}</span><b>${p.inv[id]}</b></button>`).join('')

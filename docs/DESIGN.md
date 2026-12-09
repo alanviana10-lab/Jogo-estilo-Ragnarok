@@ -27,7 +27,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.4** | **Equipamentos (8 partes), cartas raras, refino que pode quebrar, Ferraria da Brígida** | ✅ Pronta |
 | **v0.5** | **4 chefes (voltam em 1 hora) e a Caverna de Âmbar com 2 andares** | ✅ Pronta |
 | **v0.6** | **2ª classe de Espadachim, Mago e Patrulheiro (6 classes, testes, montaria, companheiro)** | ✅ Pronta |
-| v0.7 | 2ª classe de Vidente, Sombra e Feirante (Sacerdote, Monge, Lâmina Oculta, Trapaceiro, Forjador, Alquimista) | Próxima |
+| **v0.7** | **2ª classe de Vidente e Sombra (Sacerdote, Monge, Lâmina Oculta, Trapaceiro)** | ✅ Pronta |
+| v0.8 | 2ª classe do Feirante (Forjador, Alquimista), com fabricação de armas e poções | Próxima |
 
 ---
 
@@ -388,7 +389,23 @@ e pode aprender o resto delas. Ganha uma arma de presente ao mudar.
 - **Armadilhas:** até 3 no chão ao mesmo tempo.
 - Chefes não são atordoados nem presos, mas podem ser silenciados (param de chamar ajuda e de usar o golpe em área).
 
-## 9. Decisões já tomadas (histórico) ❓
+## 9. Segunda classe, parte 2 (v0.7)
+
+| 1ª classe | 2ª classe | Mestre | Teste | Habilidades |
+| --- | --- | --- | --- | --- |
+| Vidente | Sacerdote | Madre Celeste | Peregrinação: tocar 4 altares (Campina, Bosque, Colinas, Caverna) | Maestria da Maça, Santuário, Aspersão Sagrada, Escudo da Fé, Exorcismo, Graça Divina |
+| Vidente | Monge | Mestre Ondo | Derrotar 10 monstros sem arma | Esferas de Energia, Punho Triplo, Palma Explosiva, Passo Relâmpago, Corpo de Ferro, Meditação |
+| Sombra | Lâmina Oculta | Corvo Cinzento | Derrotar 5 monstros atacados saindo do Sumir nas Sombras | Maestria do Katar, Emboscada, Arma Envenenada, Passo Fantasma, Nuvem Venenosa, Rastro Oculto |
+| Sombra | Trapaceiro | Dona Mirela, a Esperta | Furtar a Bolsa do Seu Bento de um Corvo Ladrão | Mãos Leves, Roubar Moedas, Areia nos Olhos, Desarmar, Fuga Rápida, Tiro Traiçoeiro |
+
+- **Altares:** só aparecem (no mapa e no mini-mapa) durante o teste do Sacerdote.
+- **Graça Divina:** ao cair, volta com 10% a 30% do HP. Recarrega em 5 minutos.
+- **Exorcismo:** dano dobrado contra monstros sombrios (Morcego das Grutas e Mineiro Perdido).
+- **Esferas:** até 5, cada uma dá +3 de ataque; a Palma Explosiva gasta todas. Sentado, a Meditação cria esferas sozinha.
+- **Rastro Oculto:** andar não tira mais a Lâmina Oculta do Sumir nas Sombras.
+- **Areia nos Olhos** não funciona em chefes; **Desarmar** funciona.
+
+## 10. Decisões já tomadas (histórico) ❓
 
 > Na v0.2 valeram os padrões deste documento: Elúria, Valdora e cidade de 140×140.
 > Os itens 3 a 6 ainda precisam de resposta antes da v0.3.

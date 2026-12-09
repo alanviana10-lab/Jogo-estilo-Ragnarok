@@ -124,7 +124,7 @@
 
       this.barraConj = this.add.graphics().setDepth(1e6 - 3).setVisible(false);
       this.atualizarCarrinho();
-      this.armadilhas = []; this.tSom = 0; this.tDrena = 0; this.ave = null;
+      this.armadilhas = []; this.zonas = []; this.gEsferas = null; this.tSom = 0; this.tDrena = 0; this.ave = null;
       this.atualizarAve();
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
@@ -189,8 +189,10 @@
     }
 
     criarNpcs() {
-      const m = this.m;
-      for (const n of m.npcs) {
+      const m = this.m, lista = m.npcs.slice();
+      const al = G.ALTARES && G.ALTARES[m.id];
+      if (al) { const q = G.livreProximo(al[0], al[1], 8); if (q) lista.push({ id: 'altar', x: q.x, y: q.y }); }
+      for (const n of lista) {
         const def = G.NPCS[n.id];
         if (!def) continue;
         const e = this.ent(def.sprite, n.x, n.y, 1, 0.94);
@@ -375,6 +377,8 @@
         if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); }
         if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); G.ui.atualizar(); return; }
       }
+      dano = this.absorverFe(dano);
+      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); G.ui.atualizar(); return; }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
@@ -490,7 +494,8 @@
       if (h.alvo) this.mirar(null);
       h.alvoItem = null; h.alvoNpc = null; h.habPendente = null;
       if (this.conj) this.cancelarConj('Cancelado');
-      this.levantar(); this.aparecer();
+      this.levantar();
+      if (!this.nivelHab('rastroOculto')) this.aparecer();
       G.ui.fecharDialogo();
       h.caminho = G.caminho(h.gx, h.gy, g.gx, g.gy);
       if (marcar && h.caminho.length) {
@@ -560,6 +565,8 @@
       if (this.treino && this.treino.tipo === 'ondas' && Date.now() >= this.treino.prox) this.ondaTeste();
       if (this.armadilhas.length) this.verificarArmadilhas();
       this.tickCancoes(dt);
+      if (this.zonas.length) this.tickZonas();
+      this.tickMeditacao(dt);
       if (this.h.escondido && Date.now() > this.h.escondidoAte) this.aparecer();
       this.tRegenHp += dt; this.tRegenSp += dt; this.tSalvar += dt;
       const p = this.p, der = this.der;
@@ -568,7 +575,7 @@
         this.tRegenHp = 0;
         if (p.hp < der.hpMax) { p.hp = Math.min(der.hpMax, p.hp + der.regenHp); G.ui.atualizar(); }
       }
-      if (this.tRegenSp >= 6 / cidade) {
+      if (this.tRegenSp >= 6 / cidade / (this.h.sentado ? 1 + this.nivelHab('meditacao') * 0.2 : 1)) {
         this.tRegenSp = 0;
         if (p.sp < der.spMax) { p.sp = Math.min(der.spMax, p.sp + der.regenSp); G.ui.atualizar(); }
       }
@@ -577,7 +584,7 @@
 
     atualizarHeroi(t, dt) {
       const h = this.h;
-      h.vel = this.der.vel * this.multPasso;
+      h.vel = this.der.vel * this.multPasso * (h.escondido ? 1 + this.nivelHab('rastroOculto') * 0.1 : 1);
       if (!this.morto && !this.trocando && this.conj) {
         // conjurando: fica parado
       } else if (!this.morto && !this.trocando) {
@@ -629,6 +636,7 @@
       this.nomeTxt.setPosition(p.x, p.y + 6);
       if (this.carro) this.moverCarrinho();
       if (this.ave && !this.ave.ocupada) this.moverAve(t);
+      this.desenharEsferas(t, p);
       if (this.conj) this.desenharConj(p);
       if (andando) for (const it of this.itens) if (it.vivo && dist(h, it) < 0.45) this.pegar(it);
     }
@@ -800,7 +808,10 @@
 
     // ---------- combate ----------
     heroiAtaca(m, t) {
+      const deSombra = this.h.escondido;
       this.aparecer(); this.levantar();
+      if (deSombra) m.emboscado = true; // conta para o teste da Lâmina Oculta
+      const em = this.nivelHab('emboscada');
       const fa = this.nivelHab('falcao');
       if (fa && this.ave && !this.ave.ocupada && Math.random() * 100 < fa * 3) this.ataqueAve(m, 0.6 + fa * 0.05);
       if (this.der.arco) {
@@ -808,7 +819,15 @@
         return;
       }
       this.golpe(this.h, m);
-      this.danoFisico(m, 1);
+      const feito = deSombra && em ? this.danoFisico(m, 2 + em * 0.1, { sempre: true, cor: '#d0a0ff' }) : this.danoFisico(m, 1);
+      if (deSombra && em && feito) this.numero(m, 'Emboscada!', '#d0a0ff', true);
+      const ae = G.buffs.armaEnvenenada;
+      if (ae && feito && m.vivo && Math.random() * 100 < 20 + ae.lv * 5) this.envenenar(m);
+      const pt = this.nivelHab('punhoTriplo');
+      if (pt && m.vivo && Math.random() * 100 < pt * 3) {
+        this.numero(this.h, 'Punho Triplo!', '#ffb070', false);
+        for (let k = 1; k <= 2; k++) this.time.delayedCall(110 * k, () => { if (m.vivo) { this.golpe(this.h, m); this.danoFisico(m, 0.6 + pt * 0.05, { sempre: true }); } });
+      }
       const gg = this.nivelHab('golpesGemeos');
       if (gg && Math.random() * 100 < gg * 5) this.time.delayedCall(140, () => { if (m.vivo) { this.golpe(this.h, m); this.danoFisico(m, 1); } });
     }
@@ -828,7 +847,7 @@
       if (!m.vivo) return 0;
       const der = this.der, d = m.d;
       this.acordar(m);
-      const crit = Math.random() * 100 < der.crit;
+      const crit = Math.random() * 100 < der.crit + (o.crit || 0);
       const acerta = crit || o.sempre || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
       if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return 0; }
       let dano = der.atk * rand(0.9, 1.1) * mult;
@@ -873,7 +892,7 @@
 
     tingirMonstro(m, agora) {
       if (m.piscaAte > agora) return;
-      const cor = m.congeladoAte > agora ? 0x9fdfff : m.presoAte > agora ? 0xfff0a0 : m.silencioAte > agora ? 0xc8c0ff : m.venenoAte > agora ? 0xb8f090 : m.defRedAte > agora ? 0xffb0a0 : 0;
+      const cor = m.congeladoAte > agora ? 0x9fdfff : m.presoAte > agora ? 0xfff0a0 : m.cegoAte > agora ? 0xd8c8a0 : m.silencioAte > agora ? 0xc8c0ff : m.venenoAte > agora ? 0xb8f090 : m.defRedAte > agora ? 0xffb0a0 : 0;
       if (cor !== (m.tinta || 0)) { m.tinta = cor; if (cor) m.spr.setTint(cor); else m.spr.clearTint(); }
     }
 
@@ -884,7 +903,9 @@
       if (!h.alvo && !h.caminho.length && !h.alvoItem && !h.alvoNpc && !h.habPendente) this.mirar(m);
       if (d.area) this.onda(m);
       if (Math.random() * 100 >= G.chanceSofrer(der, d)) { this.numero(h, 'Esquivou', '#9fd8ff', false); return; }
+      if (m.cegoAte > Date.now() && Math.random() < 0.75) { this.numero(m, 'Errou', '#e8e8e8', false); return; }
       let dano = Math.max(1, randi(d.atk[0], d.atk[1]) - der.def);
+      if (m.desarmadoAte > Date.now()) dano = Math.max(1, Math.round(dano * (1 - m.desarme)));
       const gf = G.buffs.guardaFirme;
       if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
       const mu = G.buffs.muralhaEscudo;
@@ -897,6 +918,8 @@
         if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); G.ui.atualizar(); }
         if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); return; }
       }
+      dano = this.absorverFe(dano);
+      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); return; }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
@@ -986,13 +1009,14 @@
     }
 
     morrer(m) {
+      if (this.graca()) return;
       this.morto = true;
       const h = this.h;
       h.caminho = []; this.mirar(null);
       if (this.conj) this.cancelarConj(null);
       this.modo = null; G.ui.modoHab(null);
       this.levantar(); this.aparecer();
-      G.buffs = {}; this.recalcular(); this.atualizarVisualHeroi();
+      G.buffs = {}; this.p.esferas = 0; this.recalcular(); this.atualizarVisualHeroi();
       if (this.treino) this.fimTreino(false);
       const te = this.p.teste;
       if (te && te.classe === 'espadachim' && !te.ok && te.conta > 0) { te.conta = 0; G.ui.log('Teste do Espadachim: a contagem recomeçou.', 'perigo'); }
@@ -1434,6 +1458,161 @@
       }
     }
 
+    // ---------- v0.7: Sacerdote, Monge, Lâmina Oculta, Trapaceiro ----------
+    absorverFe(dano) {
+      const ef = G.buffs.escudoFe;
+      if (!ef || dano <= 0) return dano;
+      const abs = Math.min(ef.escudo, dano);
+      ef.escudo -= abs;
+      if (ef.escudo <= 0) { delete G.buffs.escudoFe; G.ui.log('O Escudo da Fé se apagou.', 'info'); G.ui.atualizar(); }
+      return dano - abs;
+    }
+
+    // Graça Divina: ao cair, levanta na hora (uma vez a cada 5 minutos)
+    graca() {
+      const lv = this.nivelHab('gracaDivina'), agora = Date.now();
+      if (!lv || (G.recargas.gracaDivina || 0) > agora) return false;
+      G.recargas.gracaDivina = agora + G.GRACA_RECARGA;
+      this.p.hp = Math.max(1, Math.round(this.der.hpMax * (0.1 + lv * 0.04)));
+      this.efeitoNivel('Graça Divina!', '#ffffff');
+      this.cameras.main.flash(250, 255, 255, 230);
+      G.ui.log('A Graça Divina levantou você! Ela volta a funcionar em 5 minutos.', 'nivel');
+      G.ui.atualizar();
+      return true;
+    }
+
+    // Áreas no chão que fazem efeito a cada segundo (Santuário, Nuvem Venenosa)
+    criarZona(gx, gy, r, ms, cor, cada) {
+      const q = G.iso(gx, gy);
+      const g = this.add.ellipse(q.x, q.y, r * 2 * 32 * 1.42, r * 2 * 16 * 1.42, cor, 0.28).setStrokeStyle(2, cor, 0.8).setDepth(q.y - 40);
+      this.tweens.add({ targets: g, alpha: 0.6, duration: 600, yoyo: true, repeat: -1 });
+      const z = { gx, gy, r, ate: Date.now() + ms, prox: Date.now() + 300, cada, g };
+      this.zonas.push(z);
+      return z;
+    }
+
+    tickZonas() {
+      const agora = Date.now();
+      for (let i = this.zonas.length - 1; i >= 0; i--) {
+        const z = this.zonas[i];
+        if (agora >= z.ate) { z.g.destroy(); this.zonas.splice(i, 1); continue; }
+        if (agora >= z.prox) { z.prox += 1000; z.cada(z); }
+      }
+    }
+
+    limparZonas() { for (const z of this.zonas) z.g.destroy(); this.zonas = []; }
+
+    santuario(lv) {
+      const cura = Math.max(1, Math.round(G.valorCura(lv, this.p, this.der) * 0.3));
+      this.criarZona(this.h.gx, this.h.gy, 2.5, 10000, 0xfff0a0, (z) => {
+        if (Math.hypot(this.h.gx - z.gx, this.h.gy - z.gy) <= z.r && this.p.hp < this.der.hpMax) this.curar(cura);
+        for (const m of this.monstrosEm(z.gx, z.gy, z.r)) this.danoSagrado(m, 0.3 + lv * 0.06);
+      });
+    }
+
+    nuvemVenenosa(pt, lv) {
+      this.criarZona(pt.gx, pt.gy, 2.5, 8000, 0x8ad04a, (z) => {
+        for (const m of this.monstrosEm(z.gx, z.gy, z.r)) {
+          if (!(m.venenoAte > Date.now())) this.envenenar(m);
+          this.danoFisico(m, 0.2 + lv * 0.06, { sempre: true, cor: '#b6f08a' });
+        }
+      });
+    }
+
+    // Esferas do Monge
+    ganharEsfera(max) {
+      const p = this.p;
+      if ((p.esferas || 0) >= max) { this.numero(this.h, 'Esferas no máximo', '#ffd27a', false); return; }
+      p.esferas = (p.esferas || 0) + 1;
+      this.recalcular();
+    }
+
+    desenharEsferas(t, q) {
+      const n = this.p.esferas || 0;
+      if (!this.gEsferas) this.gEsferas = this.add.graphics().setDepth(1e6 - 3);
+      const g = this.gEsferas;
+      g.clear();
+      if (!n || this.morto) return;
+      for (let i = 0; i < n; i++) {
+        const a = t / 500 + (i * Math.PI * 2) / n;
+        const x = q.x + Math.cos(a) * 18, y = q.y - 26 + Math.sin(a) * 8;
+        g.fillStyle(0xffb040, 0.35); g.fillCircle(x, y, 5);
+        g.fillStyle(0xfff0a0, 1); g.fillCircle(x, y, 2.6);
+      }
+    }
+
+    tickMeditacao(dt) {
+      const lv = this.nivelHab('meditacao'), max = this.nivelHab('esferas');
+      if (!lv || !max || !this.h.sentado) { this.tMedita = 0; return; }
+      this.tMedita = (this.tMedita || 0) + dt;
+      if (this.tMedita >= 6 - lv) { this.tMedita = 0; if ((this.p.esferas || 0) < max) { this.ganharEsfera(max); this.numero(this.h, '+1 esfera', '#ffd27a', false); G.ui.atualizar(); } }
+    }
+
+    palmaExplosiva(m, lv) {
+      const n = this.p.esferas || 0;
+      if (!n) { this.numero(this.h, 'Sem esferas', '#ffd27a', false); G.ui.log('A Palma Explosiva precisa de pelo menos 1 esfera.', 'info'); return; }
+      this.p.esferas = 0; this.recalcular();
+      this.golpe(this.h, m);
+      this.efeitoArea(m.gx, m.gy, 1.2, 0xffa040);
+      this.cameras.main.shake(150, 0.004 + n * 0.001);
+      this.danoFisico(m, 1.5 + n * (0.8 + lv * 0.1), { ignoraDef: 0.3, sempre: true, cor: '#ffb040' });
+    }
+
+    // Salta até o monstro (do lado, ou atrás dele)
+    saltar(m, atras) {
+      const h = this.h;
+      let dx = m.gx - h.gx, dy = m.gy - h.gy;
+      const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+      const lado = atras ? 1 : -1;
+      const v = G.livreProximo(Math.round(m.gx + dx * lado), Math.round(m.gy + dy * lado), 2);
+      if (!v) return;
+      const q0 = G.iso(h.gx, h.gy);
+      const rastro = this.add.image(q0.x, q0.y - 26, 'brilho').setScale(0.6).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(atras ? 0x8a7ad0 : 0x9ad0ff);
+      this.tweens.add({ targets: rastro, alpha: 0, scale: 1.4, duration: 400, onComplete: () => rastro.destroy() });
+      h.gx = v.x; h.gy = v.y; h.caminho = [];
+      this.sync(h);
+      this.virarPara(h, m);
+    }
+
+    roubarMoedas(m, lv) {
+      if (!m.vivo) return;
+      this.acordar(m);
+      if (m.roubado) { this.numero(m, 'Bolso vazio', '#e8e8e8', false); return; }
+      if (Math.random() * 100 >= 40 + lv * 4) { this.numero(m, 'Falhou', '#e8e8e8', false); return; }
+      m.roubado = true;
+      const q = Math.max(1, Math.round(m.d.nivel * lv * 4 * (0.5 + Math.random() * 0.5)));
+      this.p.dinheiro += q;
+      this.numero(m, `+${q} moedas`, '#ffd23f', false);
+      G.ui.log(`Você roubou ${q} moedas.`, 'item');
+    }
+
+    cegar(m, ms) {
+      if (!m.vivo) return;
+      this.acordar(m);
+      if (m.d.chefe) { this.numero(m, 'Imune', '#e8e8e8', false); return; }
+      m.cegoAte = Date.now() + ms;
+      this.numero(m, 'Cego!', '#d8c08a', false);
+      this.faiscas(m, 5);
+    }
+
+    desarmar(m, lv) {
+      if (!m.vivo) return;
+      this.acordar(m);
+      m.desarme = 0.3 + lv * 0.03; m.desarmadoAte = Date.now() + (10 + lv) * 1000;
+      this.numero(m, 'Desarmado!', '#c8d0da', false);
+    }
+
+    tocarAltar() {
+      const p = this.p, te = p.teste;
+      if (!te || te.classe !== 'sacerdote' || te.ok) return;
+      te.feitos = te.feitos || {};
+      te.feitos[this.m.id] = 1;
+      const n = Object.keys(te.feitos).length;
+      this.efeitoNivel(`Altar ${n} de 4`, '#fff0a0');
+      if (n >= 4) this.passouTeste();
+      else { G.ui.log(`Peregrinação: ${n} de 4 altares.`, 'nivel'); this.atualizarMarcadoresNpc(); this.salvar(); }
+    }
+
     congelar(m, ms) {
       if (m.d.chefe) { this.numero(m, 'Imune', '#bfefff', false); return; }
       m.congeladoAte = Date.now() + ms;
@@ -1461,9 +1640,19 @@
       this.acordar(m);
       const furtaveis = m.d.drops.filter(([i]) => G.ITENS[i] && !G.ITENS[i].carta);
       if (m.furtado || !furtaveis.length) { this.numero(m, 'Nada', '#e8e8e8', false); G.ui.log('Não há mais nada para furtar deste monstro.', 'info'); return; }
-      const chance = 10 + lv * 6 + (this.der.atrEf.des - m.d.nivel) / 2;
+      const ml = this.nivelHab('maosLeves');
+      const chance = 10 + lv * 6 + ml * 3 + (this.der.atrEf.des - m.d.nivel) / 2;
       if (Math.random() * 100 >= chance) { this.numero(m, 'Falhou', '#e8e8e8', false); return; }
       m.furtado = true;
+      const te = this.p.teste;
+      if (te && te.classe === 'trapaceiro' && !this.p.inv.bolsaBento && m.id === 'corvo' && Math.random() < 0.4) {
+        this.ganharItem('bolsaBento', 1);
+        this.numero(m, 'A bolsa!', '#ffd23f', true);
+        G.ui.log('Você achou a Bolsa do Seu Bento! Leve para Dona Mirela, em Valdora.', 'nivel');
+        this.atualizarMarcadoresNpc(); this.salvar();
+        return;
+      }
+      if (ml && Math.random() * 100 < ml * 5) { const q = m.d.nivel * (2 + Math.floor(Math.random() * 4)); this.p.dinheiro += q; G.ui.log(`Junto veio um punhado de moedas: +${q}.`, 'item'); }
       const [id] = furtaveis[Math.floor(Math.random() * furtaveis.length)];
       this.ganharItem(id, 1);
       this.numero(m, 'Furtou!', '#ffd23f', false);
@@ -1624,7 +1813,8 @@
         else G.ui.log(`Teste do Arcanjo: ${te.janela.length} de ${t.meta} com a mesma magia.`, 'nivel');
         return;
       }
-      if (t.tipo === 'semPocao' || (t.tipo === 'matar' && m.id === t.monstro)) {
+      if (t.tipo === 'semPocao' || (t.tipo === 'matar' && m.id === t.monstro)
+        || (t.tipo === 'semArma' && !G.equipado(this.p, 'arma')) || (t.tipo === 'emboscada' && m.emboscado)) {
         te.conta = (te.conta || 0) + 1;
         if (te.conta >= t.meta) this.passouTeste();
         else G.ui.log(`Teste de ${G.CLASSES[te.classe].nome}: ${te.conta} de ${t.meta}.`, 'nivel');
@@ -1634,7 +1824,7 @@
     entregarTeste(t) {
       const inv = this.p.inv;
       if (t.tipo === 'entregar') { inv[t.item] -= t.meta; if (inv[t.item] <= 0) delete inv[t.item]; return; }
-      if (t.tipo === 'entregarVarios') {
+      if (t.tipo === 'entregarVarios' || t.tipo === 'bolsa') {
         for (const k in t.itens) { inv[k] -= t.itens[k]; if (inv[k] <= 0) delete inv[k]; }
         return;
       }
@@ -1718,7 +1908,7 @@
       const p = this.p, c = G.CLASSES[id];
       p.classe = id;
       p.nivelClasse = 1; p.xpc = 0;
-      p.teste = null;
+      p.teste = null; p.esferas = 0;
       G.buffs = {};
       this.modo = null; G.ui.modoHab(null);
       this.recalcular();
@@ -1735,7 +1925,7 @@
       this.atualizarVisualHeroi();
       this.efeitoNivel(c.nome + '!', '#ffd23f');
       this.cameras.main.flash(300, 255, 240, 200);
-      G.ui.log(`Você agora é ${id === 'sombra' || id === 'vidente' ? 'uma' : 'um'} ${c.nome}! Abra a janela de Habilidades (botão do livro) para aprender as habilidades novas.`, 'nivel');
+      G.ui.log(`Você agora é ${['sombra', 'vidente', 'lamina'].includes(id) ? 'uma' : 'um'} ${c.nome}! Abra a janela de Habilidades (botão do livro) para aprender as habilidades novas.`, 'nivel');
       this.atualizarMarcadoresNpc();
       this.atualizarCarrinho();
       this.atualizarAve();
@@ -1805,7 +1995,7 @@
     }
 
     totalItens() { let n = 0; for (const k in this.p.inv) n += this.p.inv[k] || 0; return n; }
-    ehMaterial(k) { const it = G.ITENS[k]; return !!it && !it.usavel && !it.carta && k !== 'pedraRefino'; }
+    ehMaterial(k) { const it = G.ITENS[k]; return !!it && !it.usavel && !it.carta && !it.missao && k !== 'pedraRefino'; }
     contarMateriais() { let n = 0; for (const k in this.p.inv) if (this.ehMaterial(k)) n += this.p.inv[k] || 0; return n; }
 
     // Itens comuns se empilham; equipamentos viram peças únicas

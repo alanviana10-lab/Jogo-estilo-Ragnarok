@@ -190,6 +190,17 @@
     }
     if (o.arma === 'montante') { c.save(); c.translate(31, 47); c.rotate(-0.55); rr(c, -2.3, -36, 4.8, 36, 1.4); pinta(c, '#dfe4ea', 1.8); c.fillStyle = 'rgba(120,130,150,.5)'; c.fillRect(-0.4, -34, 1, 32); rr(c, -6, -1.5, 12.4, 3.4, 1); pinta(c, '#c9a13a', 1.4); rr(c, -1.4, 2, 3, 7, 1); pinta(c, '#5a3a22', 1.2); c.restore(); }
     if (o.arma === 'livro') { rr(c, 26, 37, 11, 13, 1.5); pinta(c, '#3f7a5a', 1.6); c.fillStyle = '#f4ecd8'; c.fillRect(27.5, 38.5, 1.6, 10); c.fillStyle = '#e8c04a'; circ(c, 32, 43.5, 1.8); c.fill(); }
+    if (o.arma === 'manoplas') {
+      for (const x of [8.5, 31.5]) { rr(c, x - 4, 39, 8, 7, 2.5); pinta(c, '#e8b040', 1.5); c.fillStyle = '#fff0b0'; c.fillRect(x - 2.5, 40.5, 5, 1.4); }
+    }
+    if (o.arma === 'katar') {
+      for (const [x, ang] of [[32, -0.15], [8, 0.15]]) {
+        c.save(); c.translate(x, 44); c.rotate(ang);
+        poli(c, [[-3, 0], [0, -17], [3, 0]]); pinta(c, '#dfe4ea', 1.5);
+        rr(c, -3.5, -0.5, 7, 4, 1); pinta(c, '#7a2f3a', 1.3);
+        c.restore();
+      }
+    }
     if (o.arma === 'espada') { c.save(); c.translate(32, 44); c.rotate(-0.5); rr(c, -1.5, -20, 3.4, 20, 1); pinta(c, '#dfe4ea', 1.6); rr(c, -4, -1, 8.4, 3, 1); pinta(c, '#c9a13a', 1.4); c.restore(); }
     // cabeça
     circ(c, 20, 17, 10); pinta(c, pele);
@@ -259,6 +270,14 @@
     npcSabio: { roupa: '#3f7a5a', sombraRoupa: '#2f6248', manga: '#3f7a5a', saia: true, chapeu: 'mago', corChapeu: '#2f6248', arma: 'livro', barba: '#ece8e0', cinto: '#c9a13a' },
     npcCacador: { roupa: '#6a5a3a', sombraRoupa: '#54472e', calca: '#4a3a26', chapeu: 'pena', corChapeu: '#3f5a2a', corPena: '#c4522a', arma: 'arco', capa: '#4a6630', cabelo: '#2a1d15', cabeloLongo: true },
     npcBardo: { roupa: '#a0306a', sombraRoupa: '#82265a', manga: '#f4e8c8', calca: '#3a2e44', chapeu: 'pena', corChapeu: '#5a3a8a', arma: 'arco', detalhe: '#e8c04a', cabelo: '#e9c060' },
+    heroiSacerdote: { roupa: '#f4f1ea', sombraRoupa: '#d8d2c4', manga: '#f4f1ea', saia: true, detalhe: '#c9a13a', emblema: '#c9a13a', arma: 'maca', capa: '#6a4aa0', cinto: '#6a4aa0', chapeu: 'mago', corChapeu: '#f4f1ea' },
+    npcSacerdote: { roupa: '#f4f1ea', sombraRoupa: '#d8d2c4', manga: '#f4f1ea', saia: true, detalhe: '#c9a13a', emblema: '#c9a13a', arma: 'maca', capa: '#6a4aa0', cinto: '#6a4aa0', chapeu: 'capuz', corChapeu: '#6a4aa0', cabelo: '#e8e4dc' },
+    heroiMonge: { roupa: '#e8902a', sombraRoupa: '#c8761e', manga: false, calca: '#8a3a1e', chapeu: 'bandana', corChapeu: '#c2453b', arma: 'manoplas', cinto: '#5a2a1a', lenco: true, detalhe: '#c2453b' },
+    npcMonge: { roupa: '#e8902a', sombraRoupa: '#c8761e', calca: '#8a3a1e', arma: 'manoplas', cinto: '#5a2a1a', barba: '#e8e4dc', cabelo: '#e8e4dc' },
+    heroiLamina: { roupa: '#2a2833', sombraRoupa: '#1e1c26', manga: '#2a2833', calca: '#1e1c26', chapeu: 'capuz', corChapeu: '#1e1c26', arma: 'katar', lenco: true, detalhe: '#a02a3a', capa: '#4a1a24', cinto: '#a02a3a' },
+    npcLamina: { roupa: '#2a2833', sombraRoupa: '#1e1c26', manga: '#2a2833', calca: '#1e1c26', chapeu: 'capuz', corChapeu: '#4a4a5a', arma: 'katar', lenco: true, detalhe: '#a02a3a', capa: '#4a1a24' },
+    heroiTrapaceiro: { roupa: '#5a3a5a', sombraRoupa: '#462c46', manga: '#e8dcc0', calca: '#3a2e24', chapeu: 'pena', corChapeu: '#2a2833', corPena: '#e8c04a', arma: 'arco', lenco: true, detalhe: '#e8c04a', cinto: '#7a4d28' },
+    npcTrapaceiro: { roupa: '#5a3a5a', sombraRoupa: '#462c46', manga: '#e8dcc0', saia: true, chapeu: 'pena', corChapeu: '#2a2833', corPena: '#e8c04a', arma: 'arco', detalhe: '#e8c04a', cabelo: '#2a1d15', cabeloLongo: true },
     npcEstabulo: { roupa: '#7a9a5a', sombraRoupa: '#647f4a', calca: '#5a3a22', chapeu: 'palha', corChapeu: '#e8c86a', lenco: true, detalhe: '#c2453b', barba: '#7a5a3a' },
     escudeiro: { roupa: '#b0303a', sombraRoupa: '#8f2430', manga: '#9aa3ad', calca: '#3a2e24', chapeu: 'elmo', arma: 'espada', detalhe: '#e8c04a' },
     saqueador: { roupa: '#7a5a3a', sombraRoupa: '#634830', manga: '#f0c6a0', calca: '#3a2e24', chapeu: 'bandana', corChapeu: '#b53a32', arma: 'espada', barba: '#2a1d15', pele: '#d9a57c' },
@@ -836,6 +855,19 @@
       c.fillStyle = '#ff4ad2'; ell(c, hx + 6, hy - 2, 3, 2.2); c.fill();
       c.fillStyle = '#fff'; poli(c, [[hx + 10, hy + 8], [hx + 12, hy + 13], [hx + 14, hy + 8]]); c.fill();
     }],
+    altar: [44, 52, (c) => {
+      poli(c, [[22, 30], [42, 40], [22, 50], [2, 40]]); pinta(c, '#8a8478', 1.6);
+      rr(c, 9, 16, 26, 24, 3); pinta(c, '#b8b0a0', 1.8);
+      c.fillStyle = '#9a9284'; c.fillRect(22, 18, 11, 20);
+      c.fillStyle = '#6a9a4a'; ell(c, 13, 17, 5, 2.2); c.fill(); ell(c, 30, 38, 4, 1.8); c.fill();
+      c.fillStyle = 'rgba(255,240,160,.35)'; circ(c, 22, 10, 9); c.fill();
+      circ(c, 22, 10, 4.5); pinta(c, '#fff0a0', 1.4);
+    }],
+    bolsaBento: [22, 24, (c) => {
+      c.beginPath(); c.moveTo(5, 9); c.quadraticCurveTo(2, 22, 11, 22); c.quadraticCurveTo(20, 22, 17, 9); c.closePath(); pinta(c, '#8a5a32', 1.6);
+      rr(c, 6, 5, 10, 5, 2); pinta(c, '#6a4424', 1.4);
+      c.fillStyle = '#e8c04a'; c.font = 'bold 7px serif'; c.fillText('B', 8.5, 18);
+    }],
     armadilha: [32, 20, (c) => {
       poli(c, [[16, 2], [30, 10], [16, 18], [2, 10]]); pinta(c, '#6a6058', 1.6);
       c.fillStyle = '#c8ccd2'; for (const [x, y] of [[10, 10], [16, 7], [22, 10], [16, 13]]) { poli(c, [[x - 2, y + 1.5], [x, y - 4], [x + 2, y + 1.5]]); c.fill(); }
@@ -906,6 +938,10 @@
     const linha = (x1, y1, x2, y2, w, col) => { c.strokeStyle = OUT; c.lineWidth = w + 2; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
     const t = d.tipo === 'arma' ? d.arma : d.tipo;
     if (t === 'espada') { linha(4, 20, 18, 6, 3.2, cor); linha(5, 15, 9, 19, 2, '#c9a13a'); }
+    else if (t === 'montante') { linha(3, 21, 20, 4, 3.8, cor); linha(4, 14, 10, 20, 2.2, '#c9a13a'); }
+    else if (t === 'livro') { rr(c, 5, 4, 14, 17, 2); pinta(c, cor, 1.6); c.fillStyle = '#f4ecd8'; c.fillRect(7, 5.5, 2, 14); c.fillStyle = '#e8c04a'; circ(c, 13, 12, 2.2); c.fill(); }
+    else if (t === 'manoplas') { rr(c, 3, 8, 9, 10, 3); pinta(c, cor, 1.5); rr(c, 12, 6, 9, 10, 3); pinta(c, cor, 1.5); }
+    else if (t === 'katar') { poli(c, [[8, 21], [15, 2], [16, 21]]); pinta(c, cor, 1.5); rr(c, 6, 18, 12, 4, 1); pinta(c, '#7a2f3a', 1.3); }
     else if (t === 'faca' || t === 'adagas') { linha(6, 18, 16, 8, 3, cor); linha(4, 20, 7, 17, 2.4, '#7a4d28'); }
     else if (t === 'cajado') { linha(5, 21, 16, 7, 2.4, madeira); circ(c, 17, 6, 3.6); pinta(c, cor, 1.4); }
     else if (t === 'arco') { c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.arc(5, 12, 11, -1.1, 1.1); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2.2; c.stroke(); linha(10, 2.4, 10, 21.6, 0.6, '#f4efe2'); }
