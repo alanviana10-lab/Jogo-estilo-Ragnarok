@@ -105,6 +105,11 @@
     $('abaItens').onclick = () => { abaBag = 'itens'; confirmar = null; renderBag(); };
     $('abaEquip').onclick = () => { abaBag = 'equip'; confirmar = null; renderBag(); };
     $('listaEquip').onclick = (ev) => {
+      if (ev.target.closest('#btSemChapeu')) {
+        cena.p.semChapeu = !cena.p.semChapeu;
+        G.ui.log(cena.p.semChapeu ? 'Chapéu escondido: o bônus continua valendo.' : 'Chapéu à mostra de novo.', 'info');
+        cena.atualizarVisualHeroi(); cena.salvar(); renderBag(); return;
+      }
       const b = ev.target.closest('[data-u]');
       if (!b) return;
       selPeca = Number(b.dataset.u) || null; confirmar = null;
@@ -677,7 +682,8 @@
         ${e ? `<img src="${G.icones[e.id]}" alt="">` : '<span></span>'}
         <div>${rotulo ? `<span class="slotN">${rotulo}</span>` : ''}<b class="${e ? '' : 'vaz'}">${e ? G.nomePeca(e) : '—'}</b>${extra ? `<small>${extra}</small>` : ''}</div><span></span></div>`;
     };
-    let html = '<p class="secao">Vestido</p>' + G.SLOTS.map((s) => linha(G.equipado(p, s.id), s.nome)).join('');
+    const btChapeu = G.equipado(p, 'cabeca') ? `<button class="mini" id="btSemChapeu" aria-pressed="${!!p.semChapeu}">${p.semChapeu ? 'Mostrar chapéu' : 'Esconder chapéu'}</button>` : '';
+    let html = `<p class="secao">Vestido${btChapeu}</p>` + G.SLOTS.map((s) => linha(G.equipado(p, s.id), s.nome)).join('');
     const soltas = p.equips.filter((e) => !G.slotDe(p, e.uid));
     html += '<p class="secao">Na mochila</p>' + (soltas.length ? soltas.map((e) => linha(e)).join('') : '<p class="vazia">Nenhum equipamento guardado.</p>');
     $('listaEquip').innerHTML = html;

@@ -179,7 +179,7 @@
     }
 
     criarHeroi(x, y) {
-      const h = (this.h = this.ent(G.texturaHeroi(this, this.p), x, y, 1, 0.94));
+      const h = (this.h = this.ent(G.texturaHeroi(this, this.p), x, y, 1, G.origemHeroi(!!(G.buffs && G.buffs.montaria))));
       Object.assign(h, {
         vel: 3.4, alvo: null, alvoItem: null, alvoNpc: null, habPendente: null, proxAtaque: 0, repath: 0, lentoAte: 0, rapidoAte: 0,
         sentado: false, escondido: false, escondidoAte: 0,
@@ -201,7 +201,7 @@
       for (const n of lista) {
         const def = G.NPCS[n.id];
         if (!def) continue;
-        const e = this.ent(def.sprite, n.x, n.y, 1, 0.94);
+        const e = this.ent(def.sprite, n.x, n.y, 1, def.origem || 0.94);
         e.npc = def; e.id = n.id;
         m.bloq[n.y * m.W + n.x] = 1;
         const p = G.iso(n.x, n.y);
@@ -2311,7 +2311,7 @@
     }
 
     atualizarVisualHeroi() {
-      if (this.h) this.h.spr.setTexture(G.texturaHeroi(this, this.p));
+      if (this.h) this.h.spr.setTexture(G.texturaHeroi(this, this.p)).setOrigin(0.5, G.origemHeroi(!!(G.buffs && G.buffs.montaria)));
     }
 
     encaixarCarta(uid, carta) {

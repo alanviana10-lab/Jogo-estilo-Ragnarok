@@ -21,6 +21,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.14
+
+- **Seu Abílio, o Chapeleiro** (praça de Valdora, entre a Guardiã Nina e a Dona Florinda):
+  - **12 chapéus novos**, feitos com materiais de monstros e moedas: Touca de Gosminha, Orelhas de Lebre,
+    Chapéu de Cogumelo, Antenas de Vespa, Capuz de Lobo, Coroa de Flores, Laço Grande, Chapéu Estrelado,
+    Chapéu de Aventureiro, Cartola e Elmo de Chifres. O **Chapéu de Festa** só cai dos chefes
+  - **Espaço novo "Rosto"** com 6 enfeites: Óculos Redondos, Óculos Escuros, Tapa-olho, Bigode Falso,
+    Máscara de Baile e Lenço de Bandido. Dá para usar junto com qualquer chapéu
+  - **Tintura de roupa:** 8 cores (1000 moedas cada). Você vê como fica antes de pagar.
+    Voltar à cor original é grátis
+- Todos os chapéus e enfeites aparecem no desenho do herói e dão um bônus pequeno
+- **Esconder chapéu** (Mochila → Equipamentos): o chapéu some do desenho, mas o bônus continua
+
 ## O que tem na versão 0.13
 
 - **Capitão Duarte** (Valdora) aluga **ajudantes** por 30 minutos:
@@ -181,6 +194,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/chapeus.js` | Chapéus e visual (v0.14): Seu Abílio, chapéus, enfeites de rosto e tintura |
 | `js/ajudantes.js` | Ajudantes (v0.13): Capitão Duarte, espadachim, arqueira e curandeira |
 | `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
 | `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
@@ -188,13 +202,13 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.13) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.14) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.14 Chapéus e visual · v0.15 Conquistas e títulos
+- v0.15 Conquistas e títulos
   · v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

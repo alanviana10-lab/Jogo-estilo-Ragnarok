@@ -34,8 +34,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.11** | **Armazém (baú), teleporte e ponto de retorno com as Guardiãs** | ✅ Pronta |
 | **v0.12** | **Bichinho de estimação (domar, fome, intimidade, foge se passar fome)** | ✅ Pronta |
 | **v0.13** | **Ajudantes (mercenários): espadachim, arqueira, curandeira** | ✅ Pronta |
-| v0.14 | Chapéus e visual: ~12 chapéus, espaço "Rosto", tintura | Próxima |
-| v0.15 | Conquistas e títulos escolhíveis | — |
+| **v0.14** | **Chapéus e visual: 12 chapéus, espaço "Rosto", tintura** | ✅ Pronta |
+| v0.15 | Conquistas e títulos escolhíveis | Próxima |
 | v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | — |
 | v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | — |
 
@@ -535,6 +535,40 @@ Prólogo; quem já tinha terminado a missão da Lia recebe a Pedrinha e vai dire
 - Contrato de 30 minutos, com aviso aos 3 minutos do fim. Só renova voltando ao Capitão Duarte.
 - Recupera 1% da vida por segundo. Se cair, o contrato termina.
 - Segue o herói entre mapas e fica salvo em `p.aj = {tipo, nivel, hp, resta}`.
+
+## 16. Chapéus e visual (v0.14)
+
+Seu Abílio, o Chapeleiro (Valdora, (70,64)) faz tudo com materiais de monstros e moedas.
+
+| Chapéu | Materiais | Bônus | Nível |
+| --- | --- | --- | --- |
+| Touca de Gosminha | 20 Gosmas + 300 | +60 HP | 1 |
+| Orelhas de Lebre | 10 Chifres + 5 Cenouras + 300 | +1 AGI | 1 |
+| Chapéu de Cogumelo | 15 Esporos + 500 | +2 VIT | 5 |
+| Antenas de Vespa | 10 Ferrões + 2 Mel + 800 | +5 precisão | 8 |
+| Capuz de Lobo | 15 Pelos de Lobo + 1500 | +3 ataque | 10 |
+| Coroa de Flores | 5 Musgos + 3 Pós de Fada + 1200 | +2 SOR | 10 |
+| Laço Grande | 8 Teias + 1500 | +3 esquiva | 12 |
+| Chapéu Estrelado (mago, vidente) | 8 Pós de Fada + 2500 | +2 INT, +20 SP | 12 |
+| Chapéu de Aventureiro | 5 Penas Negras + 5 Cascas + 2000 | +2 DES | 15 |
+| Cartola | 5 Teias + 3 Penas Negras + 2500 | +30 SP | 15 |
+| Elmo de Chifres (espadachim, feirante, patrulheiro) | 3 Galhadas + 5 Placas + 3000 | +2 FOR, def 2 | 18 |
+| Chapéu de Festa | 5% de chance em cada chefe | +1 em todos os atributos | 10 |
+
+| Enfeite de rosto | Materiais | Bônus | Nível |
+| --- | --- | --- | --- |
+| Bigode Falso | 3 Pelos + 5 Gosmas + 400 | +1 SOR | 1 |
+| Óculos Redondos | 5 Cascas + 600 | +1 INT | 1 |
+| Tapa-olho | 5 Pelos + 800 | +2% crítico | 10 |
+| Óculos Escuros | 5 Cascas + 1 Pena Negra + 900 | +1 DES | 5 |
+| Lenço de Bandido | 3 Teias + 700 | +1 AGI | 8 |
+| Máscara de Baile | 2 Penas Negras + 2 Pós de Fada + 1500 | +2 esquiva | 12 |
+
+- Espaço novo `rosto` em `G.SLOTS` (entre Chapéu e Armadura).
+- Tintura: 8 cores, 1000 moedas; a prova (`G.provaTinta`) não vai para o save e some ao fechar o diálogo. Voltar à cor original é grátis.
+- "Esconder chapéu" (`p.semChapeu`): mostra o chapéu padrão da classe, mas o bônus continua.
+- O desenho do herói ganhou 12 px acima da cabeça para os chapéus altos (`G.TOPO_HEROI`, `G.origemHeroi`).
+- Save v8: `p.tinta`, `p.semChapeu`, `p.equipado.rosto`.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

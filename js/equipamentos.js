@@ -7,13 +7,14 @@
 
   G.SLOTS = [
     { id: 'arma', nome: 'Arma' }, { id: 'escudo', nome: 'Escudo' },
-    { id: 'cabeca', nome: 'Chapéu' }, { id: 'corpo', nome: 'Armadura' },
+    { id: 'cabeca', nome: 'Chapéu' }, { id: 'rosto', nome: 'Rosto' },
+    { id: 'corpo', nome: 'Armadura' },
     { id: 'capa', nome: 'Capa' }, { id: 'pes', nome: 'Calçado' },
     { id: 'acess1', nome: 'Acessório' }, { id: 'acess2', nome: 'Acessório' },
   ];
   // Onde cada tipo de peça pode ir (e onde a carta pode ser encaixada)
-  const LUGAR = { arma: ['arma'], escudo: ['escudo'], cabeca: ['cabeca'], corpo: ['corpo'], capa: ['capa'], pes: ['pes'], acessorio: ['acess1', 'acess2'] };
-  G.NOME_LUGAR = { arma: 'Arma', escudo: 'Escudo', cabeca: 'Chapéu', corpo: 'Armadura', capa: 'Capa', pes: 'Calçado', acessorio: 'Acessório' };
+  const LUGAR = { arma: ['arma'], escudo: ['escudo'], cabeca: ['cabeca'], rosto: ['rosto'], corpo: ['corpo'], capa: ['capa'], pes: ['pes'], acessorio: ['acess1', 'acess2'] };
+  G.NOME_LUGAR = { arma: 'Arma', escudo: 'Escudo', cabeca: 'Chapéu', rosto: 'Rosto', corpo: 'Armadura', capa: 'Capa', pes: 'Calçado', acessorio: 'Acessório' };
 
   // Bônus possíveis: for agi vit int des sor, hp sp atk matk def prec esq crit, aspd (% mais rápido), vel (%), drop (%)
   const BONUS_NOME = {

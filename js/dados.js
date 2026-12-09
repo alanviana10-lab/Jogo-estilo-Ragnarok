@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.13';
+  G.VERSAO = '0.14';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -142,7 +142,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 7, nome: nome || 'Aventureiro',
+    v: 8, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -151,7 +151,7 @@
     classe: 'aprendiz', hab: {},
     barra: ['i:pocao', null, null, null, null, null],
     equips: [{ uid: 1, id: 'faca', ref: 0, cartas: [] }, { uid: 2, id: 'roupaAlgodao', ref: 0, cartas: [] }], uidSeq: 2,
-    equipado: { arma: 1, escudo: null, cabeca: null, corpo: 2, capa: null, pes: null, acess1: null, acess2: null },
+    equipado: { arma: 1, escudo: null, cabeca: null, rosto: null, corpo: 2, capa: null, pes: null, acess1: null, acess2: null },
     teste: null,
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
@@ -159,6 +159,7 @@
     aj: null, // v0.13: ajudante contratado
     pet: null, ovos: [], // v0.12: bichinho solto e ovos guardados
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
+    tinta: null, semChapeu: false, // v0.14: cor da roupa e chapéu escondido no desenho
     titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
     montaria: 'cavalo', companheiro: 'falcao', // escolhidos no Estábulo
@@ -168,7 +169,7 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
@@ -216,7 +217,7 @@
         p.miss.historia = 'h4_gusmao';
         p.miss.ativas.h4_gusmao = { conta: 0, vistos: {} };
       }
-      p.v = 7;
+      p.v = 8;
       return p;
     } catch (e) {
       return null;
