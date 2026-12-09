@@ -7,7 +7,7 @@
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
   let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau'];
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -37,6 +37,17 @@
     $('btAtr').onclick = () => ui.alternar('janAtr');
     $('btBag').onclick = () => ui.alternar('janBag');
     $('btDiario').onclick = () => ui.alternar('janDiario');
+    $('bagPet').onclick = () => ui.abrirPet();
+    $('corpoPet').onclick = (ev) => {
+      const b = ev.target.closest('button[data-f]');
+      if (!b) return;
+      const f = b.dataset.f;
+      if (f === 'comer') G.Pet.alimentar(cena);
+      else if (f === 'guardar') G.Pet.guardar(cena);
+      else if (f === 'chocar') G.Pet.chocar(cena, Number(b.dataset.i));
+      else if (f === 'nome') G.Pet.renomear(cena, $('petNomeIn').value);
+      renderPet();
+    };
     $('abaBauMochila').onclick = () => { abaBau = 'mochila'; renderBau(); };
     $('abaBau').onclick = () => { abaBau = 'bau'; renderBau(); };
     $('listaBau').onclick = (ev) => {
@@ -157,6 +168,7 @@
       else if (k === 'i') ui.alternar('janBag');
       else if (k === 'h') ui.alternar('janHab');
       else if (k === 'j') ui.alternar('janDiario');
+      else if (k === 'p') ui.alternar('janPet');
       else if (k === 'm') { if ($('mapaG').hidden) ui.abrirMapa(); else $('mapaG').hidden = true; }
       else if (k >= '1' && k <= '6') tocarSlot(Number(k) - 1);
       else if (k === 'escape') {
@@ -362,6 +374,7 @@
     if (aberta('janRefino')) renderRefino();
     if (aberta('janDiario')) renderDiario();
     if (aberta('janBau')) renderBau();
+    if (aberta('janPet')) renderPet();
     ui.atualizarRastro();
     if (aberta('janFab')) renderFab();
   };
@@ -507,6 +520,30 @@
     }).join('');
     if (forja && cena.nivelHab('maosFirmes')) html += '<div class="bts" style="margin-top:10px"><button class="mini" id="btRefinoProprio">Refinar suas peças aqui</button></div>';
     $('listaFab').innerHTML = html;
+  }
+
+  // ---------- bichinhos (v0.12) ----------
+  const iconesPet = {};
+  const iconePet = (tipo) => iconesPet[tipo] || (iconesPet[tipo] = cena.textures.get(tipo).getSourceImage().toDataURL());
+  ui.abrirPet = function () { ui.abrir('janPet'); };
+  function renderPet() {
+    const p = cena.p, pet = p.pet;
+    let html = '';
+    if (pet) {
+      const def = G.PETS[pet.tipo], n = G.nivelIntim(pet.intim), com = def.comida;
+      const estado = pet.fome < 25 ? '<span class="ruim">Com fome!</span>' : pet.fome > 90 ? 'Cheio' : 'Satisfeito';
+      html += `<div class="petTopo"><img src="${iconePet(pet.tipo)}" alt=""><div><h3>${esc(pet.nome)}</h3><small>${def.nome} · Intimidade: <b>${G.PET_INTIM[n][1]}</b></small>
+        <small>Fome: ${estado}</small><div class="barraPet" aria-label="Fome"><i style="width:${Math.round(pet.fome)}%"></i></div>
+        <small>Bônus: ${def.texto}${n === 4 ? ' <b>(em dobro!)</b>' : ''} · ${n >= 3 ? '<b>ativo</b>' : '<span class="ruim">só com Amigo ou Leal</span>'}</small></div></div>
+        <p class="dicaRef" style="margin-top:8px">Comida: ${G.nomeItem(com)} (você tem ${p.inv[com] || 0}). Dê quando a barra estiver abaixo de 75%. Cheio demais, ele fica chateado. Com fome demais, ele foge!</p>
+        <div class="bts" style="display:flex;gap:6px"><button class="mini" data-f="comer" ${p.inv[com] > 0 ? '' : 'disabled'}>Alimentar</button><button class="mini" data-f="guardar">Guardar no ovo</button></div>
+        <div class="petNome"><input id="petNomeIn" maxlength="14" value="${esc(pet.nome)}" aria-label="Nome do bichinho"><button class="mini" data-f="nome">Mudar nome</button></div>`;
+    } else html += '<p class="vazia">Nenhum bichinho solto agora. Fale com a Dona Florinda, na praça de Valdora, para fazer um item de domar.</p>';
+    html += `<h4 class="secao">Ovos guardados (${p.ovos.length})</h4>`;
+    html += p.ovos.length ? p.ovos.map((o, i) => `<div class="prod"><img src="${iconePet(o.tipo)}" alt=""><div><b>${esc(o.nome)}</b><small>${G.PETS[o.tipo].nome} · ${G.nomeIntim(o.intim)}</small></div>
+      <div class="bts"><button class="mini" data-f="chocar" data-i="${i}">${pet ? 'Trocar' : 'Chocar'}</button></div></div>`).join('')
+      : '<p class="vazia">Nenhum ovo. Dentro do ovo, o bichinho não sente fome.</p>';
+    $('corpoPet').innerHTML = html;
   }
 
   // ---------- baú das Guardiãs (v0.11) ----------

@@ -127,6 +127,7 @@
       this.atualizarCarrinho();
       this.armadilhas = []; this.zonas = []; this.gEsferas = null; this.planta = null; this.tSom = 0; this.tDrena = 0; this.ave = null;
       this.atualizarAve();
+      this.petE = null; this.tPet = 0; this.atualizarPet();
 
       this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
@@ -465,6 +466,7 @@
           this.prepararHab(hab.id, null, { gx: g.gx, gy: g.gy });
           return;
         }
+        if (this.petE && Math.hypot(w.x - this.petE.spr.x, w.y - (this.petE.spr.y - 12)) < 26) { G.ui.abrirPet(); return; }
         const npc = this.npcEm(w.x, w.y);
         if (npc) { this.irAteNpc(npc); return; }
         const m = this.monstroEm(w.x, w.y);
@@ -604,6 +606,8 @@
       this.tChefe += dt;
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
+      this.tPet += dt;
+      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); this.tPet = 0; }
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
@@ -683,6 +687,7 @@
       this.nomeTxt.setPosition(p.x, p.y + 6);
       if (this.carro) this.moverCarrinho();
       if (this.ave && !this.ave.ocupada) this.moverAve(t);
+      if (this.petE) this.moverPet(t, dt);
       this.desenharEsferas(t, p);
       if (this.conj) this.desenharConj(p);
       if (andando) for (const it of this.itens) if (it.vivo && dist(h, it) < 0.45) this.pegar(it);
@@ -1447,6 +1452,69 @@
     }
 
     // Companheiro do Caçador (falcão, coruja ou corvo): voa junto e ataca
+    // ---------- bichinho de estimação (v0.12) ----------
+    atualizarPet(soNome) {
+      const pet = this.p.pet;
+      if (soNome && this.petE) { this.petE.nome.setText(pet.nome); return; }
+      if (this.petE) { for (const o of [this.petE.spr, this.petE.sombra, this.petE.nome]) o.destroy(); if (this.petE.balao) this.petE.balao.destroy(); this.petE = null; }
+      if (!pet) return;
+      const d = G.MONSTROS[pet.tipo];
+      const e = (this.petE = this.ent(pet.tipo, this.h.gx + 0.8, this.h.gy + 0.8, d.sombra * 0.7, d.ori));
+      e.spr.setScale(0.36); e.vel = 3.6; e.repath = 0;
+      e.nome = this.add.text(0, 0, pet.nome, { fontFamily: FONTE, fontSize: '11px', fontStyle: '800', color: '#ffd9f0', stroke: '#2a1d15', strokeThickness: 3, resolution: 2 }).setOrigin(0.5, 0).setDepth(9e5 - 2);
+      this.sync(e);
+    }
+
+    moverPet(t, dt) {
+      const e = this.petE, h = this.h;
+      const d = Math.hypot(h.gx - e.gx, h.gy - e.gy);
+      if (d > 14) { e.gx = h.gx + 0.8; e.gy = h.gy + 0.8; e.caminho = []; }
+      else if (d > 1.8) {
+        e.repath -= dt;
+        if (e.repath <= 0 || !e.caminho.length) { e.repath = 0.5; e.caminho = G.caminho(e.gx, e.gy, h.gx, h.gy).slice(0, -1); }
+        this.mover(e, dt, d > 5 ? 1.6 : 1);
+      } else e.caminho = [];
+      e.oy = e.caminho.length ? -Math.abs(Math.sin(t / 110)) * 4 : 0;
+      const p = this.sync(e);
+      e.spr.setScale(0.36);
+      e.nome.setPosition(p.x, p.y + 4);
+      if (e.balao) e.balao.setPosition(p.x, p.y - e.spr.displayHeight - 10);
+    }
+
+    balaoPet(txt) {
+      const e = this.petE;
+      if (!e) return;
+      if (e.balao) e.balao.destroy();
+      e.balao = this.add.text(e.spr.x, e.spr.y - e.spr.displayHeight - 10, txt, { fontFamily: FONTE, fontSize: '20px', fontStyle: '900', color: txt === '♥' ? '#ff5a8a' : txt === '!' ? '#5ab0ff' : '#ffffff', stroke: '#2a1d15', strokeThickness: 4, resolution: 2 }).setOrigin(0.5).setDepth(1e6);
+      const b = e.balao;
+      this.time.delayedCall(1800, () => { if (b.active) b.destroy(); if (e.balao === b) e.balao = null; });
+    }
+
+    // Usar um item de domar no monstro mirado
+    tentarDomar(id) {
+      const p = this.p, item = G.ITENS[id], alvo = this.h.alvo, nome = G.MONSTROS[item.domar].nome;
+      if (!alvo || !alvo.vivo || alvo.id !== item.domar) { G.ui.log(`Toque num ${nome} primeiro (de preferência bem machucado) e depois use o ${item.nome}.`, 'info'); return; }
+      if (Math.hypot(alvo.gx - this.h.gx, alvo.gy - this.h.gy) > 6) { G.ui.log(`Chegue mais perto do ${nome}.`, 'info'); return; }
+      const chance = G.chanceDomar(alvo);
+      p.inv[id]--; if (p.inv[id] <= 0) delete p.inv[id];
+      this.cdItem = this.time.now + 800;
+      if (Math.random() * 100 < chance) {
+        alvo.vivo = false;
+        for (const o of [alvo.spr, alvo.sombra, alvo.barra]) o.destroy();
+        this.monstros.splice(this.monstros.indexOf(alvo), 1);
+        this.mirar(null);
+        p.ovos.push(G.novoPet(item.domar));
+        this.efeitoNivel('Domado!', '#ff8ad2');
+        G.ui.log(`Deu certo (${chance}% de chance)! Você ganhou um Ovo de ${G.PETS[item.domar].nome}. Abra "Meus bichinhos" (tecla P, ou na Mochila) para chocar.`, 'nivel');
+        if (alvo.nomeTxt) alvo.nomeTxt.destroy();
+        if (!alvo.temp) this.time.delayedCall(randi(9000, 16000), () => this.gerarMonstro(alvo.id, alvo.ent, false));
+      } else {
+        G.ui.log(`O ${nome} recusou o ${item.nome} (chance era ${chance}%). Machuque mais ele e tente de novo.`, 'perigo');
+        this.numero(alvo, 'Recusou!', '#ffb0d0', false);
+      }
+      this.salvar(); G.ui.atualizar();
+    }
+
     atualizarAve() {
       const tem = G.familia(this.p.classe).includes('cacador') && this.nivelHab('falcao') > 0;
       const tex = 'ave' + this.p.companheiro[0].toUpperCase() + this.p.companheiro.slice(1);
@@ -2112,6 +2180,7 @@
         G.ui.atualizar();
         return;
       }
+      if (item.domar) { this.tentarDomar(id); return; }
       if (item.retorno) {
         const r = G.pontoRetorno(p);
         if (this.m.id === r.mapa && dist(this.h, { gx: r.x, gy: r.y }) < 4) { G.ui.log('Você já está no seu ponto de retorno.', 'info'); return; }

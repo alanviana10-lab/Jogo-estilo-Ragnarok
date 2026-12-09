@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.11';
+  G.VERSAO = '0.12';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -156,6 +156,7 @@
     mapa: G.INICIO.mapa, x: G.INICIO.x, y: G.INICIO.y,
     missoes: { lia: 0 }, contaLia: 0,
     miss: G.novoMiss ? G.novoMiss() : null, // v0.9: missões e história
+    pet: null, ovos: [], // v0.12: bichinho solto e ovos guardados
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
     titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
@@ -178,6 +179,7 @@
         chefes: Object.assign({}, s.chefes || {}),
         bau: s.bau && s.bau.itens ? s.bau : { itens: {}, equips: [] },
         visitados: Object.assign({ valdora: 1 }, s.visitados || {}),
+        ovos: Array.isArray(s.ovos) ? s.ovos : [],
       });
       if (s.v === 1) {
         // O mapa da v0.1 não existe mais: o personagem acorda em Valdora.

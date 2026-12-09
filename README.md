@@ -21,6 +21,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.12
+
+- **Bichinhos de estimação:** Gosminha, Lebrinha, Cogumelo, Vespinha, Lobo e Fada
+- **Dona Florinda, a Criadora** (praça de Valdora): faz os itens de domar com materiais e vende as comidas
+- **Domar:** mire no monstro e use o item de domar. Quanto mais machucado ele estiver, maior a chance
+  (de 20% a 70%). Se der certo, você ganha um Ovo
+- **Meus bichinhos** (tecla `P`, botão na Mochila ou tocando no bichinho): chocar ovos, alimentar,
+  guardar no ovo e mudar o nome. Só um bichinho fica solto por vez
+- **Fome e intimidade:** dê comida quando ele estiver com fome e a intimidade sobe. Comer cheio
+  deixa ele chateado. Com intimidade Amigo ele dá um bônus; com Leal, o bônus dobra.
+  Se passar fome por muito tempo, **ele foge para sempre**
+- A fome só cai com o jogo aberto e o bichinho solto. Dentro do ovo ele não sente fome
+
 ## O que tem na versão 0.11
 
 - **Guardiã Nina** (praça de Valdora) e **Guardiã Tânia** (Colinas, na porta da Caverna):
@@ -154,6 +167,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
 | `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
 | `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
 | `js/texturas.js` | Arte provisória desenhada por código |
@@ -166,6 +180,6 @@ Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.12 Bichinho de estimação · v0.13 Ajudantes · v0.14 Chapéus e visual · v0.15 Conquistas e títulos
+- v0.13 Ajudantes · v0.14 Chapéus e visual · v0.15 Conquistas e títulos
   · v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

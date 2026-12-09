@@ -131,6 +131,14 @@ button{font:inherit;color:inherit}
 .mini{height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;font-size:13px;font-weight:900;cursor:pointer}
 .mini:disabled{opacity:.45;cursor:default}
 .mini:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.petTopo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}
+.petTopo img{width:64px;height:64px;object-fit:contain;image-rendering:auto}
+.petTopo h3{margin:0;font-size:17px}
+.petTopo small{display:block;font-size:13px;color:#5a4a3c}
+.barraPet{height:12px;border-radius:6px;background:#3a2c22;overflow:hidden;margin:4px 0 2px}
+.barraPet i{display:block;height:100%;background:#e0a03a}
+.petNome{display:flex;gap:6px;margin-top:8px}
+.petNome input{flex:1;min-width:0;height:40px;border-radius:10px;border:2px solid var(--couro);padding:0 10px;font:inherit;font-size:15px}
 .secao{font:700 14px Cinzel,Georgia,serif;color:var(--verde);margin:12px 0 2px;border-bottom:2px solid rgba(47,93,70,.3)}
 #descHab{font-size:14px;color:#3b2f24;margin-top:10px;line-height:1.4}
 #descHab:empty{display:none}
@@ -315,6 +323,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
       <div id="listaBag"></div>
       <p id="descBag"></p>
       <button id="bagBarra" class="secundario" hidden>Pôr na barra de atalhos</button>
+      <button id="bagPet" class="secundario">Meus bichinhos (tecla P)</button>
     </div>
     <div id="painelEquip" hidden>
       <div id="listaEquip"></div>
@@ -373,6 +382,11 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   </div>
 </div>
 
+<div id="janPet" class="janela painel" hidden role="dialog" aria-label="Bichinhos">
+  <header><span>Meus bichinhos</span> <button class="fechar" aria-label="Fechar">×</button></header>
+  <div class="corpo" id="corpoPet"></div>
+</div>
+
 <div id="mapaG" hidden role="dialog" aria-label="Mapa">
   <h2 id="mapaNome"></h2>
   <div id="mapaIn"><div id="mapaRot"><canvas id="mapaC"></canvas><canvas id="mapaM"></canvas></div></div>
@@ -391,7 +405,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.11</p>
+    <p class="sub">Protótipo jogável · versão 0.12</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -415,6 +429,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/npcs.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/servicos.js"></script>
+<script src="js/bichinhos.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

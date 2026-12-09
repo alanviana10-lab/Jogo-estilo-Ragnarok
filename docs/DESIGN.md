@@ -32,8 +32,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.9** | **Missões: Diário, Mural, 8 missões dos moradores e a história até o Capítulo 3** | ✅ Pronta |
 | **v0.10** | **História: capítulos 4 a 6 (o Colecionador, a Serpe e o final com o título)** | ✅ Pronta |
 | **v0.11** | **Armazém (baú), teleporte e ponto de retorno com as Guardiãs** | ✅ Pronta |
-| v0.12 | Bichinho de estimação (domar, fome, intimidade, foge se passar fome) | Próxima |
-| v0.13 | Ajudantes (mercenários): espadachim, arqueira, curandeira | — |
+| **v0.12** | **Bichinho de estimação (domar, fome, intimidade, foge se passar fome)** | ✅ Pronta |
+| v0.13 | Ajudantes (mercenários): espadachim, arqueira, curandeira | Próxima |
 | v0.14 | Chapéus e visual: ~12 chapéus, espaço "Rosto", tintura | — |
 | v0.15 | Conquistas e títulos escolhíveis | — |
 | v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | — |
@@ -499,6 +499,24 @@ Prólogo; quem já tinha terminado a missão da Lia recebe a Pedrinha e vai dire
 - Teleporte só para mapas já visitados a pé (`p.visitados`). Preços: Valdora/Campina 100, Bosque/Colinas 200, Caverna 400.
 - Ponto de retorno (`p.retorno`): onde o herói revive e para onde a Pena de Retorno leva. Sem ponto salvo, é a praça de Valdora.
 - No lugar da "Asa da Volta" planejada, a Pena de Retorno, que já existia, passou a usar o ponto de retorno.
+
+## 14. Bichinhos de estimação (v0.12)
+
+| Bichinho | Item de domar (Dona Florinda) | Comida | Bônus (Amigo; Leal = dobro) |
+| --- | --- | --- | --- |
+| Gosminha | Biscoito de Gosma: 5 Gosmas + 100 | Geleia | +40 HP |
+| Lebrinha | Cenoura Dourada: 5 Cenouras + 5 Chifres + 200 | Cenoura | +3% de velocidade |
+| Cogumelo | Regador Mágico: 5 Esporos + 300 | Água Fresca | +2 VIT |
+| Vespinha | Pote de Néctar: 5 Ferrões + 2 Mel + 600 | Mel | +5 de precisão |
+| Lobo | Osso Suculento: 5 Pelos de Lobo + 1000 | Carne Assada | +3 de ataque, +1% de crítico |
+| Fada | Flor Cintilante: 4 Pós de Fada + 2 Musgos + 1500 | Torrão de Açúcar | +20 SP, +2 INT |
+
+- Chance de domar: 20% com vida cheia até 70% quase sem vida. O item se gasta mesmo se falhar. Chefes não.
+- Fome de 100 a 0 em ~50 min de jogo, só com o jogo aberto e o bichinho solto.
+- Intimidade 0–1000: Arisco (0), Tímido (100), Normal (250, início), Amigo (600), Leal (900).
+- Comer com fome < 25: +50 · < 75: +30 · 75–90: +5 · cheio (> 90): −50. Bem alimentado (fome ≥ 50): +2 por minuto.
+- Fome em 0: −10 de intimidade por minuto, com avisos. Intimidade 0: foge para sempre.
+- Save: `p.pet` (solto) e `p.ovos` (guardados, cada um com nome, fome e intimidade).
 
 ## 11. Decisões já tomadas (histórico) ❓
 
