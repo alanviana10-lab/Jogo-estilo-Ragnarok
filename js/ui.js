@@ -7,7 +7,7 @@
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
   let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
-  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet', 'janAj'];
+  const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet', 'janAj', 'janOpcoes'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
   const aberta = (id) => !$(id).hidden;
@@ -84,6 +84,7 @@
       }
     };
     $('mini').onclick = () => ui.abrirMapa();
+    ligarOpcoes();
     $('mapaG').onclick = () => { $('mapaG').hidden = true; };
     document.querySelectorAll('.janela .fechar').forEach((b) => {
       b.onclick = () => ui.fechar(b.closest('.janela').id);
@@ -358,7 +359,7 @@
   // v0.19.1: o nome do herói diminui a letra para caber no quadro
   function ajustarNome() {
     const el = $('hNome');
-    for (let f = 16; f >= 10; f--) { el.style.fontSize = f + 'px'; if (el.scrollWidth <= el.clientWidth + 1) break; }
+    for (let f = 16; f >= 10; f--) { el.style.fontSize = `calc(${f}px * var(--f))`; if (el.scrollWidth <= el.clientWidth + 1) break; }
   }
   // v0.19.1: os quadros do topo ficam em duas colunas, um embaixo do outro, sem se cruzar
   ui.layout = function () {
@@ -746,7 +747,7 @@
         const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
         o.type = 'triangle'; o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.37);
+        o.connect(g).connect(saida()); o.start(t); o.stop(t + 0.37);
       });
     } catch (e) { /* sem som */ }
   }
@@ -850,12 +851,84 @@
       : '<p class="vazia">Sua mochila está vazia. Derrote monstros para encontrar itens.</p>';
   }
 
+  // ---------- v0.19.2: janela de Opções ----------
+  function mostrarOpcoes() {
+    const o = G.opcoes, v = Math.round((+o.volume || 0) * 100);
+    $('opcVol').value = v;
+    $('opcVolN').textContent = o.mudo ? 'mudo' : v + '%';
+    $('opcMudo').setAttribute('aria-pressed', o.mudo ? 'true' : 'false');
+    $('opcMudo').textContent = o.mudo ? '🔇' : '🔊';
+    $('opcMudo').setAttribute('aria-label', o.mudo ? 'Ligar o som' : 'Tirar o som');
+    document.querySelectorAll('#opcLetra button').forEach((b) => b.setAttribute('aria-selected', b.dataset.l === o.letra ? 'true' : 'false'));
+    $('opcVersao').textContent = 'Reinos de Elúria · versão ' + G.VERSAO;
+  }
+  function ligarOpcoes() {
+    $('btnOpc').onclick = () => ui.alternar('janOpcoes');
+    $('opcVol').oninput = () => {
+      G.opcoes.volume = $('opcVol').value / 100;
+      if (G.opcoes.volume > 0) G.opcoes.mudo = false;
+      G.salvarOpcoes(); mostrarOpcoes();
+    };
+    $('opcVol').onchange = () => somConquista(); // amostra do volume escolhido
+    $('opcMudo').onclick = () => { G.opcoes.mudo = !G.opcoes.mudo; G.salvarOpcoes(); mostrarOpcoes(); };
+    $('opcLetra').onclick = (ev) => {
+      const b = ev.target.closest('button[data-l]');
+      if (!b) return;
+      G.opcoes.letra = b.dataset.l; G.salvarOpcoes(); G.aplicarLetra(); mostrarOpcoes();
+      setTimeout(() => { ajustarNome(); ui.layout(); }, 0);
+    };
+    $('opcExp').onclick = () => ui.exportarSave();
+    $('opcImp').onclick = () => { $('opcArq').value = ''; $('opcArq').click(); };
+    $('opcArq').onchange = () => {
+      const arq = $('opcArq').files && $('opcArq').files[0];
+      if (!arq) return;
+      const leitor = new FileReader();
+      leitor.onload = () => ui.importarTexto(String(leitor.result || ''));
+      leitor.onerror = () => ui.importarTexto('');
+      leitor.readAsText(arq);
+    };
+  }
+  ui.exportarSave = function () {
+    if (!cena) return;
+    cena.salvar();
+    const texto = JSON.stringify(cena.p);
+    const nome = G.nomeArquivoSave(cena.p);
+    try {
+      const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = nome; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      ui.log(`Personagem salvo no arquivo ${nome}.`, 'info');
+    } catch (e) {
+      ui.fechar('janOpcoes');
+      ui.dialogo('Opções', 'Não foi possível criar o arquivo neste aparelho.', [{ texto: 'Ok' }]);
+    }
+  };
+  ui.importarTexto = function (texto) {
+    const s = G.lerArquivoSave(texto);
+    ui.fechar('janOpcoes');
+    if (!s) {
+      ui.dialogo('Opções', 'Esse arquivo não é um personagem de Reinos de Elúria. Nada foi mudado.', [{ texto: 'Ok' }]);
+      return;
+    }
+    const classe = G.CLASSES[s.classe] ? G.nomeClasse(s) : '';
+    const atual = cena ? `${cena.p.nome}, nível ${cena.p.nivel}` : 'o atual';
+    ui.dialogo('Abrir arquivo',
+      `Substituir o personagem atual (${atual}) por ${s.nome}, nível ${s.nivel}${classe ? ' · ' + classe : ''}? O personagem atual some deste aparelho.`,
+      [{ texto: 'Substituir', acao: () => {
+        if (G.importarSave(s)) location.reload();
+        else ui.dialogo('Opções', 'Não foi possível guardar o personagem neste aparelho.', [{ texto: 'Ok' }]);
+      } }, { texto: 'Cancelar' }]);
+  };
+
   ui.alternar = function (id) { if (aberta(id)) ui.fechar(id); else ui.abrir(id); };
   ui.abrir = function (id) {
     // no celular só cabe uma janela por vez
     if (window.innerWidth < 900) JANELAS.forEach((j) => { if (j !== id) ui.fechar(j); });
     $(id).hidden = false;
     setTimeout(() => ui.layout(), 0);
+    if (id === 'janOpcoes') mostrarOpcoes();
     if (id === 'janBag') { selBag = null; $('bagBarra').hidden = true; $('descBag').textContent = 'Toque num item para ver o que ele faz.'; }
     ui.atualizar();
   };
@@ -909,7 +982,13 @@
   // ---------- mini-jogo de música (teste do Bardo) ----------
   // O mestre toca uma sequência de notas; o jogador repete. Cada rodada tem uma nota a mais.
   const NOTAS = [['Dó', '#e0603a', 262], ['Ré', '#e0b03a', 294], ['Mi', '#3aa0d0', 330], ['Sol', '#60b080', 392]];
-  let audio = null;
+  let audio = null, mestre = null;
+  // v0.19.2: todos os sons passam por um volume geral (janela de Opções)
+  function saida() {
+    if (!mestre) { mestre = audio.createGain(); mestre.connect(audio.destination); }
+    mestre.gain.value = G.volume();
+    return mestre;
+  }
   function tocarNota(i) {
     const b = document.querySelector(`#notas button[data-n="${i}"]`);
     if (b) { b.classList.add('acesa'); setTimeout(() => b.classList.remove('acesa'), 320); }
@@ -918,7 +997,7 @@
       const o = audio.createOscillator(), g = audio.createGain();
       o.type = 'triangle'; o.frequency.value = NOTAS[i][2];
       g.gain.setValueAtTime(0.18, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
-      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.42);
+      o.connect(g).connect(saida()); o.start(); o.stop(audio.currentTime + 0.42);
     } catch (e) { /* sem som */ }
   }
   // Melodia curta da festa (fim da história)
@@ -929,7 +1008,7 @@
         const t = audio.currentTime + i * 0.18, o = audio.createOscillator(), g = audio.createGain();
         o.type = 'triangle'; o.frequency.value = f;
         g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.37);
+        o.connect(g).connect(saida()); o.start(t); o.stop(t + 0.37);
       });
     } catch (e) { /* sem som */ }
   };

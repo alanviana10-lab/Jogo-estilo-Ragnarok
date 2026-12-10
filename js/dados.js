@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.19.1';
+  G.VERSAO = '0.19.2';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -235,9 +235,47 @@
     }
   };
   G.salvar = function (p) {
+    if (G.importando) return; // v0.19.2: um personagem vindo de arquivo está entrando no lugar
     try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch (e) { /* sem armazenamento */ }
   };
   G.apagar = function () {
     try { localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ }
+  };
+  // ---------- v0.19.2: opções (volume e letra), guardadas fora do personagem ----------
+  const CHAVE_OPC = 'eluria-opcoes';
+  G.opcoes = { volume: 0.8, mudo: false, letra: 'normal' };
+  try { Object.assign(G.opcoes, JSON.parse(localStorage.getItem(CHAVE_OPC)) || {}); } catch (e) { /* padrão */ }
+  G.aplicarLetra = function () {
+    const r = document.documentElement;
+    r.classList.toggle('letra-p', G.opcoes.letra === 'pequena');
+    r.classList.toggle('letra-g', G.opcoes.letra === 'grande');
+  };
+  G.aplicarLetra();
+  G.salvarOpcoes = function () {
+    try { localStorage.setItem(CHAVE_OPC, JSON.stringify(G.opcoes)); } catch (e) { /* sem armazenamento */ }
+  };
+  // Volume final dos sons (0 a 1)
+  G.volume = () => (G.opcoes.mudo ? 0 : Math.max(0, Math.min(1, +G.opcoes.volume || 0)));
+
+  // ---------- v0.19.2: guardar o personagem num arquivo ----------
+  // Confere se um texto é um personagem válido. Devolve o objeto ou null.
+  G.lerArquivoSave = function (texto) {
+    try {
+      const s = JSON.parse(texto);
+      if (!s || typeof s !== 'object' || !s.atr || typeof s.nome !== 'string' || !s.nome) return null;
+      if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(s.v) || !(s.nivel >= 1)) return null;
+      return s;
+    } catch (e) { return null; }
+  };
+  // Troca o personagem guardado pelo do arquivo (o jogo recarrega depois)
+  G.importarSave = function (s) {
+    G.importando = true;
+    try { localStorage.setItem(CHAVE, JSON.stringify(s)); return true; } catch (e) { G.importando = false; return false; }
+  };
+  G.nomeArquivoSave = function (p, d) {
+    d = d || new Date();
+    const limpo = String(p.nome || 'heroi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'heroi';
+    const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return `eluria-${limpo}-${dia}.json`;
   };
 })();

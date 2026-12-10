@@ -42,7 +42,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.18.1** | **Capítulo 7 "A Fonte Esquecida" e missões das Ruínas** | ✅ Pronta |
 | **v0.19** | **Equilíbrio: experiência, monstros 33–41, armaduras, preços** | ✅ Pronta |
 | **v0.19.1** | **Textos que se sobrepõem no celular** | ✅ Pronta |
-| v0.19.2 | Janela de Opções: volume, tamanho da letra, salvar em arquivo | Próxima |
+| **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | depois | Som e música | Planejada |
 
 ---
@@ -741,6 +741,15 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - Causa do registro estreito: as mensagens usavam as classes `item`/`nivel`, e `.item` é a grade da mochila.
 - Registro: até 3 mensagens, 5 s; no celular deitado fica ao lado dos botões, com até 2 mensagens.
 - Textos sobre o herói: `efeitoNivel` empilha (28 px por aviso) acima dos números; palavras de estado sobem 20 px se já há outra no ar.
+
+## 24. Opções (v0.19.2)
+
+- `G.opcoes = { volume, mudo, letra }` em `localStorage['eluria-opcoes']`, separado do personagem (`eluria-save-v1`).
+- Volume: todos os sons passam por um ganho geral (`saida()` em ui.js), com valor `G.volume()` (0 quando mudo).
+- Letra: todo `font-size` do CSS é `calc(Npx * var(--f))`; `--f` = 0,88 (pequena), 1 (normal) ou 1,15 (grande),
+  pela classe `letra-p`/`letra-g` no `<html>`. Os textos do mapa (Phaser) não mudam.
+- Exportar: baixa o JSON do personagem (`eluria-<nome>-<data>.json`). Importar: `G.lerArquivoSave` confere nome,
+  atributos, nível e versão 1–10; confirma; grava; `G.importando` impede que o personagem atual seja salvo por cima; recarrega.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

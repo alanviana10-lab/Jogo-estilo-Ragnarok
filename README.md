@@ -21,6 +21,15 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.19.2 (Opções)
+
+- **Botão ⚙** no canto do mini-mapa, ao lado do relógio, abre a janela de **Opções**
+- **Volume:** barra de 0 a 100% e botão para tirar o som (vale para todos os sons do jogo)
+- **Tamanho da letra:** Pequena, Normal ou Grande, em todos os quadros, janelas, conversas e botões
+- **Guardar personagem:** "Salvar em arquivo" baixa uma cópia (`eluria-nome-data.json`); "Abrir arquivo" carrega
+  um personagem salvo, depois de perguntar se pode substituir o atual. Arquivo errado não muda nada
+- As opções ficam guardadas no aparelho, separadas do personagem
+
 ## O que tem na versão 0.19.1 (nada embolado no celular)
 
 - **Registro de mensagens** na largura da tela, logo acima dos botões: no máximo 3 mensagens, que somem em 5 segundos
@@ -322,11 +331,11 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- Depois: acabamento (som, música, opções) e a expansão do Colecionador
+- Depois: som e música, e a expansão do Colecionador
