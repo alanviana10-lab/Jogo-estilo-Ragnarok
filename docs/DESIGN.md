@@ -36,8 +36,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.13** | **Ajudantes (mercenários): espadachim, arqueira, curandeira** | ✅ Pronta |
 | **v0.14** | **Chapéus e visual: 12 chapéus, espaço "Rosto", tintura** | ✅ Pronta |
 | **v0.15** | **Conquistas, títulos com bônus e prêmios por pontos** | ✅ Pronta |
-| v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | Próxima |
-| v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | — |
+| **v0.16** | **Dia e noite, monstros noturnos e eventos aleatórios** | ✅ Pronta |
+| v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | Próxima |
 
 ---
 
@@ -603,6 +603,35 @@ Seu Abílio, o Chapeleiro (Valdora, (70,64)) faz tudo com materiais de monstros 
 Prêmios: 50 (1.000 moedas + 10 Poções Laranja) · 100 (3.000 + 3 Pedras de Refino + 5 Penas de Retorno) · 200 (5.000 + 10 Poções Azuis) · 300 (8.000 + 5 Pedras) · 400 (15.000 + 20 Laranjas + 10 Azuis) · 500 (25.000 + Coroa do Conquistador: def 3, +2 em tudo, +100 HP, 1 encaixe).
 
 Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.titulo`.
+
+## 18. Dia e noite e eventos (v0.16)
+
+- **Relógio:** segue a hora do celular. Fases: amanhecer 6h–7h, dia 7h–17h, entardecer 17h–18h, noite 18h–6h.
+  À noite a tela fica levemente escura (camada azul com o centro mais claro) e 34 lanternas de Valdora brilham.
+- **Noite sem bônus de XP** (decisão sua).
+- **Monstros noturnos** (só aparecem à noite, somem ao amanhecer, cada um com carta):
+
+| Monstro | Nível | Onde | Observação |
+|---|---|---|---|
+| Vagalume | 4 | Campina | deixa Luz de Vagalume |
+| Lobo da Lua | 9 | Campina | deixa Pelo Prateado |
+| Coruja Sombria | 13 | Bosque | deixa Pena de Coruja |
+| Espantalho Assombrado | 19 | Colinas | deixa mais lento; Palha Encantada |
+
+- **Chapéus da noite:** Capuz de Coruja, Chapéu de Espantalho, Tiara Estelar (com Pó de Estrela).
+- **Eventos:** a cada 30 minutos do relógio (:00 e :30), um sorteado:
+
+| Evento | Duração | Regra | Prêmio |
+|---|---|---|---|
+| Invasão de Monstros | 5 min | derrotar 30 na Campina | 3.000 moedas + 10 Poções Laranja |
+| Gosminha Dourada | 10 min | achar e derrotar (ela foge) | 5.000 moedas |
+| Mercador Viajante | 10 min | só de dia, em Valdora | loja especial |
+| Chuva de Estrelas | 6 min | só à noite, Campina ou Colinas | Pó de Estrela no chão |
+| Hora Dourada | 10 min | todo lugar | XP ×1,5 |
+
+- **Conquistas novas:** Coruja da Noite (50 noturnos, título +3 esquiva +3 precisão), Sempre Presente
+  (10 eventos, título +1 SOR +50 HP), Ouro Puro (secreta, Gosminha Dourada).
+- Save continua v9 (contagens novas em `p.conq.cont.noturnos` e `p.conq.cont.eventos`).
 
 ## 11. Decisões já tomadas (histórico) ❓
 

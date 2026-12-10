@@ -383,6 +383,7 @@
     { id: 'nina', x: 65, y: 64 },
     { id: 'florinda', x: 76, y: 64 },
     { id: 'abilio', x: 70, y: 64 },
+    { id: 'mercador', x: 72, y: 69 }, // só aparece no evento
     { id: 'viajante1', x: 98, y: 42 },
     { id: 'viajante2', x: 42, y: 98 },
     { id: 'viajante3', x: 101, y: 99 },

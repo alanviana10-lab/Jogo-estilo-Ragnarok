@@ -29,6 +29,17 @@ button{font:inherit;color:inherit}
 #escuro{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(8,6,14,0) 0,rgba(8,6,14,0) 14vmax,rgba(8,6,14,.6) 28vmax,rgba(8,6,14,.92) 46vmax)}
 #mini.escuro{background:#0d0b12}
 #escuro[hidden]{display:none}
+#noite{position:fixed;inset:0;pointer-events:none;transition:background 2s}
+#noite[hidden]{display:none}
+#noite.f-noite{background:radial-gradient(circle at 50% 50%,rgba(16,26,84,.2) 0,rgba(16,26,84,.26) 16vmax,rgba(16,26,84,.52) 55vmax)}
+#noite.f-amanhecer{background:rgba(255,150,170,.12)}
+#noite.f-entardecer{background:rgba(255,130,50,.16)}
+#relogio{position:absolute;top:4px;left:4px;padding:1px 6px;border-radius:8px;background:rgba(255,248,230,.88);color:#3a2610;font-size:11.5px;font-weight:900;line-height:16px}
+#relogio.noite{background:rgba(30,36,80,.85);color:#e8ecff}
+#eventoBox{position:absolute;right:calc(10px + var(--sr));bottom:calc(196px + var(--sb, 0px));width:min(170px,42vw);padding:5px 8px 6px;border-color:#a8741a;background:#fff3c8}
+#eventoBox small{display:block;font-size:10.5px;font-weight:900;color:#a8741a;text-transform:uppercase}
+#eventoBox b{display:block;font-size:13px;line-height:1.2}
+#eventoBox span{display:block;font-size:11.5px;color:#5a4a3c}
 #escuro.lanterna{background:radial-gradient(circle at 50% 50%,rgba(8,6,14,0) 0,rgba(8,6,14,0) 24vmax,rgba(8,6,14,.45) 38vmax,rgba(8,6,14,.85) 56vmax)}
 #buffs.comTitulo{top:calc(140px + var(--st))}
 #hTitulo:not([hidden]){display:block;font-size:12px;font-weight:900;color:#a8741a;margin-top:-2px}
@@ -85,7 +96,7 @@ button{font:inherit;color:inherit}
 #btLaranja img{filter:none}
 .qtd{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:900}
 .badge{position:absolute;top:-8px;right:-8px;background:var(--hp);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0 5px;border:2px solid var(--perg)}
-#dialogo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(158px + var(--sb));width:min(560px,calc(100vw - 20px));padding:12px 14px 12px;z-index:3}
+#dialogo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(158px + var(--sb));width:min(560px,calc(100vw - 20px));padding:12px 14px 12px;z-index:3;max-height:calc(100% - 178px - var(--sb) - var(--st));overflow-y:auto;overscroll-behavior:contain}
 #dNome{display:block;font:700 16px Cinzel,Georgia,serif;color:var(--verde);margin-bottom:4px}
 #dTexto{margin:0 0 10px;font-size:15px;line-height:1.45;-webkit-user-select:text;user-select:text}
 #dOpcoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -272,6 +283,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <body>
 <div id="jogo"></div>
 <div id="escuro" hidden></div>
+<div id="noite" hidden></div>
 
 <section id="janMusica" class="painel" hidden aria-label="Teste do Bardo">
   <h2>Repita as notas</h2>
@@ -292,7 +304,8 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div id="modo" class="painel" hidden><span id="modoTxt"></span><button id="modoX" aria-label="Cancelar">×</button></div>
   <div id="contagem" hidden></div>
 
-  <button id="mini" class="painel" aria-label="Abrir mapa"><div id="miniIn"><canvas id="miniC"></canvas><canvas id="miniM"></canvas></div><span id="miniNome"></span></button>
+  <button id="mini" class="painel" aria-label="Abrir mapa"><div id="miniIn"><canvas id="miniC"></canvas><canvas id="miniM"></canvas></div><span id="miniNome"></span><span id="relogio"></span></button>
+  <div id="eventoBox" class="painel" hidden role="status"><small>Evento</small><b id="evNome"></b><span id="evInfo"></span></div>
 
   <div id="banner" hidden><small>Você entrou em</small><b id="bNome"></b></div>
 
@@ -302,7 +315,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <small id="aInfo" hidden></small>
   </section>
 
-  <div id="conqAviso" hidden role="status" aria-live="polite"><span>★ Conquista!</span><b id="conqNome"></b></div>
+  <div id="conqAviso" hidden role="status" aria-live="polite"><span id="conqRotulo">★ Conquista!</span><b id="conqNome"></b></div>
   <button id="rastro" class="painel" hidden aria-label="Missão atual (abre o Diário)"><small id="rCap"></small><b id="rNome"></b><span id="rProg"></span></button>
 
   <div id="dialogo" class="painel" hidden role="dialog" aria-label="Conversa"><b id="dNome"></b><p id="dTexto"></p><div id="dOpcoes"></div></div>
@@ -441,7 +454,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.15</p>
+    <p class="sub">Protótipo jogável · versão 0.16</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -469,6 +482,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/ajudantes.js"></script>
 <script src="js/chapeus.js"></script>
 <script src="js/conquistas.js"></script>
+<script src="js/noite.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

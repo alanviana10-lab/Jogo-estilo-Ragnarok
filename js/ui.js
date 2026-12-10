@@ -687,15 +687,20 @@
   };
   let filaAviso = [], avisoAtivo = false;
   ui.avisoConquista = function (nomes) {
-    filaAviso.push(...nomes);
+    filaAviso.push(...nomes.map((n) => ['★ Conquista!', n]));
+    if (!avisoAtivo) mostrarAviso();
+  };
+  ui.aviso = function (rotulo, nome) {
+    filaAviso.push([rotulo, nome]);
     if (!avisoAtivo) mostrarAviso();
   };
   function mostrarAviso() {
-    const nome = filaAviso.shift();
-    if (!nome) { avisoAtivo = false; return; }
+    const item = filaAviso.shift();
+    if (!item) { avisoAtivo = false; return; }
     avisoAtivo = true;
     const box = $('conqAviso');
-    $('conqNome').textContent = nome;
+    $('conqRotulo').textContent = item[0];
+    $('conqNome').textContent = item[1];
     box.hidden = false; box.classList.remove('sai'); void box.offsetWidth; box.classList.add('entra');
     somConquista();
     setTimeout(() => { box.classList.remove('entra'); box.classList.add('sai'); }, 2600);
@@ -712,6 +717,29 @@
       });
     } catch (e) { /* sem som */ }
   }
+
+  // ---------- dia e noite, eventos (v0.16) ----------
+  ui.fase = function (f) {
+    const n = $('noite');
+    n.hidden = !f || f === 'dia';
+    n.className = f ? 'f-' + f : '';
+    const d = G.agora(), hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+    const fs = G.faseDia(d);
+    $('relogio').textContent = `${G.FASES[fs].icone} ${hh}:${mm}`;
+    $('relogio').className = fs === 'noite' ? 'noite' : '';
+    $('relogio').title = G.FASES[fs].nome;
+  };
+  ui.atualizarEvento = function () {
+    const e = G.evento, box = $('eventoBox');
+    if (!e || !cena) { box.hidden = true; return; }
+    const d = G.EVENTOS[e.tipo], resta = Math.max(0, Math.ceil((e.fim - Date.now()) / 1000));
+    const tempo = `${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, '0')}`;
+    let onde = e.mapa ? (e.mapa === cena.m.id ? 'Aqui!' : G.MAPAS[e.mapa].nome) : 'Em toda Elúria';
+    if (e.tipo === 'invasao') onde += ` · ${e.conta}/${e.meta}`;
+    box.hidden = false;
+    $('evNome').textContent = d.nome;
+    $('evInfo').textContent = `${onde} · ${tempo}`;
+  };
 
   // Rastreador debaixo do mini-mapa
   ui.atualizarRastro = function () {
@@ -970,6 +998,7 @@
     c.clearRect(0, 0, m.W, m.H);
     for (const n of cn.npcs) if (n.visivel !== false) marcar(c, n.gx, n.gy, n.aviso && n.aviso.visible ? '#ff8a2a' : '#ffd23f', grande ? 2 : 1);
     for (const mo of cn.monstros) if (mo.d.chefe && mo.vivo) marcar(c, mo.gx, mo.gy, '#e040ff', grande ? 3 : 2);
+    for (const [x, y] of G.Eventos.marcas(cn)) { marcar(c, x, y, '#1a1a1a', grande ? 5 : 3); marcar(c, x, y, '#ffd23f', grande ? 4 : 2); }
     const dst = cn.p.miss && G.Miss.destino(cn);
     if (dst) { marcar(c, dst[0], dst[1], '#1a1a1a', grande ? 5 : 3); marcar(c, dst[0], dst[1], '#3ae0ff', grande ? 4 : 2); }
     marcar(c, cn.h.gx, cn.h.gy, '#ffffff', grande ? 3 : 1);

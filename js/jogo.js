@@ -144,6 +144,7 @@
       cam.fadeIn(350, 0, 0, 0);
       G.ui.vincular(this);
       if (this.jogando) G.ui.banner(m.nome);
+      this.fase = null; this.luzes = []; G.Noite.atualizar(this, true); G.Eventos.entrar(this); // v0.16
     }
 
     // ---------- montagem ----------
@@ -316,6 +317,7 @@
     }
 
     gerarMonstro(id, ent, inicial, pt, temp) {
+      if (ent && ent.noturno && !G.ehNoite()) return null; // de dia, os noturnos não voltam
       const d = G.MONSTROS[id];
       pt = pt || G.pontoNaFaixa(ent.faixa, this.h, 14);
       if (!pt) return null;
@@ -609,7 +611,7 @@
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
       this.tPet += dt;
-      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); G.Conq.tick(this, this.tPet); G.Conq.checar(this); this.tPet = 0; }
+      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); G.Conq.tick(this, this.tPet); G.Conq.checar(this); G.Noite.atualizar(this); G.Eventos.tick(this); this.tPet = 0; }
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
@@ -1033,6 +1035,7 @@
       this.progressoTeste(m);
       G.Miss.matou(this, m);
       G.Conq.abate(this, m);
+      G.Eventos.matou(this, m);
       G.ui.atualizarRastro();
       if (d.chefe) {
         p.chefes[m.id] = Date.now() + G.RENASCER_CHEFE;
@@ -1126,7 +1129,8 @@
     }
 
     ganharXp(base, classe) {
-      const p = this.p;
+      const p = this.p, mx = G.Eventos.multXp();
+      if (mx > 1 && (base || classe)) { base = Math.round(base * mx); classe = Math.round((classe || 0) * mx); G.Eventos.participar(this); }
       p.xp += base;
       let subiu = false;
       while (p.xp >= G.xpBase(p.nivel)) {
@@ -2157,6 +2161,28 @@
     }
 
     // ---------- itens ----------
+    // v0.16: some sem dar prêmio (monstro noturno ao amanhecer, sobra de evento)
+    sumirMonstro(m) {
+      m.vivo = false;
+      if (m.barra) m.barra.destroy();
+      if (m.nomeTxt) m.nomeTxt.destroy();
+      if (this.h.alvo === m) this.mirar(null);
+      this.tweens.add({ targets: [m.spr, m.sombra], alpha: 0, duration: 600, onComplete: () => { m.spr.destroy(); m.sombra.destroy(); } });
+      const i = this.monstros.indexOf(m);
+      if (i >= 0) this.monstros.splice(i, 1);
+    }
+
+    // v0.16: estrela cadente que vira Pó de Estrela no chão
+    estrelaCadente(gx, gy) {
+      const p = G.iso(gx, gy);
+      const s = this.add.image(p.x + 140, p.y - 260, 'poEstrela').setScale(0.7).setDepth(1e6 - 5).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: s, x: p.x, y: p.y - 10, duration: 700, ease: 'Quad.easeIn', onComplete: () => {
+        s.destroy();
+        this.soltarItem('poEstrela', gx, gy);
+        const it = this.itens[this.itens.length - 1]; if (it) it.expira = this.time.now + 45000;
+      } });
+    }
+
     soltarItem(id, gx, gy) {
       const x = gx + rand(-0.4, 0.4), y = gy + rand(-0.4, 0.4), p = G.iso(x, y);
       const spr = this.add.image(p.x, p.y - 20, id).setOrigin(0.5, 0.9).setScale(0.5).setDepth(p.y);
@@ -2169,6 +2195,7 @@
       it.vivo = false;
       this.tweens.add({ targets: it.spr, y: it.spr.y - 26, alpha: 0, duration: 300, onComplete: () => it.spr.destroy() });
       this.ganharItem(it.id, 1);
+      if (it.id === 'poEstrela' && G.evento && G.evento.tipo === 'estrelas') G.Eventos.participar(this);
       G.ui.log(`Você pegou: ${G.nomeItem(it.id)}.`, 'item');
       G.ui.atualizar();
     }

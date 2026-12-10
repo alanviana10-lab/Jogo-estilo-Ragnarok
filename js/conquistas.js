@@ -27,6 +27,7 @@
     lebrinha100: C('Caça', 'Orelhudo', 'Derrote 100 Lebrinhas-de-Chifre.', (p) => [mortos(p, 'lebrinha'), 100], 10, ['Pé de Lebre', { vel: 2 }], true),
     lobo100: C('Caça', 'Uivo Silenciado', 'Derrote 100 Lobos da Campina.', (p) => [mortos(p, 'lobo'), 100], 20, ['Caçador de Lobos', { agi: 1, atk: 2 }]),
     corvo50: C('Caça', 'Ninguém Rouba Mais', 'Derrote 50 Corvos Ladrões.', (p) => [mortos(p, 'corvo'), 50], 20, ['Pega-Ladrão', { esq: 4 }]),
+    noturnos50: C('Caça', 'Coruja da Noite', 'Derrote 50 monstros noturnos.', (p) => [p.conq.cont.noturnos || 0, 50], 20, ['Coruja da Noite', { esq: 3, prec: 3 }]),
     saqueador30: C('Caça', 'Justiça nas Colinas', 'Derrote 30 Saqueadores.', (p) => [mortos(p, 'saqueador'), 30], 20, ['Guarda das Colinas', { def: 2 }]),
     // ----- chefes -----
     reiGosma: C('Chefes', 'Coroa Caída', 'Derrote o Rei Gosma.', chefe('reiGosma'), 20),
@@ -46,6 +47,8 @@
     // ----- aventura -----
     mapas: C('Aventura', 'Andarilho', 'Visite todos os lugares de Elúria.', (p) => [Object.keys(G.MAPAS).filter((m) => p.visitados[m]).length, Object.keys(G.MAPAS).length], 10, ['Andarilho', { vel: 3 }]),
     caverna: C('Aventura', 'Nas Profundezas', 'Chegue ao andar de baixo da Caverna de Âmbar.', (p) => [p.visitados.caverna2 ? 1 : 0, 1], 10),
+    eventos10: C('Aventura', 'Sempre Presente', 'Participe de 10 eventos.', (p) => [p.conq.cont.eventos || 0, 10], 20, ['Sempre Presente', { sor: 1, hp: 50 }]),
+    dourada: C('Aventura', 'Ouro Puro', 'Derrote a Gosminha Dourada.', (p) => [mortos(p, 'gosminhaDourada'), 1], 20, null, true),
     teleporte: C('Aventura', 'Num Piscar de Olhos', 'Use o teleporte de uma Guardiã.', (p) => [p.conq.cont.teleporte ? 1 : 0, 1], 10),
     historia: C('Aventura', 'Herói de Elúria', 'Termine a história "O Coração de Elúria".', (p) => [p.miss && p.miss.feitas.h6_festa ? 1 : 0, 1], 30, ['Herói de Elúria', { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 }]),
     mural10: C('Aventura', 'Sempre Prestativo', 'Cumpra 10 pedidos do Mural de Valdora.', (p) => [p.conq.cont.mural, 10], 20, ['Prestativo', { sor: 2 }]),
@@ -108,6 +111,7 @@
     abate(c, m) {
       const k = c.p.conq.cont;
       k.abates++; k.m[m.id] = (k.m[m.id] || 0) + 1;
+      if (m.d && m.d.noturno) k.noturnos = (k.noturnos || 0) + 1;
       G.Conq.checar(c);
     },
     evento(c, tipo) {

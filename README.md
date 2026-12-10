@@ -21,6 +21,23 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.16
+
+- **Dia e noite pelo relógio do celular:** amanhece às 6h, é dia das 7h às 17h, entardece até as 18h
+  e é noite das 18h às 6h. À noite a tela fica levemente escura e as lanternas de Valdora acendem.
+  O relógio aparece em cima do mini-mapa (☀ ou ☾ e a hora)
+- **4 monstros noturnos**, cada um com a sua carta: Vagalume e Lobo da Lua (Campina), Coruja Sombria
+  (Bosque) e Espantalho Assombrado (Colinas, deixa você mais lento). Somem quando amanhece
+- **3 chapéus da noite** com o Seu Abílio: Capuz de Coruja, Chapéu de Espantalho e Tiara Estelar
+- **Eventos a cada 30 minutos** (às :00 e às :30 do relógio do celular), um sorteado entre:
+  Invasão de Monstros (derrote 30 em 5 minutos), Gosminha Dourada (foge, vale 5.000 moedas),
+  Mercador Viajante (só de dia, em Valdora, com loja própria), Chuva de Estrelas (só à noite, junte o
+  Pó de Estrela) e Hora Dourada (XP ×1,5 por 10 minutos). O evento aparece numa caixinha na tela e
+  marcado no mini-mapa
+- A noite não dá XP a mais, como você escolheu
+- **3 conquistas novas** (42 no total, 720 pontos): Coruja da Noite, Sempre Presente e Ouro Puro (secreta)
+- Correção: janelas de conversa com muitas opções (como a do Seu Abílio) agora rolam e não saem da tela
+
 ## O que tem na versão 0.15
 
 - **39 conquistas** em 6 grupos (Caça, Chefes, Progresso, Aventura, Ofícios, Companhia), no
@@ -208,6 +225,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/noite.js` | Dia e noite e eventos (v0.16): relógio, monstros noturnos, eventos a cada 30 min |
 | `js/conquistas.js` | Conquistas, títulos com bônus e prêmios por pontos (v0.15) |
 | `js/chapeus.js` | Chapéus e visual (v0.14): Seu Abílio, chapéus, enfeites de rosto e tintura |
 | `js/ajudantes.js` | Ajudantes (v0.13): Capitão Duarte, espadachim, arqueira e curandeira |
@@ -217,12 +235,12 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.15) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.16) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
+- v0.17–v0.18 Renascimento (classes transcendentes)
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

@@ -243,6 +243,24 @@
     if (o.chapeu === 'aureola') { c.strokeStyle = OUT; c.lineWidth = 3.2; ell(c, 20, 1.5, 9, 2.6); c.stroke(); c.strokeStyle = '#ffe48a'; c.lineWidth = 1.8; c.stroke(); }
     if (o.chapeu === 'gorro') { c.beginPath(); c.arc(20, 11, 10, Math.PI, 0); c.closePath(); pinta(c, o.corChapeu); }
     // v0.14: chapéus novos
+    if (o.chapeu === 'coruja') {
+      for (const sx of [10, 30]) { poli(c, [[sx - 4, 9], [sx + (sx < 20 ? -2 : 2), -3], [sx + 4, 8]]); pinta(c, o.corChapeu, 1.4); }
+      c.beginPath(); c.moveTo(8, 15); c.quadraticCurveTo(7, 2, 20, 2); c.quadraticCurveTo(33, 2, 32, 15); c.quadraticCurveTo(20, 10, 8, 15); c.closePath(); pinta(c, o.corChapeu, 1.6);
+      for (const x of [15, 25]) { circ(c, x, 7.5, 2.8); pinta(c, '#ffd84a', 1.2); c.fillStyle = OUT; circ(c, x, 7.5, 1.2); c.fill(); }
+      poli(c, [[18.5, 10], [21.5, 10], [20, 12.5]]); pinta(c, '#e8a83a', 1);
+    }
+    if (o.chapeu === 'espantalho') {
+      c.beginPath(); c.moveTo(3, 13); c.quadraticCurveTo(20, 7, 37, 13); c.quadraticCurveTo(20, 16, 3, 13); c.closePath(); pinta(c, o.corChapeu, 1.5);
+      c.beginPath(); c.moveTo(12, 11); c.lineTo(14, 0); c.lineTo(27, -1); c.lineTo(28, 11); c.closePath(); pinta(c, o.corChapeu, 1.5);
+      c.fillStyle = '#7a5a9a'; c.fillRect(17, 3, 5, 4); c.fillStyle = '#8a6a3a'; c.fillRect(12.5, 7.5, 15, 2);
+      c.fillStyle = '#e8c860'; for (const x of [5, 8, 33, 36]) c.fillRect(x, 13, 1.1, 4);
+    }
+    if (o.chapeu === 'estelar') {
+      c.fillStyle = '#c9a13a'; rr(c, 10.5, 7.5, 19, 2.8, 1.3); c.fill();
+      const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.3 : 5; pts.push([20 + Math.cos(a) * r, 5 + Math.sin(a) * r]); }
+      poli(c, pts); pinta(c, o.corChapeu, 1.3);
+      c.fillStyle = '#ffffff'; circ(c, 13, 7.5, 0.9); c.fill(); circ(c, 27, 7.5, 0.9); c.fill();
+    }
     if (o.chapeu === 'lobo') { c.fillStyle = '#f4efe2'; poli(c, [[16, 10.5], [20, 13], [24, 10.5], [20, 9]]); c.fill(); }
     if (o.chapeu === 'orelhas') {
       for (const [x, a] of [[14.5, -0.25], [25.5, 0.25]]) {
@@ -326,6 +344,7 @@
     npcAjEspadachim: { roupa: '#a0a8b2', sombraRoupa: '#808892', manga: '#a0a8b2', calca: '#4a3a2a', detalhe: '#3d6fb0', arma: 'espada', cabelo: '#2a1d15', barba: '#2a1d15', capa: '#3d6fb0' },
     npcAjArqueira: { roupa: '#7a9a4a', sombraRoupa: '#62803a', saia: true, cabelo: '#c86a2a', cabeloLongo: true, chapeu: 'bandana', corChapeu: '#3d6fb0', arma: 'arco', cinto: '#7a4d28' },
     npcAjCurandeira: { roupa: '#f4f0e6', sombraRoupa: '#d9d2c2', saia: true, cabelo: '#e8c060', cabeloLongo: true, chapeu: 'tiara', detalhe: '#3d6fb0', emblema: '#3d6fb0', arma: 'maca', cinto: '#3d6fb0' },
+    npcMercador: { roupa: '#3f7a6a', sombraRoupa: '#2f6456', manga: '#e8d8b8', calca: '#4a3a2a', chapeu: 'pena', corChapeu: '#7a2f3a', corPena: '#3fb0a0', cabelo: '#2a1d15', barba: '#2a1d15', capa: '#c8a050', cinto: '#e8c04a', detalhe: '#e8c04a', lenco: true },
     npcAbilio: { roupa: '#6a4a8a', sombraRoupa: '#563a72', manga: '#f1ead8', calca: '#3c3444', chapeu: 'cartola', corChapeu: '#2c2a33', cabelo: '#d8d0c8', barba: '#d8d0c8', rosto: 'oculos', corRosto: '#c9a13a', cinto: '#e8c04a', detalhe: '#e04a6a' },
     npcFlorinda: { roupa: '#e88ab0', sombraRoupa: '#cc7096', saia: true, cabelo: '#d8d0c8', cabeloLongo: true, chapeu: 'palha', corChapeu: '#e8c86a', detalhe: '#ffffff', cinto: '#7a9a5a' },
     npcGuardia: { roupa: '#3d6fb0', sombraRoupa: '#2f5a94', saia: true, cabelo: '#2a1d15', cabeloLongo: true, chapeu: 'tiara', detalhe: '#ffd23f', cinto: '#ffd23f', emblema: '#ffd23f', capa: '#2a4a7a' },
@@ -848,6 +867,62 @@
       circ(c, 32, 36, 5); c.fillStyle = 'rgba(111,210,255,.85)'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
     }],
     saqueador: [40, 60, (c) => pessoa(c, PESSOAS.saqueador)],
+    loboLua: [60, 44, (c) => {
+      c.beginPath(); c.moveTo(12, 22); c.quadraticCurveTo(2, 20, 3, 8); c.quadraticCurveTo(9, 14, 15, 18); c.closePath(); pinta(c, '#a8b4d8');
+      [[14, 30], [22, 31], [37, 31], [45, 30]].forEach(([x, y], i) => { rr(c, x, y, 6, 11, 2.5); pinta(c, i % 3 ? '#b4c0e0' : '#8a96bc'); });
+      ell(c, 29, 24, 19, 10.5); pinta(c, '#c4cee8', 2.2);
+      c.fillStyle = '#eef2ff'; ell(c, 31, 29.5, 12, 3.6); c.fill();
+      c.fillStyle = '#9aa8d0'; ell(c, 24, 18, 11, 3.5); c.fill();
+      poli(c, [[40, 11], [42, 1.5], [47, 9]]); pinta(c, '#a8b4d8', 1.8);
+      poli(c, [[46, 9], [50, 1], [53, 10]]); pinta(c, '#c4cee8', 1.8);
+      c.beginPath(); c.moveTo(38, 18); c.quadraticCurveTo(39, 7, 49, 8); c.quadraticCurveTo(53, 9, 54, 13); c.lineTo(59, 17); c.quadraticCurveTo(59, 21, 55, 22); c.quadraticCurveTo(46, 26, 38, 18); c.closePath();
+      pinta(c, '#cdd6ee', 2.2);
+      c.fillStyle = '#ffffff'; ell(c, 53, 20, 4, 1.8); c.fill();
+      c.fillStyle = OUT; circ(c, 58, 17.3, 1.6); c.fill();
+      c.fillStyle = '#6ad0ff'; ell(c, 48, 13.5, 2.2, 1.7); c.fill();
+      c.fillStyle = OUT; circ(c, 48.6, 13.5, 0.9); c.fill();
+      c.strokeStyle = OUT; c.lineWidth = 1.4; c.beginPath(); c.moveTo(45, 10.5); c.lineTo(50.5, 12); c.stroke();
+      c.fillStyle = '#fff6c0'; poli(c, [[26, 15], [28, 12], [30, 15], [28, 17]]); c.fill(); // marca de lua
+    }],
+    // ----- noturnos e eventos (v0.16) -----
+    vagalume: [40, 36, (c) => {
+      c.fillStyle = 'rgba(200,255,120,.25)'; circ(c, 12, 24, 11); c.fill();
+      c.fillStyle = 'rgba(220,240,255,.7)'; c.strokeStyle = OUT; c.lineWidth = 1.3;
+      ell(c, 18, 10, 7, 4.5); c.fill(); c.stroke(); ell(c, 27, 10, 6, 4); c.fill(); c.stroke();
+      ell(c, 12, 23, 9, 7.5); pinta(c, '#d8ff70', 2); c.fillStyle = 'rgba(255,255,200,.8)'; ell(c, 10, 22, 4.5, 3.5); c.fill();
+      ell(c, 22, 20, 6, 5.5); pinta(c, '#5a4a3a', 2);
+      circ(c, 30, 18, 6); pinta(c, '#6a5a48', 2);
+      olhos(c, 28, 33, 17, 1.6, 2.2);
+      c.strokeStyle = OUT; c.lineWidth = 1.3; c.beginPath(); c.moveTo(30, 12); c.quadraticCurveTo(29, 6, 26, 4); c.moveTo(33, 13); c.quadraticCurveTo(35, 7, 38, 6); c.stroke();
+    }],
+    corujaSombria: [44, 44, (c) => {
+      for (const s of [-1, 1]) { c.save(); c.translate(22, 0); c.scale(s, 1); c.beginPath(); c.moveTo(8, 18); c.quadraticCurveTo(22, 14, 21, 32); c.quadraticCurveTo(14, 28, 9, 30); c.closePath(); pinta(c, '#4a3e62', 1.8); c.restore(); }
+      ell(c, 22, 26, 12, 14); pinta(c, grad(c, 12, 40, '#6a5a8a', '#3e3456'), 2.2);
+      c.fillStyle = '#8a7aaa'; ell(c, 22, 31, 7, 8); c.fill();
+      c.strokeStyle = 'rgba(40,30,60,.5)'; c.lineWidth = 1; for (const y of [27, 31, 35]) { c.beginPath(); c.arc(22, y, 4, 0.3, Math.PI - 0.3); c.stroke(); }
+      poli(c, [[11, 15], [13, 4], [18, 13]]); pinta(c, '#4a3e62', 1.5); poli(c, [[33, 15], [31, 4], [26, 13]]); pinta(c, '#4a3e62', 1.5);
+      for (const x of [16.5, 27.5]) { circ(c, x, 18, 5); pinta(c, '#ffd84a', 1.6); c.fillStyle = OUT; circ(c, x, 18, 2.4); c.fill(); c.fillStyle = '#fff'; circ(c, x - 0.8, 17, 0.8); c.fill(); }
+      poli(c, [[20, 22], [24, 22], [22, 26]]); pinta(c, '#e8a83a', 1.2);
+      c.strokeStyle = OUT; c.lineWidth = 2; c.beginPath(); c.moveTo(18, 39); c.lineTo(17, 43); c.moveTo(26, 39); c.lineTo(27, 43); c.stroke();
+    }],
+    espantalho: [44, 64, (c) => {
+      c.strokeStyle = OUT; c.lineWidth = 4.4; c.beginPath(); c.moveTo(22, 62); c.lineTo(22, 24); c.stroke(); c.strokeStyle = '#8a6038'; c.lineWidth = 2.4; c.stroke();
+      c.strokeStyle = OUT; c.lineWidth = 4.4; c.beginPath(); c.moveTo(2, 30); c.lineTo(42, 30); c.stroke(); c.strokeStyle = '#8a6038'; c.lineWidth = 2.4; c.stroke();
+      poli(c, [[11, 26], [33, 26], [36, 50], [8, 50]]); pinta(c, '#7a5a9a', 2);
+      c.fillStyle = '#c86a4a'; c.fillRect(13, 32, 6, 6); c.fillStyle = '#5a8a5a'; c.fillRect(25, 40, 6, 5);
+      for (const [x, y, a] of [[4, 32, 0.4], [40, 32, -0.4], [12, 50, 0.2], [32, 50, -0.2], [22, 51, 0]]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#e8c860'; for (let k = -2; k <= 2; k++) c.fillRect(k * 1.4 - 0.5, 0, 1.1, 6); c.restore(); }
+      circ(c, 22, 18, 9); pinta(c, '#e8d8a8', 2);
+      c.fillStyle = OUT; poli(c, [[16, 15], [20, 15], [18, 19]]); c.fill(); poli(c, [[24, 15], [28, 15], [26, 19]]); c.fill();
+      c.fillStyle = '#ff9a3a'; circ(c, 18, 16.5, 0.9); c.fill(); circ(c, 26, 16.5, 0.9); c.fill();
+      c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16, 23); for (let k = 0; k < 6; k++) c.lineTo(17 + k * 2, k % 2 ? 22 : 24); c.stroke();
+      ell(c, 22, 10, 15, 3.6); pinta(c, '#c8a050', 1.6); c.beginPath(); c.moveTo(14, 10); c.lineTo(17, 1); c.lineTo(27, 0); c.lineTo(30, 10); c.closePath(); pinta(c, '#c8a050', 1.6);
+      c.fillStyle = '#8a6a3a'; c.fillRect(16, 6.5, 13, 2);
+    }],
+    gosminhaDourada: [36, 32, (c) => {
+      gosma(c, '#fff0a0', '#e0a820', null);
+      c.fillStyle = '#ffffff'; for (const [x, y, r] of [[6, 8, 1.6], [30, 6, 1.3], [32, 22, 1.1]]) { poli(c, [[x, y - r * 2], [x + r * 0.6, y - r * 0.6], [x + r * 2, y], [x + r * 0.6, y + r * 0.6], [x, y + r * 2], [x - r * 0.6, y + r * 0.6], [x - r * 2, y], [x - r * 0.6, y - r * 0.6]]); c.fill(); }
+    }],
+    brilho: [64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,140,.9)'); g.addColorStop(0.35, 'rgba(255,190,90,.45)'); g.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }],
 
     // ----- caverna (v0.5) -----
     morcego: [50, 34, (c) => {
@@ -1102,6 +1177,11 @@
     galhada: [24, 22, (c) => { c.strokeStyle = OUT; c.lineWidth = 3.4; const g = [[4, 20, 12, 4], [8, 12, 2, 6], [10, 8, 18, 2], [12, 4, 20, 8]]; g.forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }); c.strokeStyle = '#efe3c4'; c.lineWidth = 1.6; g.forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }); }],
     placa: [22, 18, (c) => { poli(c, [[2, 8], [10, 2], [20, 6], [18, 16], [6, 16]]); pinta(c, '#a39a88', 1.6); c.fillStyle = 'rgba(255,255,255,.3)'; poli(c, [[5, 8], [10, 4], [17, 7], [10, 9]]); c.fill(); }],
     ambar: [18, 20, (c) => { poli(c, [[9, 1], [16, 7], [13, 18], [5, 18], [2, 7]]); pinta(c, '#f0a030', 1.6); c.fillStyle = 'rgba(255,255,255,.55)'; poli(c, [[9, 3], [13, 7], [9, 9]]); c.fill(); }],
+    luzVagalume: [20, 20, (c) => { c.fillStyle = 'rgba(200,255,120,.35)'; circ(c, 10, 10, 9); c.fill(); circ(c, 10, 10, 5); pinta(c, '#d8ff70', 1.4); c.fillStyle = '#ffffe0'; circ(c, 9, 9, 2); c.fill(); }],
+    penaCoruja: [22, 22, (c) => { c.beginPath(); c.moveTo(3, 20); c.quadraticCurveTo(3, 5, 18, 2); c.quadraticCurveTo(18, 14, 3, 20); c.closePath(); pinta(c, '#6a5a8a', 1.4); c.strokeStyle = '#c8b8e8'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(3, 20); c.lineTo(15, 5); c.stroke(); c.fillStyle = '#3e3456'; for (const [x, y] of [[9, 12], [12, 9]]) { c.fillRect(x, y, 2, 1.2); } }],
+    peloPrateado: [22, 16, (c) => { c.beginPath(); c.moveTo(2, 12); c.quadraticCurveTo(6, 1, 12, 5); c.quadraticCurveTo(17, 0, 20, 10); c.quadraticCurveTo(12, 15, 2, 12); c.closePath(); pinta(c, '#c4cee8', 1.4); c.strokeStyle = '#ffffff'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(6, 9); c.lineTo(10, 6); c.moveTo(12, 9); c.lineTo(16, 6); c.stroke(); }],
+    palhaEncantada: [22, 20, (c) => { c.save(); c.translate(11, 18); for (let k = -3; k <= 3; k++) { c.save(); c.rotate(k * 0.12); rr(c, -0.8, -16, 1.8, 16, 0.8); pinta(c, '#e8c860', 0.9); c.restore(); } c.restore(); rr(c, 6, 11, 10, 3, 1); pinta(c, '#7a5a9a', 1.2); c.fillStyle = '#c8a8ff'; circ(c, 17, 4, 1.2); c.fill(); circ(c, 4, 7, 1); c.fill(); }],
+    poEstrela: [22, 22, (c) => { const st = (x, y, r, cor) => { const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * 0.45 : r; pts.push([x + Math.cos(a) * rr2, y + Math.sin(a) * rr2]); } poli(c, pts); pinta(c, cor, 1.3); }; c.fillStyle = 'rgba(255,240,160,.35)'; circ(c, 11, 11, 10); c.fill(); st(11, 11.5, 8, '#ffe48a'); c.fillStyle = '#fff'; circ(c, 9.5, 9.5, 1.4); c.fill(); }],
     pena: [22, 22, (c) => { c.beginPath(); c.moveTo(3, 20); c.quadraticCurveTo(4, 6, 19, 2); c.quadraticCurveTo(16, 14, 3, 20); c.closePath(); pinta(c, '#333344', 1.4); c.strokeStyle = '#8a8ab0'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(3, 20); c.lineTo(16, 5); c.stroke(); }],
     nucleo: [20, 20, (c) => { circ(c, 10, 10, 8); pinta(c, '#8a8274', 1.6); circ(c, 10, 10, 4.5); c.fillStyle = '#6fd2ff'; c.fill(); c.fillStyle = '#fff'; circ(c, 8.5, 8.5, 1.4); c.fill(); }],
     moeda: [18, 18, (c) => { circ(c, 9, 9, 7.5); pinta(c, '#e8c04a', 1.6); circ(c, 9, 9, 4.5); c.strokeStyle = '#a07a1e'; c.lineWidth = 1.2; c.stroke(); }],
