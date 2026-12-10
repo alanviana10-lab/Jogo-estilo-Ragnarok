@@ -41,8 +41,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.18** | **As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento** | ✅ Pronta |
 | **v0.18.1** | **Capítulo 7 "A Fonte Esquecida" e missões das Ruínas** | ✅ Pronta |
 | **v0.19** | **Equilíbrio: experiência, monstros 33–41, armaduras, preços** | ✅ Pronta |
-| v0.19.1 | Textos que se sobrepõem no celular | Próxima |
-| v0.19.2 | Janela de Opções: volume, tamanho da letra, salvar em arquivo | Planejada |
+| **v0.19.1** | **Textos que se sobrepõem no celular** | ✅ Pronta |
+| v0.19.2 | Janela de Opções: volume, tamanho da letra, salvar em arquivo | Próxima |
 | depois | Som e música | Planejada |
 
 ---
@@ -731,6 +731,16 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - **Ruínas:** ataque dos 6 monstros comuns × 1,2.
 - **Armaduras na Brígida:** Explorador (nível 25: def 10/4/5/3) e Celeste (nível 45: def 15/6/8/5).
 - **Preços:** armas e escudos do nível 30 × 1,5; do nível 60 × 2; Pedra de Refino 400; Poção Branca no Bento.
+
+## 23. Interface no celular (v0.19.1)
+
+- Revisão automática em 4 tamanhos (iPhone SE 320×568, iPhone 13 390×664, Pixel 7 412×839, iPhone 13 deitado 750×342):
+  textos que vazam, quadros do HUD que se cruzam e janelas maiores que a tela.
+- `ui.layout()` (a cada 200 ms e quando abre/fecha conversa, janela ou aviso) empilha as colunas do topo:
+  esquerda = status → aviso de conquista → efeitos; direita = mini-mapa → alvo → missão → evento.
+- Causa do registro estreito: as mensagens usavam as classes `item`/`nivel`, e `.item` é a grade da mochila.
+- Registro: até 3 mensagens, 5 s; no celular deitado fica ao lado dos botões, com até 2 mensagens.
+- Textos sobre o herói: `efeitoNivel` empilha (28 px por aviso) acima dos números; palavras de estado sobem 20 px se já há outra no ar.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

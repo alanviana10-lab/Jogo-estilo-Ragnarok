@@ -277,6 +277,46 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   #log{font-size:13px}
   #log div:nth-last-child(n+4){display:none}
 }
+/* v0.19.1: nada embolado no celular */
+#log{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(100% + 6px);max-width:min(520px,calc(100vw - 20px - var(--sl) - var(--sr)));font-size:12.5px;line-height:1.25;pointer-events:none;gap:2px}
+#log div{display:block;padding:2px 8px;min-height:0;border:0;gap:0;grid-template-columns:none;text-align:left;cursor:default;background:rgba(35,26,19,.66)}
+#log div:nth-last-child(n+4){display:none}
+.linha{justify-content:flex-end}
+#conqAviso{left:calc(10px + var(--sl));top:auto;width:min(240px,56vw);min-width:0;padding:4px 10px 5px;border-width:2px;border-radius:10px;transform:translateX(-120%);transition:transform .35s ease-out;z-index:2}
+#conqAviso.entra{transform:translateX(0)}
+#conqAviso.sai{transform:translateX(-120%)}
+#conqAviso span{font-size:10.5px}
+#conqAviso b{font-size:15px;line-height:1.2}
+#buffs{gap:3px}
+#buffs span{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 1px;font-size:11px;border-radius:10px}
+#buffs span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid #2a1d15;color:#fff;font-style:normal;font-size:8.5px;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.7)}
+#banner{z-index:2;white-space:normal;width:calc(100vw - 24px);top:30%}
+#banner b{font-size:clamp(20px,6.2vw,40px);text-wrap:balance}
+#eventoBox.escondido{display:none}
+#eventoBox{width:min(150px,38vw)}
+#buffs{max-width:min(240px,calc(100vw - 36px - min(150px,38vw) - var(--sl) - var(--sr)))}
+#alvo,#rastro,#eventoBox{transition:top .15s}
+.janela{z-index:50;max-height:min(640px,calc(100% - 20px - var(--st) - var(--sb)))}
+#dialogo{max-height:calc(100% - 158px - var(--sb) - 136px - var(--st))}
+.valor{line-height:1.05}
+.bonusAtr{display:block;color:#2f7d46;font-size:11.5px;font-weight:900}
+.atr{grid-template-columns:42px 34px minmax(0,1fr) 48px}
+@media (max-width:600px){#dialogo{max-height:calc(100% - 146px - var(--sb) - 130px - var(--st))}}
+@media (max-width:360px){
+  .niveis{flex-direction:column;gap:0;line-height:1.25}
+  .abas button{font-size:13.5px}
+  #derivados{grid-template-columns:1fr}
+  .nome{flex-direction:column;align-items:flex-start;gap:0}
+  .nome b{display:block;width:100%}
+}
+@media (max-height:500px){
+  #dialogo{bottom:calc(8px + var(--sb));max-height:calc(100% - 16px - var(--sb) - var(--st));z-index:7}
+  .janela{max-height:calc(100% - 12px - var(--st) - var(--sb))}
+  #log{position:static;max-width:none}
+  #log div:nth-last-child(n+3){display:none}
+  #banner{top:40%}
+  #banner b{font-size:clamp(18px,4vw,30px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -454,7 +494,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.19</p>
+    <p class="sub">Protótipo jogável · versão 0.19.1</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>

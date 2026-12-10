@@ -692,6 +692,8 @@
       h.oy = andando ? -Math.abs(Math.sin(t / 70)) * 3 : h.sentado ? 4 : 0;
       const p = this.sync(h);
       this.nomeTxt.setPosition(p.x, p.y + 6);
+      // v0.19.1: o nome do NPC some quando o herói está bem perto (para não cobrir o nome do herói)
+      for (const e of this.npcs) if (e.rotulo && e.visivel !== false) { const perto = Math.abs(e.gx - h.gx) < 1.6 && Math.abs(e.gy - h.gy) < 1.6; e.rotulo.setAlpha(perto ? 0 : 1); }
       if (this.aura) this.aura.setPosition(p.x, p.y);
       if (this.carro) this.moverCarrinho();
       if (this.ave && !this.ave.ocupada) this.moverAve(t);
@@ -2434,7 +2436,14 @@
 
     numero(e, txt, cor, grande) {
       const p = G.iso(e.gx, e.gy);
-      const t = this.add.text(p.x + rand(-6, 6), p.y + e.oy - e.spr.displayHeight * 0.95, String(txt), {
+      // v0.19.1: palavras (Lento, Envenenado, Bloqueou…) sobem um pouco mais alto se já houver outra no ar
+      let dy = 0;
+      if (typeof txt === 'string' && isNaN(txt)) {
+        const agora = this.time.now;
+        e.palavras = (e.palavras || []).filter((q) => q > agora);
+        dy = e.palavras.length * 20; e.palavras.push(agora + 900);
+      }
+      const t = this.add.text(p.x + rand(-6, 6), p.y + e.oy - e.spr.displayHeight * 0.95 - dy, String(txt), {
         fontFamily: FONTE, fontSize: grande ? '26px' : '18px', fontStyle: '900', color: cor,
         stroke: '#2a1d15', strokeThickness: 4, resolution: 2,
       }).setOrigin(0.5).setDepth(1e6);
@@ -2462,11 +2471,14 @@
       const h = this.h, p = G.iso(h.gx, h.gy);
       const b = this.add.image(p.x, p.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: b, scale: 2.2, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });
-      const t = this.add.text(p.x, p.y - 70, texto, {
+      // v0.19.1: vários avisos ao mesmo tempo ficam empilhados, acima dos números de dano
+      this.nivelAtivos = (this.nivelAtivos || 0) + 1;
+      const k = this.nivelAtivos - 1;
+      const t = this.add.text(p.x, p.y - 96 - k * 28, texto, {
         fontFamily: 'Cinzel, Georgia, serif', fontSize: '22px', fontStyle: '700', color: cor,
         stroke: '#2a1d15', strokeThickness: 5, resolution: 2,
       }).setOrigin(0.5).setDepth(1e6);
-      this.tweens.add({ targets: t, y: t.y - 30, alpha: 0, delay: 900, duration: 800, onComplete: () => t.destroy() });
+      this.tweens.add({ targets: t, y: t.y - 30, alpha: 0, delay: 900, duration: 800, onComplete: () => { t.destroy(); this.nivelAtivos = Math.max(0, this.nivelAtivos - 1); } });
     }
 
     desenharBarra(m) {

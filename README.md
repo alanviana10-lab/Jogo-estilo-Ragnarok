@@ -21,6 +21,22 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.19.1 (nada embolado no celular)
+
+- **Registro de mensagens** na largura da tela, logo acima dos botões: no máximo 3 mensagens, que somem em 5 segundos
+  (antes ele ficava espremido numa coluna de 2 cm, porque herdava o estilo dos itens da mochila)
+- **Quadros do topo em duas colunas**, sem se cruzar: à esquerda o herói, o aviso de conquista e os efeitos ativos
+  (agora ícones pequenos com o tempo); à direita o mini-mapa, o alvo, a missão e o evento. O quadro de evento some
+  enquanto uma conversa ou janela está aberta
+- **Aviso de conquista** mais fino, embaixo do quadro do herói, um de cada vez
+- **Nome do mapa** cabe na tela (quebra a linha e diminui a letra)
+- **Textos que sobem do herói** ficam empilhados, sem um em cima do outro
+- **Nome do NPC** some quando o herói está bem perto, para não cobrir o nome do herói
+- **Nome do herói** diminui a letra para caber; no iPhone SE, a classe e os níveis ficam um embaixo do outro
+- **Janelas** sempre por cima de tudo e do tamanho da tela; **conversas longas** rolam sem passar do quadro do herói
+- **Atributos:** o bônus (+5) fica embaixo do número; no iPhone SE os valores ficam numa coluna só
+- **Celular deitado:** janelas e conversas usam a altura toda; o registro fica ao lado dos botões
+
 ## O que tem na versão 0.19 (equilíbrio)
 
 - **Experiência no ritmo médio:** até o nível 10 fica igual; depois, cada nível pede mais (cerca de 2,6× no nível 30,
@@ -306,7 +322,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

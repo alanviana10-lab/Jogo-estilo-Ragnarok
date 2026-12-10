@@ -315,7 +315,8 @@
     $('buffs').innerHTML = Object.keys(G.buffs || {}).map((id) => {
       const b = G.buffs[id], r = Math.max(0, Math.ceil((b.ate - agora) / 1000));
       const extra = id === 'barreira' || id === 'escudoGelo' || id === 'escudoFe' ? ` · ${b.escudo}` : '';
-      return `<span>${G.HABS[id].nome}${isFinite(b.ate) ? ' ' + r + 's' : ''}${extra}</span>`;
+      const h = G.HABS[id] || {}, sig = h.sigla || (h.nome || id).slice(0, 2);
+      return `<span title="${h.nome || id}" style="--c:${h.cor || '#8a7a6a'}"><i>${sig}</i>${isFinite(b.ate) ? r + 's' : ''}${extra}</span>`;
     }).join('');
   };
 
@@ -354,10 +355,42 @@
   }
 
   // ---------- barras e janelas ----------
+  // v0.19.1: o nome do herói diminui a letra para caber no quadro
+  function ajustarNome() {
+    const el = $('hNome');
+    for (let f = 16; f >= 10; f--) { el.style.fontSize = f + 'px'; if (el.scrollWidth <= el.clientWidth + 1) break; }
+  }
+  // v0.19.1: os quadros do topo ficam em duas colunas, um embaixo do outro, sem se cruzar
+  ui.layout = function () {
+    if (!cena || $('hud').hidden) return;
+    const vis = (id) => !$(id).hidden;
+    const gap = 6;
+    const conversa = vis('dialogo') || JANELAS.some((j) => vis(j));
+    const hn = $('hNome'); if (hn.clientWidth && hn.scrollWidth > hn.clientWidth + 1) ajustarNome();
+    // coluna da esquerda: status, aviso de conquista, efeitos
+    let y = $('status').getBoundingClientRect().bottom + gap;
+    const ca = $('conqAviso');
+    if (vis('conqAviso')) { ca.style.top = y + 'px'; y += ca.offsetHeight + gap; }
+    $('buffs').style.top = y + 'px';
+    // coluna da direita: mini-mapa, alvo, missão, evento
+    const limite = $('rodape').getBoundingClientRect().top - ($('log').offsetHeight || 0) - gap;
+    y = $('mini').getBoundingClientRect().bottom + gap;
+    for (const id of ['alvo', 'rastro', 'eventoBox']) {
+      const el = $(id);
+      if (id === 'eventoBox') el.classList.toggle('escondido', conversa || (G.evento ? false : true));
+      if (el.hidden || el.classList.contains('escondido')) continue;
+      el.style.top = y + 'px'; el.style.bottom = 'auto';
+      const h = el.offsetHeight;
+      if (id === 'eventoBox' && y + h > limite) { el.classList.add('escondido'); continue; }
+      y += h + gap;
+    }
+  };
+  setInterval(() => ui.layout(), 200);
+
   ui.atualizar = function () {
     if (!cena) return;
     const p = cena.p, d = cena.der;
-    $('hNome').textContent = p.nome;
+    if ($('hNome').textContent !== p.nome) { $('hNome').textContent = p.nome; ajustarNome(); }
     $('hTitulo').hidden = !p.titulo;
     $('hTitulo').textContent = p.titulo || '';
     $('buffs').classList.toggle('comTitulo', !!p.titulo);
@@ -404,7 +437,7 @@
       const v = p.atr[a.id], custo = G.custoAtr(v), bonus = d.atrEf[a.id] - v;
       const pode = p.pontos >= custo && v < G.ATR_MAX;
       return `<div class="atr">
-        <b class="sigla">${a.sigla}</b><span class="valor">${v}${bonus ? `<small style="color:#2f7d46;font-size:13px">+${bonus}</small>` : ''}</span>
+        <b class="sigla">${a.sigla}</b><span class="valor">${v}${bonus ? `<small class="bonusAtr">+${bonus}</small>` : ''}</span>
         <span class="efeito">${a.efeito}</span>
         <button class="mais" data-a="${a.id}" ${pode ? '' : 'disabled'} aria-label="Aumentar ${a.nome} (custa ${custo})">+<small>${custo}</small></button>
       </div>`;
@@ -701,10 +734,10 @@
     const box = $('conqAviso');
     $('conqRotulo').textContent = item[0];
     $('conqNome').textContent = item[1];
-    box.hidden = false; box.classList.remove('sai'); void box.offsetWidth; box.classList.add('entra');
+    box.hidden = false; ui.layout(); box.classList.remove('sai'); void box.offsetWidth; box.classList.add('entra');
     somConquista();
     setTimeout(() => { box.classList.remove('entra'); box.classList.add('sai'); }, 2600);
-    setTimeout(() => { box.hidden = true; mostrarAviso(); }, 3100);
+    setTimeout(() => { box.hidden = true; ui.layout(); mostrarAviso(); }, 3100);
   }
   function somConquista() {
     try {
@@ -822,6 +855,7 @@
     // no celular só cabe uma janela por vez
     if (window.innerWidth < 900) JANELAS.forEach((j) => { if (j !== id) ui.fechar(j); });
     $(id).hidden = false;
+    setTimeout(() => ui.layout(), 0);
     if (id === 'janBag') { selBag = null; $('bagBarra').hidden = true; $('descBag').textContent = 'Toque num item para ver o que ele faz.'; }
     ui.atualizar();
   };
@@ -833,9 +867,9 @@
     el.textContent = texto;
     const log = $('log');
     log.appendChild(el);
-    while (log.children.length > 5) log.firstChild.remove();
-    setTimeout(() => el.classList.add('some'), 9000);
-    setTimeout(() => el.remove(), 9700);
+    while (log.children.length > 3) log.firstChild.remove();
+    setTimeout(() => el.classList.add('some'), 5000);
+    setTimeout(() => el.remove(), 5700);
   };
 
   ui.alvo = function (m) {
@@ -868,9 +902,9 @@
       b.onclick = () => { ui.fecharDialogo(); if (op.acao) op.acao(); };
       box.appendChild(b);
     }
-    $('dialogo').hidden = false;
+    $('dialogo').hidden = false; ui.layout();
   };
-  ui.fecharDialogo = function () { $('dialogo').hidden = true; };
+  ui.fecharDialogo = function () { $('dialogo').hidden = true; ui.layout(); };
 
   // ---------- mini-jogo de música (teste do Bardo) ----------
   // O mestre toca uma sequência de notas; o jogador repete. Cada rodada tem uma nota a mais.
