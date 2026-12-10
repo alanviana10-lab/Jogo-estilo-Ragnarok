@@ -609,7 +609,7 @@
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
       this.tPet += dt;
-      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); this.tPet = 0; }
+      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); G.Conq.tick(this, this.tPet); G.Conq.checar(this); this.tPet = 0; }
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
@@ -1032,6 +1032,7 @@
       this.ganharXp(d.xp, d.xpc);
       this.progressoTeste(m);
       G.Miss.matou(this, m);
+      G.Conq.abate(this, m);
       G.ui.atualizarRastro();
       if (d.chefe) {
         p.chefes[m.id] = Date.now() + G.RENASCER_CHEFE;
@@ -1066,6 +1067,7 @@
     morrer(m) {
       if (this.graca()) return;
       this.morto = true;
+      G.Conq.evento(this, 'queda');
       const h = this.h;
       h.caminho = []; this.mirar(null);
       if (this.conj) this.cancelarConj(null);
@@ -1767,6 +1769,7 @@
         this.ganharItem(r.id, 1);
         G.ui.log(`Você preparou: ${G.nomeItem(r.id)}.`, 'item');
       }
+      if (ok) G.Conq.evento(this, 'fabricar');
       G.ui.atualizar();
       this.salvar();
       return ok;
@@ -2325,6 +2328,7 @@
       e.cartas.push(carta);
       G.ui.log(`${c.nome} encaixada em ${d.nome}!`, 'nivel');
       this.mudouEquipamento();
+      G.Conq.evento(this, 'carta');
     }
 
     refinar(uid, proprio) {

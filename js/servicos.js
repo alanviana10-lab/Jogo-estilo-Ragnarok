@@ -92,6 +92,7 @@
         p.dinheiro -= t.preco;
         G.ui.log(`${nome} abre um portal de luz. Destino: ${t.nome}.`, 'info');
         c.trocarMapa(t.id, t.x, t.y);
+        G.Conq.evento(c, 'teleporte');
       },
     }));
     if (!ops.length) return [{ texto: 'Ainda não visitei outros lugares' }];

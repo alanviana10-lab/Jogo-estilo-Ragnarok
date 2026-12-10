@@ -92,6 +92,7 @@
           for (const k in r.mats) { p.inv[k] -= r.mats[k]; if (p.inv[k] <= 0) delete p.inv[k]; }
           p.dinheiro -= r.moedas;
           G.novaPeca(p, r.id);
+          if (d.tipo === 'cabeca') p.conq.cont.chapeu = (p.conq.cont.chapeu || 0) + 1;
           G.ui.log(`O Seu Abílio fez: ${d.nome}! Está na aba Equipamentos da Mochila.`, 'item');
           c.salvar(); G.ui.atualizar();
         },
@@ -120,7 +121,7 @@
     G.ui.dialogo(NOME, `Olhe só: ${G.nomeTinta(cor)}! Ficou bom? A tintura custa ${G.PRECO_TINTA} moedas (você tem ${p.dinheiro}).`, [
       { texto: `Tingir de ${G.nomeTinta(cor)} (${G.PRECO_TINTA} moedas)`, acao: () => {
         if (p.dinheiro < G.PRECO_TINTA) { G.ui.log(`Faltam moedas: a tintura custa ${G.PRECO_TINTA}.`, 'perigo'); return; }
-        p.dinheiro -= G.PRECO_TINTA; p.tinta = cor;
+        p.dinheiro -= G.PRECO_TINTA; p.tinta = cor; p.conq.cont.tinta = 1;
         c.atualizarVisualHeroi(); c.salvar(); G.ui.atualizar();
         G.ui.log(`Sua roupa agora é ${G.nomeTinta(cor).toLowerCase()}!`, 'item');
       } },

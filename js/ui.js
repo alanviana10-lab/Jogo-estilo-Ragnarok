@@ -70,6 +70,10 @@
     $('listaDiario').onclick = (ev) => {
       const ab = ev.target.closest('button[data-aba]');
       if (ab) { abaDiario = ab.dataset.aba; renderDiario(); return; }
+      const ti = ev.target.closest('button[data-t]');
+      if (ti) { G.Conq.usarTitulo(cena, ti.dataset.t || null); return; }
+      const pr = ev.target.closest('button[data-pr]');
+      if (pr) { G.Conq.receber(cena, Number(pr.dataset.pr)); return; }
       const b = ev.target.closest('button[data-m]');
       if (!b) return;
       const id = b.dataset.m;
@@ -377,6 +381,7 @@
     $('badge').textContent = p.pontos;
     $('badgeHab').hidden = p.pontosHab <= 0;
     $('badgeHab').textContent = p.pontosHab;
+    ui.atualizarBadgeDiario();
     renderBarra();
     ui.buffs();
     if (aberta('janAtr')) renderAtr();
@@ -618,7 +623,9 @@
   let abaDiario = 'missoes';
   function renderDiario() {
     const p = cena.p, mi = p.miss, rastro = G.Miss.rastreada(p);
-    let html = `<div class="abas"><button data-aba="missoes" aria-selected="${abaDiario === 'missoes'}">Missões</button><button data-aba="livro" aria-selected="${abaDiario === 'livro'}">Livro da história</button></div>`;
+    const marca = p.conq.novas > 0 || G.premiosProntos(p) ? ' •' : '';
+    let html = `<div class="abas tres"><button data-aba="missoes" aria-selected="${abaDiario === 'missoes'}">Missões</button><button data-aba="livro" aria-selected="${abaDiario === 'livro'}">História</button><button data-aba="conq" aria-selected="${abaDiario === 'conq'}">Conquistas${marca}</button></div>`;
+    if (abaDiario === 'conq') { p.conq.novas = 0; $('listaDiario').innerHTML = html + htmlConquistas(p); ui.atualizarBadgeDiario(); return; }
     if (abaDiario === 'livro') {
       const caps = G.CAPITULOS.filter((c) => mi.feitas[c.ultima]);
       html += caps.length ? caps.map((c) => `<div class="miss"><h3>${esc(c.nome)}</h3><p>${esc(c.resumo)}</p></div>`).join('')
@@ -641,6 +648,69 @@
     const feitas = Object.keys(mi.feitas).length;
     html += `<p class="dicaRef" style="margin-top:10px">Missões concluídas: ${feitas}. <b>!</b> = missão nova · <b>?</b> = pronta para entregar.</p>`;
     $('listaDiario').innerHTML = html;
+  }
+
+  // ---------- conquistas (v0.15) ----------
+  function htmlConquistas(p) {
+    const pts = G.pontosConq(p), feitas = Object.keys(p.conq.feitas).length, total = Object.keys(G.CONQUISTAS).length;
+    let h = `<p class="conqResumo"><b>${pts}</b> de ${G.PONTOS_TOTAIS} pontos · ${feitas} de ${total} conquistas</p>`;
+    // prêmios
+    h += '<h4 class="secao">Prêmios por pontos</h4>';
+    h += G.PREMIOS_CONQ.map((r) => {
+      const ok = p.conq.premios[r.pts], pode = !ok && pts >= r.pts;
+      return `<div class="premio${ok ? ' feito' : ''}"><b>${r.pts} pontos</b><span>${esc(G.textoPremioConq(r))}</span>${ok ? '<em>Recebido</em>' : `<button class="mini" data-pr="${r.pts}" ${pode ? '' : 'disabled'}>Receber</button>`}</div>`;
+    }).join('');
+    // títulos
+    const meus = Object.keys(G.TITULOS).filter((t) => p.conq.feitas[G.TITULOS[t].conq]);
+    h += '<h4 class="secao">Títulos</h4>';
+    h += meus.length ? `<div class="titulos"><button class="mini${!p.titulo ? ' usando' : ''}" data-t="">Sem título</button>${meus.map((t) => `<button class="mini${p.titulo === t ? ' usando' : ''}" data-t="${esc(t)}">${esc(t)}<small>${esc(G.textoBonus(G.TITULOS[t].bonus))}</small></button>`).join('')}</div>`
+      : '<p class="vazia">Algumas conquistas liberam títulos. Cada título dá um bônus pequeno enquanto você usa.</p>';
+    // lista por grupo
+    for (const g of G.GRUPOS_CONQ) {
+      const ids = Object.keys(G.CONQUISTAS).filter((id) => G.CONQUISTAS[id].grupo === g);
+      h += `<h4 class="secao">${g} (${ids.filter((id) => p.conq.feitas[id]).length}/${ids.length})</h4>`;
+      h += ids.map((id) => {
+        const d = G.CONQUISTAS[id], ok = !!p.conq.feitas[id];
+        if (d.secreta && !ok) return `<div class="conq secreta"><span class="ico">?</span><div><b>???</b><small>Conquista secreta · ${d.pts} pontos</small></div></div>`;
+        const [a, meta] = d.prog(p), pct = Math.min(100, Math.floor((Math.min(a, meta) / meta) * 100));
+        const extra = d.titulo ? ` · Título: «${esc(d.titulo[0])}» (${esc(G.textoBonus(d.titulo[1]))})` : '';
+        return `<div class="conq${ok ? ' feita' : ''}"><span class="ico">${ok ? '★' : ''}</span><div><b>${esc(d.nome)}</b><small>${esc(d.desc)} · ${d.pts} pontos${extra}</small>
+          ${!ok && meta > 1 ? `<div class="cbar"><i style="width:${pct}%"></i><span>${Math.min(a, meta).toLocaleString('pt-BR')} de ${meta.toLocaleString('pt-BR')}</span></div>` : ''}</div></div>`;
+      }).join('');
+    }
+    return h;
+  }
+  ui.atualizarBadgeDiario = function () {
+    if (!cena || !cena.p.conq) return;
+    const n = G.premiosProntos(cena.p);
+    $('badgeDiario').hidden = !(n || cena.p.conq.novas > 0);
+  };
+  let filaAviso = [], avisoAtivo = false;
+  ui.avisoConquista = function (nomes) {
+    filaAviso.push(...nomes);
+    if (!avisoAtivo) mostrarAviso();
+  };
+  function mostrarAviso() {
+    const nome = filaAviso.shift();
+    if (!nome) { avisoAtivo = false; return; }
+    avisoAtivo = true;
+    const box = $('conqAviso');
+    $('conqNome').textContent = nome;
+    box.hidden = false; box.classList.remove('sai'); void box.offsetWidth; box.classList.add('entra');
+    somConquista();
+    setTimeout(() => { box.classList.remove('entra'); box.classList.add('sai'); }, 2600);
+    setTimeout(() => { box.hidden = true; mostrarAviso(); }, 3100);
+  }
+  function somConquista() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [659, 784, 1047].forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.37);
+      });
+    } catch (e) { /* sem som */ }
   }
 
   // Rastreador debaixo do mini-mapa

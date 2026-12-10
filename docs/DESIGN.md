@@ -35,8 +35,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.12** | **Bichinho de estimação (domar, fome, intimidade, foge se passar fome)** | ✅ Pronta |
 | **v0.13** | **Ajudantes (mercenários): espadachim, arqueira, curandeira** | ✅ Pronta |
 | **v0.14** | **Chapéus e visual: 12 chapéus, espaço "Rosto", tintura** | ✅ Pronta |
-| v0.15 | Conquistas e títulos escolhíveis | Próxima |
-| v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | — |
+| **v0.15** | **Conquistas, títulos com bônus e prêmios por pontos** | ✅ Pronta |
+| v0.16 | Dia e noite, monstros noturnos e eventos aleatórios | Próxima |
 | v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | — |
 
 ---
@@ -569,6 +569,40 @@ Seu Abílio, o Chapeleiro (Valdora, (70,64)) faz tudo com materiais de monstros 
 - "Esconder chapéu" (`p.semChapeu`): mostra o chapéu padrão da classe, mas o bônus continua.
 - O desenho do herói ganhou 12 px acima da cabeça para os chapéus altos (`G.TOPO_HEROI`, `G.origemHeroi`).
 - Save v8: `p.tinta`, `p.semChapeu`, `p.equipado.rosto`.
+
+## 17. Conquistas e títulos (v0.15)
+
+- 39 conquistas (660 pontos) em `G.CONQUISTAS`: cada uma tem `prog(p) → [atual, meta]`, pontos, título opcional e se é secreta.
+- Contadores em `p.conq.cont`: abates (total e por monstro), Mural, tempo de jogo, teleporte, queda, carta, fabricar, chapéu, tinta.
+- `G.Conq.checar` roda a cada segundo e depois de cada evento; o que é estado (nível, mapas, moedas, refino, bichinho) conta também para saves antigos.
+- Chefes contam pelo contador novo ou por `p.chefes` (quem já derrotou antes da v0.15).
+
+| Título | Conquista | Bônus |
+| --- | --- | --- |
+| Caçador / Caçador Veterano / Lenda da Caça | 100 / 1.000 / 5.000 monstros | +3 prec / +4 atk / +6 atk +5 prec |
+| Caçador de Gosmas | 200 Gosminhas | +50 HP |
+| Pé de Lebre (secreta) | 100 Lebrinhas | +2% velocidade |
+| Caçador de Lobos | 100 Lobos | +1 AGI, +2 atk |
+| Pega-Ladrão | 50 Corvos | +4 esquiva |
+| Guarda das Colinas | 30 Saqueadores | +2 def |
+| Matador de Reis | os 4 chefes | +2 FOR, +5 atk |
+| Rei das Gosmas (secreta) | Rei Gosma 10 vezes | +1 VIT, +80 HP |
+| Aventureiro Experiente / Mestre Aventureiro | nível 50 / 60 | +100 HP / +150 HP +30 SP |
+| Mestre do Ofício | nível de classe 50 na 2ª classe | +40 SP |
+| Incansável (secreta) | 5 horas de jogo | +20 SP |
+| Andarilho | todos os mapas | +3% velocidade |
+| Herói de Elúria | terminar a história | +1 em tudo |
+| Prestativo | 10 pedidos do Mural | +2 SOR |
+| Amigo de Valdora | todas as missões dos moradores | +2 VIT |
+| Mão Firme | refino +7 | +2 DES |
+| Chapeleiro Nato | 10 chapéus diferentes | +1 SOR, +2 esquiva |
+| Amigo dos Bichos | bichinho Leal | +60 HP, +15 SP |
+| Milionário (secreta) | 100.000 moedas | +3 SOR |
+| Teimoso (secreta) | cair a primeira vez | +1 VIT, +30 HP |
+
+Prêmios: 50 (1.000 moedas + 10 Poções Laranja) · 100 (3.000 + 3 Pedras de Refino + 5 Penas de Retorno) · 200 (5.000 + 10 Poções Azuis) · 300 (8.000 + 5 Pedras) · 400 (15.000 + 20 Laranjas + 10 Azuis) · 500 (25.000 + Coroa do Conquistador: def 3, +2 em tudo, +100 HP, 1 encaixe).
+
+Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.titulo`.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

@@ -21,6 +21,20 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.15
+
+- **39 conquistas** em 6 grupos (Caça, Chefes, Progresso, Aventura, Ofícios, Companhia), no
+  **Diário → aba Conquistas**. Cada uma mostra a barra de progresso (por exemplo, "Lobos: 37 de 100")
+- 6 conquistas são **secretas**: aparecem como "???" até você conseguir
+- Ao conseguir uma conquista aparece um **aviso dourado** no topo da tela, com musiquinha
+- **23 títulos** liberados por conquistas. Escolha um para aparecer embaixo do seu nome; cada título
+  dá um **bônus pequeno** enquanto está em uso (por exemplo, «Milionário»: +3 SOR)
+- **Prêmios por pontos:** cada conquista vale pontos (660 no total). Com 50, 100, 200, 300, 400 e 500 pontos
+  você recebe moedas, poções e pedras de refino. O último prêmio é a **Coroa do Conquistador**
+- O ponto vermelho no botão do Diário avisa quando há conquista nova ou prêmio para receber
+- Saves antigos ganham na hora o que já dá para conferir (nível, mapas, história, bichinho…).
+  As contagens de monstros começam do zero
+
 ## O que tem na versão 0.14
 
 - **Seu Abílio, o Chapeleiro** (praça de Valdora, entre a Guardiã Nina e a Dona Florinda):
@@ -194,6 +208,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/conquistas.js` | Conquistas, títulos com bônus e prêmios por pontos (v0.15) |
 | `js/chapeus.js` | Chapéus e visual (v0.14): Seu Abílio, chapéus, enfeites de rosto e tintura |
 | `js/ajudantes.js` | Ajudantes (v0.13): Capitão Duarte, espadachim, arqueira e curandeira |
 | `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
@@ -202,13 +217,12 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.14) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.15) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.15 Conquistas e títulos
-  · v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
+- v0.16 Dia e noite e eventos · v0.17–v0.18 Renascimento (classes transcendentes)
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

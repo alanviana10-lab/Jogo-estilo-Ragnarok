@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.14';
+  G.VERSAO = '0.15';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -142,7 +142,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 8, nome: nome || 'Aventureiro',
+    v: 9, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -159,6 +159,7 @@
     aj: null, // v0.13: ajudante contratado
     pet: null, ovos: [], // v0.12: bichinho solto e ovos guardados
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
+    conq: G.novoConq ? G.novoConq() : null, // v0.15: conquistas
     tinta: null, semChapeu: false, // v0.14: cor da roupa e chapéu escondido no desenho
     titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
@@ -169,7 +170,7 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
@@ -182,6 +183,7 @@
         bau: s.bau && s.bau.itens ? s.bau : { itens: {}, equips: [] },
         visitados: Object.assign({ valdora: 1 }, s.visitados || {}),
         ovos: Array.isArray(s.ovos) ? s.ovos : [],
+        conq: Object.assign(G.novoConq(), s.conq || {}),
       });
       if (s.v === 1) {
         // O mapa da v0.1 não existe mais: o personagem acorda em Valdora.
@@ -217,7 +219,9 @@
         p.miss.historia = 'h4_gusmao';
         p.miss.ativas.h4_gusmao = { conta: 0, vistos: {} };
       }
-      p.v = 8;
+      p.conq.cont = Object.assign({ abates: 0, mural: 0, tempo: 0, m: {} }, p.conq.cont);
+      p.conq.feitas = p.conq.feitas || {}; p.conq.premios = p.conq.premios || {};
+      p.v = 9;
       return p;
     } catch (e) {
       return null;

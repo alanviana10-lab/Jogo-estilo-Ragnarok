@@ -144,6 +144,8 @@ button{font:inherit;color:inherit}
 #descHab{font-size:14px;color:#3b2f24;margin-top:10px;line-height:1.4}
 #descHab:empty{display:none}
 .abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.abas.tres{grid-template-columns:1fr 1fr 1.25fr}
+.abas.tres button{padding:0 4px}
 .abas button{height:42px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;font-weight:900;cursor:pointer}
 .abas button[aria-selected=true]{background:var(--verde);color:var(--perg)!important}
 .prod{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(91,70,54,.2)}
@@ -220,6 +222,33 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 #rastro span{display:block;font-size:11.5px;line-height:1.25;color:#5a4a3c}
 #rastro.pronta span{color:#2f7a3a;font-weight:800}
 .miss{padding:8px 0;border-bottom:1px solid rgba(91,70,54,.2)}
+#conqAviso{position:absolute;top:calc(14px + var(--st));left:50%;transform:translate(-50%,-140%);z-index:60;min-width:min(300px,80vw);padding:8px 18px 10px;text-align:center;border-radius:14px;background:linear-gradient(#ffe48a,#e2a72a);border:3px solid #6b4a1e;box-shadow:0 6px 18px rgba(0,0,0,.35);color:#3a2610;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#conqAviso.entra{transform:translate(-50%,0)}
+#conqAviso.sai{transform:translate(-50%,-140%)}
+#conqAviso span{display:block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+#conqAviso b{display:block;font:700 18px Cinzel,Georgia,serif}
+.conqResumo{margin:4px 0 0;font-size:14px}
+.conqResumo b{font-size:20px;color:#a8741a}
+.premio{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(91,70,54,.15);font-size:13px}
+.premio b{min-width:74px}
+.premio span{flex:1;color:#5a4a3c}
+.premio em{font-style:normal;font-weight:900;color:#2f7a3a}
+.premio.feito{opacity:.6}
+.titulos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.titulos .mini{height:auto;min-height:44px;padding:5px 10px;text-align:left}
+.titulos .mini small{display:block;font-size:11px;font-weight:700;color:#5a4a3c}
+.titulos .mini.usando{background:var(--verde);color:#fff;border-color:var(--verde)}
+.titulos .mini.usando small{color:#e8f0e0}
+.conq{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(91,70,54,.15)}
+.conq .ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid #b8a88e;background:#efe6d2;color:#fff;font-weight:900}
+.conq.feita .ico{background:#e2a72a;border-color:#6b4a1e}
+.conq.secreta .ico{color:#8a7a62}
+.conq b{display:block;font-size:14px}
+.conq small{display:block;font-size:12px;color:#5a4a3c}
+.conq:not(.feita):not(.secreta) b{color:#5a4a3c}
+.cbar{position:relative;height:16px;margin-top:4px;border-radius:8px;background:#e2d6be;overflow:hidden;border:1px solid #b8a88e}
+.cbar i{position:absolute;inset:0 auto 0 0;background:#e2a72a}
+.cbar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:900;line-height:14px}
 .miss h3{margin:0;font-size:15px;line-height:1.2}
 .miss .cap{display:block;font-size:11.5px;font-weight:900;color:#8a5a20;text-transform:uppercase}
 .miss p{margin:3px 0 0;font-size:13px;color:#5a4a3c}
@@ -273,6 +302,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <small id="aInfo" hidden></small>
   </section>
 
+  <div id="conqAviso" hidden role="status" aria-live="polite"><span>★ Conquista!</span><b id="conqNome"></b></div>
   <button id="rastro" class="painel" hidden aria-label="Missão atual (abre o Diário)"><small id="rCap"></small><b id="rNome"></b><span id="rProg"></span></button>
 
   <div id="dialogo" class="painel" hidden role="dialog" aria-label="Conversa"><b id="dNome"></b><p id="dTexto"></p><div id="dOpcoes"></div></div>
@@ -411,7 +441,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.14</p>
+    <p class="sub">Protótipo jogável · versão 0.15</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -438,6 +468,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <script src="js/bichinhos.js"></script>
 <script src="js/ajudantes.js"></script>
 <script src="js/chapeus.js"></script>
+<script src="js/conquistas.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>
