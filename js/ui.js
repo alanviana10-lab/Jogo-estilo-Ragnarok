@@ -359,7 +359,7 @@
   // v0.19.1: o nome do herói diminui a letra para caber no quadro
   function ajustarNome() {
     const el = $('hNome');
-    for (let f = 16; f >= 10; f--) { el.style.fontSize = `calc(${f}px * var(--f))`; if (el.scrollWidth <= el.clientWidth + 1) break; }
+    for (let f = 16; f >= 8; f--) { el.style.fontSize = `calc(${f}px * var(--f))`; if (el.scrollWidth <= el.clientWidth + 1) break; }
   }
   // v0.19.1: os quadros do topo ficam em duas colunas, um embaixo do outro, sem se cruzar
   ui.layout = function () {
@@ -371,8 +371,16 @@
     // coluna da esquerda: status, aviso de conquista, efeitos
     let y = $('status').getBoundingClientRect().bottom + gap;
     const ca = $('conqAviso');
-    if (vis('conqAviso')) { ca.style.top = y + 'px'; y += ca.offsetHeight + gap; }
-    $('buffs').style.top = y + 'px';
+    const bf = $('buffs');
+    if (vis('conqAviso')) {
+      ca.style.top = y + 'px';
+      bf.style.top = (y + ca.offsetHeight + gap) + 'px';
+      // v0.19.2: se os efeitos baterem no registro (celular deitado, letra grande), o aviso passa por cima deles por 3 s
+      const a = bf.getBoundingClientRect(), b = $('log').getBoundingClientRect();
+      const bate = bf.offsetHeight && $('log').offsetHeight && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      if (!bate) y += ca.offsetHeight + gap;
+    }
+    bf.style.top = y + 'px';
     // coluna da direita: mini-mapa, alvo, missão, evento
     const limite = $('rodape').getBoundingClientRect().top - ($('log').offsetHeight || 0) - gap;
     y = $('mini').getBoundingClientRect().bottom + gap;
