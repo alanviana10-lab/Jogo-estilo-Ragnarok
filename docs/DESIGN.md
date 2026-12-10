@@ -39,6 +39,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.16** | **Dia e noite, monstros noturnos e eventos aleatórios** | ✅ Pronta |
 | **v0.17** | **Renascimento, Ruínas Celestes e 6 classes transcendentes (Espadachim, Mago, Patrulheiro)** | ✅ Pronta |
 | **v0.18** | **As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento** | ✅ Pronta |
+| **v0.18.1** | **Capítulo 7 "A Fonte Esquecida" e missões das Ruínas** | ✅ Pronta |
 | v0.19 | Acabamento (som, música, opções, ajustes) | Próxima |
 
 ---
@@ -689,6 +690,25 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - **Transmutação:** 10 materiais iguais com preço ≥ 1.000 (não usáveis, não cartas) → 1 Pedra de Refino (6% por nível de sair 2).
 - **Poção Suprema:** receita do laboratório que pede a habilidade (1 Juba de Quimera, 1 Essência Espectral, 3 Mel).
 - **Conquistas novas:** Segunda Vida, Transcendente, Ápice, Céu Limpo, Quebra-Titã, Lágrima de Ouro (secreta). Total 48 / 880 pontos.
+
+## 21. Capítulo 7 e missões das Ruínas (v0.18.1)
+
+| Missão | Quem dá | Tipo | Nível |
+|---|---|---|---|
+| Rumores do Sul | (história, depois do Cap. 6) | falar com o Explorador Ravi | 45 |
+| Pedras que Lembram | Ravi | explorar Altar Quebrado, Estátua sem Rosto, Mural de Pedra | 47 |
+| O Brasão do Cavaleiro | Ravi | item de monstro (Cavaleiro Caído, 20%) | 58 |
+| Runas para Decifrar | Ravi → Selene | coletar 5 Runas Antigas | 58 |
+| A Fúria do Titã | Selene | chefe (Titã da Fonte; deixa o Segundo Bilhete) | 70 |
+| Limpar a Entrada | Ravi | 15 Sentinelas de Pedra | 45 |
+| Assombração no Acampamento | Ravi | 12 Espectros Antigos | 58 |
+| Suprimentos | Ravi | 5 Penas de Harpia, 3 Jubas de Quimera | 62 |
+
+- Prêmios únicos: Coroa de Penas Celestes (fim do capítulo) e Amuleto da Fonte (última missão do Ravi).
+- História: os Cavaleiros Caídos eram os guardiões da Fonte, corrompidos pelo pedaço do Coração. O Colecionador
+  derramou o pedaço na Fonte para lhe dar uma segunda vida, e foi para além do **Mar de Névoa** (gancho da expansão).
+- Acampamento na entrada das Ruínas: barraca, fogueira e caixote.
+- Conquista "Segredos das Ruínas" (as 8 missões): título «Explorador Celeste» (+2 AGI, +2 DES).
 
 ## 11. Decisões já tomadas (histórico) ❓
 

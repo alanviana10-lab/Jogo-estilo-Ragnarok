@@ -19,6 +19,7 @@
     canteiro: { ori: 0.6, sombra: 0, dy: 0 }, lanterna: { ori: 0.96, sombra: 0.3 },
     barricada: { ori: 0.9, sombra: 0.9 },
     coluna: { ori: 0.95, sombra: 0.7 }, colunaQuebrada: { ori: 0.9, sombra: 0.7 },
+    barraca: { ori: 0.9, sombra: 1.2 }, fogueira: { ori: 0.8, sombra: 0 }, caixote: { ori: 0.88, sombra: 0.6 },
     paredeCaverna: { ori: 0.92, sombra: 0 }, estalagmite: { ori: 0.92, sombra: 0.4 }, cristal: { ori: 0.9, sombra: 0 },
   };
 

@@ -365,7 +365,7 @@
       G.ui.melodia && G.ui.melodia();
       G.ui.log('Você ganhou o título "Herói de Elúria"!', 'nivel');
       setTimeout(() => G.ui.dialogo('Fim de "O Coração de Elúria"... por enquanto',
-        'Parabéns! Você selou o Coração e salvou Elúria. Mas o Colecionador fugiu com um pedaço do Coração, e ninguém sabe o que ele pretende fazer com isso. A história continua numa próxima expansão do jogo. Até lá, Valdora está em festa: converse com os moradores!',
+        'Parabéns! Você selou o Coração e salvou Elúria. Mas o Colecionador fugiu com um pedaço do Coração, e ninguém sabe o que ele pretende fazer com isso. A história continua no Capítulo 7, "A Fonte Esquecida", nas Ruínas Celestes (a partir do nível 45). Até lá, Valdora está em festa: converse com os moradores!',
         [{ texto: 'Continuar a aventura' }]), 1200);
     },
 

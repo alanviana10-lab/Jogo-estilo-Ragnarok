@@ -14,7 +14,7 @@
 
   // Cores do mini-mapa por tipo de chão (mesma ordem de G.TIPOS) e por objeto
   const COR_CHAO = ['#6cae4a', '#3f7d3a', '#bfae5e', '#c49a63', '#e2cf96', '#4a9edb', '#bab3a6', '#a09477', '#5a5064', '#0d0b12'];
-  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff', coluna: '#e8e4d8', colunaQuebrada: '#cfc8b8' };
+  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff', coluna: '#e8e4d8', colunaQuebrada: '#cfc8b8', barraca: '#c8a060', fogueira: '#e87a2a', caixote: '#9a6a3a' };
   const COR_PREDIO = '#9a5a3c';
 
   // ---------- ligação com a cena (a cada mapa novo) ----------
@@ -630,16 +630,16 @@
       const caps = G.CAPITULOS.filter((c) => mi.feitas[c.ultima]);
       html += caps.length ? caps.map((c) => `<div class="miss"><h3>${esc(c.nome)}</h3><p>${esc(c.resumo)}</p></div>`).join('')
         : '<p class="vazia">Os capítulos que você terminar aparecem aqui, para reler quando quiser.</p>';
-      if (mi.feitas.h6_festa) html += '<p class="dicaRef" style="margin-top:10px"><b>A história continua numa próxima expansão do jogo.</b></p>';
+      if (mi.feitas.h7_tita) html += '<p class="dicaRef" style="margin-top:10px"><b>A história continua numa próxima expansão do jogo.</b></p>';
       $('listaDiario').innerHTML = html;
       return;
     }
-    html += '<h4 class="secao" style="margin-top:0">História: O Coração de Elúria</h4>';
+    html += '<h4 class="secao" style="margin-top:0">História</h4>';
     if (mi.historia && mi.ativas[mi.historia]) {
       html += cartaoMissao(p, mi.historia, rastro);
       if (p.nivel < G.MISSOES[mi.historia].nivel) html += `<p class="dicaRef">Nível recomendado: ${G.MISSOES[mi.historia].nivel}. Você pode tentar antes, mas vai ser difícil.</p>`;
-    } else html += mi.feitas.h6_festa
-      ? '<p class="vazia">Você terminou "O Coração de Elúria" e virou o Herói de Elúria! Mas o Colecionador fugiu com um pedaço do Coração. <b>A história continua numa próxima expansão do jogo.</b></p>'
+    } else html += mi.feitas.h7_tita
+      ? '<p class="vazia">Você terminou o Capítulo 7! O pedaço do Coração está vivo, e o Colecionador foi para além do Mar de Névoa. <b>A história continua numa próxima expansão do jogo.</b></p>'
       : '<p class="vazia">Você terminou tudo o que existe da história por enquanto.</p>';
     const outras = Object.keys(mi.ativas).filter((id) => id !== mi.historia && G.defMissao(p, id));
     html += `<h4 class="secao">Missões (${outras.length} de 5)</h4>`;

@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.18';
+  G.VERSAO = '0.18.1';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -220,6 +220,11 @@
         // v0.10: quem terminou o Capítulo 3 na v0.9 continua no Capítulo 4
         p.miss.historia = 'h4_gusmao';
         p.miss.ativas.h4_gusmao = { conta: 0, vistos: {} };
+      }
+      if (!p.miss.historia && p.miss.feitas.h6_festa && !p.miss.feitas.h7_rumores && G.MISSOES.h7_rumores) {
+        // v0.18.1: quem já terminou o Capítulo 6 começa o Capítulo 7
+        p.miss.historia = 'h7_rumores';
+        p.miss.ativas.h7_rumores = { conta: 0, vistos: {} };
       }
       p.conq.cont = Object.assign({ abates: 0, mural: 0, tempo: 0, m: {} }, p.conq.cont);
       p.conq.feitas = p.conq.feitas || {}; p.conq.premios = p.conq.premios || {};

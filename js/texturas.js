@@ -241,6 +241,13 @@
       c.beginPath(); c.moveTo(25, 8); c.quadraticCurveTo(34, -2, 38, -4); c.quadraticCurveTo(32, 4, 26, 10); c.closePath(); pinta(c, o.corPena || '#e8c04a', 1.3);
     }
     if (o.chapeu === 'aureola') { c.strokeStyle = OUT; c.lineWidth = 3.2; ell(c, 20, 1.5, 9, 2.6); c.stroke(); c.strokeStyle = '#ffe48a'; c.lineWidth = 1.8; c.stroke(); }
+    if (o.chapeu === 'penasCelestes') {
+      c.fillStyle = '#ffd84a'; rr(c, 10, 8, 20, 3, 1.4); c.fill();
+      for (const [x, ang, cor] of [[13, -0.5, '#bfe8ff'], [17, -0.2, o.corChapeu], [20, 0, '#ffffff'], [23, 0.2, o.corChapeu], [27, 0.5, '#bfe8ff']]) {
+        c.save(); c.translate(x, 9); c.rotate(ang); c.beginPath(); c.ellipse(0, -6, 2.2, 6.5, 0, 0, Math.PI * 2); pinta(c, cor, 1.1); c.restore();
+      }
+      c.fillStyle = '#6fd2ff'; circ(c, 20, 9.5, 1.5); c.fill();
+    }
     if (o.chapeu === 'gorro') { c.beginPath(); c.arc(20, 11, 10, Math.PI, 0); c.closePath(); pinta(c, o.corChapeu); }
     // v0.14: chapéus novos
     if (o.chapeu === 'coruja') {
@@ -1200,6 +1207,7 @@
     heroiVigarista: { roupa: '#2a6a5a', sombraRoupa: '#20564a', manga: '#f4e8c8', calca: '#2a1d15', chapeu: 'pena', corChapeu: '#1e1c26', corPena: '#ffd84a', arma: 'arco', lenco: true, detalhe: '#ffd84a', cinto: '#ffd84a', capa: '#7a2f3a' },
     heroiMestreForjador: { roupa: '#4a2e1a', sombraRoupa: '#3a2414', manga: '#e8dcc0', calca: '#2a1d15', chapeu: 'bandana', corChapeu: '#c83a2a', arma: 'martelo', detalhe: '#ffd84a', cinto: '#2a1d15', emblema: '#ff7a2a', capa: '#8a3a1a' },
     heroiGraoAlquimista: { roupa: '#3a2a5a', sombraRoupa: '#2c2048', manga: '#3a2a5a', calca: '#2a3a4a', chapeu: 'gorro', corChapeu: '#c08ae0', arma: 'espada', detalhe: '#c08ae0', cinto: '#ffd84a', capa: '#f4f0e6', emblema: '#a0e040' },
+    npcRavi: { roupa: '#6a7a4a', sombraRoupa: '#566438', manga: '#e8dcc0', calca: '#5a4030', chapeu: 'pena', corChapeu: '#8a6a3a', corPena: '#8fd3ff', cabelo: '#3a2418', barba: '#3a2418', cinto: '#7a4d28', lenco: true, detalhe: '#c2453b', capa: '#8a6a3a' },
     npcSelene: { roupa: '#e8f0ff', sombraRoupa: '#c8d4ec', manga: '#e8f0ff', saia: true, cabelo: '#f4f4f4', cabeloLongo: true, chapeu: 'tiara', detalhe: '#ffd84a', emblema: '#6fd2ff', capa: '#7a9ad0', cinto: '#ffd84a', arma: 'cajado' },
     cavaleiroCaido: { roupa: '#3a3a4a', sombraRoupa: '#2a2a36', manga: '#5a5a6a', calca: '#2a2a36', chapeu: 'elmo', arma: 'montante', capa: '#4a1a24', detalhe: '#8a2a3a', cinto: '#1e1c26', pele: '#9aa0b8' },
   });
@@ -1269,6 +1277,72 @@
     cavaleiroCaido: [40, 60, (c) => {
       pessoa(c, PESSOAS.cavaleiroCaido);
       c.fillStyle = '#ff4a4a'; circ(c, 17, 22, 1.3); c.fill(); circ(c, 23, 22, 1.3); c.fill();
+    }],
+    // v0.18.1: Capítulo 7
+    altarQuebrado: [56, 50, (c) => {
+      poli(c, [[28, 34], [54, 42], [28, 50], [2, 42]]); pinta(c, '#cfc8b8', 1.6);
+      poli(c, [[10, 40], [10, 22], [26, 16], [24, 30], [27, 44]]); pinta(c, grad(c, 16, 44, '#f4f0e6', '#c8c0ae'), 2);
+      poli(c, [[30, 44], [32, 28], [30, 18], [46, 22], [46, 40]]); pinta(c, grad(c, 18, 44, '#ece6d8', '#bfb7a4'), 2);
+      c.strokeStyle = '#6fd2ff'; c.lineWidth = 1.6; c.beginPath(); c.arc(18, 30, 4, Math.PI, 0); c.stroke(); c.beginPath(); c.arc(38, 31, 4, Math.PI, 0); c.stroke();
+      c.fillStyle = '#6da64c'; ell(c, 12, 42, 5, 2.4); c.fill(); ell(c, 44, 41, 4, 2); c.fill();
+      c.fillStyle = 'rgba(111,210,255,.35)'; circ(c, 28, 24, 7); c.fill();
+    }],
+    estatuaSemRosto: [44, 92, (c) => {
+      rr(c, 6, 76, 32, 14, 2); pinta(c, '#d0c9b8', 1.8);
+      c.fillStyle = '#9a9384'; c.fillRect(10, 81, 24, 1.4); c.fillRect(12, 84.5, 20, 1.4);
+      rr(c, 14, 36, 16, 40, 4); pinta(c, grad(c, 36, 76, '#ece6d8', '#bdb5a2'), 2);
+      circ(c, 22, 26, 8); pinta(c, '#e4dece', 2);
+      c.strokeStyle = 'rgba(120,110,95,.7)'; c.lineWidth = 1.2; for (const y of [22, 25, 28, 31]) { c.beginPath(); c.moveTo(17, y); c.lineTo(27, y + 1); c.stroke(); }
+      c.strokeStyle = OUT; c.lineWidth = 3.4; c.beginPath(); c.moveTo(34, 78); c.lineTo(36, 8); c.stroke(); c.strokeStyle = '#d8d2c2'; c.lineWidth = 2; c.stroke();
+      poli(c, [[36, 2], [39, 10], [33, 10]]); pinta(c, '#d8d2c2', 1.4);
+      c.beginPath(); c.ellipse(11, 52, 7, 11, 0, 0, Math.PI * 2); pinta(c, '#d4cdbc', 2);
+      c.strokeStyle = '#8fb8d0'; c.lineWidth = 1.4; c.beginPath(); c.arc(11, 54, 3, Math.PI, 0); c.stroke();
+      c.fillStyle = '#6da64c'; ell(c, 30, 76, 5, 2.4); c.fill(); ell(c, 16, 44, 3, 4); c.fill();
+    }],
+    muralPedra: [64, 62, (c) => {
+      poli(c, [[32, 48], [62, 54], [32, 62], [2, 54]]); pinta(c, '#cfc8b8', 1.6);
+      rr(c, 4, 6, 56, 46, 3); pinta(c, grad(c, 6, 52, '#ece6d8', '#bfb7a4'), 2);
+      rr(c, 9, 11, 46, 36, 2); pinta(c, '#d8d0bc', 1.2);
+      c.strokeStyle = '#6fa8c8'; c.lineWidth = 1.6; c.beginPath(); c.arc(22, 36, 6, Math.PI, 0); c.stroke(); c.beginPath(); c.moveTo(22, 30); c.lineTo(22, 24); c.stroke();
+      c.fillStyle = '#9a9384'; ell(c, 42, 37, 8, 5); c.fill(); circ(c, 48, 31, 3.5); c.fill();
+      c.fillStyle = '#5a3a8a'; poli(c, [[30, 42], [33, 20], [38, 42]]); c.fill(); circ(c, 33.5, 19, 2.6); c.fill();
+      c.fillStyle = '#e8384a'; circ(c, 37, 25, 2); c.fill();
+      c.fillStyle = '#5a3a8a'; c.font = 'bold 8px serif'; c.fillText('C.', 44, 46);
+      c.fillStyle = '#6da64c'; ell(c, 8, 50, 5, 2.4); c.fill();
+    }],
+    barraca: [76, 64, (c) => {
+      poli(c, [[38, 44], [74, 54], [38, 64], [2, 54]]); c.fillStyle = 'rgba(0,0,0,.15)'; c.fill();
+      poli(c, [[6, 54], [38, 6], [38, 60]]); pinta(c, '#c8a060', 2);
+      poli(c, [[38, 6], [70, 52], [38, 60]]); pinta(c, '#a88048', 2);
+      poli(c, [[30, 56], [38, 30], [44, 58]]); pinta(c, '#4a3020', 1.6);
+      c.strokeStyle = '#7a5232'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(38, 6); c.lineTo(38, 2); c.stroke();
+      c.fillStyle = '#c2453b'; poli(c, [[38, 2], [46, 4], [38, 7]]); c.fill();
+      c.strokeStyle = 'rgba(90,60,30,.5)'; c.lineWidth = 1; for (const t of [0.35, 0.65]) { c.beginPath(); c.moveTo(6 + 32 * t, 54 - 48 * t); c.lineTo(38, 60 - 30 * t); c.stroke(); }
+    }],
+    fogueira: [36, 40, (c) => {
+      c.fillStyle = 'rgba(255,170,60,.3)'; circ(c, 18, 26, 16); c.fill();
+      for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; circ(c, 18 + Math.cos(a) * 10, 32 + Math.sin(a) * 4.5, 2.8); pinta(c, '#8a8478', 1.2); }
+      c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.moveTo(10, 34); c.lineTo(26, 29); c.moveTo(10, 29); c.lineTo(26, 34); c.stroke();
+      c.strokeStyle = '#7a4d28'; c.lineWidth = 2.6; c.stroke();
+      c.beginPath(); c.moveTo(18, 6); c.quadraticCurveTo(28, 20, 24, 30); c.lineTo(12, 30); c.quadraticCurveTo(8, 20, 18, 6); pinta(c, '#ff8a2a', 1.4);
+      c.beginPath(); c.moveTo(18, 14); c.quadraticCurveTo(23, 22, 21, 29); c.lineTo(15, 29); c.quadraticCurveTo(13, 22, 18, 14); c.fillStyle = '#ffe060'; c.fill();
+    }],
+    caixote: [34, 36, (c) => {
+      poli(c, [[17, 8], [32, 14], [17, 20], [2, 14]]); pinta(c, '#b58450', 1.6);
+      poli(c, [[2, 14], [17, 20], [17, 34], [2, 28]]); pinta(c, '#9a6a3a', 1.6);
+      poli(c, [[17, 20], [32, 14], [32, 28], [17, 34]]); pinta(c, '#82572e', 1.6);
+      c.strokeStyle = '#5a3a1e'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2, 14); c.lineTo(17, 34); c.moveTo(32, 14); c.lineTo(17, 34); c.stroke();
+    }],
+    brasaoCavaleiro: [22, 24, (c) => {
+      c.beginPath(); c.moveTo(3, 3); c.lineTo(19, 3); c.lineTo(19, 12); c.quadraticCurveTo(19, 19, 11, 22); c.quadraticCurveTo(3, 19, 3, 12); c.closePath(); pinta(c, '#b8bec8', 1.6);
+      c.strokeStyle = '#6fa8c8'; c.lineWidth = 1.4; c.beginPath(); c.arc(11, 13, 3.5, Math.PI, 0); c.stroke(); c.beginPath(); c.moveTo(11, 9.5); c.lineTo(11, 6); c.stroke();
+      c.fillStyle = 'rgba(232,56,74,.55)'; circ(c, 15, 16, 2.4); c.fill();
+    }],
+    segundoBilhete: [22, 20, (c) => {
+      poli(c, [[2, 3], [19, 4], [20, 18], [3, 17]]); pinta(c, '#e8e0f4', 1.6);
+      c.fillStyle = '#6a5a80'; c.fillRect(5, 7, 11, 1.2); c.fillRect(5, 10, 9, 1.2);
+      c.fillStyle = '#e8384a'; circ(c, 6, 14.5, 1.6); c.fill();
+      c.fillStyle = '#3a2a5a'; c.font = 'bold 6px serif'; c.fillText('C.', 12, 16);
     }],
     coluna: [36, 88, (c) => {
       rr(c, 4, 76, 28, 10, 2); pinta(c, '#d8d2c2', 1.8);

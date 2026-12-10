@@ -21,6 +21,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.18.1
+
+- **Capítulo 7 da história, "A Fonte Esquecida"**, nas Ruínas Celestes (a partir do nível 45), logo depois do
+  Capítulo 6. Quem já tinha terminado a história começa o capítulo sozinho ao entrar no jogo
+  - Rumores do Sul → Pedras que Lembram (Altar Quebrado, Estátua sem Rosto e Mural de Pedra) → O Brasão do
+    Cavaleiro → Runas para Decifrar (com a Selene) → A Fúria do Titã
+  - O Colecionador usou a Fonte para dar uma segunda vida ao pedaço do Coração, e deixou um segundo bilhete
+  - Prêmio final: **Coroa de Penas Celestes**, um chapéu novo
+- **Explorador Ravi**, acampado na entrada das Ruínas, com 3 missões extras: Limpar a Entrada, Assombração no
+  Acampamento e Suprimentos. A última dá o **Amuleto da Fonte**, um acessório único do nível 50
+- **Conquista "Segredos das Ruínas"** (as 8 missões), com o título «Explorador Celeste». Agora são 49 conquistas e 910 pontos
+- O capítulo entra no livro da História, no Diário
+
 ## O que tem na versão 0.18
 
 - **As outras 6 classes transcendentes**: agora todas as 12 segundas classes podem renascer na Selene
@@ -268,6 +281,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os mapas (cidade, três campos, dois andares de caverna e as Ruínas Celestes): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/capitulo7.js` | Capítulo 7 da história e as missões das Ruínas (Explorador Ravi) |
 | `js/renascer.js` | Renascimento (v0.17 e v0.18): Anciã Selene, classes transcendentes, habilidades, monstros das Ruínas |
 | `js/noite.js` | Dia e noite e eventos (v0.16): relógio, monstros noturnos, eventos a cada 30 min |
 | `js/conquistas.js` | Conquistas, títulos com bônus e prêmios por pontos (v0.15) |
@@ -279,7 +293,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.18) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.18.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

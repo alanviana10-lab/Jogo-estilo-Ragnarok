@@ -73,6 +73,7 @@
     ruinas300: C('Caça', 'Céu Limpo', 'Derrote 300 monstros nas Ruínas Celestes.', (p) => [RUINAS.reduce((s, id) => s + mortos(p, id), 0), 300], 20, ['Guardião Celeste', { def: 5 }]),
     tita5: C('Chefes', 'Quebra-Titã', 'Derrote o Titã da Fonte 5 vezes.', (p) => [mortos(p, 'tita'), 5], 30, ['Quebra-Titã', { atk: 5 }]),
     lagrimas3: C('Chefes', 'Lágrima de Ouro', 'Tenha 3 Lágrimas da Fonte ao mesmo tempo.', (p) => [p.inv.lagrimaFonte || 0, 3], 20, null, true),
+    segredosRuinas: C('Aventura', 'Segredos das Ruínas', 'Termine as 8 missões das Ruínas Celestes (o Capítulo 7 e as do Explorador Ravi).', (p) => { const l = G.MISSOES_RUINAS || []; return [l.filter((id) => p.miss && p.miss.feitas[id]).length, 8]; }, 30, ['Explorador Celeste', { agi: 2, des: 2 }]),
     queda: C('Companhia', 'Levanta e Sacode a Poeira', 'Caia em combate pela primeira vez.', (p) => [p.conq.cont.queda ? 1 : 0, 1], 10, ['Teimoso', { vit: 1, hp: 30 }], true),
   };
   G.GRUPOS_CONQ = ['Caça', 'Chefes', 'Progresso', 'Aventura', 'Ofícios', 'Companhia'];
