@@ -18,6 +18,7 @@
     arbusto: { ori: 0.85, sombra: 0.6 }, arbustoSeco: { ori: 0.9, sombra: 0 },
     canteiro: { ori: 0.6, sombra: 0, dy: 0 }, lanterna: { ori: 0.96, sombra: 0.3 },
     barricada: { ori: 0.9, sombra: 0.9 },
+    coluna: { ori: 0.95, sombra: 0.7 }, colunaQuebrada: { ori: 0.9, sombra: 0.7 },
     paredeCaverna: { ori: 0.92, sombra: 0 }, estalagmite: { ori: 0.92, sombra: 0.4 }, cristal: { ori: 0.9, sombra: 0 },
   };
 
@@ -116,6 +117,7 @@
 
       this.pedacos = new Pedacos(this);
       this.criarHeroi(x, y);
+      this.aura = null; G.Renasc.aura(this);
       this.npcs = []; this.criarNpcs();
       this.criarPortais();
       this.monstros = []; this.itens = [];
@@ -250,7 +252,7 @@
       }
     }
 
-    nomeComTitulo() { return this.p.titulo ? `${this.p.nome}\n« ${this.p.titulo} »` : this.p.nome; }
+    nomeComTitulo() { const n = (this.p.renasc ? '★ ' : '') + this.p.nome; return this.p.titulo ? `${n}\n« ${this.p.titulo} »` : n; }
     atualizarTitulo() {
       this.nomeTxt.setText(this.nomeComTitulo()).setAlign('center');
       G.ui.atualizar();
@@ -689,6 +691,7 @@
       h.oy = andando ? -Math.abs(Math.sin(t / 70)) * 3 : h.sentado ? 4 : 0;
       const p = this.sync(h);
       this.nomeTxt.setPosition(p.x, p.y + 6);
+      if (this.aura) this.aura.setPosition(p.x, p.y);
       if (this.carro) this.moverCarrinho();
       if (this.ave && !this.ave.ocupada) this.moverAve(t);
       if (this.petE) this.moverPet(t, dt);
@@ -702,6 +705,13 @@
       const h = this.h, x = Math.round(h.gx), y = Math.round(h.gy);
       for (const pt of this.portais) {
         if (x >= pt.x0 && x <= pt.x1 && y >= pt.y0 && y <= pt.y1) {
+          if (pt.nivel && this.p.nivel < pt.nivel) {
+            // v0.17: as Ruínas Celestes pedem nível mínimo
+            if (Date.now() > (this.avisoPortal || 0)) { G.ui.log(`${pt.rotulo}: só a partir do nível de base ${pt.nivel}.`, 'perigo'); this.numero(h, `Nível ${pt.nivel}`, '#ff8a6a', true); }
+            this.avisoPortal = Date.now() + 2500;
+            h.caminho = G.caminho(h.gx, h.gy, x, pt.y0 > 70 ? pt.y0 - 3 : pt.y1 + 3);
+            return;
+          }
           this.trocarMapa(pt.para, pt.chegada[0], pt.chegada[1]);
           return;
         }
@@ -970,6 +980,8 @@
       if (gf) dano = Math.max(1, Math.round(dano * (1 - gf.lv * 0.03)));
       const mu = G.buffs.muralhaEscudo;
       if (mu) dano = Math.max(1, Math.round(dano * (1 - mu.lv * 0.05)));
+      const er = G.buffs.escudoRefletor;
+      if (er) dano = Math.max(1, Math.round(dano * (1 - er.lv * 0.02)));
       const eg = G.buffs.escudoGelo;
       if (eg) {
         const abs = Math.min(eg.escudo, dano);
@@ -996,6 +1008,7 @@
       if (d.empurra && !gf && !mu && p.hp > 0) this.empurrar(h, m, t);
       const rv = G.buffs.revide;
       if (rv && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(dano * rv.lv * 0.06)), '#ffb070', false, true);
+      if (er && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(dano * er.lv * 0.08)), '#fff0a0', false, true);
       G.ui.atualizar();
       if (p.hp <= 0) this.morrer(m);
     }
@@ -1266,6 +1279,10 @@
       const amp = G.buffs.amplificar;
       if (amp && c.id !== 'amplificar') { this.ampMult = 1 + amp.lv * 0.1; this.ampAte = agora + 4000; delete G.buffs.amplificar; }
       hab.efeito(this, c.lv, c.alvo, c.pt);
+      const df = G.buffs.duploFeitico;
+      if (df && c.alvo && G.DARDOS.includes(c.id) && Math.random() * 100 < df.lv * 10) {
+        this.time.delayedCall(380, () => { if (c.alvo.vivo) { this.numero(this.h, 'Duplo Feitiço!', '#d8b0ff', false); hab.efeito(this, c.lv, c.alvo, c.pt); } });
+      }
       if (c.id === 'montaria') this.atualizarVisualHeroi();
       if (c.alvo && c.alvo.vivo && hab.id !== 'furtar') {
         // depois da habilidade, continua atacando o mesmo monstro

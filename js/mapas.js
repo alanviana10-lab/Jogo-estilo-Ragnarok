@@ -77,8 +77,8 @@
     return { r, rn };
   }
 
-  function portal(m, x0, y0, x1, y1, para, chegada, rotulo) {
-    m.portais.push({ x0, y0, x1, y1, para, chegada, rotulo });
+  function portal(m, x0, y0, x1, y1, para, chegada, rotulo, nivel) {
+    m.portais.push({ x0, y0, x1, y1, para, chegada, rotulo, nivel: nivel || 0 });
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m.prot[y * m.W + x] = 1;
   }
 
@@ -97,10 +97,11 @@
         portal(m, 138, 68, 139, 71, 'campina', [5, 100], 'Campina de Valdora');
         portal(m, 68, 0, 71, 1, 'bosque', [100, 194], 'Bosque Sussurrante');
         portal(m, 0, 68, 1, 71, 'colinas', [194, 100], 'Colinas de Âmbar');
+        portal(m, 68, 138, 71, 139, 'ruinas', [80, 152], 'Ruínas Celestes', 45); // v0.17: estrada do sul
 
         // Ruas principais (calçamento) e praça
         F.estrada(m, [[0, 69.5], [139, 69.5]], 4, 'p');
-        F.estrada(m, [[69.5, 0], [69.5, 135]], 4, 'p');
+        F.estrada(m, [[69.5, 0], [69.5, 139]], 4, 'p');
         F.disco(m, C, C, 11, 'p', true);
         // Rua em anel
         for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) {
@@ -132,8 +133,6 @@
           const canto = Math.abs(x - C) === MU && Math.abs(y - C) === MU;
           F.por(m, x, y, flanco || canto ? 'torre' : 'muro', { forcar: true });
         }
-        // Estrada do sul fechada
-        for (let x = 68; x <= 71; x++) F.por(m, x, 135, 'barricada', { forcar: true });
 
         // Casas nos quarteirões
         const tiposCasa = [['casaVermelha', 4, 3], ['casaAzul', 3, 4], ['casaVerde', 5, 4], ['casaVermelha', 3, 3], ['casaAzul', 4, 4]];
@@ -349,6 +348,64 @@
     },
   };
 
+
+  // ------------------------------------------------------------------ v0.17: Ruínas Celestes
+  // Ao sul de Valdora. Quanto mais ao norte, mais fortes os monstros; o Titã da Fonte fica no fundo.
+  G.MAPAS.ruinas = {
+    id: 'ruinas', nome: 'Ruínas Celestes', W: 160, H: 160,
+    spawn: [80, 152],
+    chefe: { id: 'tita', x: 80, y: 20 },
+    regiao: (x, y) => G.clamp(Math.hypot((x - 80) * 0.9, 158 - y) / 140, 0, 1),
+    monstros: [
+      { id: 'sentinela', qtd: 30, faixa: [0.05, 0.5] },
+      { id: 'harpia', qtd: 26, faixa: [0.15, 0.6] },
+      { id: 'golemRunico', qtd: 22, faixa: [0.3, 0.75] },
+      { id: 'espectro', qtd: 22, faixa: [0.45, 0.92] },
+      { id: 'quimera', qtd: 20, faixa: [0.55, 1] },
+      { id: 'cavaleiroCaido', qtd: 18, faixa: [0.65, 1] },
+    ],
+    gerar(m) {
+      const r = G.rng(707), rn = G.ruido(707);
+      F.preencher(m, 'g', r, 0.05);
+      for (let i = 0; i < m.tipo.length; i++) {
+        const x = i % m.W, y = (i / m.W) | 0;
+        if (rn(x / 9 + 3, y / 9 + 3) > 0.64) m.tipo[i] = G.T.r;
+      }
+      portal(m, 78, 158, 82, 159, 'valdora', [70, 133], 'Valdora');
+      F.disco(m, 80, 153, 5, null, true);
+      F.estrada(m, [[80, 159], [80, 130], [60, 104], [92, 72], [80, 44], [80, 26]], 3, 'p', rn, 4);
+      F.estrada(m, [[60, 104], [28, 86], [30, 44]], 2, 'p', rn, 3);
+      F.estrada(m, [[92, 72], [130, 92], [134, 130]], 2, 'p', rn, 3);
+      // Praças antigas com colunas em volta
+      const pracas = [[80, 130, 5], [60, 104, 6], [92, 72, 6], [30, 44, 6], [134, 130, 5], [28, 86, 5]];
+      for (const [cx, cy, raio] of pracas) {
+        F.disco(m, cx, cy, raio, 'p', false);
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          F.por(m, Math.round(cx + Math.cos(ang) * (raio + 1)), Math.round(cy + Math.sin(ang) * (raio + 1)), r() < 0.55 ? 'coluna' : 'colunaQuebrada', { esc: 0.9 + r() * 0.2 });
+        }
+      }
+      // Arena do Titã: um círculo de colunas, aberto para o sul
+      F.disco(m, 80, 20, 9, 'p', true);
+      for (let a = 0; a < 20; a++) {
+        const ang = (a / 20) * Math.PI * 2;
+        if (Math.abs(ang - Math.PI / 2) < 0.45) continue; // entrada
+        F.por(m, Math.round(80 + Math.cos(ang) * 11), Math.round(20 + Math.sin(ang) * 11), a % 3 ? 'coluna' : 'colunaQuebrada', { forcar: true, esc: 1.1 });
+      }
+      // Pedaços de muralha caída
+      for (let k = 0; k < 40; k++) {
+        const x = 8 + Math.floor(r() * 144), y = 8 + Math.floor(r() * 130), horiz = r() < 0.5, n = 2 + Math.floor(r() * 4);
+        for (let j = 0; j < n; j++) if (r() < 0.8) F.por(m, horiz ? x + j : x, horiz ? y : y + j, 'muro');
+      }
+      espalhar(m, r, 0.006, 'colunaQuebrada', 0.8, 0.4);
+      espalhar(m, r, 0.008, 'pedra', 0.7, 0.6);
+      espalhar(m, r, 0.008, 'arvore', 0.8, 0.3, 'g');
+      espalhar(m, r, 0.004, 'arbusto', 0.8, 0.4, 'g');
+      flores(m, r, rn, 'g');
+      F.borda(m, 3, r, 0.6);
+    },
+  };
+
   // NPCs de Valdora (posições reservadas no gerador)
   const NPCS_VALDORA = [
     { id: 'lia', x: 77, y: 73 },
@@ -384,6 +441,7 @@
     { id: 'florinda', x: 76, y: 64 },
     { id: 'abilio', x: 70, y: 64 },
     { id: 'mercador', x: 72, y: 69 }, // só aparece no evento
+    { id: 'selene', x: 70, y: 74 }, // v0.17: Fonte do Renascimento
     { id: 'viajante1', x: 98, y: 42 },
     { id: 'viajante2', x: 42, y: 98 },
     { id: 'viajante3', x: 101, y: 99 },

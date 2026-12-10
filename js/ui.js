@@ -14,7 +14,7 @@
 
   // Cores do mini-mapa por tipo de chão (mesma ordem de G.TIPOS) e por objeto
   const COR_CHAO = ['#6cae4a', '#3f7d3a', '#bfae5e', '#c49a63', '#e2cf96', '#4a9edb', '#bab3a6', '#a09477', '#5a5064', '#0d0b12'];
-  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff' };
+  const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff', coluna: '#e8e4d8', colunaQuebrada: '#cfc8b8' };
   const COR_PREDIO = '#9a5a3c';
 
   // ---------- ligação com a cena (a cada mapa novo) ----------
@@ -363,7 +363,7 @@
     $('buffs').classList.toggle('comTitulo', !!p.titulo);
     const lanterna = ['acess1', 'acess2'].some((l) => { const e = G.equipado(p, l); return e && e.id === 'lanternaCristal'; });
     $('escuro').classList.toggle('lanterna', lanterna);
-    $('hClasse').textContent = G.CLASSES[p.classe].nome;
+    $('hClasse').textContent = G.nomeClasse(p);
     $('hNv').textContent = p.nivel;
     $('hNc').textContent = p.nivelClasse;
     $('bHp').style.width = pct(p.hp, d.hpMax);
@@ -436,9 +436,9 @@
   function renderHab() {
     const p = cena.p, c = G.CLASSES[p.classe];
     $('pHab').textContent = p.pontosHab;
-    $('habTitulo').textContent = 'Habilidades · ' + c.nome;
+    $('habTitulo').textContent = 'Habilidades · ' + G.nomeClasse(p);
     let html = c.habs.map((id) => linhaHab(p, id)).join('');
-    if (c.base) html += `<p class="secao">${G.CLASSES[c.base].nome}</p>` + G.CLASSES[c.base].habs.map((id) => linhaHab(p, id)).join('');
+    for (const b of G.familia(p.classe).slice(1)) html += `<p class="secao">${G.CLASSES[b].nome}</p>` + G.CLASSES[b].habs.map((id) => linhaHab(p, id)).join('');
     if (p.classe !== 'aprendiz') html += '<p class="secao">Aprendiz</p>' + G.CLASSES.aprendiz.habs.map((id) => linhaHab(p, id)).join('');
     $('listaHab').innerHTML = html;
     if (!selHab || !G.HABS[selHab]) { $('descHab').textContent = 'Toque numa habilidade para ver os detalhes. "+" gasta um ponto; "Barra" põe na barra de atalhos.'; return; }

@@ -85,7 +85,7 @@
   const teleTexto = (p) => `Para onde? Eu só levo a lugares que você já visitou a pé. Você tem ${p.dinheiro} moedas.`;
   function teleOpcoes(c, nome) {
     const p = c.p;
-    const ops = G.TELEPORTES.filter((t) => t.id !== c.m.id && p.visitados[t.id]).map((t) => ({
+    const ops = G.TELEPORTES.filter((t) => t.id !== c.m.id && p.visitados[t.id] && (!t.nivel || p.nivel >= t.nivel)).map((t) => ({
       texto: `${t.nome} (${t.preco} moedas)`,
       acao: () => {
         if (p.dinheiro < t.preco) { G.ui.log(`O teleporte para ${t.nome} custa ${t.preco} moedas.`, 'perigo'); return; }

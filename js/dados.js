@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.16';
+  G.VERSAO = '0.17';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -108,8 +108,9 @@
     s.agi += bf('concentracao') + bf('passoDivino');
     const musica = 1 + hab('maestriaMusical') * 0.1; // canções do Bardo
     const tipoArma = eq.arma ? eq.arma.arma : null, pesada = !!(eq.arma && eq.arma.duasMaos && ['espada', 'machado', 'montante'].includes(tipoArma));
-    const hpMax = Math.floor((40 + lv * 12 * c.hp) * (1 + s.vit * 0.03)) + b('hp');
-    const spMax = Math.floor((10 + lv * 3 * c.sp) * (1 + s.int * 0.04)) + hab('fe') * 10 + b('sp');
+    const ren = p.renasc ? 1 + G.BONUS_RENASCIDO : 1; // v0.17: renascido tem +25% de HP e SP
+    const hpMax = Math.floor((40 + lv * 12 * c.hp) * (1 + s.vit * 0.03) * ren) + b('hp');
+    const spMax = Math.floor((10 + lv * 3 * c.sp) * (1 + s.int * 0.04) * ren) + hab('fe') * 10 + b('sp');
     // Arco: ataca de longe e o dano vem da Destreza; nas outras armas, da Força
     const arco = !!(eq.arma && eq.arma.arma === 'arco');
     const forte = arco ? s.des : s.for, fraco = arco ? s.for : s.des;
@@ -118,18 +119,18 @@
       atk: Math.round((4 + forte * 2 + Math.floor(fraco / 4) + Math.floor(s.sor / 5) + b('atk')
         + (tipoArma === 'espada' || tipoArma === 'montante' ? hab('maestria') * 4 : 0)
         + (tipoArma === 'maca' ? hab('maestriaMaca') * 4 : 0) + (tipoArma === 'martelo' || tipoArma === 'machado' ? hab('maestriaMartelo') * 4 : 0) + bf('elixirAmbar') * 20 + (tipoArma === 'katar' ? hab('maestriaKatar') * 4 : 0) + (p.esferas || 0) * 3 + bf('gritoFeira') * 3
-        + (pesada ? hab('maestriaMontante') * 5 : 0) + Math.round(bf('cancaoCoragem') * 3 * musica)) * (1 + bf('gritoGuerra') * 0.06)),
-      matk: Math.round((2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + b('matk')) * (1 + hab('menteAmpla') * 0.03)),
-      prec: lv + s.des + 50 + (arco ? hab('olhoGaviao') : 0) + b('prec'),
+        + (pesada ? hab('maestriaMontante') * 5 : 0) + Math.round(bf('cancaoCoragem') * 3 * musica) + Math.round(bf('cancaoBravura') * 3 * musica)) * (1 + bf('gritoGuerra') * 0.06) * (1 + bf('furiaLorde') * 0.04)),
+      matk: Math.round((2 + s.int * 2 + Math.pow(Math.floor(s.int / 7), 2) + b('matk')) * (1 + hab('menteAmpla') * 0.03 + hab('menteCelestial') * 0.03)),
+      prec: lv + s.des + 50 + (arco ? hab('olhoGaviao') : 0) + b('prec') + bf('olhoAguia') * 3,
       esq: lv + s.agi + hab('esquivaTreinada') * 3 + b('esq'),
-      crit: Math.round((1 + s.sor * 0.3 + b('crit') + hab('sentidosAgucados') * 0.5 + (tipoArma === 'katar' ? hab('maestriaKatar') * 0.5 : 0)) * 10) / 10,
-      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6 + bf('revestir') * 5 + bf('protecaoAj') * 8),
-      atraso: Math.round(Math.max(300, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100) * (1 - bf('melodiaVeloz') * 0.02 * musica) * (1 - bf('furiaFerreiro') * 0.04))),
-      alcance: arco ? 5 + Math.floor(hab('olhoGaviao') / 3) + Math.floor(hab('sentidosAgucados') / 4) : 1.45,
+      crit: Math.round((1 + s.sor * 0.3 + b('crit') + hab('sentidosAgucados') * 0.5 + bf('olhoAguia') + (tipoArma === 'katar' ? hab('maestriaKatar') * 0.5 : 0)) * 10) / 10,
+      def: Math.max(0, Math.floor(s.vit / 2) + Math.floor(lv / 4) + b('def') + (eq.escudo ? hab('maestriaEscudo') * 2 : 0) - bf('gritoGuerra') * 2 + bf('corpoFerro') * 6 + bf('revestir') * 5 + bf('protecaoAj') * 8 + bf('auraProtetora') * 3 + Math.round(bf('cancaoBravura') * 2 * musica)),
+      atraso: Math.round(Math.max(300, (1300 - s.agi * 14 - s.des * 4) * c.aspd * (1 - b('aspd') / 100) * (1 - bf('melodiaVeloz') * 0.02 * musica) * (1 - bf('furiaFerreiro') * 0.04) * (1 - bf('furiaLorde') * 0.03))),
+      alcance: arco ? 5 + Math.floor(hab('olhoGaviao') / 3) + Math.floor(hab('sentidosAgucados') / 4) + (buffs.olhoAguia ? 1 + Math.floor(bf('olhoAguia') / 5) : 0) : 1.45,
       escudo: eq.escudo || null,
-      conj: Math.max(0.3, 1 - hab('leituraRapida') * 0.05 - b('conj') / 100),
+      conj: Math.max(0.3, 1 - hab('leituraRapida') * 0.05 - hab('menteCelestial') * 0.02 - b('conj') / 100),
       arco, drop: b('drop'), elem: eq.elem || null,
-      regenHp: Math.round((1 + Math.floor(hpMax / 100 + s.vit / 5) + hab('folego') * 3 + hab('vigorSagrado') * 5) * (1 + bf('baladaDescanso') * 0.1 * musica)),
+      regenHp: Math.round((1 + Math.floor(hpMax / 100 + s.vit / 5) + hab('folego') * 3 + hab('vigorSagrado') * 5 + bf('auraProtetora') * 8) * (1 + bf('baladaDescanso') * 0.1 * musica)),
       regenSp: Math.round((1 + Math.floor(spMax / 100 + s.int / 6) + hab('menteSerena') * 2) * (1 + bf('baladaDescanso') * 0.1 * musica)),
       vel: 3.4 * (bf('passoDivino') ? 1.25 : 1) * (1 + b('vel') / 100) * (buffs.montaria ? 1.35 : 1) * (buffs.muralhaEscudo ? 0.7 : 1) * (1 + bf('melodiaVeloz') * 0.02 * musica) * (buffs.corpoFerro ? 0.8 : 1) * (1 + bf('fugaRapida') * 0.1 + (buffs.fugaRapida ? 0.4 : 0)),
     };
@@ -142,7 +143,7 @@
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
   G.novoEstado = (nome) => ({
-    v: 9, nome: nome || 'Aventureiro',
+    v: 10, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
     atr: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 },
@@ -161,6 +162,7 @@
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
     conq: G.novoConq ? G.novoConq() : null, // v0.15: conquistas
     tinta: null, semChapeu: false, // v0.14: cor da roupa e chapéu escondido no desenho
+    renasc: null, // v0.17: { de, base, quando } depois de renascer
     titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
     montaria: 'cavalo', companheiro: 'falcao', // escolhidos no Estábulo
@@ -170,7 +172,7 @@
   G.carregar = function () {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(s.v)) return null;
+      if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
         atr: Object.assign(base.atr, s.atr),
@@ -221,7 +223,7 @@
       }
       p.conq.cont = Object.assign({ abates: 0, mural: 0, tempo: 0, m: {} }, p.conq.cont);
       p.conq.feitas = p.conq.feitas || {}; p.conq.premios = p.conq.premios || {};
-      p.v = 9;
+      p.v = 10;
       return p;
     } catch (e) {
       return null;

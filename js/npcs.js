@@ -15,7 +15,7 @@
     const C = () => G.CLASSES[id];
     const def = {
       nome, sprite, mestre: id,
-      aviso: (p) => G.podeMudarClasse(p) && (!p.teste || (p.teste.classe === id && p.teste.ok)),
+      aviso: (p) => G.podeMudarClasse(p) && (!p.renasc || p.renasc.base === id) && (!p.teste || (p.teste.classe === id && p.teste.ok)),
       falar(cena) {
         const p = cena.p, c = C(), t = c.teste;
         const ver = {
@@ -24,6 +24,12 @@
             `${c.nome}: ${c.resumo} Atributos mais importantes: ${c.foco}. Habilidades: ${c.habs.map((h) => G.HABS[h].nome).join(', ')}.`,
             [{ texto: 'Voltar', acao: () => { const f = def.falar(cena); G.ui.dialogo(nome, f.texto, f.opcoes); } }, tchau]),
         };
+        if (p.classe === id && p.renasc) {
+          const dest = G.TRANS[p.renasc.de];
+          return { texto: p.nivelClasse >= G.NIVEL_TRANS && dest
+            ? `Você chegou longe de novo, ${c.nome}! A Anciã Selene, na fonte da praça, vai guiar você a ${G.CLASSES[dest].nome}.`
+            : `Bem-vindo de volta, ${c.nome} renascido! No nível de classe ${G.NIVEL_TRANS}, fale com a Anciã Selene, na fonte da praça.`, opcoes: [tchau] };
+        }
         if (p.classe === id && G.SEGUNDAS[id] && p.nivelClasse >= G.NIVEL_SEGUNDA) {
           const [a, b] = G.SEGUNDAS[id].map((k) => G.CLASSES[k]);
           return { texto: `Você chegou longe, ${c.nome}! Agora pode seguir um de dois caminhos: ${a.nome}, com ${G.NPCS[a.mestre].nome}, ou ${b.nome}, com ${G.NPCS[b.mestre].nome}. Os dois mestres estão aqui na praça.`, opcoes: [tchau] };
@@ -32,8 +38,11 @@
           return { texto: `Continue treinando, ${c.nome}! Cada nível de classe dá 1 ponto de habilidade. Abra a janela de Habilidades (botão do livro) para aprender e pôr as habilidades na barra.`, opcoes: [tchau] };
         }
         if (p.classe !== 'aprendiz') {
-          if (G.CLASSES[p.classe].base === id) return { texto: `${G.CLASSES[p.classe].nome}! Fico orgulhoso de ver aonde o seu caminho chegou.`, opcoes: [tchau] };
+          if (G.familia(p.classe).includes(id)) return { texto: `${G.CLASSES[p.classe].nome}! Fico orgulhoso de ver aonde o seu caminho chegou.`, opcoes: [tchau] };
           return { texto: `${apresentacao} Você já escolheu o caminho de ${G.CLASSES[p.classe].nome}. Siga firme nele!`, opcoes: [tchau] };
+        }
+        if (p.renasc && p.renasc.base !== id) {
+          return { texto: `${apresentacao} Mas você renasceu no caminho de ${G.CLASSES[p.renasc.base].nome}. Fale com ${G.NPCS[G.CLASSES[p.renasc.base].mestre].nome}.`, opcoes: [ver, tchau] };
         }
         if (!G.podeMudarClasse(p)) {
           const falta = [];
@@ -82,7 +91,7 @@
   function mestre2(nome, sprite, id, apresentacao) {
     const def = {
       nome, sprite, mestre: id,
-      aviso: (p) => G.podeSegunda(p, id) && (!p.teste || (p.teste.classe === id && p.teste.ok)),
+      aviso: (p) => !p.renasc && G.podeSegunda(p, id) && (!p.teste || (p.teste.classe === id && p.teste.ok)),
       falar(cena) {
         const p = cena.p, c = G.CLASSES[id], t = c.teste, base = G.CLASSES[c.base];
         const voltar = { texto: 'Voltar', acao: () => { const f = def.falar(cena); G.ui.dialogo(nome, f.texto, f.opcoes); } };
@@ -92,6 +101,8 @@
             `${c.nome}: ${c.resumo} Atributos mais importantes: ${c.foco}. Habilidades novas: ${c.habs.map((h) => G.HABS[h].nome).join(', ')}. Você continua com tudo o que aprendeu como ${base.nome}.`,
             [voltar, tchau]),
         };
+        if (p.renasc && p.classe === c.base) return { texto: `${apresentacao} Você renasceu: agora é a Anciã Selene, na fonte da praça, quem guia o seu caminho.`, opcoes: [ver, tchau] };
+        if (G.CLASSES[p.classe] && G.CLASSES[p.classe].base === id) return { texto: `${G.CLASSES[p.classe].nome}! Você foi além do que eu ensinei. Que orgulho.`, opcoes: [tchau] };
         if (p.classe === id) return { texto: `Continue firme, ${c.nome}! Cada nível de classe dá 1 ponto de habilidade, e você ainda pode usar pontos nas habilidades de ${base.nome}.`, opcoes: [tchau] };
         if (p.classe !== c.base) {
           return { texto: `${apresentacao} Só ${({ espadachim: 'Espadachins', mago: 'Magos', patrulheiro: 'Patrulheiros', vidente: 'Videntes', sombra: 'Sombras', feirante: 'Feirantes' })[c.base]} com nível de classe ${G.NIVEL_SEGUNDA} podem seguir o caminho de ${c.nome}.`, opcoes: [ver, tchau] };

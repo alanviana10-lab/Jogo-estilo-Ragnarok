@@ -21,6 +21,32 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.17
+
+- **Ruínas Celestes**, um mapa novo ao sul de Valdora (a estrada do sul abriu!). Só entra quem tem
+  **nível de base 45** ou mais. 6 monstros dos níveis 45 a 70, cada um com a sua carta: Sentinela de Pedra,
+  Harpia Celeste, Golem Rúnico, Espectro Antigo, Quimera Alada e Cavaleiro Caído
+- **Chefe: o Titã da Fonte** (nível 75), no fundo das Ruínas. Volta em 1 hora e sempre deixa a
+  **Lágrima da Fonte**; às vezes, a Coroa Celeste
+- **Renascimento** com a **Anciã Selene, Guardiã da Fonte**, logo ao sul da fonte da praça:
+  - Precisa de nível de base 60, nível de classe 50 na 2ª classe e a Lágrima da Fonte
+  - Você volta ao nível 1 como **Aprendiz Renascido**, com **100 pontos de atributo**, **+25% de HP e SP**
+    para sempre, brilho dourado no chão e **★** antes do nome
+  - Continua com itens, equipamentos, moedas, baú, bichinho, ajudantes, chapéus, conquistas e missões.
+    Níveis, atributos e habilidades recomeçam (as peças de nível alto vão para a mochila)
+  - Refaz a mesma 1ª classe; no nível de classe 40, a Selene dá um teste curto e você vira **transcendente**
+- **6 classes transcendentes** (nível de classe até 70, todas as habilidades da 2ª classe e mais 3 novas,
+  roupa nova e uma arma própria do nível 60):
+  - Lorde Rubro: Investida Rubra, Fúria do Lorde, Lança Espiral
+  - Baluarte Sagrado: Escudo Refletor, Aura Protetora, Julgamento
+  - Arquimago Celeste: Chuva de Cometas, Zero Absoluto, Mente Celestial
+  - Erudito Arcano: Duplo Feitiço, Campo Elemental, Absorver Magia
+  - Falcoeiro Real: Ataque Real, Flecha Perfurante, Olho de Águia
+  - Menestrel: Canção da Bravura, Acorde Atordoante, Melodia Curativa
+- As outras 6 (linhas da Vidente, da Sombra e do Feirante) chegam na v0.18; até lá, a Fonte ainda não
+  aceita o renascimento dessas classes
+- Teleporte das Guardiãs para as Ruínas (a partir do nível 45). Save versão 10; o seu personagem continua igual
+
 ## O que tem na versão 0.16
 
 - **Dia e noite pelo relógio do celular:** amanhece às 6h, é dia das 7h às 17h, entardece até as 18h
@@ -223,8 +249,9 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/classes3.js` | As 4 segundas classes da v0.7 (Sacerdote, Monge, Lâmina Oculta, Trapaceiro) |
 | `js/classes4.js` | Forjador e Alquimista (v0.8): habilidades, receitas de forja e de poções |
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
-| `js/mapas.js` | Os seis mapas (cidade, três campos, dois andares de caverna): portais, monstros, covis |
+| `js/mapas.js` | Os mapas (cidade, três campos, dois andares de caverna e as Ruínas Celestes): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/renascer.js` | Renascimento (v0.17): Anciã Selene, classes transcendentes, habilidades, monstros das Ruínas |
 | `js/noite.js` | Dia e noite e eventos (v0.16): relógio, monstros noturnos, eventos a cada 30 min |
 | `js/conquistas.js` | Conquistas, títulos com bônus e prêmios por pontos (v0.15) |
 | `js/chapeus.js` | Chapéus e visual (v0.14): Seu Abílio, chapéus, enfeites de rosto e tintura |
@@ -235,12 +262,12 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.16) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.17) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.17–v0.18 Renascimento (classes transcendentes)
+- v0.18 Renascimento, parte 2: as outras 6 classes transcendentes e conquistas do renascimento
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

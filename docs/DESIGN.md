@@ -37,7 +37,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.14** | **Chapéus e visual: 12 chapéus, espaço "Rosto", tintura** | ✅ Pronta |
 | **v0.15** | **Conquistas, títulos com bônus e prêmios por pontos** | ✅ Pronta |
 | **v0.16** | **Dia e noite, monstros noturnos e eventos aleatórios** | ✅ Pronta |
-| v0.17–v0.18 | Renascimento (nível de base 60 + classe 50 na 2ª classe) e 12 classes transcendentes | Próxima |
+| **v0.17** | **Renascimento, Ruínas Celestes e 6 classes transcendentes (Espadachim, Mago, Patrulheiro)** | ✅ Pronta |
+| v0.18 | As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento | Próxima |
 
 ---
 
@@ -632,6 +633,42 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - **Conquistas novas:** Coruja da Noite (50 noturnos, título +3 esquiva +3 precisão), Sempre Presente
   (10 eventos, título +1 SOR +50 HP), Ouro Puro (secreta, Gosminha Dourada).
 - Save continua v9 (contagens novas em `p.conq.cont.noturnos` e `p.conq.cont.eventos`).
+
+## 19. Renascimento e Ruínas Celestes (v0.17)
+
+- **Ruínas Celestes** (160×160), ao sul de Valdora: a estrada do sul abriu, com portal que pede **nível de base 45**.
+  Praças antigas com colunas, muralhas caídas e a arena do chefe no norte.
+
+| Monstro | Nível | HP | Observação | Material |
+|---|---|---|---|---|
+| Sentinela de Pedra | 45 | 2.400 | empurra | Pedra Celeste |
+| Harpia Celeste | 50 | 2.200 | voa, chama ajuda | Pena de Harpia |
+| Golem Rúnico | 55 | 4.200 | golpe em área | Runa Antiga |
+| Espectro Antigo | 60 | 3.400 | voa, deixa lento | Essência Espectral |
+| Quimera Alada | 65 | 5.200 | chama ajuda | Juba de Quimera |
+| Cavaleiro Caído | 70 | 6.400 | agressivo | Fragmento de Armadura |
+| **Titã da Fonte** (chefe) | 75 | 70.000 | invoca Sentinelas, "Fúria da Fonte" | Lágrima da Fonte (100%), Coroa Celeste (12%) |
+
+- **Renascimento** (Anciã Selene, na praça, ao sul da fonte): 2ª classe com nível de base 60, classe 50 e a Lágrima da Fonte.
+  Volta a Aprendiz Renascido nível 1 com 100 pontos de atributo, +25% de HP e SP para sempre, ★ no nome e brilho dourado.
+  Mantém todo o resto; níveis, atributos e habilidades recomeçam. Peças de nível alto vão para a mochila.
+- **Caminho:** Aprendiz Renascido → a mesma 1ª classe (só o mestre dela aceita) → nível de classe 40 →
+  teste da Selene (3 Núcleos de Pedra, 3 Asas de Morcego, 3 Fragmentos de Cristal) → classe transcendente.
+- **Transcendente:** nível de classe até 70, pode usar pontos nas habilidades da 1ª e da 2ª classe e em 3 novas.
+  Ganha da Selene uma arma do nível 60 (também vendida na Brígida).
+
+| Transcendente | Vem de | Habilidades novas | Arma |
+|---|---|---|---|
+| Lorde Rubro | Cavaleiro Rubro | Investida Rubra, Fúria do Lorde, Lança Espiral | Montante Rubro |
+| Baluarte Sagrado | Guardião | Escudo Refletor, Aura Protetora, Julgamento | Égide Sagrada |
+| Arquimago Celeste | Arcanjo | Chuva de Cometas, Zero Absoluto, Mente Celestial | Cetro Celeste |
+| Erudito Arcano | Sábio | Duplo Feitiço, Campo Elemental, Absorver Magia | Tomo Arcano |
+| Falcoeiro Real | Caçador | Ataque Real, Flecha Perfurante, Olho de Águia | Arco Real |
+| Menestrel | Bardo | Canção da Bravura, Acorde Atordoante, Melodia Curativa | Arco Melódico |
+
+- Os nomes "Meteoro", "Tiro Certeiro" e "Amplificar" do plano já existiam (Arcanjo e Caçador), então viraram
+  "Chuva de Cometas", "Flecha Perfurante" e "Mente Celestial".
+- Save v10: `p.renasc = { de, base, quando }`.
 
 ## 11. Decisões já tomadas (histórico) ❓
 
