@@ -1369,6 +1369,36 @@
     pocaoSuprema: [20, 24, (c) => { rr(c, 7.5, 2, 5, 4, 1); pinta(c, '#c9a13a', 1.2); c.beginPath(); c.moveTo(7, 6); c.lineTo(13, 6); c.lineTo(13, 9); c.quadraticCurveTo(19, 12, 18, 17); c.quadraticCurveTo(16, 22, 10, 22); c.quadraticCurveTo(4, 22, 2, 17); c.quadraticCurveTo(1, 12, 7, 9); c.closePath(); pinta(c, '#f4f0ff', 1.5); c.fillStyle = '#c08ae0'; ell(c, 10, 16.5, 6, 4); c.fill(); c.fillStyle = '#ffffff'; circ(c, 7, 13, 1.5); c.fill(); c.fillStyle = '#ffd84a'; circ(c, 13, 17, 1.2); c.fill(); }],
     fragArmadura: [22, 22, (c) => { poli(c, [[3, 6], [12, 2], [19, 6], [17, 18], [8, 20], [4, 14]]); pinta(c, '#5a5a6a', 1.6); c.fillStyle = 'rgba(255,255,255,.3)'; poli(c, [[6, 7], [12, 4], [16, 7], [11, 10]]); c.fill(); c.fillStyle = '#8a2a3a'; c.fillRect(9, 12, 6, 2); }],
   });
+  // v0.19: monstros novos do 2º andar da Caverna
+  DESENHOS.morcegoAmbar = [56, 38, (c) => {
+    c.save(); c.translate(3, 2); DESENHOS.morcego[2](c); c.restore();
+    tingir(c, 56, 38, '#e8a030', 0.45);
+    c.fillStyle = '#ffe060'; circ(c, 25.5, 18, 1.6); c.fill(); circ(c, 30.5, 18, 1.6); c.fill();
+  }];
+  DESENHOS.escorpiao = [60, 46, (c) => {
+    c.strokeStyle = OUT; c.lineWidth = 3;
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(30 + s * 8, 34 + k * 2); c.lineTo(30 + s * (16 + k * 2), 38 + k * 1.5); c.lineTo(30 + s * (18 + k * 2), 44); c.stroke(); }
+    for (const s of [-1, 1]) { c.save(); c.translate(30 + s * 17, 30); c.scale(s, 1); ell(c, 0, 0, 5, 4); pinta(c, '#6ab8d8', 1.6); poli(c, [[1, -3], [8, -7], [5, -1]]); pinta(c, '#6ab8d8', 1.3); c.restore(); }
+    ell(c, 30, 34, 11, 7); pinta(c, '#4a8aa8', 2);
+    c.lineWidth = 5; c.strokeStyle = OUT; c.beginPath(); c.moveTo(30, 30); c.quadraticCurveTo(30, 10, 40, 6); c.stroke();
+    c.lineWidth = 3.2; c.strokeStyle = '#6ab8d8'; c.stroke();
+    poli(c, [[39, 3], [46, 8], [39, 10]]); pinta(c, '#bfe8ff', 1.3);
+    c.fillStyle = 'rgba(160,230,90,.8)'; circ(c, 46, 10, 1.6); c.fill();
+    c.fillStyle = '#bfe8ff'; for (const [x, y] of [[25, 32], [30, 30], [35, 32]]) { poli(c, [[x - 2, y + 2], [x, y - 3], [x + 2, y + 2]]); c.fill(); }
+    c.fillStyle = OUT; circ(c, 27, 37, 1.4); c.fill(); circ(c, 33, 37, 1.4); c.fill();
+  }];
+  DESENHOS.guardiaoMineral = [60, 72, (c) => {
+    for (const x of [18, 42]) { rr(c, x - 6, 50, 12, 18, 3); pinta(c, '#8a7a6a', 2); }
+    for (const s of [-1, 1]) { rr(c, 30 + s * 22 - 6, 24, 12, 26, 4); pinta(c, '#9a8a78', 2); }
+    rr(c, 14, 20, 32, 34, 6); pinta(c, grad(c, 20, 54, '#a8987f', '#6e604f'), 2.2);
+    rr(c, 20, 4, 20, 18, 5); pinta(c, '#9a8a78', 2);
+    c.fillStyle = '#ffb040'; c.fillRect(24, 11, 4, 3); c.fillRect(32, 11, 4, 3);
+    for (const [x, y, h] of [[20, 26, 10], [36, 30, 12], [28, 40, 8], [8, 26, 8], [52, 28, 9]]) { poli(c, [[x - 3, y + h], [x, y], [x + 3, y + h]]); pinta(c, '#e8b040', 1.2); }
+    c.fillStyle = 'rgba(255,190,80,.35)'; circ(c, 30, 36, 6); c.fill();
+  }];
+  DESENHOS.presaAmbar = [20, 22, (c) => { c.beginPath(); c.moveTo(5, 3); c.quadraticCurveTo(17, 4, 15, 19); c.quadraticCurveTo(11, 12, 5, 9); c.closePath(); pinta(c, '#f0c060', 1.5); c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, 9, 6, 2.5, 1.2); c.fill(); }];
+  DESENHOS.ferraoCristal = [20, 22, (c) => { poli(c, [[3, 19], [9, 9], [16, 2], [14, 11], [7, 20]]); pinta(c, '#bfe8ff', 1.5); c.fillStyle = 'rgba(160,230,90,.9)'; circ(c, 16, 3, 1.6); c.fill(); }];
+  DESENHOS.nucleoMineral = [22, 22, (c) => { poli(c, [[11, 2], [19, 7], [19, 15], [11, 20], [3, 15], [3, 7]]); pinta(c, '#8a7a6a', 1.6); c.fillStyle = '#ffb040'; poli(c, [[11, 6], [15, 11], [11, 16], [7, 11]]); c.fill(); }];
   DESENHOS.npcAbilio = [40, 72, (c) => { c.translate(0, 12); pessoa(c, PESSOAS.npcAbilio); }]; // cartola alta
   for (const id in PESSOAS) if (!DESENHOS[id]) DESENHOS[id] = [40, 60, (c) => pessoa(c, PESSOAS[id])];
 

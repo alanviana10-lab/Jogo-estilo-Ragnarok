@@ -21,6 +21,18 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.19 (equilíbrio)
+
+- **Experiência no ritmo médio:** até o nível 10 fica igual; depois, cada nível pede mais (cerca de 2,6× no nível 30,
+  3,8× no 45 e 5,8× no 70). O nível de classe segue o mesmo ritmo. Quem já tinha personagem continua no mesmo nível
+- **3 monstros novos no 2º andar da Caverna de Âmbar**, para fechar o buraco entre os níveis 30 e 45, cada um com
+  carta: Morcego de Âmbar (33, voa), Escorpião de Cristal (37, envenena) e Guardião Mineral (41, golpe em área)
+- **Ruínas Celestes mais fortes:** os monstros de lá têm 20% mais ataque
+- **Armaduras novas na Brígida:** Conjunto do Explorador (nível 25) e Conjunto Celeste (nível 45), com roupa,
+  chapéu, botas e capa
+- **Poção Branca** à venda no Seu Bento
+- **Preços:** armas e escudos do nível 30 custam 1,5× mais, os do nível 60 o dobro, e a Pedra de Refino custa 400
+
 ## O que tem na versão 0.18.1
 
 - **Capítulo 7 da história, "A Fonte Esquecida"**, nas Ruínas Celestes (a partir do nível 45), logo depois do
@@ -281,6 +293,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os mapas (cidade, três campos, dois andares de caverna e as Ruínas Celestes): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
+| `js/equilibrio.js` | Equilíbrio (v0.19): curva de experiência, monstros do nível 33 a 41, armaduras e preços |
 | `js/capitulo7.js` | Capítulo 7 da história e as missões das Ruínas (Explorador Ravi) |
 | `js/renascer.js` | Renascimento (v0.17 e v0.18): Anciã Selene, classes transcendentes, habilidades, monstros das Ruínas |
 | `js/noite.js` | Dia e noite e eventos (v0.16): relógio, monstros noturnos, eventos a cada 30 min |
@@ -293,7 +306,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.18.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

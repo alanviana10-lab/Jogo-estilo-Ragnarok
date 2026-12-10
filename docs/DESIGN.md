@@ -40,7 +40,10 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.17** | **Renascimento, Ruínas Celestes e 6 classes transcendentes (Espadachim, Mago, Patrulheiro)** | ✅ Pronta |
 | **v0.18** | **As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento** | ✅ Pronta |
 | **v0.18.1** | **Capítulo 7 "A Fonte Esquecida" e missões das Ruínas** | ✅ Pronta |
-| v0.19 | Acabamento (som, música, opções, ajustes) | Próxima |
+| **v0.19** | **Equilíbrio: experiência, monstros 33–41, armaduras, preços** | ✅ Pronta |
+| v0.19.1 | Textos que se sobrepõem no celular | Próxima |
+| v0.19.2 | Janela de Opções: volume, tamanho da letra, salvar em arquivo | Planejada |
+| depois | Som e música | Planejada |
 
 ---
 
@@ -709,6 +712,25 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
   derramou o pedaço na Fonte para lhe dar uma segunda vida, e foi para além do **Mar de Névoa** (gancho da expansão).
 - Acampamento na entrada das Ruínas: barraca, fogueira e caixote.
 - Conquista "Segredos das Ruínas" (as 8 missões): título «Explorador Celeste» (+2 AGI, +2 DES).
+
+## 22. Equilíbrio (v0.19)
+
+- **Análise antes:** ~6 monstros do próprio nível por nível em qualquer fase (≈1 min/nível; 1→60 em ~1h30 de caça);
+  nenhum monstro comum entre os níveis 30 e 45; Ruínas mais fáceis que a Caverna; armaduras na loja só até o nível 12;
+  poções fracas para níveis altos; armas boas baratas.
+- **Experiência:** `xpBase` e `xpClasse` multiplicadas por `1 + max(0, nível − 10) × 0,08`.
+  Fica ≈1 min/nível no começo, 3 no nível 30, 6 no 45 e 8–9 no 70.
+- **Monstros novos (Caverna, 2º andar):**
+
+| Monstro | Nível | HP | Observação | Material |
+|---|---|---|---|---|
+| Morcego de Âmbar | 33 | 1.300 | voa, agressivo | Presa de Âmbar |
+| Escorpião de Cristal | 37 | 1.800 | veneno (25%: 5 picadas de 10% do golpe + 2% do HP máximo) | Ferrão de Cristal |
+| Guardião Mineral | 41 | 2.800 | golpe em área, lento | Núcleo Mineral |
+
+- **Ruínas:** ataque dos 6 monstros comuns × 1,2.
+- **Armaduras na Brígida:** Explorador (nível 25: def 10/4/5/3) e Celeste (nível 45: def 15/6/8/5).
+- **Preços:** armas e escudos do nível 30 × 1,5; do nível 60 × 2; Pedra de Refino 400; Poção Branca no Bento.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

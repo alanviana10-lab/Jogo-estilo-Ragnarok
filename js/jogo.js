@@ -1011,6 +1011,7 @@
       this.levantar();
       if (d.lentidao && t >= h.lentoAte) { h.lentoAte = t + 3000; this.numero(h, 'Lento', '#b6f08a', false); }
       if (d.empurra && !gf && !mu && p.hp > 0) this.empurrar(h, m, t);
+      if (d.veneno && p.hp > 0 && !(h.venenoAte > t) && Math.random() < 0.25) this.envenenarHeroi(m, dano, t);
       const rv = G.buffs.revide;
       if (rv && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(dano * rv.lv * 0.06)), '#ffb070', false, true);
       if (er && m.vivo) this.aplicarDano(m, Math.max(1, Math.round(dano * er.lv * 0.08)), '#fff0a0', false, true);
@@ -1102,6 +1103,19 @@
       G.ui.log(`Você foi derrotado por ${m.d.nome}.`, 'perigo');
       G.ui.fecharDialogo();
       G.ui.morte(true);
+    }
+
+    // v0.19: monstros venenosos (Escorpião de Cristal): 5 picadas de veneno, uma por segundo
+    envenenarHeroi(m, dano, t) {
+      const h = this.h, p = this.p, v = Math.max(1, Math.round(dano * 0.1 + this.der.hpMax * 0.02));
+      h.venenoAte = t + 5000;
+      this.numero(h, 'Envenenado', '#9ae05a', false);
+      for (let k = 1; k <= 5; k++) this.time.delayedCall(k * 1000, () => {
+        if (this.morto || p.hp <= 0) return;
+        p.hp = Math.max(1, p.hp - v);
+        this.numero(h, v, '#9ae05a', false);
+        G.ui.atualizar();
+      });
     }
 
     reviver() {
