@@ -396,3 +396,280 @@
   G.NPCS.guardaSul.falar = () => ({ texto: `A estrada do sul leva às Ruínas Celestes. Lá vivem monstros dos níveis 45 a 70 e, no fundo, o Titã da Fonte. Só deixo passar quem tem nível de base ${G.NIVEL_RUINAS} ou mais.`, opcoes: [tchau] });
   G.TELEPORTES.push({ id: 'ruinas', nome: 'Ruínas Celestes', x: 80, y: 150, preco: 600, nivel: G.NIVEL_RUINAS });
 })();
+
+// v0.18: Renascimento, parte 2 — as transcendentes da Vidente, da Sombra e do Feirante.
+(function () {
+  'use strict';
+  const G = window.G;
+  const H = (o) => Object.assign({ max: 10, tipo: 'passiva', sp: () => 0, recarga: 0, conj: () => 0, alcance: 0, req: null, ganha: false }, o);
+  const pct = (v) => Math.round(v * 100);
+  G.MILAGRE_RECARGA = 5 * 60 * 1000;
+
+  // ---------- itens ----------
+  G.ITENS.pocaoSuprema = { nome: 'Poção Suprema', desc: 'Recupera 1.200 de HP e 200 de SP. Só um Grão-Alquimista sabe preparar.', usavel: true, cura: 1200, sp: 200, preco: 4000 };
+  G.RECEITAS.pocao.push({ id: 'pocaoSuprema', mats: { jubaQuimera: 1, essenciaEspectral: 1, mel: 3 }, nivel: 1, hab: 'pocaoSuprema' });
+
+  // ---------- habilidades ----------
+  Object.assign(G.HABS, {
+    // ----- Sumo Sacerdote -----
+    milagre: H({
+      nome: 'Milagre', classe: 'sumo', max: 5, sigla: 'Mi', cor: '#fff6c0',
+      resumo: 'Quando você cairia, a luz te levanta de novo, com muita vida e o SP cheio. Funciona separado da Graça Divina, uma vez a cada 5 minutos.',
+      desc: (lv) => `Levanta com ${30 + lv * 14}% do HP e todo o SP. Uma vez a cada 5 minutos.`,
+    }),
+    hinoSagrado: H({
+      nome: 'Hino Sagrado', classe: 'sumo', tipo: 'buff', sigla: 'HS', cor: '#f0e08a',
+      sp: () => 40, recarga: 1000,
+      resumo: 'Um hino que renova as forças: HP e SP voltam bem mais rápido.',
+      desc: (lv) => `Recuperação de HP e SP +${lv * 15}% por 120 s.`,
+      efeito: (c, lv) => c.buff('hinoSagrado', lv, 120000),
+    }),
+    cruzSagrada: H({
+      nome: 'Cruz Sagrada', classe: 'sumo', tipo: 'area', alcance: 9, req: { hinoSagrado: 1 }, sigla: 'CS', cor: '#ffe060',
+      sp: () => 45, conj: () => 1200, recarga: 3000,
+      resumo: 'Uma cruz de luz se acende no chão: dano mágico em quem estiver nela. Monstros sombrios levam o dobro.',
+      desc: (lv) => `${pct(2 + lv * 0.3)}% de dano mágico numa cruz de 3 casas para cada lado.`,
+      efeito: (c, lv, m, pt) => {
+        for (const [dx, dy] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [3, 0], [-3, 0], [0, 3], [0, -3]]) c.efeitoArea(pt.gx + dx, pt.gy + dy, 1, 0xfff0a0);
+        for (const a of c.monstrosEm(pt.gx, pt.gy, 3.6)) {
+          const dx = Math.abs(a.gx - pt.gx), dy = Math.abs(a.gy - pt.gy);
+          if (Math.min(dx, dy) <= 0.9) c.danoMagico(a, (2 + lv * 0.3) * (a.d.sombrio ? 2 : 1), { cor: '#fff3a0' });
+        }
+      },
+    }),
+    // ----- Mestre Asceta -----
+    punhoFinal: H({
+      nome: 'Punho Final', classe: 'asceta', tipo: 'alvo', alcance: 'arma', req: { esferas: 1 }, sigla: 'PF', cor: '#ff6a2a',
+      sp: () => 10, recarga: 5000,
+      resumo: 'Põe tudo num golpe só: gasta todas as esferas e todo o SP que sobrou. Quanto mais esferas e SP, maior o dano.',
+      desc: (lv) => `Dano de ${pct(3 + lv * 0.3)}% + ${pct(0.9)}% por esfera + 1% por SP gasto, ignorando 50% da defesa. Precisa de 1 esfera.`,
+      efeito: (c, lv, m) => {
+        const n = c.p.esferas || 0;
+        if (!n) { c.numero(c.h, 'Sem esferas', '#ffd27a', false); return; }
+        const sp = c.p.sp; c.p.sp = 0; c.p.esferas = 0; c.recalcular();
+        c.golpe(c.h, m);
+        c.efeitoArea(m.gx, m.gy, 2, 0xff8a3a);
+        c.cameras.main.shake(260, 0.01); c.cameras.main.flash(120, 255, 200, 120);
+        c.danoFisico(m, 3 + lv * 0.3 + n * 0.9 + sp / 100, { ignoraDef: 0.5, sempre: true, cor: '#ffb040' });
+        G.ui.atualizar();
+      },
+    }),
+    esferasCelestes: H({
+      nome: 'Esferas Celestes', classe: 'asceta', max: 5, sigla: 'EC', cor: '#ffe08a',
+      resumo: 'Você junta 2 esferas a mais, e elas voltam sozinhas com o tempo, mesmo lutando.',
+      desc: (lv) => `+2 esferas no máximo. Ganha 1 esfera a cada ${12 - lv * 2} s.`,
+    }),
+    chuvaGolpes: H({
+      nome: 'Chuva de Golpes', classe: 'asceta', tipo: 'proprio', sigla: 'CG', cor: '#e88a3a',
+      sp: () => 35, recarga: 3000,
+      resumo: 'Uma sequência de 5 socos em volta: acerta todos os monstros perto.',
+      desc: (lv) => `5 golpes de ${pct(0.5 + lv * 0.08)}% em quem estiver a até 2 casas.`,
+      efeito: (c, lv) => {
+        for (let k = 0; k < 5; k++) c.time.delayedCall(k * 120, () => {
+          c.efeitoArea(c.h.gx, c.h.gy, 2.1, 0xffb070);
+          for (const m of c.monstrosEm(c.h.gx, c.h.gy, 2.1)) { c.golpe(c.h, m); c.danoFisico(m, 0.5 + lv * 0.08, { acerto: 50 }); }
+        });
+      },
+    }),
+    // ----- Lâmina Fantasma -----
+    corteSonico: H({
+      nome: 'Corte Sônico', classe: 'fantasma', tipo: 'alvo', alcance: 'arma', sigla: 'CS', cor: '#c8c0ff',
+      sp: () => 40, recarga: 3000,
+      resumo: 'Oito cortes tão rápidos que mal dá para ver.',
+      desc: (lv) => `8 golpes de ${pct(0.6 + lv * 0.08)}% cada.`,
+      efeito: (c, lv, m) => {
+        for (let k = 0; k < 8; k++) c.time.delayedCall(k * 75, () => { if (m.vivo) { c.golpe(c.h, m); c.danoFisico(m, 0.6 + lv * 0.08, { acerto: 30, cor: '#e0d8ff' }); } });
+      },
+    }),
+    venenoMortal: H({
+      nome: 'Veneno Mortal', classe: 'fantasma', tipo: 'buff', max: 5, sigla: 'VM', cor: '#5ab02a',
+      sp: () => 35, recarga: 1000,
+      resumo: 'Um veneno terrível na lâmina: envenena mais, dói mais, e às vezes derruba na hora um monstro comum (chefes resistem).',
+      desc: (lv) => `30% de chance de envenenar a cada golpe. Veneno +${lv * 20}% mais forte e ${lv}% de chance por segundo de derrubar o monstro envenenado. 60 s.`,
+      efeito: (c, lv) => c.buff('venenoMortal', lv, 60000),
+    }),
+    ataqueSombras: H({
+      nome: 'Ataque das Sombras', classe: 'fantasma', tipo: 'alvo', alcance: 7, req: { corteSonico: 3 }, sigla: 'AS', cor: '#6a5ab0',
+      sp: () => 30, recarga: 3000,
+      resumo: 'Some e aparece atrás do monstro com um golpe crítico garantido.',
+      desc: (lv) => `Salta para trás do alvo e acerta ${pct(2.5 + lv * 0.3)}%, sempre crítico. Alcance de 7 casas.`,
+      efeito: (c, lv, m) => { c.saltar(m, true); c.danoFisico(m, 2.5 + lv * 0.3, { crit: 1000 }); },
+    }),
+    // ----- Vigarista Mestre -----
+    chuvaMoedas: H({
+      nome: 'Chuva de Moedas', classe: 'vigarista', tipo: 'area', alcance: 7, sigla: 'CM', cor: '#ffd23f',
+      sp: () => 30, recarga: 3000,
+      resumo: 'Joga um punhado de moedas com força: dói muito, mas custa caro.',
+      desc: (lv) => `Gasta ${lv * 60} moedas. Dano de ${lv * 120} + 4× SOR em todos numa área de 2,5 casas, sem errar.`,
+      efeito: (c, lv, m, pt) => {
+        const custo = lv * 60;
+        if (c.p.dinheiro < custo) { G.ui.log(`A Chuva de Moedas precisa de ${custo} moedas.`, 'perigo'); return; }
+        c.p.dinheiro -= custo;
+        c.chuva(pt, 2.5, 1, 0, 0xffd23f, (a) => c.danoFixo(a, Math.round(lv * 120 + c.der.atrEf.sor * 4)));
+        G.ui.atualizar();
+      },
+    }),
+    golpeSorte: H({
+      nome: 'Golpe de Sorte', classe: 'vigarista', tipo: 'alvo', alcance: 'arma', sigla: 'GS', cor: '#7ad07a',
+      sp: () => 25, recarga: 1500,
+      resumo: 'Um golpe que depende da sorte, e por isso nunca falha: sempre crítico.',
+      desc: (lv) => `Dano de ${pct(1.5 + lv * 0.2)}% + 2% por ponto de SOR, sempre crítico.`,
+      efeito: (c, lv, m) => {
+        const mult = 1.5 + lv * 0.2 + c.der.atrEf.sor * 0.02;
+        if (c.der.arco) c.flecha(m, () => c.danoFisico(m, mult, { crit: 1000 }));
+        else { c.golpe(c.h, m); c.danoFisico(m, mult, { crit: 1000 }); }
+      },
+    }),
+    mestreDisfarces: H({
+      nome: 'Mestre dos Disfarces', classe: 'vigarista', tipo: 'buff', max: 5, sigla: 'MD', cor: '#8a6a9a',
+      sp: () => 30, recarga: 3000,
+      resumo: 'Disfarçado, os monstros não prestam atenção em você. O disfarce cai quando você ataca.',
+      desc: (lv) => `Monstros não atacam sozinhos por até ${30 + lv * 15} s, e +${lv * 4} de esquiva enquanto durar.`,
+      efeito: (c, lv) => c.buff('mestreDisfarces', lv, (30 + lv * 15) * 1000),
+    }),
+    // ----- Mestre Forjador -----
+    forjaMestra: H({
+      nome: 'Forja Mestra', classe: 'mestreForjador', max: 5, req: { forjarArmas: 1 }, sigla: 'FM', cor: '#e8a040',
+      resumo: 'Mãos de mestre na forja: mais chance de dar certo, de sair Bem-feita e de a arma ganhar um encaixe a mais.',
+      desc: (lv) => `Forja +${lv * 2}% de chance. Bem-feita +${lv * 4}%. ${lv * 4}% de chance de +1 encaixe.`,
+    }),
+    marteloSismico: H({
+      nome: 'Martelo Sísmico', classe: 'mestreForjador', tipo: 'proprio', sigla: 'MS', cor: '#b0703a',
+      sp: () => 40, recarga: 3000,
+      resumo: 'Bate o martelo com tanta força que o chão treme longe: machuca e atordoa.',
+      desc: (lv) => `Dano de ${pct(2 + lv * 0.3)}% a até 3,2 casas. ${40 + lv * 4}% de chance de atordoar por 2,5 s.`,
+      efeito: (c, lv) => {
+        c.efeitoArea(c.h.gx, c.h.gy, 3.3, 0xd8a060);
+        c.cameras.main.shake(300, 0.012);
+        for (const m of c.monstrosEm(c.h.gx, c.h.gy, 3.2)) if (c.danoFisico(m, 2 + lv * 0.3, { acerto: 100 }) && m.vivo && Math.random() * 100 < 40 + lv * 4) c.atordoar(m, 2500);
+      },
+    }),
+    fogoForja: H({
+      nome: 'Fogo da Forja', classe: 'mestreForjador', tipo: 'buff', max: 5, sigla: 'FF', cor: '#ff5a2a',
+      sp: () => 35, recarga: 1000,
+      resumo: 'A arma fica em brasa: vira elemento Fogo e bate mais forte.',
+      desc: (lv) => `Arma de Fogo (+10% de dano) e +${lv * 5}% de ataque por 60 s.`,
+      efeito: (c, lv) => c.buff('fogoForja', lv, 60000),
+    }),
+    // ----- Grão-Alquimista -----
+    bombaAcida: H({
+      nome: 'Bomba Ácida', classe: 'graoAlquimista', tipo: 'area', alcance: 7, sigla: 'BA', cor: '#a0e040',
+      sp: () => 40, recarga: 3000,
+      resumo: 'Uma bomba de ácido: o dano ignora a defesa, e a armadura dos monstros fica fraca por um tempo.',
+      desc: (lv) => `${pct(1.8 + lv * 0.25)}% de dano ignorando a defesa, numa área de 2,2 casas. Defesa −30% por 8 s.`,
+      efeito: (c, lv, m, pt) => {
+        c.efeitoArea(pt.gx, pt.gy, 2.3, 0xb0f040);
+        for (const a of c.monstrosEm(pt.gx, pt.gy, 2.2)) {
+          c.danoFisico(a, 1.8 + lv * 0.25, { ignoraDef: 1, sempre: true, cor: '#c8f070' });
+          if (a.vivo) { a.defRed = 0.3; a.defRedAte = Date.now() + 8000; }
+        }
+      },
+    }),
+    pocaoSuprema: H({
+      nome: 'Poção Suprema', classe: 'graoAlquimista', max: 1, sigla: 'PS', cor: '#f0f0ff',
+      resumo: 'Ensina a receita da Poção Suprema no laboratório (Preparar Poções): 1 Juba de Quimera, 1 Essência Espectral e 3 Mel.',
+      desc: () => 'A Poção Suprema recupera 1.200 de HP e 200 de SP.',
+    }),
+    transmutar: H({
+      nome: 'Transmutação', classe: 'graoAlquimista', tipo: 'proprio', max: 5, sigla: 'Tr', cor: '#c08ae0',
+      sp: () => 20, recarga: 1000,
+      resumo: 'Transforma 10 materiais iguais de nível alto (que valem 1.000 moedas ou mais) em 1 Pedra de Refino.',
+      desc: (lv) => `10 materiais iguais viram 1 Pedra de Refino. ${lv * 6}% de chance de sair 2.`,
+      efeito: (c, lv) => G.Renasc.abrirTransmutar(c, lv),
+    }),
+  });
+  for (const id in G.HABS) G.HABS[id].id = id;
+
+  // ---------- armas do nível 60 ----------
+  const E = (o) => Object.assign({ classes: null, nivel: 60, atk: 0, matk: 0, def: 0, enc: 1, nArma: 3, bonus: null, loja: true, duasMaos: false }, o);
+  const PECAS = {
+    macaAurora: E({ nome: 'Maça da Aurora', tipo: 'arma', arma: 'maca', atk: 70, matk: 60, classes: ['sumo'], bonus: { int: 3, sp: 60 }, preco: 29000, cor: '#fff0b0' }),
+    manoplasCelestes: E({ nome: 'Manoplas Celestes', tipo: 'arma', arma: 'manoplas', atk: 88, classes: ['asceta'], bonus: { agi: 3, crit: 3 }, preco: 29000, cor: '#ffd84a' }),
+    katarFantasma: E({ nome: 'Katar Fantasma', tipo: 'arma', arma: 'katar', atk: 96, classes: ['fantasma'], duasMaos: true, bonus: { crit: 5 }, preco: 30000, cor: '#c8c0ff' }),
+    arcoFortuna: E({ nome: 'Arco da Fortuna', tipo: 'arma', arma: 'arco', atk: 80, classes: ['vigarista'], duasMaos: true, bonus: { sor: 4, agi: 2 }, preco: 29000, cor: '#e8c04a' }),
+    marteloMestre: E({ nome: 'Martelo Mestre', tipo: 'arma', arma: 'martelo', atk: 98, classes: ['mestreForjador'], duasMaos: true, bonus: { for: 3, des: 2 }, preco: 30000, cor: '#e8a040' }),
+    espadaFilosofal: E({ nome: 'Espada Filosofal', tipo: 'arma', arma: 'espada', atk: 66, matk: 40, classes: ['graoAlquimista'], bonus: { int: 3, prepara: 10 }, preco: 29000, cor: '#c08ae0' }),
+  };
+  for (const id in PECAS) { PECAS[id].id = id; G.EQUIPS[id] = PECAS[id]; }
+  G.LOJAS.brigida.itens.push(...Object.keys(PECAS));
+  Object.assign(G.ARMA_INICIAL, { sumo: 'macaAurora', asceta: 'manoplasCelestes', fantasma: 'katarFantasma', vigarista: 'arcoFortuna', mestreForjador: 'marteloMestre', graoAlquimista: 'espadaFilosofal' });
+  for (const id of ['arcoCurto', 'arcoComposto']) if (G.EQUIPS[id] && G.EQUIPS[id].classes) G.EQUIPS[id].classes.push('vigarista');
+
+  // ---------- classes ----------
+  const base = G.CLASSES.lorde;
+  const T = (o) => Object.assign({ trans: true, max: 70, mestre: 'selene', teste: base.teste }, o);
+  Object.assign(G.CLASSES, {
+    sumo: T({ nome: 'Sumo Sacerdote', base: 'sacerdote', hp: 1.45, sp: 2.7, aspd: 0.98, sprite: 'heroiSumo', foco: 'INT e VIT',
+      resumo: 'O Sacerdote transcendente: milagres, hinos que renovam e a Cruz Sagrada.', habs: ['milagre', 'hinoSagrado', 'cruzSagrada'] }),
+    asceta: T({ nome: 'Mestre Asceta', base: 'monge', hp: 1.8, sp: 1.8, aspd: 0.82, sprite: 'heroiAsceta', foco: 'FOR e AGI',
+      resumo: 'O Monge transcendente: esferas que não acabam e o Punho Final.', habs: ['punhoFinal', 'esferasCelestes', 'chuvaGolpes'] }),
+    fantasma: T({ nome: 'Lâmina Fantasma', base: 'lamina', hp: 1.5, sp: 1.35, aspd: 0.77, sprite: 'heroiFantasma', foco: 'AGI e FOR',
+      resumo: 'A Lâmina Oculta transcendente: cortes velozes, veneno mortal e ataques pelas costas.', habs: ['corteSonico', 'venenoMortal', 'ataqueSombras'] }),
+    vigarista: T({ nome: 'Vigarista Mestre', base: 'trapaceiro', hp: 1.4, sp: 1.45, aspd: 0.88, sprite: 'heroiVigarista', foco: 'DES, AGI e SOR',
+      resumo: 'O Trapaceiro transcendente: sorte, disfarces e uma chuva de moedas.', habs: ['chuvaMoedas', 'golpeSorte', 'mestreDisfarces'] }),
+    mestreForjador: T({ nome: 'Mestre Forjador', base: 'forjador', hp: 1.8, sp: 1.35, aspd: 0.93, sprite: 'heroiMestreForjador', foco: 'FOR e DES',
+      resumo: 'O Forjador transcendente: forja de mestre, martelo que faz o chão tremer e arma em brasa.', habs: ['forjaMestra', 'marteloSismico', 'fogoForja'] }),
+    graoAlquimista: T({ nome: 'Grão-Alquimista', base: 'alquimista', hp: 1.45, sp: 1.8, aspd: 0.98, sprite: 'heroiGraoAlquimista', foco: 'INT e DES',
+      resumo: 'O Alquimista transcendente: bomba ácida, a Poção Suprema e a Transmutação.', habs: ['bombaAcida', 'pocaoSuprema', 'transmutar'] }),
+  });
+  Object.assign(G.TRANS, { sacerdote: 'sumo', monge: 'asceta', lamina: 'fantasma', trapaceiro: 'vigarista', forjador: 'mestreForjador', alquimista: 'graoAlquimista' });
+
+  // ---------- regras que precisam do jogo ----------
+  // Encaixes de uma peça (a Forja Mestra pode dar +1)
+  G.encPeca = (e) => ((G.EQUIPS[e.id] && G.EQUIPS[e.id].enc) || 0) + (e.encExtra || 0);
+  const chanceFab0 = G.chanceFab;
+  G.chanceFab = (tipo, p, der) => Math.min(95, chanceFab0(tipo, p, der) + (tipo === 'forja' ? (p.hab.forjaMestra || 0) * 2 : 0));
+  G.maxEsferas = (c) => c.nivelHab('esferas') + (c.nivelHab('esferasCelestes') ? 2 : 0);
+  G.HABS.esferas.efeito = (c) => c.ganharEsfera(G.maxEsferas(c));
+
+  Object.assign(G.Renasc, {
+    // Milagre do Sumo Sacerdote: ao cair, levanta (uma vez a cada 5 minutos, separado da Graça Divina)
+    milagre(c) {
+      const lv = c.nivelHab('milagre'), agora = Date.now();
+      if (!lv || (G.recargas.milagre || 0) > agora) return false;
+      G.recargas.milagre = agora + G.MILAGRE_RECARGA;
+      c.p.hp = Math.max(1, Math.round(c.der.hpMax * Math.min(1, 0.3 + lv * 0.14)));
+      c.p.sp = c.der.spMax;
+      c.efeitoNivel('Milagre!', '#fff6c0');
+      c.cameras.main.flash(400, 255, 250, 220);
+      G.ui.log('Um Milagre levantou você! Ele volta a funcionar em 5 minutos.', 'nivel');
+      G.ui.atualizar();
+      return true;
+    },
+    // A cada segundo: esferas que voltam sozinhas
+    tick(c, dt) {
+      const ec = c.nivelHab('esferasCelestes');
+      if (!ec || c.morto) return;
+      c.tEsfera = (c.tEsfera || 0) + dt;
+      if (c.tEsfera >= 12 - ec * 2) {
+        c.tEsfera = 0;
+        const max = G.maxEsferas(c);
+        if (max && (c.p.esferas || 0) < max) { c.p.esferas = (c.p.esferas || 0) + 1; c.recalcular(); }
+      }
+    },
+    // Transmutação: materiais de nível alto (10 iguais) → Pedra de Refino
+    transmutaveis(p) {
+      return Object.keys(p.inv).filter((k) => {
+        const it = G.ITENS[k];
+        return it && !it.usavel && !it.carta && !it.missao && (it.preco || 0) >= 1000 && !['lagrimaFonte', 'poEstrela', 'pedraRefino'].includes(k) && p.inv[k] >= 10;
+      });
+    },
+    abrirTransmutar(c, lv) {
+      const p = c.p, nome = 'Transmutação', lista = G.Renasc.transmutaveis(p);
+      if (!lista.length) { G.ui.dialogo(nome, 'Você precisa de 10 materiais iguais que valham 1.000 moedas ou mais (das Ruínas Celestes, da Caverna de Âmbar…).', [{ texto: 'Fechar' }]); return; }
+      G.ui.dialogo(nome, 'Escolha o material: 10 deles viram 1 Pedra de Refino.', lista.map((k) => ({
+        texto: `${G.nomeItem(k)} (você tem ${p.inv[k]})`,
+        acao: () => {
+          if ((p.inv[k] || 0) < 10) return;
+          p.inv[k] -= 10; if (p.inv[k] <= 0) delete p.inv[k];
+          const n = Math.random() * 100 < lv * 6 ? 2 : 1;
+          c.ganharItem('pedraRefino', n);
+          c.efeitoFab(true);
+          G.ui.log(`Transmutação: 10 ${G.nomeItem(k)} viraram ${n} Pedra${n > 1 ? 's' : ''} de Refino!`, 'nivel');
+          G.ui.atualizar(); c.salvar();
+          G.Renasc.abrirTransmutar(c, lv);
+        },
+      })).concat([{ texto: 'Fechar' }]));
+    },
+  });
+})();

@@ -123,7 +123,7 @@
   G.slotDe = (p, uid) => G.SLOTS.map((s) => s.id).find((s) => p.equipado[s] === uid) || null;
   G.nomePeca = (e) => {
     const d = G.EQUIPS[e.id];
-    return (e.ref ? `+${e.ref} ` : '') + d.nome + (e.elem ? ` de ${G.ELEMENTOS[e.elem].nome}` : '') + (e.bem ? ` Bem-feita de ${e.bem}` : '') + (d.enc ? ` [${d.enc}]` : '');
+    return (e.ref ? `+${e.ref} ` : '') + d.nome + (e.elem ? ` de ${G.ELEMENTOS[e.elem].nome}` : '') + (e.bem ? ` Bem-feita de ${e.bem}` : '') + (G.encPeca(e) ? ` [${G.encPeca(e)}]` : '');
   };
   G.lugares = (tipo) => LUGAR[tipo];
   G.paraClasse = (d, classe) => !d.classes || G.familia(classe).some((c) => d.classes.includes(c));

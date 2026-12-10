@@ -13,6 +13,7 @@
   const CHEFES = ['reiGosma', 'rainhaVespa', 'colosso', 'serpe'];
   const moradores = () => Object.keys(G.MISSOES).filter((id) => !G.MISSOES[id].historia);
   const chapeusDiferentes = (p) => new Set(p.equips.concat(p.bau.equips || []).filter((e) => G.EQUIPS[e.id] && G.EQUIPS[e.id].tipo === 'cabeca').map((e) => e.id)).size;
+  const RUINAS = ['sentinela', 'harpia', 'golemRunico', 'espectro', 'quimera', 'cavaleiroCaido'];
   const segunda = (p) => !!(G.CLASSES[p.classe] && G.CLASSES[p.classe].base);
 
   // prog(p) → [atual, meta] · pts: pontos · titulo: [nome, bônus] · secreta: aparece como "???"
@@ -65,6 +66,13 @@
     leal: C('Companhia', 'Amizade Verdadeira', 'Deixe um bichinho com intimidade Leal.', (p) => [p.pet && p.pet.intim >= 900 ? 1 : 0, 1], 20, ['Amigo dos Bichos', { hp: 60, sp: 15 }]),
     ajudante: C('Companhia', 'Reforços', 'Contrate um ajudante com o Capitão Duarte.', (p) => [p.aj ? 1 : 0, 1], 10),
     moedas: C('Companhia', 'Milionário', 'Junte 100.000 moedas.', (p) => [p.dinheiro, 100000], 20, ['Milionário', { sor: 3 }], true),
+    // ----- renascimento (v0.18) -----
+    renascer: C('Progresso', 'Segunda Vida', 'Renasça na Fonte do Renascimento.', (p) => [p.renasc ? 1 : 0, 1], 20, ['Renascido', { hp: 20, sp: 20 }]),
+    trans: C('Progresso', 'Transcendente', 'Torne-se uma classe transcendente.', (p) => [G.ehTrans && G.ehTrans(p.classe) ? 1 : 0, 1], 30, ['Transcendente', { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 }]),
+    apice: C('Progresso', 'Ápice', 'Chegue ao nível de classe 70 numa classe transcendente.', (p) => [G.ehTrans && G.ehTrans(p.classe) ? p.nivelClasse : 0, 70], 40, ['Lenda Viva', { for: 2, int: 2 }]),
+    ruinas300: C('Caça', 'Céu Limpo', 'Derrote 300 monstros nas Ruínas Celestes.', (p) => [RUINAS.reduce((s, id) => s + mortos(p, id), 0), 300], 20, ['Guardião Celeste', { def: 5 }]),
+    tita5: C('Chefes', 'Quebra-Titã', 'Derrote o Titã da Fonte 5 vezes.', (p) => [mortos(p, 'tita'), 5], 30, ['Quebra-Titã', { atk: 5 }]),
+    lagrimas3: C('Chefes', 'Lágrima de Ouro', 'Tenha 3 Lágrimas da Fonte ao mesmo tempo.', (p) => [p.inv.lagrimaFonte || 0, 3], 20, null, true),
     queda: C('Companhia', 'Levanta e Sacode a Poeira', 'Caia em combate pela primeira vez.', (p) => [p.conq.cont.queda ? 1 : 0, 1], 10, ['Teimoso', { vit: 1, hp: 30 }], true),
   };
   G.GRUPOS_CONQ = ['Caça', 'Chefes', 'Progresso', 'Aventura', 'Ofícios', 'Companhia'];

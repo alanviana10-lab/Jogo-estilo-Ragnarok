@@ -21,6 +21,25 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.18
+
+- **As outras 6 classes transcendentes**: agora todas as 12 segundas classes podem renascer na Selene
+  (mesmo teste, roupa nova com detalhes dourados e uma arma própria do nível 60):
+  - Sumo Sacerdote: **Milagre** (quando você cairia, levanta com muita vida e o SP cheio; uma vez a cada
+    5 minutos, separado da Graça Divina), Hino Sagrado, Cruz Sagrada (dobro em sombrios)
+  - Mestre Asceta: Punho Final (gasta todas as esferas e o SP), **Esferas Celestes** (+2 esferas, que
+    voltam sozinhas com o tempo), Chuva de Golpes
+  - Lâmina Fantasma: Corte Sônico (8 cortes), Veneno Mortal (às vezes derruba um monstro comum na hora),
+    Ataque das Sombras (salta para as costas, sempre crítico)
+  - Vigarista Mestre: Chuva de Moedas (gasta moedas, dano fixo), Golpe de Sorte (sempre crítico),
+    **Mestre dos Disfarces** (os monstros não atacam sozinhos até você atacar)
+  - Mestre Forjador: **Forja Mestra** (mais chance, mais Bem-feita e chance de **+1 encaixe** na arma),
+    Martelo Sísmico, Fogo da Forja (arma de Fogo e mais ataque)
+  - Grão-Alquimista: Bomba Ácida (ignora a defesa e a enfraquece), **Poção Suprema** (receita nova:
+    1.200 HP e 200 SP), **Transmutação** (10 materiais iguais de nível alto viram 1 Pedra de Refino)
+- **6 conquistas do renascimento**: Segunda Vida, Transcendente, Ápice (classe 70 como transcendente),
+  Céu Limpo (300 monstros das Ruínas), Quebra-Titã (5 Titãs) e uma secreta. Agora são 48 conquistas e 880 pontos
+
 ## O que tem na versão 0.17
 
 - **Ruínas Celestes**, um mapa novo ao sul de Valdora (a estrada do sul abriu!). Só entra quem tem
@@ -43,8 +62,6 @@ O progresso é salvo automaticamente no navegador.
   - Erudito Arcano: Duplo Feitiço, Campo Elemental, Absorver Magia
   - Falcoeiro Real: Ataque Real, Flecha Perfurante, Olho de Águia
   - Menestrel: Canção da Bravura, Acorde Atordoante, Melodia Curativa
-- As outras 6 (linhas da Vidente, da Sombra e do Feirante) chegam na v0.18; até lá, a Fonte ainda não
-  aceita o renascimento dessas classes
 - Teleporte das Guardiãs para as Ruínas (a partir do nível 45). Save versão 10; o seu personagem continua igual
 
 ## O que tem na versão 0.16
@@ -251,7 +268,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/mundo.js` | Gerador de mapas, coordenadas isométricas e caminhos (A*) |
 | `js/mapas.js` | Os mapas (cidade, três campos, dois andares de caverna e as Ruínas Celestes): portais, monstros, covis |
 | `js/npcs.js` | NPCs e suas conversas (mestres, loja, missões) |
-| `js/renascer.js` | Renascimento (v0.17): Anciã Selene, classes transcendentes, habilidades, monstros das Ruínas |
+| `js/renascer.js` | Renascimento (v0.17 e v0.18): Anciã Selene, classes transcendentes, habilidades, monstros das Ruínas |
 | `js/noite.js` | Dia e noite e eventos (v0.16): relógio, monstros noturnos, eventos a cada 30 min |
 | `js/conquistas.js` | Conquistas, títulos com bônus e prêmios por pontos (v0.15) |
 | `js/chapeus.js` | Chapéus e visual (v0.14): Seu Abílio, chapéus, enfeites de rosto e tintura |
@@ -262,12 +279,11 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.17) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.18) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
 
 ## Próximos passos (ver `docs/DESIGN.md`)
 
-- v0.18 Renascimento, parte 2: as outras 6 classes transcendentes e conquistas do renascimento
 - Depois: acabamento (som, música, opções) e a expansão do Colecionador

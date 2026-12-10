@@ -792,10 +792,10 @@
     if (resumoEquip(d)) linhas.push(resumoEquip(d));
     if (e.ref) linhas.push(d.tipo === 'arma' ? `Refino: +${e.ref * G.refinoAtk(d)} de ataque` : `Refino: +${e.ref} de defesa`);
     linhas.push(`Classes: ${G.nomesClasses(d)}.`);
-    if (d.enc) linhas.push(`Cartas: ${e.cartas.length ? e.cartas.map((c) => `${G.ITENS[c].nome} (${G.textoBonus(G.ITENS[c].bonus)})`).join(', ') : 'nenhuma'} · encaixes livres: ${d.enc - e.cartas.length}`);
+    if (d.enc) linhas.push(`Cartas: ${e.cartas.length ? e.cartas.map((c) => `${G.ITENS[c].nome} (${G.textoBonus(G.ITENS[c].bonus)})`).join(', ') : 'nenhuma'} · encaixes livres: ${G.encPeca(e) - e.cartas.length}`);
     if (motivo && !vestido) linhas.push(`<span class="ruim">${motivo}</span>`);
     let bts = vestido ? '<button class="mini" data-acao="tirar">Tirar</button>' : `<button class="mini" data-acao="equipar" ${motivo ? 'disabled' : ''}>Vestir</button>`;
-    if (e.cartas.length < d.enc) {
+    if (e.cartas.length < G.encPeca(e)) {
       const cartas = Object.keys(p.inv).filter((k) => p.inv[k] > 0 && G.ITENS[k] && G.ITENS[k].carta && G.ITENS[k].encaixe === d.tipo);
       bts += cartas.map((k) => `<button class="mini${confirmar === 'c:' + k ? ' perigo' : ''}" data-acao="carta" data-c="${k}">${confirmar === 'c:' + k ? 'Confirmar (não sai mais)' : 'Encaixar ' + G.ITENS[k].nome}</button>`).join('');
     }

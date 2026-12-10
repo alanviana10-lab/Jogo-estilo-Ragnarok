@@ -38,7 +38,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.15** | **Conquistas, títulos com bônus e prêmios por pontos** | ✅ Pronta |
 | **v0.16** | **Dia e noite, monstros noturnos e eventos aleatórios** | ✅ Pronta |
 | **v0.17** | **Renascimento, Ruínas Celestes e 6 classes transcendentes (Espadachim, Mago, Patrulheiro)** | ✅ Pronta |
-| v0.18 | As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento | Próxima |
+| **v0.18** | **As outras 6 transcendentes (Vidente, Sombra, Feirante) e conquistas do renascimento** | ✅ Pronta |
+| v0.19 | Acabamento (som, música, opções, ajustes) | Próxima |
 
 ---
 
@@ -669,6 +670,25 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - Os nomes "Meteoro", "Tiro Certeiro" e "Amplificar" do plano já existiam (Arcanjo e Caçador), então viraram
   "Chuva de Cometas", "Flecha Perfurante" e "Mente Celestial".
 - Save v10: `p.renasc = { de, base, quando }`.
+
+## 20. Renascimento, parte 2 (v0.18)
+
+| Transcendente | Vem de | Habilidades novas | Arma |
+|---|---|---|---|
+| Sumo Sacerdote | Sacerdote | Milagre, Hino Sagrado, Cruz Sagrada | Maça da Aurora |
+| Mestre Asceta | Monge | Punho Final, Esferas Celestes, Chuva de Golpes | Manoplas Celestes |
+| Lâmina Fantasma | Lâmina Oculta | Corte Sônico, Veneno Mortal, Ataque das Sombras | Katar Fantasma |
+| Vigarista Mestre | Trapaceiro | Chuva de Moedas, Golpe de Sorte, Mestre dos Disfarces | Arco da Fortuna |
+| Mestre Forjador | Forjador | Forja Mestra, Martelo Sísmico, Fogo da Forja | Martelo Mestre |
+| Grão-Alquimista | Alquimista | Bomba Ácida, Poção Suprema, Transmutação | Espada Filosofal |
+
+- **Milagre:** ao cair, levanta com 30% + 14% por nível do HP e todo o SP. Recarga de 5 minutos, separada da Graça Divina.
+- **Esferas Celestes:** +2 no máximo de esferas e 1 esfera a cada 12 − 2×nível segundos.
+- **Mestre dos Disfarces:** monstros agressivos não percebem o herói; cai no primeiro ataque.
+- **Forja Mestra:** +2% de chance de forja, +4% de Bem-feita e 4% de +1 encaixe por nível (campo `encExtra` na peça).
+- **Transmutação:** 10 materiais iguais com preço ≥ 1.000 (não usáveis, não cartas) → 1 Pedra de Refino (6% por nível de sair 2).
+- **Poção Suprema:** receita do laboratório que pede a habilidade (1 Juba de Quimera, 1 Essência Espectral, 3 Mel).
+- **Conquistas novas:** Segunda Vida, Transcendente, Ápice, Céu Limpo, Quebra-Titã, Lágrima de Ouro (secreta). Total 48 / 880 pontos.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

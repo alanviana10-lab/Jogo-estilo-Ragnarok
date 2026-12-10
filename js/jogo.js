@@ -613,7 +613,7 @@
       if (this.tChefe > 3) { this.tChefe = 0; this.verificarChefe(false); }
       this.tBuffs += dt;
       this.tPet += dt;
-      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); G.Conq.tick(this, this.tPet); G.Conq.checar(this); G.Noite.atualizar(this); G.Eventos.tick(this); this.tPet = 0; }
+      if (this.tPet >= 1) { G.Pet.tick(this, this.tPet); G.Aj.tick(this, this.tPet); G.Conq.tick(this, this.tPet); G.Conq.checar(this); G.Noite.atualizar(this); G.Eventos.tick(this); G.Renasc.tick(this, this.tPet); this.tPet = 0; }
       if (this.tBuffs > 0.25) { this.tBuffs = 0; this.verificarBuffs(); }
       this.tBarra += dt;
       if (this.tBarra > 0.1) { this.tBarra = 0; G.ui.tickBarra(); }
@@ -747,7 +747,9 @@
       if (d.treino) { this.sync(m); return; }
       if (m.venenoAte > agora && agora >= m.proxVeneno) {
         m.proxVeneno += 1000;
-        this.aplicarDano(m, Math.max(3, Math.round(d.hp * 0.02)), '#9be36a', false, true);
+        const vm = G.buffs.venenoMortal;
+        this.aplicarDano(m, Math.max(3, Math.round(d.hp * 0.02 * (vm ? 1 + vm.lv * 0.2 : 1))), '#9be36a', false, true);
+        if (m.vivo && vm && !d.chefe && Math.random() * 100 < vm.lv) { this.numero(m, 'Fatal!', '#b6f08a', true); this.aplicarDano(m, m.hp, '#b6f08a', true); }
         if (!m.vivo) return;
       }
       if (m.congeladoAte > agora || m.paradoAte > agora || m.presoAte > agora) { m.caminho = []; this.sync(m); return; }
@@ -764,7 +766,7 @@
         m.alvo = null; m.voltando = true; m.fugindo = 0;
         m.caminho = G.caminho(m.gx, m.gy, m.casa.x, m.casa.y, 900);
       }
-      if (!m.alvo && !m.voltando && !m.fugindo && d.agressivo && ativo && dh <= d.visao) {
+      if (!m.alvo && !m.voltando && !m.fugindo && d.agressivo && ativo && dh <= d.visao && !G.buffs.mestreDisfarces) {
         m.alvo = h;
         this.numero(m, '!', '#ffd23f', false);
         if (d.chamaAjuda) this.chamarAjuda(m);
@@ -892,6 +894,7 @@
       if (deSombra && em && feito) this.numero(m, 'Emboscada!', '#d0a0ff', true);
       const ae = G.buffs.armaEnvenenada;
       if (ae && feito && m.vivo && Math.random() * 100 < 20 + ae.lv * 5) this.envenenar(m);
+      if (G.buffs.venenoMortal && feito && m.vivo && Math.random() < 0.3) this.envenenar(m);
       const pt = this.nivelHab('punhoTriplo');
       if (pt && m.vivo && Math.random() * 100 < pt * 3) {
         this.numero(this.h, 'Punho Triplo!', '#ffb070', false);
@@ -906,6 +909,7 @@
     // O monstro percebe quem bateu nele
     acordar(m) {
       if (m.d.treino) return;
+      if (G.buffs.mestreDisfarces) { delete G.buffs.mestreDisfarces; this.recalcular(); G.ui.log('O disfarce caiu.', 'info'); }
       if (m.disfarcado) this.revelar(m);
       if (!m.fugindo) { m.alvo = this.h; m.voltando = false; }
       if (m.d.chamaAjuda) this.chamarAjuda(m);
@@ -1081,7 +1085,7 @@
     }
 
     morrer(m) {
-      if (this.graca()) return;
+      if (this.graca() || G.Renasc.milagre(this)) return;
       this.morto = true;
       G.Conq.evento(this, 'queda');
       const h = this.h;
@@ -1685,7 +1689,7 @@
     }
 
     tickMeditacao(dt) {
-      const lv = this.nivelHab('meditacao'), max = this.nivelHab('esferas');
+      const lv = this.nivelHab('meditacao'), max = G.maxEsferas(this);
       if (!lv || !max || !this.h.sentado) { this.tMedita = 0; return; }
       this.tMedita = (this.tMedita || 0) + dt;
       if (this.tMedita >= 6 - lv) { this.tMedita = 0; if ((this.p.esferas || 0) < max) { this.ganharEsfera(max); this.numero(this.h, '+1 esfera', '#ffd27a', false); G.ui.atualizar(); } }
@@ -1761,6 +1765,7 @@
     motivoFab(tipo, r, elem) {
       const p = this.p, lv = this.nivelHab(tipo === 'forja' ? 'forjarArmas' : 'prepararPocoes');
       if (lv < r.nivel) return `Precisa do nível ${r.nivel} na habilidade.`;
+      if (r.hab && !this.nivelHab(r.hab)) return `Precisa da habilidade ${G.HABS[r.hab].nome}.`;
       for (const k in r.mats) if ((p.inv[k] || 0) < r.mats[k]) return 'Faltam materiais.';
       if (elem) {
         const el = G.ELEMENTOS[elem];
@@ -1783,7 +1788,9 @@
       } else if (tipo === 'forja') {
         const e = G.novaPeca(p, r.id);
         if (elem) e.elem = elem;
-        if (Math.random() < G.CHANCE_BEM_FEITA) e.bem = p.nome;
+        const fm = this.nivelHab('forjaMestra');
+        if (Math.random() < G.CHANCE_BEM_FEITA + fm * 0.04) e.bem = p.nome;
+        if (fm && G.EQUIPS[r.id].enc && Math.random() * 100 < fm * 4) { e.encExtra = 1; G.ui.log('Forja Mestra: a arma ganhou um encaixe a mais!', 'nivel'); }
         G.ui.log(`Você forjou: ${G.nomePeca(e)}!${e.bem ? ' Saiu Bem-feita!' : ''}`, 'nivel');
         if (e.bem) this.efeitoNivel('Bem-feita!', '#ffd23f');
       } else {
@@ -2366,7 +2373,7 @@
       if (!e || !c || !(p.inv[carta] > 0)) return;
       const d = G.EQUIPS[e.id];
       if (c.encaixe !== d.tipo) { G.ui.log(`Essa carta só encaixa em: ${G.NOME_LUGAR[c.encaixe]}.`, 'perigo'); return; }
-      if (e.cartas.length >= d.enc) { G.ui.log('Não há encaixe livre nessa peça.', 'perigo'); return; }
+      if (e.cartas.length >= G.encPeca(e)) { G.ui.log('Não há encaixe livre nessa peça.', 'perigo'); return; }
       p.inv[carta]--;
       if (p.inv[carta] <= 0) delete p.inv[carta];
       e.cartas.push(carta);
