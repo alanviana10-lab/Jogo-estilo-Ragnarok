@@ -26,6 +26,8 @@
   Object.assign(G.ITENS, {
     lagrimaFonte: { nome: 'Lágrima da Fonte', desc: 'Uma gota de luz que nunca seca. Só o Titã da Fonte a guarda. A Anciã Selene precisa dela para o renascimento.', preco: 20000 },
     pedraCeleste: { nome: 'Pedra Celeste', desc: 'Pedra branca com veios de ouro, morna ao toque.', preco: 1400 },
+    // v0.19.4: feita pela Transmutação; o refino que falha com ela não quebra a peça
+    pedraEncantada: { nome: 'Pedra Encantada', desc: 'Pedra de refino feita pela Transmutação. Se o refino falhar, a peça não quebra.', preco: 1200 },
     penaHarpia: { nome: 'Pena de Harpia', desc: 'Longa, azul como o céu da manhã.', preco: 1600 },
     runaAntiga: { nome: 'Runa Antiga', desc: 'Um símbolo esquecido gravado em pedra. Ainda vibra.', preco: 2000 },
     essenciaEspectral: { nome: 'Essência Espectral', desc: 'Fumaça fria presa num vidrinho.', preco: 2200 },
@@ -573,8 +575,8 @@
     transmutar: H({
       nome: 'Transmutação', classe: 'graoAlquimista', tipo: 'proprio', max: 5, sigla: 'Tr', cor: '#c08ae0',
       sp: () => 20, recarga: 1000,
-      resumo: 'Transforma 10 materiais iguais de nível alto (que valem 1.000 moedas ou mais) em 1 Pedra de Refino.',
-      desc: (lv) => `10 materiais iguais viram 1 Pedra de Refino. ${lv * 6}% de chance de sair 2.`,
+      resumo: 'Transforma 10 materiais iguais de nível alto (que valem 1.000 moedas ou mais) em 1 Pedra Encantada: com ela, o refino que falha não quebra a peça.',
+      desc: (lv) => `10 materiais iguais viram 1 Pedra Encantada (o refino que falha com ela não quebra a peça). ${lv * 6}% de chance de sair 2.`,
       efeito: (c, lv) => G.Renasc.abrirTransmutar(c, lv),
     }),
   });
@@ -647,25 +649,25 @@
         if (max && (c.p.esferas || 0) < max) { c.p.esferas = (c.p.esferas || 0) + 1; c.recalcular(); }
       }
     },
-    // Transmutação: materiais de nível alto (10 iguais) → Pedra de Refino
+    // Transmutação: materiais de nível alto (10 iguais) → Pedra Encantada (v0.19.4; antes era Pedra de Refino, que a Brígida vende barato)
     transmutaveis(p) {
       return Object.keys(p.inv).filter((k) => {
         const it = G.ITENS[k];
-        return it && !it.usavel && !it.carta && !it.missao && (it.preco || 0) >= 1000 && !['lagrimaFonte', 'poEstrela', 'pedraRefino'].includes(k) && p.inv[k] >= 10;
+        return it && !it.usavel && !it.carta && !it.missao && (it.preco || 0) >= 1000 && !['lagrimaFonte', 'poEstrela', 'pedraRefino', 'pedraEncantada'].includes(k) && p.inv[k] >= 10;
       });
     },
     abrirTransmutar(c, lv) {
       const p = c.p, nome = 'Transmutação', lista = G.Renasc.transmutaveis(p);
       if (!lista.length) { G.ui.dialogo(nome, 'Você precisa de 10 materiais iguais que valham 1.000 moedas ou mais (das Ruínas Celestes, da Caverna de Âmbar…).', [{ texto: 'Fechar' }]); return; }
-      G.ui.dialogo(nome, 'Escolha o material: 10 deles viram 1 Pedra de Refino.', lista.map((k) => ({
+      G.ui.dialogo(nome, 'Escolha o material: 10 deles viram 1 Pedra Encantada. Com ela, o refino que falha não quebra a peça.', lista.map((k) => ({
         texto: `${G.nomeItem(k)} (você tem ${p.inv[k]})`,
         acao: () => {
           if ((p.inv[k] || 0) < 10) return;
           p.inv[k] -= 10; if (p.inv[k] <= 0) delete p.inv[k];
           const n = Math.random() * 100 < lv * 6 ? 2 : 1;
-          c.ganharItem('pedraRefino', n);
+          c.ganharItem('pedraEncantada', n);
           c.efeitoFab(true);
-          G.ui.log(`Transmutação: 10 ${G.nomeItem(k)} viraram ${n} Pedra${n > 1 ? 's' : ''} de Refino!`, 'nivel');
+          G.ui.log(`Transmutação: 10 ${G.nomeItem(k)} viraram ${n > 1 ? '2 Pedras Encantadas' : '1 Pedra Encantada'}!`, 'nivel');
           G.ui.atualizar(); c.salvar();
           G.Renasc.abrirTransmutar(c, lv);
         },

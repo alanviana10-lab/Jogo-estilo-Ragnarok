@@ -456,8 +456,9 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="janRefino" class="janela painel" hidden role="dialog" aria-label="Refino">
   <header><span id="refTitulo">Refino da Brígida</span> <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
-    <p class="livres">Pedras de Refino: <b id="refPedras">0</b> · Moedas: <b class="ouro" id="refOuro">0</b></p>
-    <p class="dicaRef">Até o +4 é garantido. Do +5 em diante, se falhar, a peça <b>quebra</b> e some, com as cartas. Acessórios não se refinam.</p>
+    <p class="livres">Pedras de Refino: <b id="refPedras">0</b><span id="refEncW" hidden> · Encantadas: <b id="refEnc">0</b></span> · Moedas: <b class="ouro" id="refOuro">0</b></p>
+    <div class="abas" id="refPedra" hidden><button data-pedra="normal">Pedra de Refino</button><button data-pedra="encantada">Pedra Encantada</button></div>
+    <p class="dicaRef" id="refDica">Até o +4 é garantido. Do +5 em diante, se falhar, a peça <b>quebra</b> e some, com as cartas. Acessórios não se refinam.</p>
     <div id="listaRefino"></div>
   </div>
 </div>
@@ -528,7 +529,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <div class="caixa painel">
     <h1>Reinos de Elúria</h1>
     <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.19.3</p>
+    <p class="sub">Protótipo jogável · versão 0.19.4</p>
     <p id="carregando">Carregando o mundo…</p>
     <form id="formInicio" hidden>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
@@ -560,6 +561,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <script src="js/renascer.js"></script>
   <script src="js/capitulo7.js"></script>
   <script src="js/equilibrio.js"></script>
+<script src="assets/trocas.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/jogo.js"></script>

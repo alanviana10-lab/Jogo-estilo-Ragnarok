@@ -21,6 +21,24 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.19.4 (pasta de imagens)
+
+- **Pasta `assets/` com todas as imagens do jogo em PNG:** 363 que podem ser trocadas, mais 68 do herói para referência
+  - `assets/jogo/`: no tamanho que o jogo usa
+  - `assets/4x/`: 4 vezes maiores, para editar
+  - `assets/catalogo/`: uma folha por pasta, com o nome de cada imagem
+  - `assets/referencia/`: o herói em cada classe e com cada chapéu, peça de rosto e montaria
+  - `assets/LISTA.md`: nome, tamanho e onde ficam os pés de cada imagem
+- **Troca automática:** salve a sua imagem em `assets/novas/` com o mesmo nome do desenho e escreva o caminho em
+  `assets/trocas.js`. O jogo passa a usar a sua no lugar do desenho e encaixa no tamanho original.
+  O herói continua desenhado em camadas. Passo a passo em `assets/LEIA-ME.md`
+  - Se alguma imagem der problema (nome errado, arquivo faltando), o jogo continua com o desenho dele e avisa no
+    registro de mensagens quando você começa a jogar
+- **Pedra Encantada:** a Transmutação do Grão-Alquimista agora transforma 10 materiais iguais em 1 Pedra Encantada
+  (antes saía Pedra de Refino, que a Brígida vende por 400). Na Ferreira, escolha "Pedra Encantada" no lugar da
+  Pedra de Refino: se o refino falhar, a pedra é gasta mas a peça não quebra. Nos refinos garantidos (100%) o jogo
+  usa a Pedra de Refino comum, se você tiver. O nome é "Encantada" porque "Pedra Celeste" já é um material das Ruínas
+
 ## O que tem na versão 0.19.3 (auditoria)
 
 - **Revisão completa do jogo:** robôs jogaram tudo procurando erros:
@@ -353,10 +371,13 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
 | `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
 | `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
-| `js/texturas.js` | Arte provisória desenhada por código |
+| `js/texturas.js` | Arte provisória desenhada por código e troca pelas imagens de `assets/trocas.js` |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.3) |
+| `assets/` | Todas as imagens em PNG, catálogo e troca de imagens (v0.19.4); veja `assets/LEIA-ME.md` |
+| `assets/trocas.js` | Lista das imagens novas que o jogo usa no lugar dos desenhos |
+| `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

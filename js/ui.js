@@ -6,7 +6,7 @@
   const ui = (G.ui = {});
   let cena = null, iniciada = false;
   let selHab = null, selBag = null, abaLoja = 'comprar', lojaId = 'bento', escolhendo = null;
-  let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, fabTipo = 'forja', fabElem = null;
+  let abaBag = 'itens', selPeca = null, confirmar = null, refinoProprio = false, refinoEnc = false, fabTipo = 'forja', fabElem = null;
   const JANELAS = ['janAtr', 'janBag', 'janHab', 'janLoja', 'janRefino', 'janFab', 'janDiario', 'janBau', 'janPet', 'janAj', 'janOpcoes'];
 
   const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0) + '%';
@@ -148,10 +148,17 @@
     $('listaRefino').onclick = (ev) => {
       const b = ev.target.closest('button[data-u]');
       if (!b) return;
-      const uid = Number(b.dataset.u), e = G.peca(cena.p, uid);
-      if (e && G.chanceRefino(e.ref) < 100 && confirmar !== 'r:' + uid) { confirmar = 'r:' + uid; renderRefino(); return; }
+      const uid = Number(b.dataset.u), e = G.peca(cena.p, uid), enc = !!e && encNaPeca(e);
+      if (e && !enc && G.chanceRefino(e.ref) < 100 && confirmar !== 'r:' + uid) { confirmar = 'r:' + uid; renderRefino(); return; }
       confirmar = null;
-      cena.refinar(uid, refinoProprio);
+      cena.refinar(uid, refinoProprio, enc);
+      renderRefino();
+    };
+    // v0.19.4: escolher entre a Pedra de Refino e a Pedra Encantada
+    $('refPedra').onclick = (ev) => {
+      const b = ev.target.closest('button[data-pedra]');
+      if (!b) return;
+      refinoEnc = b.dataset.pedra === 'encantada'; confirmar = null;
       renderRefino();
     };
     $('listaHab').onclick = (ev) => {
@@ -353,6 +360,9 @@
     ui.log(`Bem-vindo a ${G.NOME}, ${nome}!`, 'info');
     if (novo) ui.log('Fale com a Instrutora Lia, na praça: toque nela.', 'nivel');
     else ui.log('Toque no chão para andar e num monstro para atacar.', 'info');
+    // v0.19.4: problema na troca de imagens (assets/trocas.js); no celular não há console para ver
+    const f = G.trocasFalhas || [];
+    if (f.length) ui.log(`Troca de imagens: ${f[0]}${f.length > 1 ? ` (e mais ${f.length - 1})` : ''}`, 'perigo');
   }
 
   // ---------- barras e janelas ----------
@@ -545,7 +555,7 @@
   };
 
   ui.abrirRefino = function (proprio) {
-    confirmar = null; refinoProprio = !!proprio;
+    confirmar = null; refinoProprio = !!proprio; refinoEnc = false;
     $('refTitulo').textContent = proprio ? 'Seu refino (Mãos Firmes)' : 'Refino da Brígida';
     ui.abrir('janRefino');
   };
@@ -796,18 +806,29 @@
     $('rProg').textContent = pronta ? G.textoVolta(p, d).replace('Pronta! ', '') : (G.progressoMissao(p, id) || d.dica);
   };
 
+  // A Pedra Encantada só aparece para escolher quando o herói tem alguma
+  function usaEncantada() { return refinoEnc && (cena.p.inv.pedraEncantada || 0) > 0; }
+  // No refino garantido (100%) a Encantada não faz falta: usa a Pedra de Refino comum, se tiver
+  function encNaPeca(e) { return usaEncantada() && (G.chanceRefino(e.ref) < 100 || !(cena.p.inv.pedraRefino > 0)); }
   function renderRefino() {
-    const p = cena.p;
+    const p = cena.p, nEnc = p.inv.pedraEncantada || 0, enc = usaEncantada();
     $('refPedras').textContent = p.inv.pedraRefino || 0;
+    $('refEnc').textContent = nEnc;
+    $('refEncW').hidden = $('refPedra').hidden = !nEnc;
+    document.querySelectorAll('#refPedra button').forEach((b) => b.setAttribute('aria-selected', (b.dataset.pedra === 'encantada') === enc ? 'true' : 'false'));
+    $('refDica').innerHTML = enc ? 'Com a <b>Pedra Encantada</b>, se o refino falhar a peça <b>não quebra</b>: só gasta a pedra e as moedas. Nos refinos garantidos (100%), o jogo usa a Pedra de Refino comum, se você tiver.'
+      : 'Até o +4 é garantido. Do +5 em diante, se falhar, a peça <b>quebra</b> e some, com as cartas. Acessórios não se refinam.';
     $('refOuro').textContent = p.dinheiro;
     const pecas = p.equips.filter((e) => G.EQUIPS[e.id].tipo !== 'acessorio');
     $('listaRefino').innerHTML = pecas.length ? pecas.map((e) => {
       const vestido = G.slotDe(p, e.uid), max = e.ref >= G.REFINO_MAX;
       const ch = G.chanceRefino(e.ref), custo = G.custoRefino(e.ref);
-      const pode = !max && p.inv.pedraRefino > 0 && p.dinheiro >= custo;
+      const comEnc = encNaPeca(e);
+      const pode = !max && (comEnc ? nEnc > 0 : p.inv.pedraRefino > 0) && p.dinheiro >= custo;
       const conf = confirmar === 'r:' + e.uid;
-      const sub = max ? 'Refino máximo.' : `Para +${e.ref + 1}: ${ch}% de chance${ch < 100 ? ' (pode quebrar)' : ''} · 1 pedra + ${custo} moedas`;
-      return `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}${vestido ? ' · vestido' : ''}</b><small${ch < 100 && !max ? ' class="ruim"' : ''}>${sub}</small></div>
+      const risco = ch < 100 && !max && !comEnc;
+      const sub = max ? 'Refino máximo.' : `Para +${e.ref + 1}: ${ch}% de chance${ch < 100 ? (comEnc ? ' (não quebra)' : ' (pode quebrar)') : ''} · 1 ${comEnc ? 'Pedra Encantada' : 'pedra'} + ${custo} moedas`;
+      return `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}${vestido ? ' · vestido' : ''}</b><small${risco ? ' class="ruim"' : ''}>${sub}</small></div>
         <div class="bts"><button class="mini${conf ? ' perigo' : ''}" data-u="${e.uid}" ${pode ? '' : 'disabled'}>${conf ? 'Confirmar' : 'Refinar'}</button></div></div>`;
     }).join('') + (confirmar ? '<p class="dicaRef ruim">Toque em Confirmar para arriscar. Se falhar, a peça quebra.</p>' : '')
       : '<p class="vazia">Você não tem equipamentos para refinar.</p>';

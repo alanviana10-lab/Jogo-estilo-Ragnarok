@@ -1437,6 +1437,8 @@
     for (const id in G.EQUIPS) DESENHOS[id] = [24, 24, (c) => iconeEquip(c, G.EQUIPS[id])];
     for (const id in G.ITENS) if (G.ITENS[id].carta) DESENHOS[id] = [22, 24, (c) => iconeCarta(c, G.ITENS[id].cor)];
     DESENHOS.pedraRefino = [22, 20, (c) => { poli(c, [[3, 14], [7, 4], [15, 2], [20, 9], [17, 18], [7, 18]]); pinta(c, '#7a8aa0', 1.6); c.fillStyle = '#bfe0ff'; poli(c, [[8, 7], [13, 5], [15, 10], [10, 12]]); c.fill(); }];
+    // v0.19.4: Pedra Encantada (Transmutação): a pedra de refino com brilho lilás e estrelinhas
+    DESENHOS.pedraEncantada = [22, 20, (c) => { c.fillStyle = 'rgba(200,150,255,.35)'; circ(c, 11, 11, 10); c.fill(); poli(c, [[3, 14], [7, 4], [15, 2], [20, 9], [17, 18], [7, 18]]); pinta(c, '#8a64c0', 1.6); c.fillStyle = '#ead8ff'; poli(c, [[8, 7], [13, 5], [15, 10], [10, 12]]); c.fill(); c.fillStyle = '#fff6b0'; for (const [x, y, r] of [[18, 3, 1.6], [4, 6, 1.1], [15, 15, 1.2]]) { poli(c, [[x, y - r * 2], [x + r * 0.6, y - r * 0.6], [x + r * 2, y], [x + r * 0.6, y + r * 0.6], [x, y + r * 2], [x - r * 0.6, y + r * 0.6], [x - r * 2, y], [x - r * 0.6, y - r * 0.6]]); c.fill(); } }];
   };
 
   function escurece(hex, f) {
@@ -1472,6 +1474,58 @@
     return chave;
   };
 
+  // ---------- v0.19.4: troca de imagens (assets/trocas.js) ----------
+  // Os PNGs listados em assets/trocas.js entram no lugar do desenho que tem o mesmo nome de arquivo.
+  // G.trocas = { chave: <img> }. O herói do jogador é montado em camadas e não é trocado.
+  G.trocas = {};
+  G.trocasFalhas = [];
+  G.carregarTrocas = function () {
+    const lista = Array.isArray(window.ELURIA_TROCAS) ? window.ELURIA_TROCAS : [];
+    if (!Array.isArray(window.ELURIA_TROCAS)) G.trocasFalhas.push('assets/trocas.js não foi lido: o arquivo sumiu ou tem erro de digitação (confira as aspas e as vírgulas)');
+    const uma = (caminho) => new Promise((pronto) => {
+      const arq = String(caminho).trim().replace(/^\/+/, '').replace(/^assets\//, '');
+      const chave = arq.split('/').pop().replace(/\.png$/i, '');
+      const naoDeixa = arq + ': o navegador não deixa usar a imagem' + (location.protocol === 'file:' ? ' (abra o jogo por um endereço, não direto do arquivo)' : ' (o site onde o jogo está não libera)');
+      // cors: segunda tentativa, para quando o jogo roda numa moldura protegida (o servidor precisa liberar)
+      const tentar = (cors) => {
+        const img = new Image();
+        if (cors) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            // a imagem precisa poder ser lida (aberta direto do arquivo, sem endereço, o navegador não deixa)
+            const t = document.createElement('canvas'); t.width = t.height = 1;
+            const x = t.getContext('2d'); x.drawImage(img, 0, 0, 1, 1); x.getImageData(0, 0, 1, 1);
+            G.trocas[chave] = img;
+          } catch (e) {
+            if (!cors) return tentar(true);
+            G.trocasFalhas.push(naoDeixa);
+          }
+          pronto();
+        };
+        img.onerror = () => { G.trocasFalhas.push(cors ? naoDeixa : arq + ': imagem não encontrada'); pronto(); };
+        img.src = 'assets/' + arq;
+      };
+      tentar(false);
+    });
+    return Promise.race([Promise.all(lista.filter((x) => typeof x === 'string' && x.trim()).map(uma)), new Promise((ok) => { setTimeout(ok, 10000); })])
+      .then(() => { if (G.trocasFalhas.length) console.warn('Troca de imagens: ' + G.trocasFalhas.join(' · ')); });
+  };
+  // Desenha a imagem trocada no tamanho que o jogo espera (c já está na escala da textura)
+  function trocada(c, chave, w, h) {
+    const img = G.trocas[chave];
+    if (!img) return false;
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(img, 0, 0, w, h);
+    G.trocasUsadas[chave] = 1;
+    return true;
+  }
+  G.trocasUsadas = {};
+
+  // Chão: todos os tipos num único canvas, um quadro por tipo/variante
+  const QUADROS_CHAO = [];
+  for (const t of 'gfc') for (let v = 0; v < 4; v++) QUADROS_CHAO.push(t + v);
+  QUADROS_CHAO.push('d0', 'd1', 's0', 'a0', 'a1', 'p0', 'p1', 'r0', 'r1', 'k0', 'k1', 'x0');
+
   G.criarTexturas = function (scene) {
     const T = scene.textures;
     function tela(chave, w, h, desenho) {
@@ -1479,20 +1533,17 @@
       const t = T.createCanvas(chave, Math.ceil(w * K), Math.ceil(h * K));
       const c = t.getContext();
       c.save(); c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
-      desenho(c, w, h);
+      if (!trocada(c, chave, w, h)) desenho(c, w, h);
       c.restore();
       t.refresh();
       return t;
     }
 
-    // Chão: todos os tipos num único canvas, um quadro por tipo/variante
-    const quadros = [];
-    for (const t of 'gfc') for (let v = 0; v < 4; v++) quadros.push(t + v);
-    quadros.push('d0', 'd1', 's0', 'a0', 'a1', 'p0', 'p1', 'r0', 'r1', 'k0', 'k1', 'x0');
+    const quadros = QUADROS_CHAO;
     const chao = tela('chao', FW * quadros.length, FH, (c) => {
       quadros.forEach((q, i) => {
         c.save(); c.translate(i * FW, 0); losango(c); c.clip();
-        desenhaChao(c, q[0], Number(q[1]));
+        if (!trocada(c, 'chao_' + q, FW, FH)) desenhaChao(c, q[0], Number(q[1]));
         c.restore();
       });
     });
@@ -1520,6 +1571,50 @@
     G.icones = {};
     for (const id in G.ITENS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
     for (const id in G.EQUIPS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
+    const sobras = Object.keys(G.trocas).filter((k) => !G.trocasUsadas[k]);
+    if (sobras.length) {
+      const msg = 'nenhum desenho com o nome ' + sobras.join(', ');
+      console.warn('Troca de imagens: ' + msg);
+      if (!G.trocasFalhas.includes(msg)) G.trocasFalhas.push(msg);
+    }
+  };
+
+  // ---------- v0.19.4: arte para a pasta de assets ----------
+  // lista(): tudo o que o jogo desenha { chave, w, h, tipo } (w e h em unidades; a textura tem K vezes isso)
+  // desenhar(chave, escala): desenha de novo, sem as trocas, num canvas com "escala" pixels por unidade
+  // boneco(o, escala, montaria): uma pessoa com roupa, chapéu, rosto e arma escolhidos (imagens de referência)
+  G.arte = {
+    K, FW, FH, PESSOAS, TOPO: G.TOPO_HEROI,
+    lista() {
+      G.registrarIcones();
+      const r = QUADROS_CHAO.map((q) => ({ chave: 'chao_' + q, w: FW, h: FH, tipo: 'chao' }));
+      for (const chave in DESENHOS) r.push({ chave, w: DESENHOS[chave][0], h: DESENHOS[chave][1], tipo: 'desenho' });
+      for (const chave in PREDIOS) { const md = medidasPredio(PREDIOS[chave]); r.push({ chave, w: md.larg, h: md.alt, tipo: 'predio' }); }
+      return r;
+    },
+    desenhar(chave, escala) {
+      let w, h, fn;
+      if (chave.startsWith('chao_')) { const q = chave.slice(5); w = FW; h = FH; fn = (c) => { losango(c); c.clip(); desenhaChao(c, q[0], Number(q[1])); }; }
+      else if (PREDIOS[chave]) { const p = PREDIOS[chave], md = medidasPredio(p); w = md.larg; h = md.alt; fn = (c) => desenhaPredio(c, p, md); }
+      else if (DESENHOS[chave]) [w, h, fn] = DESENHOS[chave];
+      else return null;
+      const cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * escala); cv.height = Math.ceil(h * escala);
+      const c = cv.getContext('2d');
+      c.scale(escala, escala); c.lineJoin = 'round'; c.lineCap = 'round';
+      fn(c, w, h);
+      return cv;
+    },
+    boneco(o, escala, tipoMontaria) {
+      const w = tipoMontaria ? 74 : 40, h = (tipoMontaria ? 80 : 60) + G.TOPO_HEROI;
+      const cv = document.createElement('canvas');
+      cv.width = w * escala; cv.height = h * escala;
+      const c = cv.getContext('2d');
+      c.scale(escala, escala); c.translate(0, G.TOPO_HEROI); c.lineJoin = 'round'; c.lineCap = 'round';
+      if (tipoMontaria) montaria(c, tipoMontaria, () => { c.save(); c.translate(16, 6); pessoa(c, o); c.restore(); });
+      else pessoa(c, o);
+      return cv;
+    },
   };
 
   // Quadro do chão para um tipo/variante

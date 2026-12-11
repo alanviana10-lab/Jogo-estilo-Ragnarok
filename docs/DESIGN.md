@@ -44,8 +44,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.1** | **Textos que se sobrepõem no celular** | ✅ Pronta |
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
-| v0.19.4 | Pasta de assets (todas as imagens em PNG) com troca automática | Próxima |
-| depois | Som e música | Planejada |
+| **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
+| depois | Som e música | Próxima |
 
 ---
 
@@ -796,10 +796,54 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 - Nenhuma das 22 versões antigas teve id de item, peça, missão ou habilidade trocado ou removido.
 - Memória estável: 33–34 MB em 6 minutos de luta, texturas fixas e monstros em ~140 no mapa.
 
-**Para decidir (equilíbrio e gosto, não são erros).**
-- Transmutação: 10 materiais (≥ 5.000 moedas na venda) viram 1–2 Pedras de Refino, que a Brígida vende por 400.
-- Conjuração: qualquer golpe que tira vida interrompe a magia (como no clássico).
+**Para decidir (equilíbrio e gosto, não são erros), com o que foi decidido.**
+- Transmutação: 10 materiais (≥ 5.000 moedas na venda) viravam 1–2 Pedras de Refino, que a Brígida vende por 400.
+  → Agora viram a Pedra Encantada (v0.19.4, seção 26).
+- Conjuração: qualquer golpe que tira vida interrompe a magia (como no clássico). → Fica assim.
 - Titã: no teste de 25 s só com ataque normal (nível 99, arma +10), os outros 4 chefes caíram e o Titã ficou com 49% da vida.
+  → Fica assim: é o chefe mais forte.
+
+## 26. Pasta de assets e Pedra Encantada (v0.19.4)
+
+**Pasta `assets/`.**
+- `jogo/` (tamanho do jogo, 2 pixels por unidade) e `4x/` (8 pixels por unidade): 363 imagens em 13 pastas.
+  - As pastas são monstros, chefes, npcs, objetos, ajudantes, companheiros, cenario, predios, chao, efeitos, itens, cartas e equipamentos.
+- `referencia/` (só 4×): os 31 visuais de classe, 28 chapéus, 6 rostos e 3 montarias no herói.
+  - O herói é composto em camadas por `G.texturaHeroi`, então não é trocado.
+- `catalogo/`: 17 folhas com todas as imagens de cada pasta.
+- `LISTA.md`: arquivo, nome, tamanho no jogo, tamanho 4× e pés (a origem vertical que o jogo usa).
+- `LEIA-ME.md`: passo a passo em português.
+- `assets/exportar.js` (Node + Playwright) gera tudo de novo a partir de `G.arte`, sempre com o desenho original.
+  - Não mexe em `novas/`, `trocas.js` nem no LEIA-ME.
+
+**`G.arte` (texturas.js).**
+- `lista()`: chave, tamanho e tipo (desenho, prédio ou chão) de cada desenho.
+- `desenhar(chave, escala)`: um canvas com o desenho original, sem as trocas.
+- `boneco(opções, escala, montaria)`: o herói com chapéu, rosto ou montaria.
+- `G.OBJ` expõe a tabela de origens do cenário (jogo.js).
+
+**Troca automática.**
+- `assets/trocas.js` define `window.ELURIA_TROCAS` (caminhos a partir de `assets/`). O nome do arquivo sem `.png` é a chave do desenho.
+- `G.carregarTrocas()` roda antes de `iniciar()`, junto com as fontes, com limite de 10 s.
+  - Cada imagem passa por um teste de leitura (`getImageData`).
+  - Se a imagem vier "suja" (moldura protegida, origem `null`), tenta de novo com `crossOrigin = 'anonymous'`, que funciona se o servidor liberar.
+  - Aberto direto do arquivo, a troca é ignorada com aviso e o jogo segue.
+- Na criação das texturas, `tela()` e os quadros do chão usam a imagem trocada, esticada para o tamanho original.
+  - O chão continua recortado no losango; o prédio continua cortado em tiras.
+  - Os ícones (`G.icones`) saem das texturas, então também mudam.
+- Avisos (`G.trocasFalhas`): imagem não encontrada, o navegador não deixa usar a imagem, nome que não é de nenhum desenho
+  e `trocas.js` que não foi lido (sumiu ou tem erro de digitação).
+  - Vão para o console e, ao começar a jogar, para o registro de mensagens: no celular não há console.
+
+**Pedra Encantada (`pedraEncantada`).**
+- A Transmutação (Grão-Alquimista) faz 1 Pedra Encantada com 10 materiais iguais, e `lv × 6`% de chance de sair 2.
+  - A própria pedra não entra na lista de materiais.
+- No refino, a escolha "Pedra de Refino / Pedra Encantada" só aparece quando o herói tem uma Encantada.
+  - Com ela, não há confirmação de risco.
+  - Se falhar, a pedra e as moedas são gastas, mas a peça não quebra e o refino não muda.
+  - Nos refinos garantidos (100%), usa a Pedra de Refino comum se o herói tiver, para não gastar a Encantada à toa.
+    A linha de cada peça diz qual pedra vai ser gasta.
+- O nome não é "Pedra Celeste" porque esse id já é um material das Ruínas (v0.17).
 
 ## 11. Decisões já tomadas (histórico) ❓
 

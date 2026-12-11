@@ -1,0 +1,3 @@
+Coloque aqui as suas imagens (PNG com o mesmo nome do desenho original) e escreva o caminho delas em ../trocas.js.
+Exemplo: novas/gosminha.png
+Veja ../LEIA-ME.md.

@@ -22,6 +22,7 @@
     barraca: { ori: 0.9, sombra: 1.2 }, fogueira: { ori: 0.8, sombra: 0 }, caixote: { ori: 0.88, sombra: 0.6 },
     paredeCaverna: { ori: 0.92, sombra: 0 }, estalagmite: { ori: 0.92, sombra: 0.4 }, cristal: { ori: 0.9, sombra: 0 },
   };
+  G.OBJ = OBJ; // v0.19.4: a pasta de assets mostra onde ficam os pés de cada objeto
 
   // ---------- pedaços do mapa: só o que está perto da câmera existe ----------
   class Pedacos {
@@ -2399,14 +2400,15 @@
       G.Conq.evento(this, 'carta');
     }
 
-    refinar(uid, proprio) {
-      const p = this.p, e = G.peca(p, uid);
+    // encantada (v0.19.4): usa a Pedra Encantada, e o refino que falha não quebra a peça
+    refinar(uid, proprio, encantada) {
+      const p = this.p, e = G.peca(p, uid), pedra = encantada ? 'pedraEncantada' : 'pedraRefino';
       if (!e || !G.podeRefinar(e)) return null;
       const custo = G.custoRefino(e.ref);
-      if (!(p.inv.pedraRefino > 0)) { G.ui.log('Você precisa de uma Pedra de Refino.', 'perigo'); return null; }
+      if (!(p.inv[pedra] > 0)) { G.ui.log(`Você precisa de uma ${G.ITENS[pedra].nome}.`, 'perigo'); return null; }
       if (p.dinheiro < custo) { G.ui.log('Dinheiro insuficiente.', 'perigo'); return null; }
-      p.inv.pedraRefino--;
-      if (p.inv.pedraRefino <= 0) delete p.inv.pedraRefino;
+      p.inv[pedra]--;
+      if (p.inv[pedra] <= 0) delete p.inv[pedra];
       p.dinheiro -= custo;
       const ok = Math.random() * 100 < G.chanceRefino(e.ref, proprio ? this.nivelHab('maosFirmes') * 3 : 0);
       const q = G.iso(this.h.gx, this.h.gy);
@@ -2415,6 +2417,9 @@
         G.ui.log(`Sucesso! Agora é ${G.nomePeca(e)}.`, 'nivel');
         const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe080);
         this.tweens.add({ targets: b, scale: 1.8, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      } else if (encantada) {
+        G.ui.log(`O refino falhou, mas a Pedra Encantada protegeu ${G.nomePeca(e)}.`, 'info');
+        this.faiscas(this.h, 4);
       } else {
         const slot = G.slotDe(p, uid);
         if (slot) p.equipado[slot] = null;
@@ -2560,5 +2565,6 @@
       new Promise((r) => setTimeout(r, 2500)),
     ]).catch(() => {})
     : Promise.resolve();
-  fontes.then(iniciar);
+  // v0.19.4: as imagens trocadas (assets/trocas.js) precisam estar prontas antes de desenhar as texturas
+  Promise.all([fontes, G.carregarTrocas().catch(() => {})]).then(iniciar);
 })();
