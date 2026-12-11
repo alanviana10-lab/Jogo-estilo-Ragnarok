@@ -835,6 +835,20 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
   e `trocas.js` que não foi lido (sumiu ou tem erro de digitação).
   - Vão para o console e, ao começar a jogar, para o registro de mensagens: no celular não há console.
 
+**Encaixe (`assets/preparar.js`, Node + Playwright).** Para imagens melhoradas fora do jogo, como as de uma IA.
+- Entrada: `assets/entrada/<chave>.png|jpg|webp`. Nome de herói, chapéu, rosto ou montaria é recusado, e nome desconhecido também.
+- Fundo: só se a borda da imagem for toda opaca.
+  - Preenchimento a partir da borda com a cor média dos 4 cantos (tolerância 40 por canal).
+  - O contorno fica com alfa proporcional à distância da cor até 110.
+- Encaixe: a caixa do que aparece (alfa > 16) vai para dentro da caixa do desenho original (`G.arte.desenhar(chave, 8)`), sem esticar.
+  - Fica centralizada na horizontal, com a base na base do original.
+  - Efeitos e ícones (itens, cartas, equipamentos) ficam no meio.
+  - Chão: a imagem inteira vira o quadro de 68×36.
+- Saída: `assets/novas/<chave>.png` em 4×.
+  - A linha entra em `trocas.js` logo depois do `[`, que é sempre um lugar válido.
+  - Uma linha que já existe não se repete.
+- `assets/comparar.png` (no `.gitignore`) mostra original e nova lado a lado, com o chão recortado no losango.
+
 **Pedra Encantada (`pedraEncantada`).**
 - A Transmutação (Grão-Alquimista) faz 1 Pedra Encantada com 10 materiais iguais, e `lv × 6`% de chance de sair 2.
   - A própria pedra não entra na lista de materiais.

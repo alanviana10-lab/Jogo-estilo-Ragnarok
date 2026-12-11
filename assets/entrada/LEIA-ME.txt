@@ -1,0 +1,4 @@
+Ponha aqui imagens melhoradas (de uma IA, por exemplo) com o nome do desenho, como gosminha.png.
+Depois rode: node assets/preparar.js
+Ele tira o fundo, encaixa no tamanho do jogo, salva em ../novas/ e escreve em ../trocas.js.
+Veja ../LEIA-ME.md.

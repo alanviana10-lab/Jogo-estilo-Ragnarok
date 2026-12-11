@@ -180,30 +180,30 @@ Ladrilhos do chão (losangos). O jogo recorta cada um no formato de losango.
 
 | Arquivo | Nome | Tamanho no jogo | 4× | Pés |
 | --- | --- | --- | --- | --- |
-| chao_g0.png | Grama · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_g1.png | Grama · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_g2.png | Grama · variação 3 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_g3.png | Grama · variação 4 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_f0.png | Grama de bosque · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_f1.png | Grama de bosque · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_f2.png | Grama de bosque · variação 3 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_f3.png | Grama de bosque · variação 4 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_c0.png | Capim seco · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_c1.png | Capim seco · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_c2.png | Capim seco · variação 3 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_c3.png | Capim seco · variação 4 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_d0.png | Terra · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_d1.png | Terra · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_s0.png | Areia | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_a0.png | Água · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_a1.png | Água · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_p0.png | Calçamento · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_p1.png | Calçamento · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_r0.png | Chão de pedra · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_r1.png | Chão de pedra · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_k0.png | Chão de caverna · variação 1 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_k1.png | Chão de caverna · variação 2 | 136×72 | 544×288 | losango de 64×32 no meio |
-| chao_x0.png | Rocha maciça (escuro da caverna) | 136×72 | 544×288 | losango de 64×32 no meio |
+| chao_g0.png | Grama · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_g1.png | Grama · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_g2.png | Grama · variação 3 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_g3.png | Grama · variação 4 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_f0.png | Grama de bosque · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_f1.png | Grama de bosque · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_f2.png | Grama de bosque · variação 3 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_f3.png | Grama de bosque · variação 4 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_c0.png | Capim seco · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_c1.png | Capim seco · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_c2.png | Capim seco · variação 3 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_c3.png | Capim seco · variação 4 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_d0.png | Terra · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_d1.png | Terra · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_s0.png | Areia | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_a0.png | Água · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_a1.png | Água · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_p0.png | Calçamento · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_p1.png | Calçamento · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_r0.png | Chão de pedra · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_r1.png | Chão de pedra · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_k0.png | Chão de caverna · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_k1.png | Chão de caverna · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_x0.png | Rocha maciça (escuro da caverna) | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 
 ## efeitos (16)
 

@@ -13,10 +13,12 @@ São 363 imagens que podem ser trocadas, mais 68 de referência (o herói).
 | `4x/` | As mesmas imagens, 4 vezes maiores. São as melhores para editar. |
 | `catalogo/` | Uma folha por pasta com todas as imagens, o nome de cada uma e o nome do arquivo. Serve para achar rápido o que você quer. |
 | `referencia/` | O herói em cada classe e com cada chapéu, peça de rosto e montaria. É só para ver: o herói não é trocado por imagem (veja abaixo). |
-| `novas/` | Onde você coloca as suas imagens. |
+| `novas/` | Onde ficam as suas imagens prontas para o jogo. |
+| `entrada/` | Onde você põe imagens melhoradas de qualquer jeito (de uma IA, por exemplo) para o `preparar.js` encaixar. |
 | `trocas.js` | A lista das suas imagens que o jogo deve usar. |
 | `LISTA.md` | A tabela de todas as imagens: nome no jogo, tamanho e onde ficam os pés. |
 | `exportar.js` | O programa que gera `jogo/`, `4x/`, `referencia/`, `catalogo/` e `LISTA.md`. |
+| `preparar.js` | O programa que encaixa as imagens de `entrada/` no jogo (veja abaixo). |
 
 Dentro de `jogo/` e de `4x/` as imagens estão separadas assim:
 
@@ -56,6 +58,27 @@ Para desfazer uma troca, apague a linha dela (ou ponha `//` no começo da linha)
 
 **O jeito mais fácil:** me mande as imagens (ou suba na pasta `assets/novas` do GitHub) e peça para eu ligar as imagens novas. Eu coloco na lista, confiro no jogo e publico.
 
+## Melhorar com uma IA (ou outro programa) e encaixar sozinho
+
+Imagens feitas por uma IA quase nunca saem no tamanho e na posição certos: vêm com fundo branco, maiores, fora do centro.
+O `preparar.js` arruma isso:
+
+1. Ponha as imagens melhoradas em `assets/entrada/`, com o nome do desenho (`gosminha.png`; também vale `.jpg` ou `.webp`).
+2. Rode `node assets/preparar.js` na pasta do jogo (ou me peça para rodar).
+3. Para cada imagem, ele:
+   - tira o fundo, se a imagem não tiver transparência (um fundo liso, como o branco);
+   - corta as sobras e encaixa no espaço do desenho original, com os pés no mesmo lugar;
+   - salva em `novas/` no tamanho 4× e escreve a linha em `trocas.js`;
+   - monta `comparar.png`, com o original e a nova lado a lado, para você conferir.
+
+O chão é diferente: a imagem inteira vira o ladrilho e o fundo não é tirado.
+O fundo só sai bem quando é de uma cor lisa e diferente do contorno do desenho. Se sobrar fundo, peça à IA um fundo branco liso ou transparente.
+
+**Com um conector:** se você ligar no claude.ai um conector que gera ou edita imagens, numa conversa nova eu posso:
+1. pegar a imagem da pasta `4x/`;
+2. pedir a versão melhorada ao conector;
+3. passar pelo `preparar.js`, te mostrar o antes e depois e, se você aprovar, publicar.
+
 ## Regras para a imagem ficar certa
 
 - **Mesmo nome do original.** Maiúsculas e minúsculas contam: é `gosminhaDourada.png`, não `gosminhadourada.png`.
@@ -64,7 +87,7 @@ Para desfazer uma troca, apague a linha dela (ou ponha `//` no começo da linha)
 - **Pés no mesmo lugar.** A coluna "Pés" da `LISTA.md` diz onde o desenho encosta no chão (por exemplo "meio, 88% da altura"). Se os pés ficarem mais altos, o monstro parece flutuar; mais baixos, parece enterrado.
 - **Desenhos que valem para mais de uma coisa.** Trocar um monstro troca também o bichinho de estimação dele. As Guardiãs Nina e Tânia usam o mesmo desenho (`npcGuardia.png`), e os três Mirantes também (`mirante.png`).
 - **Efeitos brancos ou cinza** (`brilho`, `area`, `onda`, `nota`...) são pintados de outras cores pelo jogo. Faça-os claros, senão a cor some.
-- **Chão.** O jogo recorta cada ladrilho no losango do meio da imagem: o que ficar fora do losango não aparece. Os ladrilhos ficam encostados uns nos outros, então as bordas precisam combinar com as do vizinho.
+- **Chão.** O jogo recorta cada ladrilho num losango que encosta no meio de cada lado da imagem: os cantos ficam de fora e não aparecem. Os ladrilhos ficam encostados uns nos outros, então as bordas precisam combinar com as do vizinho.
 - **Prédios.** Faça o prédio inteiro, numa imagem só. O jogo corta em tiras sozinho para o herói poder passar na frente ou atrás.
 - **Itens, cartas e equipamentos.** A mesma imagem vira o ícone dos menus e o item caído no chão.
 - **O herói não é trocado por imagem.** Ele é montado em camadas (corpo, roupa da classe, cabelo, chapéu, peça de rosto, arma e montaria), por isso não existe uma imagem só dele. As imagens em `referencia/` mostram como ele fica.

@@ -84,7 +84,7 @@ const CHAO = { g: 'Grama', f: 'Grama de bosque', c: 'Capim seco', d: 'Terra', s:
       let pasta, nome, pes, troca = true;
       if (tipo === 'chao') {
         const q = chave.slice(5), varias = G.arte.lista().filter((x) => x.chave.startsWith('chao_' + q[0])).length > 1;
-        pasta = 'chao'; nome = CHAO[q[0]] + (varias ? ` · variação ${Number(q[1]) + 1}` : ''); pes = 'losango de 64×32 no meio';
+        pasta = 'chao'; nome = CHAO[q[0]] + (varias ? ` · variação ${Number(q[1]) + 1}` : ''); pes = 'losango que encosta no meio de cada lado';
       }
       else if (tipo === 'predio') { pasta = 'predios'; nome = NOMES[chave] || chave; pes = 'a base do prédio fica no fundo da imagem'; }
       else if (G.EQUIPS[chave]) { pasta = 'equipamentos'; nome = G.EQUIPS[chave].nome; pes = 'ícone (no chão: meio, 90%)'; }

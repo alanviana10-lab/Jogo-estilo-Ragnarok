@@ -34,6 +34,9 @@ O progresso é salvo automaticamente no navegador.
   O herói continua desenhado em camadas. Passo a passo em `assets/LEIA-ME.md`
   - Se alguma imagem der problema (nome errado, arquivo faltando), o jogo continua com o desenho dele e avisa no
     registro de mensagens quando você começa a jogar
+- **Encaixe automático (`assets/preparar.js`):** imagens melhoradas por uma IA (ou qualquer programa) vão em
+  `assets/entrada/`. O programa tira o fundo liso, encaixa no tamanho e na posição do desenho original (pés no lugar),
+  salva em `assets/novas/`, escreve em `trocas.js` e monta um antes e depois (`assets/comparar.png`)
 - **Pedra Encantada:** a Transmutação do Grão-Alquimista agora transforma 10 materiais iguais em 1 Pedra Encantada
   (antes saía Pedra de Refino, que a Brígida vende por 400). Na Ferreira, escolha "Pedra Encantada" no lugar da
   Pedra de Refino: se o refino falhar, a pedra é gasta mas a peça não quebra. Nos refinos garantidos (100%) o jogo
@@ -377,6 +380,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/` | Todas as imagens em PNG, catálogo e troca de imagens (v0.19.4); veja `assets/LEIA-ME.md` |
 | `assets/trocas.js` | Lista das imagens novas que o jogo usa no lugar dos desenhos |
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
+| `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
