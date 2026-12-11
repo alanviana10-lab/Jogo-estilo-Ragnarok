@@ -27,7 +27,6 @@
     return `+${v}${pct ? '' : ' '}${BONUS_NOME[k]}`;
   }).join(', ');
 
-  const PRIMEIRA = ['espadachim', 'mago', 'patrulheiro', 'vidente', 'sombra', 'feirante'];
   // nArma: nível da arma (1 a 3) define quanto ataque cada refino dá
   const E = (o) => Object.assign({ classes: null, nivel: 1, atk: 0, matk: 0, def: 0, enc: 0, nArma: 1, bonus: null, loja: true, duasMaos: false }, o);
   G.EQUIPS = {

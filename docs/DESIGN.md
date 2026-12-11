@@ -43,6 +43,8 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19** | **Equilíbrio: experiência, monstros 33–41, armaduras, preços** | ✅ Pronta |
 | **v0.19.1** | **Textos que se sobrepõem no celular** | ✅ Pronta |
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
+| **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
+| v0.19.4 | Pasta de assets (todas as imagens em PNG) com troca automática | Próxima |
 | depois | Som e música | Planejada |
 
 ---
@@ -750,6 +752,54 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
   pela classe `letra-p`/`letra-g` no `<html>`. Os textos do mapa (Phaser) não mudam.
 - Exportar: baixa o JSON do personagem (`eluria-<nome>-<data>.json`). Importar: `G.lerArquivoSave` confere nome,
   atributos, nível e versão 1–10; confirma; grava; `G.importando` impede que o personagem atual seja salvo por cima; recarrega.
+
+## 25. Auditoria (v0.19.3)
+
+**Como foi feita.** Os scripts ficam fora do jogo, no ambiente de testes.
+- ESLint 9 rodou em todos os arquivos.
+- Conferência de referências: todo `G.X` lido existe, e também os métodos da cena e os membros dos objetos.
+- Conferência dos dados: drops, receitas, preços (compra × venda × fabricação), lojas, cartas, mapas, portais, NPCs e pontos.
+- O desenho de todas as armas, chapéus e rostos foi revisado.
+- Textos: acentos, palavras repetidas, espaços e ortografia.
+
+**Robôs com Playwright.**
+- Portais: os 12, andando de verdade.
+- NPCs: 3 perfis (começo, meio e fim), 829 caminhos de conversa.
+- Habilidades: 317 usos nas 31 classes.
+- Itens: usar, equipar e tirar 108 peças, refinar até o máximo (e quebrar), encaixar 36 cartas, fabricar e comprar/vender.
+- História completa (21 missões, entregas com o NPC certo) e extras (13 missões e o Mural).
+- Lutas: 5 chefes com guardas, morte e volta, os 3 ajudantes, os 5 eventos e a noite.
+- "Macaco": 264 toques em 11 janelas.
+- Toque no iPhone 13 e no SE, de pé e deitado.
+- Saves: v1 a v10 e 9 arquivos estragados.
+- Lentidão: 6 minutos de luta automática e 16 trocas de mapa, medindo memória, objetos, tweens, timers e texturas.
+
+**Erros consertados.**
+1. Dois desenhos chamados `brilho`: o segundo (lanternas, v0.16) apagava o branco e tingia de laranja todos os
+   brilhos coloridos. As lanternas agora usam `brilhoQuente`.
+2. Poção Vermelha: 2 Cenouras (24 na loja) viravam uma poção vendida por 25–30. A receita agora pede `{ cenoura: 2, gosma: 1 }`.
+3. Elmo: a cor era fixa, então o Elmo Celeste saía igual ao Capacete. Agora usa `corChapeu` da peça.
+4. Viajantes do teste do Vidente: `falar()` com `p.teste` nulo dava erro. Agora eles se despedem.
+5. Resumo do Capítulo 6 apontava para "uma próxima expansão", mas agora aponta para as Ruínas Celestes.
+6. Save com id desconhecido: uma peça desconhecida quebrava `G.bonusEquip` na criação da cena (tela preta), e uma
+   missão desconhecida quebrava `ui.atualizarRastro` em toda atualização.
+   - Novo `G.limparSave(p)`, no fim de `G.carregar`, tira o que não existe: peças, cartas, elementos, itens (mochila e baú),
+     habilidades, atalhos, missões e pedidos do Mural, bichinho e ovos, ajudante, montaria, companheiro e teste de classe.
+   - Peça com número repetido ganha um novo. Peça no lugar errado sai do lugar.
+   - Números estragados voltam ao padrão (vida e SP vazios contam como cheios).
+   - História perdida volta ao primeiro capítulo não feito.
+   - Um personagem bom volta idêntico, conferido nas 31 classes com tudo equipado.
+7. `G.carregar(texto)` aceita um texto, e `G.lerArquivoSave` usa isso para só aceitar arquivos que abrem.
+8. Código morto: duas variáveis sem uso.
+
+**Conferido.**
+- Nenhuma das 22 versões antigas teve id de item, peça, missão ou habilidade trocado ou removido.
+- Memória estável: 33–34 MB em 6 minutos de luta, texturas fixas e monstros em ~140 no mapa.
+
+**Para decidir (equilíbrio e gosto, não são erros).**
+- Transmutação: 10 materiais (≥ 5.000 moedas na venda) viram 1–2 Pedras de Refino, que a Brígida vende por 400.
+- Conjuração: qualquer golpe que tira vida interrompe a magia (como no clássico).
+- Titã: no teste de 25 s só com ataque normal (nível 99, arma +10), os outros 4 chefes caíram e o Titã ficou com 49% da vida.
 
 ## 11. Decisões já tomadas (histórico) ❓
 

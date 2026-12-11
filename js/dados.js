@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.19.2';
+  G.VERSAO = '0.19.3';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -169,9 +169,10 @@
   });
 
   const CHAVE = 'eluria-save-v1';
-  G.carregar = function () {
+  // texto: um personagem vindo de arquivo (v0.19.3); sem ele, lê o guardado no aparelho
+  G.carregar = function (texto) {
     try {
-      const s = JSON.parse(localStorage.getItem(CHAVE));
+      const s = JSON.parse(texto != null ? texto : localStorage.getItem(CHAVE));
       if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
@@ -228,11 +229,86 @@
       }
       p.conq.cont = Object.assign({ abates: 0, mural: 0, tempo: 0, m: {} }, p.conq.cont);
       p.conq.feitas = p.conq.feitas || {}; p.conq.premios = p.conq.premios || {};
+      G.limparSave(p);
       p.v = 10;
       return p;
     } catch (e) {
       return null;
     }
+  };
+  // v0.19.3: confere o personagem depois de migrar. Tira o que o jogo não conhece (peça, carta, item,
+  // missão, habilidade, bichinho, ajudante...) e conserta números estragados: um save ruim nunca trava o jogo.
+  G.limparSave = function (p) {
+    const inteiro = (v, min, padrao) => { const n = typeof v === 'string' && v.trim() ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.floor(n)) : padrao; };
+    const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    // números
+    p.nome = String(p.nome || 'Aventureiro').slice(0, 24);
+    p.nivel = inteiro(p.nivel, 1, 1);
+    p.xp = inteiro(p.xp, 0, 0); p.xpc = inteiro(p.xpc, 0, 0);
+    p.pontos = inteiro(p.pontos, 0, 0); p.pontosHab = inteiro(p.pontosHab, 0, 0);
+    p.dinheiro = inteiro(p.dinheiro, 0, 0);
+    for (const k of ['for', 'agi', 'vit', 'int', 'des', 'sor']) p.atr[k] = inteiro(p.atr[k], 1, 5);
+    p.nivelClasse = Math.min(inteiro(p.nivelClasse, 1, 1), G.CLASSES[p.classe].max || 99);
+    if (!(typeof p.hp === 'number' && p.hp > 0)) p.hp = null; // vazio = vida cheia
+    if (!(typeof p.sp === 'number' && p.sp >= 0)) p.sp = null;
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { p.mapa = G.INICIO.mapa; p.x = G.INICIO.x; p.y = G.INICIO.y; }
+    // itens (mochila e baú)
+    const itens = (inv) => { const r = {}; for (const [k, v] of Object.entries(obj(inv))) { const n = inteiro(v, 0, 0); if (G.ITENS[k] && n > 0) r[k] = n; } return r; };
+    p.inv = itens(p.inv);
+    // peças: só as que existem, com cartas e elemento que existem; número repetido ganha um novo
+    const pecas = (lista) => (Array.isArray(lista) ? lista : []).filter((e) => {
+      if (!e || typeof e !== 'object' || !G.EQUIPS[e.id]) return false;
+      e.ref = Math.min(inteiro(e.ref, 0, 0), G.REFINO_MAX);
+      e.cartas = (Array.isArray(e.cartas) ? e.cartas : []).filter((c) => G.ITENS[c] && G.ITENS[c].carta);
+      if (e.elem && !G.ELEMENTOS[e.elem]) delete e.elem;
+      return true;
+    });
+    p.equips = pecas(p.equips);
+    p.bau = { itens: itens(p.bau && p.bau.itens), equips: pecas(p.bau && p.bau.equips) };
+    const todas = p.equips.concat(p.bau.equips), vistos = new Set();
+    p.uidSeq = Math.max(inteiro(p.uidSeq, 0, 0), ...todas.map((e) => (Number.isFinite(e.uid) ? e.uid : 0)));
+    for (const e of todas) {
+      if (!Number.isFinite(e.uid) || vistos.has(e.uid)) e.uid = ++p.uidSeq;
+      vistos.add(e.uid);
+    }
+    const equipado = obj(p.equipado);
+    p.equipado = {};
+    for (const s of G.SLOTS) {
+      const e = G.peca(p, equipado[s.id]), tipo = e && G.EQUIPS[e.id].tipo;
+      const ok = e && (tipo === 'acessorio' ? s.id === 'acess1' || s.id === 'acess2' : tipo === s.id) && G.slotDe(p, e.uid) === null;
+      p.equipado[s.id] = ok ? e.uid : null;
+    }
+    // habilidades e barra de atalhos
+    const hab = {};
+    for (const [k, v] of Object.entries(obj(p.hab))) { const n = inteiro(v, 0, 0); if (G.HABS[k] && n > 0) hab[k] = Math.min(n, G.HABS[k].max || n); }
+    p.hab = hab;
+    p.barra = p.barra.map((x) => (typeof x === 'string' && ((x.startsWith('h:') && G.HABS[x.slice(2)]) || (x.startsWith('i:') && G.ITENS[x.slice(2)])) ? x : null));
+    // missões: as que o jogo conhece e os pedidos do mural que fazem sentido
+    const m = p.miss;
+    m.mural = (Array.isArray(m.mural) ? m.mural : []).filter((d) => d && d.id && (!d.alvo || G.MONSTROS[d.alvo]) && Object.keys(obj(d.itens)).every((i) => G.ITENS[i]));
+    m.ativas = obj(m.ativas); m.feitas = obj(m.feitas);
+    for (const id of Object.keys(m.ativas)) {
+      if (!G.defMissao(p, id)) delete m.ativas[id];
+      else { const at = (m.ativas[id] = obj(m.ativas[id])); if (!Number.isFinite(at.conta)) at.conta = 0; }
+    }
+    if (m.historia && !G.MISSOES[m.historia]) {
+      // história perdida: volta para o primeiro capítulo que ainda não foi feito
+      m.historia = null;
+      for (let h = 'h0_gosminhas'; h && G.MISSOES[h]; h = G.MISSOES[h].prox) if (!m.feitas[h]) { m.historia = h; break; }
+      if (m.historia && !m.ativas[m.historia]) m.ativas[m.historia] = { conta: 0, vistos: {} };
+    }
+    // bichinho, ovos, ajudante, montaria, companheiro e teste de classe
+    if (p.pet && !(G.PETS[p.pet.tipo])) p.pet = null;
+    p.ovos = p.ovos.filter((o) => o && G.PETS[o.tipo]);
+    for (const b of [p.pet, ...p.ovos]) if (b) { b.fome = G.clamp(inteiro(b.fome, 0, 70), 0, 100); b.intim = G.clamp(inteiro(b.intim, 0, 250), 0, 1000); b.nome = String(b.nome || G.PETS[b.tipo].nome); }
+    if (p.aj && !(G.AJUDANTES[p.aj.tipo])) p.aj = null;
+    if (p.aj) { p.aj.nivel = inteiro(p.aj.nivel, 1, 1); p.aj.hp = inteiro(p.aj.hp, 1, 1); p.aj.resta = inteiro(p.aj.resta, 0, 0); }
+    if (!G.MONTARIAS[p.montaria]) p.montaria = 'cavalo';
+    if (!G.COMPANHEIROS[p.companheiro]) p.companheiro = 'falcao';
+    if (p.teste && !(G.CLASSES[p.teste.classe])) p.teste = null;
+    if (p.renasc && typeof p.renasc !== 'object') p.renasc = null;
+    p.chefes = obj(p.chefes); p.visitados = obj(p.visitados);
+    return p;
   };
   G.salvar = function (p) {
     if (G.importando) return; // v0.19.2: um personagem vindo de arquivo está entrando no lugar
@@ -264,6 +340,7 @@
       const s = JSON.parse(texto);
       if (!s || typeof s !== 'object' || !s.atr || typeof s.nome !== 'string' || !s.nome) return null;
       if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(s.v) || !(s.nivel >= 1)) return null;
+      if (!G.carregar(texto)) return null; // v0.19.3: só aceita se abrir de verdade
       return s;
     } catch (e) { return null; }
   };

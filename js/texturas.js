@@ -226,7 +226,7 @@
       c.fillStyle = 'rgba(255,255,255,.2)'; ell(c, 16, 8.5, 4, 1.6); c.fill();
     }
     if (o.chapeu === 'mago') { poli(c, [[6, 10], [34, 10], [24, 6], [20, -6], [16, 6]]); pinta(c, o.corChapeu); c.fillStyle = '#e8c04a'; c.fillRect(13, 6.5, 14, 2.5); }
-    if (o.chapeu === 'elmo') { c.beginPath(); c.arc(20, 14, 10.5, Math.PI, 0); c.closePath(); pinta(c, '#aab1ba'); c.fillStyle = '#d0d5db'; c.fillRect(12, 9, 4, 3); rr(c, 9, 13, 22, 3, 1); pinta(c, '#8a929c', 1.4); }
+    if (o.chapeu === 'elmo') { c.beginPath(); c.arc(20, 14, 10.5, Math.PI, 0); c.closePath(); pinta(c, o.corChapeu || '#aab1ba'); c.fillStyle = '#d0d5db'; c.fillRect(12, 9, 4, 3); rr(c, 9, 13, 22, 3, 1); pinta(c, '#8a929c', 1.4); }
     if (o.chapeu === 'bandana') { rr(c, 9.5, 8, 21, 5, 2); pinta(c, o.corChapeu, 1.6); poli(c, [[29, 10], [35, 8], [34, 14]]); pinta(c, o.corChapeu, 1.4); }
     if (o.chapeu === 'tiara') { c.fillStyle = '#e8c04a'; rr(c, 11, 8, 18, 2.6, 1.2); c.fill(); circ(c, 20, 8.5, 1.8); c.fillStyle = '#8fd3ff'; c.fill(); }
     if (o.chapeu === 'palha') {
@@ -929,7 +929,8 @@
       gosma(c, '#fff0a0', '#e0a820', null);
       c.fillStyle = '#ffffff'; for (const [x, y, r] of [[6, 8, 1.6], [30, 6, 1.3], [32, 22, 1.1]]) { poli(c, [[x, y - r * 2], [x + r * 0.6, y - r * 0.6], [x + r * 2, y], [x + r * 0.6, y + r * 0.6], [x, y + r * 2], [x - r * 0.6, y + r * 0.6], [x - r * 2, y], [x - r * 0.6, y - r * 0.6]]); c.fill(); }
     }],
-    brilho: [64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,140,.9)'); g.addColorStop(0.35, 'rgba(255,190,90,.45)'); g.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }],
+    // v0.19.3: luz quente das lanternas (antes tinha o mesmo nome do brilho branco e apagava ele)
+    brilhoQuente: [64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,140,.9)'); g.addColorStop(0.35, 'rgba(255,190,90,.45)'); g.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }],
 
     // ----- caverna (v0.5) -----
     morcego: [50, 34, (c) => {

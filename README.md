@@ -21,6 +21,31 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.19.3 (auditoria)
+
+- **Revisão completa do jogo:** robôs jogaram tudo procurando erros:
+  - passaram pelos 12 portais e conversaram com todos os NPCs (829 caminhos de conversa);
+  - usaram as habilidades das 31 classes;
+  - compraram, venderam, refinaram, encaixaram cartas e fabricaram;
+  - terminaram a história e todas as missões;
+  - lutaram com os 5 chefes, morreram e voltaram;
+  - apertaram todos os botões de todas as janelas.
+- **Também conferidos:** os dados, os desenhos e os textos, além de toque e tela deitada no celular
+- **Consertos:**
+  - Brilhos coloridos (teleporte, cura, Milagre, rastro do Passo Sombrio...) saíam alaranjados, porque a luz das
+    lanternas tinha o mesmo nome. Cada um voltou à sua cor
+  - Dinheiro infinito: a Poção Vermelha pedia só 2 Cenouras (24 moedas na loja) e era vendida por até 30.
+    Agora a receita pede também 1 Gosma
+  - O Elmo Celeste saía igual ao Capacete: o elmo agora usa a cor da peça
+  - Falar com um Viajante ferido (teste do Vidente) depois que o teste acabava dava erro
+  - O resumo do Capítulo 6 no Livro da história ainda dizia "Continua numa próxima expansão..."
+  - Um save com peça, item ou missão que o jogo não conhece (arquivo editado ou estragado) deixava a tela preta
+    ou travava o quadro da missão. Agora o jogo tira só o que não conhece e abre o resto do personagem
+  - "Abrir arquivo" só aceita um personagem que abre de verdade
+- **Conferido sem problemas:**
+  - saves de todas as versões (0.1 a 0.19.2) abrem certinho;
+  - 6 minutos de luta sem parar e 16 trocas de mapa não deixam o jogo lento nem aumentam a memória
+
 ## O que tem na versão 0.19.2 (Opções)
 
 - **Botão ⚙** no canto do mini-mapa, ao lado do relógio, abre a janela de **Opções**
@@ -331,7 +356,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/texturas.js` | Arte provisória desenhada por código |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.2) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.3) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

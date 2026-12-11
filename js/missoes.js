@@ -464,7 +464,7 @@
     { nome: 'Capítulo 3: A Lenda do Bosque', ultima: 'h3_rainha', resumo: 'O Velho Teodoro contou a lenda do Coração de Elúria, selado debaixo das Colinas. A Tábua Antiga avisou: quem juntar as lascas terá o poder do selo. A Rainha Vespa guardava a segunda lasca.' },
     { nome: 'Capítulo 4: O Colecionador', ultima: 'h4_colosso', resumo: 'Alguém estava comprando lascas. Uma carta nos Saqueadores revelou o Colecionador, que assina só "C.". Você chegou antes dele ao Colosso de Âmbar, e o Velho Gusmão fez a Lanterna de Cristal com a luz das três lascas.' },
     { nome: 'Capítulo 5: Fundo da Terra', ultima: 'h5_mapa', resumo: 'O Diário do Mineiro mostrou que os Mineiros Perdidos foram enfeitiçados pelo canto do Coração. Você ficou forte o bastante para resistir e juntou o mapa do 2º andar da Caverna.' },
-    { nome: 'Capítulo 6: O Coração de Elúria', ultima: 'h6_festa', resumo: 'Você derrotou a Serpe de Cristal e refez o selo com as lascas. Valdora fez festa para o Herói de Elúria. Mas um quarto pedaço do Coração já tinha sido levado: o Colecionador continua solto. Continua numa próxima expansão...' },
+    { nome: 'Capítulo 6: O Coração de Elúria', ultima: 'h6_festa', resumo: 'Você derrotou a Serpe de Cristal e refez o selo com as lascas. Valdora fez festa para o Herói de Elúria. Mas um quarto pedaço do Coração já tinha sido levado: o Colecionador continua solto, e a pista dele leva às Ruínas Celestes.' },
   ];
 
   // Falas da festa, depois do fim da história (cada morador fala uma vez)

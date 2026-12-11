@@ -156,7 +156,7 @@
       { id: 'cajadoCristalPuro', mats: { fragCristal: 4, poFada: 2 }, nivel: 7 },
     ],
     pocao: [
-      { id: 'pocao', mats: { cenoura: 2 }, nivel: 1 },
+      { id: 'pocao', mats: { cenoura: 2, gosma: 1 }, nivel: 1 }, // v0.19.3: a gosma impede o lucro infinito (cenoura da loja → poção vendida)
       { id: 'pocaoLaranja', mats: { mel: 2, musgo: 1 }, nivel: 2 },
       { id: 'pocaoAzul', mats: { poFada: 2, musgo: 1 }, nivel: 4 },
       { id: 'pocaoBranca', mats: { mel: 2, esporo: 2, asaMorcego: 1 }, nivel: 6 },

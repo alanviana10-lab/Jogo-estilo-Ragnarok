@@ -12,7 +12,6 @@
   const H = (o) => Object.assign({
     max: 10, tipo: 'passiva', sp: () => 0, recarga: 0, conj: () => 0, alcance: 0, req: null, ganha: false,
   }, o);
-  const pc = (v) => Math.round(v) + '%';
 
   G.HABS = {
     // ---------------------------------------------------------------- Aprendiz

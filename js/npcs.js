@@ -213,6 +213,8 @@
       visivel: ativo,
       aviso: (p) => ativo(p) && !(p.teste.feitos || {})[k],
       falar(cena) {
+        // v0.19.3: fora do teste do Vidente o viajante já foi embora (antes dava erro)
+        if (!ativo(cena.p)) return { texto: 'Já estou melhor, obrigado. Boa viagem!', opcoes: [tchau] };
         const p = cena.p, feitos = p.teste.feitos || (p.teste.feitos = {});
         if (feitos[k]) return { texto: 'Muito obrigado pela poção! Já estou bem melhor.', opcoes: [tchau] };
         if (!(p.inv.pocao > 0)) return { texto: texto + ' Se você tivesse uma Poção Vermelha… (o Seu Bento, na praça, vende.)', opcoes: [tchau] };
