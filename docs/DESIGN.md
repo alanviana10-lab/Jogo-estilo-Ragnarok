@@ -849,6 +849,22 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
   - Uma linha que já existe não se repete.
 - `assets/comparar.png` (no `.gitignore`) mostra original e nova lado a lado, com o chão recortado no losango.
 
+**Gemini (`assets/melhorar.js`).** Pede a versão melhorada de cada desenho à API do Gemini (`generateContent` com imagem).
+- Chave: `GEMINI_API_KEY` no computador. No ambiente do Claude, ela é um segredo de rede do ambiente e o proxy põe sozinho no cabeçalho `x-goog-api-key`.
+- Modelo: o "flash image" mais novo que não seja prévia, entre os que a chave lista. `--modelo=` troca.
+- Entrada:
+  - o desenho original com o lado maior perto de 900 px;
+  - margem de 18% em fundo branco;
+  - completado até a proporção aceita mais próxima (`imageConfig.aspectRatio`). Se o modelo recusar a proporção, pede de novo sem ela.
+- Pedido em inglês:
+  - mesma figura, pose, silhueta, proporções, direção e cores;
+  - o mesmo estilo (contorno marrom-escuro grosso, sombreado suave), com mais luz, textura e detalhe;
+  - fundo branco liso, sem chão nem sombra.
+  - Uma dica por tipo (personagem, ícone, prédio, cenário, efeito) e o nome do jogo quando existe.
+  - O chão pede uma textura sem emendas que ocupe a imagem toda.
+- Saída: `assets/entrada/<chave>.png|jpg|webp`, para o `preparar.js`.
+- Testado com um Gemini falso que devolve a imagem recebida: depois do `preparar.js` a imagem volta igual ao original (diferença de cor ≤ 2,2).
+
 **Pedra Encantada (`pedraEncantada`).**
 - A Transmutação (Grão-Alquimista) faz 1 Pedra Encantada com 10 materiais iguais, e `lv × 6`% de chance de sair 2.
   - A própria pedra não entra na lista de materiais.

@@ -19,6 +19,7 @@ São 363 imagens que podem ser trocadas, mais 68 de referência (o herói).
 | `LISTA.md` | A tabela de todas as imagens: nome no jogo, tamanho e onde ficam os pés. |
 | `exportar.js` | O programa que gera `jogo/`, `4x/`, `referencia/`, `catalogo/` e `LISTA.md`. |
 | `preparar.js` | O programa que encaixa as imagens de `entrada/` no jogo (veja abaixo). |
+| `melhorar.js` | O programa que pede ao Gemini a versão melhorada dos desenhos e põe em `entrada/` (veja abaixo). |
 
 Dentro de `jogo/` e de `4x/` as imagens estão separadas assim:
 
@@ -73,6 +74,17 @@ O `preparar.js` arruma isso:
 
 O chão é diferente: a imagem inteira vira o ladrilho e o fundo não é tirado.
 O fundo só sai bem quando é de uma cor lisa e diferente do contorno do desenho. Se sobrar fundo, peça à IA um fundo branco liso ou transparente.
+
+**Com o Gemini (`melhorar.js`):** com uma chave da API do Gemini (aistudio.google.com, com a cobrança ativada):
+1. Rode `node assets/melhorar.js gosminha lobo`. Para cada desenho, ele pede ao Gemini a versão melhorada (mesma pose, cores e estilo, fundo branco) e salva em `entrada/`.
+2. Rode o `preparar.js` para encaixar no jogo e ver o antes e depois.
+
+Opções do `melhorar.js`:
+- sem nomes, ele mostra os modelos de imagem que a chave pode usar;
+- `--modelo=` escolhe outro modelo;
+- `--estilo="..."` acrescenta um pedido.
+
+No seu computador, rode com a chave na frente: `GEMINI_API_KEY=sua_chave node assets/melhorar.js gosminha`.
 
 **Com um conector:** se você ligar no claude.ai um conector que gera ou edita imagens, numa conversa nova eu posso:
 1. pegar a imagem da pasta `4x/`;

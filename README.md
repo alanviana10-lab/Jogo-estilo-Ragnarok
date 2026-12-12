@@ -37,6 +37,8 @@ O progresso é salvo automaticamente no navegador.
 - **Encaixe automático (`assets/preparar.js`):** imagens melhoradas por uma IA (ou qualquer programa) vão em
   `assets/entrada/`. O programa tira o fundo liso, encaixa no tamanho e na posição do desenho original (pés no lugar),
   salva em `assets/novas/`, escreve em `trocas.js` e monta um antes e depois (`assets/comparar.png`)
+- **Melhorar com o Gemini (`assets/melhorar.js`):** com uma chave da API do Gemini, pede a versão melhorada de cada
+  desenho (mesma pose, cores e estilo, fundo branco) e põe em `assets/entrada/` para o `preparar.js` encaixar
 - **Pedra Encantada:** a Transmutação do Grão-Alquimista agora transforma 10 materiais iguais em 1 Pedra Encantada
   (antes saía Pedra de Refino, que a Brígida vende por 400). Na Ferreira, escolha "Pedra Encantada" no lugar da
   Pedra de Refino: se o refino falhar, a pedra é gasta mas a peça não quebra. Nos refinos garantidos (100%) o jogo
@@ -381,6 +383,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/trocas.js` | Lista das imagens novas que o jogo usa no lugar dos desenhos |
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
+| `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
 | `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
