@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 e 2 de 6 no jogo (v0.20.2) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1, 2 e 3a de 6 no jogo (v0.20.3) |
 | depois | Som e música | Próxima |
 
 ---
@@ -831,7 +831,8 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
   - Aberto direto do arquivo, a troca é ignorada com aviso e o jogo segue.
 - Na criação das texturas, `tela()` e os quadros do chão usam a imagem trocada, esticada para o tamanho original.
   - O chão continua recortado no losango; o prédio continua cortado em tiras.
-  - Os ícones (`G.icones`) saem das texturas, então também mudam.
+  - Os ícones da interface (`G.icone`, desde a v0.20.3) desenham a imagem trocada no tamanho do ícone, então também
+    mudam. A carta mostra a textura do monstro: trocar o monstro troca também o retrato na carta.
 - Avisos (`G.trocasFalhas`): imagem não encontrada, o navegador não deixa usar a imagem, nome que não é de nenhum desenho
   e `trocas.js` que não foi lido (sumiu ou tem erro de digitação).
   - Vão para o console e, ao começar a jogar, para o registro de mensagens: no celular não há console.
@@ -929,10 +930,11 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | --- | --- | --- |
 | 1 | Monstros, chefes e companheiros, e nitidez em telas grandes | v0.20.1 ✅ |
 | 2 | Cenário, objetos e chão | v0.20.2 ✅ |
-| 3 | Itens, cartas e equipamentos, com ícones mais nítidos na mochila | v0.20.3 |
-| 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.4 |
-| 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.5 |
-| 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.6 |
+| 3a | Itens e cartas, com ícones mais nítidos na mochila | v0.20.3 ✅ |
+| 3b | Equipamentos (os 108 ícones) | v0.20.4 |
+| 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 |
+| 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 |
+| 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 |
 
 ### 27.1 Nitidez em telas grandes (v0.20.1)
 
@@ -1047,3 +1049,65 @@ ficar prontas (cerca de 330 ms) e ocupam 16,2 MB em vez de 14,0. Desses 2,2 MB a
 **Pasta `assets`.** As imagens foram exportadas de novo (agora são 25 ladrilhos de chão, com `chao_s1`). As bordas, a
 espuma e as manchas são desenhadas pelo jogo, com as cores originais, e não são imagens que se trocam.
 
+### 27.5 Lote 3a: itens, cartas e ícones nítidos (v0.20.3)
+
+**Ícones nítidos (`G.icone`).** Antes, o jogo guardava em `G.icones` uma cópia de cada textura ao começar. No celular a
+textura tem 2 pixels por unidade, mas o ícone da mochila mostra cada unidade com até 1,7 ponto da tela, e a tela do
+celular tem 3 pixels por ponto: o ícone saía esticado e borrado.
+- `G.icone(chave)` desenha o ícone de novo com `KI` pixels por unidade e guarda o resultado (uma imagem em texto,
+  `data:image/png`). `KI = ceil(1,67 × devicePixelRatio − 0,05)`, entre 2 e 6: 2 no computador comum, 4 em tela de
+  densidade 2 e 5 no iPhone. Num iPhone, o ícone de um item de 20×24 fica com 100×120 pixels.
+- Usa a imagem trocada da pasta `assets`, se houver. Sem desenho conhecido, copia a textura do jogo; sem nenhum dos
+  dois, devolve uma imagem vazia.
+- O ícone só é desenhado quando aparece pela primeira vez. Ao começar a jogar, `G.prepararIcones` desenha aos poucos
+  os ícones do que está na mochila, nos equipamentos e no baú, nos momentos em que o navegador está à toa
+  (`requestIdleCallback`, ou um intervalo de 60 ms onde ele não existe). Assim o jogo abre sem esperar e a mochila
+  abre sem travar.
+- `js/ui.js` usa `G.icone(id)` em todos os lugares que antes liam `G.icones[id]`. O ícone do bichinho de estimação
+  também passou a usar `G.icone`.
+
+**Cartas (36).** O desenho antigo era um cartão claro com um quadrado da cor da carta e duas faixas douradas. Agora
+cada carta mostra o monstro dela:
+- Cartão de pergaminho com filete por dentro. O monstro aparece numa janela funda, com fundo da cor da carta.
+  Quando a cor é muito clara (fantasma, pedra branca), o fundo fica escuro para o monstro aparecer.
+- Embaixo, uma placa com o símbolo do lugar onde a carta encaixa (`SIMBOLO`): arma, escudo, corpo, cabeça, capa, pés
+  ou acessório, entre dois rebites.
+- Carta de chefe: cartão dourado, coroa, rebites vermelhos e brilhos.
+- O retrato sai da textura do monstro, que fica pronta antes (já com a imagem trocada, se houver). Em
+  `G.arte.desenhar` (exportação), a variável `exportando` faz o retrato sair do desenho original, sem as trocas.
+- O monstro inteiro cabe na janela, de pé no chão dela. `ENQUADRA[monstro] = [zoom, dx, dy]` permite aproximar ou
+  mover um retrato; por enquanto nenhum precisa.
+
+**Itens (64).** 60 foram redesenhados; as 4 poções simples (vermelha, laranja, azul e branca) já usavam o frasco novo
+do teste. Cada item tem de 18 a 26 unidades de lado: formas cheias, contorno de 1,2 a 1,5 e poucos detalhes, para ler
+bem no chão e na mochila. Peças novas em `texturas.js`:
+- `aura` (brilho em volta das coisas mágicas), `gema` (pedra lapidada com faces, arestas e brilhos), `folhaItem`,
+  `ramos` (traços com contorno que se juntam, para galhos, galhada e palha) e `frascoAlto` (Elixir Âmbar e Poção
+  Suprema).
+- `penaItem` (pena com haste e barbas), `tufoPelo` (tufo de pelo em pontas) e `minerio` (pedra com cristais, para a
+  Pedra de Refino e a Pedra Encantada).
+
+O que mudou:
+- **Bichos e plantas:** Gosma Pegajosa (gota com bolha), Chifre Pequeno, Esporo Saltitante (com o rastro do pulo),
+  Casca de Besouro, Ferrão (abdome listrado de vespa com o ferrão preto), Galho Seco, Teia, Musgo, Galhada, Asa de
+  Morcego, Luz de Vaga-lume, Juba de Quimera, Palha Encantada, Essência Espectral, Presa de Âmbar, Ferrão de Cristal e
+  Flor Cintilante.
+- **Pedras e cristais:** Placa de Pedra, Núcleo de Pedra, Núcleo Mineral, Âmbar Bruto, Fragmento de Cristal, Pedrinha
+  Brilhante, Lasca do Coração, Pedra Celeste, Runa Antiga, Lágrima da Fonte e Pó de Estrela. A Pedra de Refino é uma
+  pedra com cristais azuis; a Pedra Encantada é a mesma pedra em lilás, com brilho e estrelinhas.
+- **Comida e frascos:** Cenoura e Cenoura Dourada, Mel, Biscoito de Gosma (com a mordida), Pote de Néctar, Geleia, Água
+  Fresca (jarra de barro), Osso Suculento, Carne Assada, Torrão de Açúcar, Elixir Âmbar, Poção Suprema e Pó de Fada
+  (saquinho rosa).
+- **Objetos:** Bolsa do Seu Bento, Moeda Antiga (com coroa), Candeia Apagada, Fragmento de Armadura, Brasão do
+  Cavaleiro, Regador Mágico, Carta do Tonico e Carta do Colecionador (envelopes com lacre), os dois bilhetes do
+  Colecionador e Pedaço de Mapa.
+- **Penas e pelos:** Pena de Retorno (anel azul no pé da pena e brilho), Pena Negra, Pena de Coruja, Pena de Harpia,
+  Pelo de Lobo e Pelo Prateado.
+
+**Custo medido** (navegador sem placa de vídeo). As texturas ocupam o mesmo espaço (16,2 MB com a tela de um celular,
+32,6 MB no computador com `K = 3`) e ficam prontas no mesmo tempo, porque o jogo não copia mais todas as texturas para
+os ícones ao começar. Os desenhos novos de itens e cartas levam uns 6 ms a mais, somados. Desenhar de uma vez os
+ícones de todos os itens e cartas (100) leva 35 ms num iPhone (com `KI = 5`) e 18 ms num computador comum.
+
+**Pasta `assets`.** As imagens foram exportadas de novo: 60 itens, as 36 cartas e as folhas de catálogo de itens e de
+cartas. A lista de desenhos não mudou.

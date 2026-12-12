@@ -22,6 +22,9 @@
     cena = c;
     if (!iniciada) { iniciada = true; ligarEventos(); ui.telaInicio(); }
     construirMini(c.m);
+    // v0.20.3: desenha aos poucos os ícones do que o jogador carrega e guarda
+    const p = c.p;
+    G.prepararIcones([...Object.keys(p.inv), ...p.equips.map((e) => e.id), ...Object.keys(p.bau.itens), ...p.bau.equips.map((e) => e.id)]);
     $('escuro').hidden = !c.m.def.escuro;
     $('mini').classList.toggle('escuro', !!c.m.def.escuro);
     ui.alvo(null);
@@ -266,7 +269,7 @@
       b.classList.remove('semsp');
       if (ref && ref.startsWith('i:')) {
         const id = ref.slice(2), it = G.ITENS[id];
-        html += `<img src="${G.icones[id]}" alt=""><span class="qtd">${p.inv[id] || 0}</span>`;
+        html += `<img src="${G.icone(id)}" alt=""><span class="qtd">${p.inv[id] || 0}</span>`;
         rotulo = `Atalho ${i + 1}: ${it.nome} (${p.inv[id] || 0})`;
         b.classList.toggle('semsp', !(p.inv[id] > 0));
       } else if (ref) {
@@ -530,18 +533,18 @@
         const eq = G.EQUIPS[id], pr = cena.precoCompra(id);
         const sub = eq ? `${pr} moedas · ${resumoEquip(eq)}${eq.enc ? ` · ${eq.enc} encaixe` : ''}` : `${pr} moedas · você tem ${p.inv[id] || 0}`;
         const nivelRuim = eq && p.nivel < eq.nivel;
-        return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${G.nomeItem(id)}</b><small${nivelRuim ? ' class="ruim"' : ''}>${sub}</small></div>
+        return `<div class="prod"><img src="${G.icone(id)}" alt=""><div><b>${G.nomeItem(id)}</b><small${nivelRuim ? ' class="ruim"' : ''}>${sub}</small></div>
           <div class="bts"><button class="mini" data-i="${id}" data-q="1" ${p.dinheiro < pr ? 'disabled' : ''}>+1</button>${eq ? '' : `<button class="mini" data-i="${id}" data-q="10" ${p.dinheiro < pr * 10 ? 'disabled' : ''}>+10</button>`}</div></div>`;
       }).join('');
       return;
     }
     const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0 && !G.ITENS[id].missao);
     const pecas = p.equips.filter((e) => !G.slotDe(p, e.uid));
-    let html = pecas.map((e) => `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}</b><small>${cena.precoVenda(e.id)} moedas${e.cartas.length ? ' · as cartas vão junto!' : ''}</small></div>
+    let html = pecas.map((e) => `<div class="prod"><img src="${G.icone(e.id)}" alt=""><div><b>${G.nomePeca(e)}</b><small>${cena.precoVenda(e.id)} moedas${e.cartas.length ? ' · as cartas vão junto!' : ''}</small></div>
       <div class="bts"><button class="mini" data-i="${e.id}" data-u="${e.uid}">Vender</button></div></div>`).join('');
     html += ids.map((id) => {
       const it = G.ITENS[id], pr = cena.precoVenda(id);
-      return `<div class="prod"><img src="${G.icones[id]}" alt=""><div><b>${it.nome} ×${p.inv[id]}</b><small>${pr} moedas cada</small></div>
+      return `<div class="prod"><img src="${G.icone(id)}" alt=""><div><b>${it.nome} ×${p.inv[id]}</b><small>${pr} moedas cada</small></div>
         <div class="bts"><button class="mini" data-i="${id}" data-q="1">1</button><button class="mini" data-i="${id}" data-q="todos">Todos</button></div></div>`;
     }).join('');
     $('listaLoja').innerHTML = html || '<p class="vazia">Você não tem nada para vender. Equipamentos vestidos não aparecem aqui.</p>';
@@ -585,7 +588,7 @@
       const bloq = cena.nivelHab(forja ? 'forjarArmas' : 'prepararPocoes') < r.nivel;
       const sub = bloq ? `<span class="ruim">Libera no nível ${r.nivel} da habilidade.</span>` : mats + (motivo && !bloq && motivo !== 'Faltam materiais.' ? ` · <span class="ruim">${motivo}</span>` : '');
       const extra = forja ? ` · Ataque ${G.EQUIPS[r.id].atk}${G.EQUIPS[r.id].matk ? `, At. mágico ${G.EQUIPS[r.id].matk}` : ''} · ${G.nomesClasses(G.EQUIPS[r.id])}` : '';
-      return `<div class="prod"><img src="${G.icones[r.id]}" alt=""><div><b>${G.nomeItem(r.id)}</b><small>${sub}${bloq ? '' : extra}</small></div>
+      return `<div class="prod"><img src="${G.icone(r.id)}" alt=""><div><b>${G.nomeItem(r.id)}</b><small>${sub}${bloq ? '' : extra}</small></div>
         <div class="bts"><button class="mini" data-r="${i}" ${motivo ? 'disabled' : ''}>${forja ? 'Forjar' : 'Preparar'}</button></div></div>`;
     }).join('');
     if (forja && cena.nivelHab('maosFirmes')) html += '<div class="bts" style="margin-top:10px"><button class="mini" id="btRefinoProprio">Refinar suas peças aqui</button></div>';
@@ -593,8 +596,7 @@
   }
 
   // ---------- bichinhos (v0.12) ----------
-  const iconesPet = {};
-  const iconePet = (tipo) => iconesPet[tipo] || (iconesPet[tipo] = cena.textures.get(tipo).getSourceImage().toDataURL());
+  const iconePet = (tipo) => G.icone(tipo);
   ui.abrirPet = function () { ui.abrir('janPet'); };
   function renderPet() {
     const p = cena.p, pet = p.pet;
@@ -641,15 +643,15 @@
     const linha = (img, nome, sub, bts) => `<div class="prod"><img src="${img}" alt=""><div><b>${nome}</b><small>${sub}</small></div><div class="bts">${bts}</div></div>`;
     let html = '';
     if (mochila) {
-      html += p.equips.filter((e) => !G.slotDe(p, e.uid)).map((e) => linha(G.icones[e.id], G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
+      html += p.equips.filter((e) => !G.slotDe(p, e.uid)).map((e) => linha(G.icone(e.id), G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
         `<button class="mini" data-f="gp" data-u="${e.uid}">Guardar</button>`)).join('');
-      html += Object.keys(p.inv).filter((id) => p.inv[id] > 0 && G.ITENS[id] && G.podeGuardar(id)).map((id) => linha(G.icones[id], `${G.ITENS[id].nome} ×${p.inv[id]}`, `No baú: ${p.bau.itens[id] || 0}`,
+      html += Object.keys(p.inv).filter((id) => p.inv[id] > 0 && G.ITENS[id] && G.podeGuardar(id)).map((id) => linha(G.icone(id), `${G.ITENS[id].nome} ×${p.inv[id]}`, `No baú: ${p.bau.itens[id] || 0}`,
         `<button class="mini" data-f="gi" data-i="${id}" data-q="1">1</button><button class="mini" data-f="gi" data-i="${id}" data-q="todos">Todos</button>`)).join('');
       $('listaBau').innerHTML = html || '<p class="vazia">Nada para guardar. Peças vestidas e itens de missão não vão para o baú.</p>';
     } else {
-      html += p.bau.equips.map((e) => linha(G.icones[e.id], G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
+      html += p.bau.equips.map((e) => linha(G.icone(e.id), G.nomePeca(e), G.NOME_LUGAR[G.EQUIPS[e.id].tipo] || 'Equipamento',
         `<button class="mini" data-f="tp" data-u="${e.uid}">Tirar</button>`)).join('');
-      html += Object.keys(p.bau.itens).map((id) => linha(G.icones[id], `${G.ITENS[id].nome} ×${p.bau.itens[id]}`, `Na mochila: ${p.inv[id] || 0}`,
+      html += Object.keys(p.bau.itens).map((id) => linha(G.icone(id), `${G.ITENS[id].nome} ×${p.bau.itens[id]}`, `Na mochila: ${p.inv[id] || 0}`,
         `<button class="mini" data-f="ti" data-i="${id}" data-q="1">1</button><button class="mini" data-f="ti" data-i="${id}" data-q="todos">Todos</button>`)).join('');
       $('listaBau').innerHTML = html || '<p class="vazia">O baú está vazio.</p>';
     }
@@ -828,7 +830,7 @@
       const conf = confirmar === 'r:' + e.uid;
       const risco = ch < 100 && !max && !comEnc;
       const sub = max ? 'Refino máximo.' : `Para +${e.ref + 1}: ${ch}% de chance${ch < 100 ? (comEnc ? ' (não quebra)' : ' (pode quebrar)') : ''} · 1 ${comEnc ? 'Pedra Encantada' : 'pedra'} + ${custo} moedas`;
-      return `<div class="prod"><img src="${G.icones[e.id]}" alt=""><div><b>${G.nomePeca(e)}${vestido ? ' · vestido' : ''}</b><small${risco ? ' class="ruim"' : ''}>${sub}</small></div>
+      return `<div class="prod"><img src="${G.icone(e.id)}" alt=""><div><b>${G.nomePeca(e)}${vestido ? ' · vestido' : ''}</b><small${risco ? ' class="ruim"' : ''}>${sub}</small></div>
         <div class="bts"><button class="mini${conf ? ' perigo' : ''}" data-u="${e.uid}" ${pode ? '' : 'disabled'}>${conf ? 'Confirmar' : 'Refinar'}</button></div></div>`;
     }).join('') + (confirmar ? '<p class="dicaRef ruim">Toque em Confirmar para arriscar. Se falhar, a peça quebra.</p>' : '')
       : '<p class="vazia">Você não tem equipamentos para refinar.</p>';
@@ -840,7 +842,7 @@
       const d = e && G.EQUIPS[e.id];
       const extra = e ? [resumoEquip(d), e.cartas.length ? e.cartas.map((c) => G.ITENS[c].nome).join(', ') : ''].filter(Boolean).join(' · ') : '';
       return `<div class="peca${e && selPeca === e.uid ? ' sel' : ''}" ${e ? `data-u="${e.uid}"` : ''} role="button" tabindex="0">
-        ${e ? `<img src="${G.icones[e.id]}" alt="">` : '<span></span>'}
+        ${e ? `<img src="${G.icone(e.id)}" alt="">` : '<span></span>'}
         <div>${rotulo ? `<span class="slotN">${rotulo}</span>` : ''}<b class="${e ? '' : 'vaz'}">${e ? G.nomePeca(e) : '—'}</b>${extra ? `<small>${extra}</small>` : ''}</div><span></span></div>`;
     };
     const btChapeu = G.equipado(p, 'cabeca') ? `<button class="mini" id="btSemChapeu" aria-pressed="${!!p.semChapeu}">${p.semChapeu ? 'Mostrar chapéu' : 'Esconder chapéu'}</button>` : '';
@@ -876,7 +878,7 @@
     const ids = Object.keys(G.ITENS).filter((id) => p.inv[id] > 0 && !G.ITENS[id].missao);
     $('listaBag').innerHTML = ids.length
       ? ids.map((id) => `<button class="item" data-i="${id}" aria-label="${G.ITENS[id].nome}">
-          <img src="${G.icones[id]}" alt=""><span>${G.ITENS[id].nome}</span><b>${p.inv[id]}</b></button>`).join('')
+          <img src="${G.icone(id)}" alt=""><span>${G.ITENS[id].nome}</span><b>${p.inv[id]}</b></button>`).join('')
       : '<p class="vazia">Sua mochila está vazia. Derrote monstros para encontrar itens.</p>';
   }
 

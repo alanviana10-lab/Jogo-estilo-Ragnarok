@@ -97,12 +97,12 @@ No seu computador, rode com a chave na frente: `GEMINI_API_KEY=sua_chave node as
 - **Fundo transparente.** Use PNG com transparência.
 - **Mesma proporção.** A imagem pode ser maior (4× é o ideal) e o jogo diminui para o tamanho dele. Se a proporção mudar, a imagem fica esticada.
 - **Pés no mesmo lugar.** A coluna "Pés" da `LISTA.md` diz onde o desenho encosta no chão (por exemplo "meio, 88% da altura"). Se os pés ficarem mais altos, o monstro parece flutuar; mais baixos, parece enterrado.
-- **Desenhos que valem para mais de uma coisa.** Trocar um monstro troca também o bichinho de estimação dele. As Guardiãs Nina e Tânia usam o mesmo desenho (`npcGuardia.png`), e os três Mirantes também (`mirante.png`).
+- **Desenhos que valem para mais de uma coisa.** Trocar um monstro troca também o bichinho de estimação dele e o retrato dele na carta (a carta inteira também pode ser trocada, pelo nome dela). As Guardiãs Nina e Tânia usam o mesmo desenho (`npcGuardia.png`), e os três Mirantes também (`mirante.png`).
 - **Efeitos brancos ou cinza** (`brilho`, `area`, `onda`, `nota`...) são pintados de outras cores pelo jogo. Faça-os claros, senão a cor some.
 - **Chão.** O jogo recorta cada ladrilho num losango que encosta no meio de cada lado da imagem: os cantos ficam de fora e não aparecem. Os ladrilhos ficam encostados uns nos outros, então as bordas precisam combinar com as do vizinho.
 - **Bordas do chão.** A borda ondulada entre dois tipos de chão, a espuma na beira da água e as manchas de sombra são desenhadas pelo jogo por cima dos ladrilhos, com as cores originais. Se a sua imagem mudar muito a cor de um chão, a borda dele continua com a cor antiga.
 - **Prédios.** Faça o prédio inteiro, numa imagem só. O jogo corta em tiras sozinho para o herói poder passar na frente ou atrás.
-- **Itens, cartas e equipamentos.** A mesma imagem vira o ícone dos menus e o item caído no chão.
+- **Itens, cartas e equipamentos.** A mesma imagem vira o ícone dos menus e o item caído no chão. Para o ícone ficar nítido no celular, use a imagem grande (4×).
 - **O herói não é trocado por imagem.** Ele é montado em camadas (corpo, roupa da classe, cabelo, chapéu, peça de rosto, arma e montaria), por isso não existe uma imagem só dele. As imagens em `referencia/` mostram como ele fica.
 
 ## Onde a troca funciona

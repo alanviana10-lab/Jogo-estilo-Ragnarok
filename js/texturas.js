@@ -15,6 +15,7 @@
   const KC = 2; // o chão é montado em pedaços com resolução 2× (jogo.js), então fica sempre em 2
   const OUT = '#2a1d15';
   const TAU = Math.PI * 2;
+  let texturasJogo = null; // scene.textures, guardado em G.criarTexturas (retrato das cartas e ícones)
 
   // ---------- primitivas ----------
   function rr(c, x, y, w, h, r) {
@@ -2817,11 +2818,7 @@
       c.fillStyle = OUT; ell(c, 110.4, 29.8, 1.1, 0.7); c.fill();
     }],
     altar: [44, 52, desenhaAltar],
-    bolsaBento: [22, 24, (c) => {
-      c.beginPath(); c.moveTo(5, 9); c.quadraticCurveTo(2, 22, 11, 22); c.quadraticCurveTo(20, 22, 17, 9); c.closePath(); pinta(c, '#8a5a32', 1.6);
-      rr(c, 6, 5, 10, 5, 2); pinta(c, '#6a4424', 1.4);
-      c.fillStyle = '#e8c04a'; c.font = 'bold 7px serif'; c.fillText('B', 8.5, 18);
-    }],
+    bolsaBento: [22, 24, itemBolsa],
     florCarnivora: [44, 52, (c) => {
       for (const [x, y, a] of [[13.6, 45, -0.55], [30.4, 44, 0.6]]) {
         c.save(); c.translate(x, y); c.rotate(a);
@@ -2845,53 +2842,29 @@
       }
       c.fillStyle = 'rgba(190,255,160,.85)'; ell(c, 24.6, 26.4, 0.9, 1.3); c.fill();
     }],
-    pedraBrilhante: [20, 20, (c) => {
-      c.fillStyle = 'rgba(140,220,255,.35)'; circ(c, 10, 10, 9); c.fill();
-      poli(c, [[4, 12], [7, 5], [13, 4], [16, 10], [12, 16], [6, 16]]); pinta(c, '#8fd8ff', 1.6);
-      c.fillStyle = '#ffffff'; poli(c, [[8, 7], [11, 6], [10, 9]]); c.fill();
-    }],
-    lascaCoracao: [20, 26, (c) => {
-      c.fillStyle = 'rgba(255,90,170,.3)'; circ(c, 10, 13, 10); c.fill();
-      poli(c, [[10, 1], [16, 10], [12, 24], [5, 14]]); pinta(c, grad(c, 1, 24, '#ffd0f0', '#c0308a'), 1.6);
-      c.fillStyle = 'rgba(255,255,255,.8)'; poli(c, [[10, 4], [12, 10], [9, 12]]); c.fill();
-    }],
-    cartaTonico: [24, 18, (c) => {
-      rr(c, 2, 3, 20, 13, 2); pinta(c, '#f4ecd8', 1.6);
-      c.strokeStyle = '#8a7a60'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2.5, 4); c.lineTo(12, 11); c.lineTo(21.5, 4); c.stroke();
-      c.fillStyle = '#b53a32'; circ(c, 12, 11, 2.4); c.fill();
-    }],
-    biscoitoGosma: [22, 20, (c) => { circ(c, 11, 11, 8); pinta(c, '#d8a860', 1.6); c.fillStyle = '#7ad84a'; for (const [x, y] of [[8, 9], [13, 8], [11, 13], [15, 12]]) { circ(c, x, y, 1.6); c.fill(); } }],
-    cenouraDourada: [22, 22, (c) => { poli(c, [[4, 18], [15, 6], [18, 9]]); pinta(c, '#ffc83a', 1.6); c.fillStyle = 'rgba(255,255,255,.7)'; poli(c, [[9, 13], [13, 9], [14, 10]]); c.fill(); poli(c, [[15, 6], [14, 1], [17, 5], [20, 2], [18, 7]]); pinta(c, '#5aa83a', 1.2); }],
-    regadorMagico: [24, 20, (c) => { rr(c, 5, 7, 11, 10, 2); pinta(c, '#6ab0d8', 1.6); poli(c, [[16, 10], [22, 5], [23, 7], [16, 14]]); pinta(c, '#6ab0d8', 1.4); c.fillStyle = '#c8f0ff'; circ(c, 21, 10, 1.2); c.fill(); circ(c, 22, 13, 1); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.beginPath(); c.arc(10.5, 7, 4, Math.PI, 0); c.stroke(); }],
-    poteNectar: [20, 22, (c) => { rr(c, 4, 7, 12, 13, 3); pinta(c, '#ffb43a', 1.6); rr(c, 3, 4, 14, 4, 1.5); pinta(c, '#b07a3a', 1.4); c.fillStyle = 'rgba(255,255,255,.5)'; rr(c, 6, 10, 2.5, 6, 1); c.fill(); }],
-    ossoSuculento: [24, 16, (c) => { rr(c, 6, 6, 12, 4, 2); pinta(c, '#f4ecd8', 1.4); for (const [x, y] of [[5, 5], [5, 11], [19, 5], [19, 11]]) { circ(c, x, y, 3); pinta(c, '#f4ecd8', 1.4); } c.fillStyle = '#c84a3a'; ell(c, 12, 8, 3, 1.4); c.fill(); }],
-    florCintilante: [22, 24, (c) => { c.strokeStyle = '#4a8a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(11, 23); c.lineTo(11, 11); c.stroke(); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; c.save(); c.translate(11, 9); c.rotate(a); ell(c, 0, -4, 2.6, 4); pinta(c, '#d8b0ff', 1.2); c.restore(); } circ(c, 11, 9, 2.6); pinta(c, '#fff0a0', 1.2); c.fillStyle = '#ffffff'; circ(c, 18, 4, 1.2); c.fill(); circ(c, 4, 6, 1); c.fill(); }],
-    geleia: [20, 22, (c) => { rr(c, 4, 6, 12, 14, 3); pinta(c, '#9a4ad8', 1.6); rr(c, 3, 3, 14, 4, 1.5); pinta(c, '#f4ecd8', 1.4); c.fillStyle = 'rgba(255,255,255,.5)'; rr(c, 6, 9, 2.5, 7, 1); c.fill(); }],
-    aguaFresca: [20, 24, (c) => frasco(c, '#8ad8ff')],
-    carneAssada: [24, 20, (c) => { ell(c, 13, 11, 8, 6); pinta(c, '#a0502a', 1.6); c.fillStyle = '#d07a4a'; ell(c, 12, 9, 4.5, 2.6); c.fill(); rr(c, 1, 13, 7, 3, 1.5); pinta(c, '#f4ecd8', 1.2); }],
-    torraoAcucar: [20, 18, (c) => { poli(c, [[4, 8], [10, 4], [17, 7], [17, 14], [10, 17], [4, 13]]); pinta(c, '#ffffff', 1.6); c.fillStyle = '#e0e8f0'; poli(c, [[10, 9], [17, 7], [17, 14], [10, 17]]); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.moveTo(4, 8); c.lineTo(10, 10.5); c.lineTo(17, 7); c.moveTo(10, 10.5); c.lineTo(10, 17); c.stroke(); }],
-    cartaColecionador: [24, 18, (c) => {
-      rr(c, 2, 3, 20, 13, 2); pinta(c, '#e8dcc8', 1.6);
-      c.strokeStyle = '#6a5a80'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2.5, 4); c.lineTo(12, 11); c.lineTo(21.5, 4); c.stroke();
-      c.fillStyle = '#3a2a5a'; circ(c, 12, 11, 3); c.fill(); c.fillStyle = '#e8c04a'; c.font = 'bold 5px serif'; c.fillText('C', 10.4, 12.8);
-    }],
-    bilheteColecionador: [22, 20, (c) => {
-      poli(c, [[3, 4], [19, 2], [20, 17], [4, 18]]); pinta(c, '#efe6d2', 1.6);
-      c.fillStyle = '#6a5a80'; c.fillRect(6, 7, 10, 1.2); c.fillRect(6, 10, 8, 1.2);
-      c.fillStyle = '#3a2a5a'; c.font = 'bold 6px serif'; c.fillText('C.', 12, 16);
-    }],
-    pedacoMapa: [22, 20, (c) => {
-      poli(c, [[2, 5], [12, 2], [20, 6], [18, 18], [9, 16], [3, 17]]); pinta(c, '#e8d5a8', 1.6);
-      c.strokeStyle = '#a0603a'; c.lineWidth = 1.2; c.setLineDash([2, 1.5]); c.beginPath(); c.moveTo(5, 13); c.quadraticCurveTo(10, 6, 16, 9); c.stroke(); c.setLineDash([]);
-      c.strokeStyle = '#c0302a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14.5, 7.5); c.lineTo(17.5, 10.5); c.moveTo(17.5, 7.5); c.lineTo(14.5, 10.5); c.stroke();
-    }],
+    pedraBrilhante: [20, 20, itemPedraBrilhante],
+    lascaCoracao: [20, 26, itemLasca],
+    cartaTonico: [24, 18, (c) => itemEnvelope(c, '#f4ecd8', '#b53a32', false)],
+    biscoitoGosma: [22, 20, itemBiscoito],
+    cenouraDourada: [22, 22, (c) => { c.translate(1, 0); itemCenoura(c, true); }],
+    regadorMagico: [24, 20, itemRegador],
+    poteNectar: [20, 22, (c) => itemPote(c, '#ffb43a', false)],
+    ossoSuculento: [24, 16, itemOsso],
+    florCintilante: [22, 24, itemFlor],
+    geleia: [20, 22, (c) => itemPote(c, '#9a4ad8', true)],
+    aguaFresca: [20, 24, itemAgua],
+    carneAssada: [24, 20, itemCarne],
+    torraoAcucar: [20, 18, itemAcucar],
+    cartaColecionador: [24, 18, (c) => itemEnvelope(c, '#ece0d0', '#5a3a8a', true)],
+    bilheteColecionador: [22, 20, (c) => itemBilhete(c, false)],
+    pedacoMapa: [22, 20, itemMapa],
     diarioMineiro: [36, 34, desenhaDiario],
     coracaoEluria: [80, 110, desenhaCoracao],
     mural: [56, 70, desenhaMural],
     tabuaAntiga: [44, 48, desenhaTabua],
     mirante: [48, 64, desenhaMirante],
     pocaoBranca: [20, 24, (c) => frasco(c, '#f4f4f0')],
-    elixirAmbar: [20, 24, (c) => { frasco(c, '#f0a030'); c.fillStyle = '#fff6c0'; circ(c, 9, 15, 1.6); c.fill(); }],
+    elixirAmbar: [20, 24, itemElixir],
     armadilha: [32, 20, (c) => {
       poli(c, [[16, 2], [30, 10], [16, 18], [2, 10]]); pinta(c, '#6a6058', 1.6);
       c.fillStyle = '#c8ccd2'; for (const [x, y] of [[10, 10], [16, 7], [22, 10], [16, 13]]) { poli(c, [[x - 2, y + 1.5], [x, y - 4], [x + 2, y + 1.5]]); c.fill(); }
@@ -2914,55 +2887,38 @@
       olhoIris(c, 23.4, 10, 1.7, '#ffd84a', 0.5); olhoIris(c, 27.6, 9.8, 1.5, '#ffd84a', 0.5);
     }],
     aveCorvo: [32, 26, (c) => ave(c, '#333344', '#4a4a5a', '#e8b23a', '#ffd84a')],
-    asaMorcego: [24, 20, (c) => { c.beginPath(); c.moveTo(2, 14); c.quadraticCurveTo(10, 0, 22, 4); c.lineTo(18, 10); c.lineTo(14, 8); c.lineTo(11, 14); c.lineTo(7, 11); c.closePath(); pinta(c, '#5a4a6a', 1.6); }],
-    candeia: [22, 24, (c) => { rr(c, 5, 8, 12, 13, 3); pinta(c, '#6a7a8a', 1.6); c.fillStyle = 'rgba(255,240,170,.5)'; rr(c, 7.5, 10.5, 7, 8, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.beginPath(); c.arc(11, 7, 4, Math.PI, 0); c.stroke(); }],
-    fragCristal: [22, 24, (c) => { poli(c, [[11, 2], [18, 9], [15, 22], [7, 22], [4, 9]]); pinta(c, '#9fe0ff', 1.6); c.fillStyle = 'rgba(255,255,255,.6)'; poli(c, [[9, 7], [11, 4], [12, 18], [9, 18]]); c.fill(); }],
+    asaMorcego: [24, 20, itemAsaMorcego],
+    candeia: [22, 24, itemCandeia],
+    fragCristal: [22, 24, itemFragCristal],
 
     // ----- itens -----
     pocao: [20, 24, (c) => frasco(c, '#d63c3c')],
     pocaoLaranja: [20, 24, (c) => frasco(c, '#ee8a2a')],
     pocaoAzul: [20, 24, (c) => frasco(c, '#3b7fd8')],
-    penaRetorno: [22, 24, (c) => {
-      c.beginPath(); c.moveTo(4, 22); c.quadraticCurveTo(3, 7, 18, 2); c.quadraticCurveTo(17, 15, 4, 22); c.closePath();
-      pinta(c, '#f4f0e6', 1.5);
-      c.strokeStyle = '#7fb8e8'; c.lineWidth = 1; c.beginPath(); c.moveTo(4, 22); c.lineTo(16, 5); c.stroke();
-      c.fillStyle = '#ffd23f'; circ(c, 17, 16, 2); c.fill(); circ(c, 7, 6, 1.3); c.fill();
-    }],
-    gosma: [20, 16, (c) => {
-      c.beginPath(); c.moveTo(3, 13); c.quadraticCurveTo(2, 4, 10, 3.5); c.quadraticCurveTo(18, 4, 17, 13); c.quadraticCurveTo(10, 15.5, 3, 13); c.closePath();
-      pinta(c, '#8fd662', 1.6); c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, 7, 7, 2, 1.2); c.fill();
-    }],
-    esporo: [18, 18, (c) => {
-      circ(c, 9, 9.5, 7); pinta(c, '#d9b77a', 1.6);
-      c.fillStyle = '#a9824a'; [[6, 8], [11, 6.5], [11.5, 12], [6.5, 12.5]].forEach(([x, y]) => { circ(c, x, y, 1.2); c.fill(); });
-    }],
-    pelo: [22, 16, (c) => {
-      c.beginPath(); c.moveTo(2, 12); c.quadraticCurveTo(4, 3, 9, 5); c.quadraticCurveTo(12, 1, 15, 5); c.quadraticCurveTo(21, 4, 20, 12); c.quadraticCurveTo(11, 15.5, 2, 12); c.closePath();
-      pinta(c, '#9a9da7', 1.6);
-    }],
-    chifre: [20, 20, (c) => { c.beginPath(); c.moveTo(4, 17); c.quadraticCurveTo(4, 6, 16, 2); c.quadraticCurveTo(10, 9, 10, 17); c.closePath(); pinta(c, '#f4ecd8', 1.6); }],
-    cenoura: [20, 22, (c) => {
-      c.fillStyle = '#4f9b44'; poli(c, [[10, 6], [6, 0], [10, 3], [13, -1], [12, 5]]); pinta(c, '#4f9b44', 1.2);
-      poli(c, [[5, 6], [15, 6], [10, 21]]); pinta(c, '#f08a2a', 1.6);
-    }],
-    casca: [22, 18, (c) => { ell(c, 11, 9, 9, 7); pinta(c, '#3fa58c', 1.6); c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.moveTo(11, 2); c.lineTo(11, 16); c.stroke(); }],
-    ferrao: [20, 20, (c) => { poli(c, [[3, 17], [17, 3], [8, 17]]); pinta(c, '#2a1d15', 1); poli(c, [[6, 16], [14, 7], [9, 16]]); c.fillStyle = '#f2c230'; c.fill(); }],
-    mel: [20, 22, (c) => { rr(c, 3, 6, 14, 14, 4); pinta(c, '#f2b030', 1.6); rr(c, 4, 2, 12, 5, 2); pinta(c, '#c98a3a', 1.4); c.fillStyle = 'rgba(255,255,255,.6)'; ell(c, 7, 11, 1.4, 3); c.fill(); }],
-    galho: [22, 18, (c) => { c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.moveTo(2, 15); c.lineTo(20, 4); c.moveTo(12, 9); c.lineTo(14, 2); c.stroke(); c.strokeStyle = '#9a6a3a'; c.lineWidth = 2; c.stroke(); }],
-    poFada: [20, 22, (c) => { frasco(c, '#ff9ad2'); c.fillStyle = '#fff6a0'; circ(c, 16, 6, 1.4); c.fill(); circ(c, 3, 9, 1); c.fill(); }],
-    teia: [22, 22, (c) => { c.strokeStyle = '#f4f4f4'; c.lineWidth = 1.2; for (let a = 0; a < 6; a++) { c.beginPath(); c.moveTo(11, 11); c.lineTo(11 + Math.cos(a) * 10, 11 + Math.sin(a) * 10); c.stroke(); } for (const r of [3.5, 7]) { circ(c, 11, 11, r); c.stroke(); } }],
-    musgo: [20, 16, (c) => { for (const [x, y, r] of [[6, 10, 5], [12, 8, 6], [15, 11, 4]]) { circ(c, x, y, r); pinta(c, '#5d8e3a', 1.4); } }],
-    galhada: [24, 22, (c) => { c.strokeStyle = OUT; c.lineWidth = 3.4; const g = [[4, 20, 12, 4], [8, 12, 2, 6], [10, 8, 18, 2], [12, 4, 20, 8]]; g.forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }); c.strokeStyle = '#efe3c4'; c.lineWidth = 1.6; g.forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }); }],
-    placa: [22, 18, (c) => { poli(c, [[2, 8], [10, 2], [20, 6], [18, 16], [6, 16]]); pinta(c, '#a39a88', 1.6); c.fillStyle = 'rgba(255,255,255,.3)'; poli(c, [[5, 8], [10, 4], [17, 7], [10, 9]]); c.fill(); }],
-    ambar: [18, 20, (c) => { poli(c, [[9, 1], [16, 7], [13, 18], [5, 18], [2, 7]]); pinta(c, '#f0a030', 1.6); c.fillStyle = 'rgba(255,255,255,.55)'; poli(c, [[9, 3], [13, 7], [9, 9]]); c.fill(); }],
-    luzVagalume: [20, 20, (c) => { c.fillStyle = 'rgba(200,255,120,.35)'; circ(c, 10, 10, 9); c.fill(); circ(c, 10, 10, 5); pinta(c, '#d8ff70', 1.4); c.fillStyle = '#ffffe0'; circ(c, 9, 9, 2); c.fill(); }],
-    penaCoruja: [22, 22, (c) => { c.beginPath(); c.moveTo(3, 20); c.quadraticCurveTo(3, 5, 18, 2); c.quadraticCurveTo(18, 14, 3, 20); c.closePath(); pinta(c, '#6a5a8a', 1.4); c.strokeStyle = '#c8b8e8'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(3, 20); c.lineTo(15, 5); c.stroke(); c.fillStyle = '#3e3456'; for (const [x, y] of [[9, 12], [12, 9]]) { c.fillRect(x, y, 2, 1.2); } }],
-    peloPrateado: [22, 16, (c) => { c.beginPath(); c.moveTo(2, 12); c.quadraticCurveTo(6, 1, 12, 5); c.quadraticCurveTo(17, 0, 20, 10); c.quadraticCurveTo(12, 15, 2, 12); c.closePath(); pinta(c, '#c4cee8', 1.4); c.strokeStyle = '#ffffff'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(6, 9); c.lineTo(10, 6); c.moveTo(12, 9); c.lineTo(16, 6); c.stroke(); }],
-    palhaEncantada: [22, 20, (c) => { c.save(); c.translate(11, 18); for (let k = -3; k <= 3; k++) { c.save(); c.rotate(k * 0.12); rr(c, -0.8, -16, 1.8, 16, 0.8); pinta(c, '#e8c860', 0.9); c.restore(); } c.restore(); rr(c, 6, 11, 10, 3, 1); pinta(c, '#7a5a9a', 1.2); c.fillStyle = '#c8a8ff'; circ(c, 17, 4, 1.2); c.fill(); circ(c, 4, 7, 1); c.fill(); }],
-    poEstrela: [22, 22, (c) => { const st = (x, y, r, cor) => { const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * 0.45 : r; pts.push([x + Math.cos(a) * rr2, y + Math.sin(a) * rr2]); } poli(c, pts); pinta(c, cor, 1.3); }; c.fillStyle = 'rgba(255,240,160,.35)'; circ(c, 11, 11, 10); c.fill(); st(11, 11.5, 8, '#ffe48a'); c.fillStyle = '#fff'; circ(c, 9.5, 9.5, 1.4); c.fill(); }],
-    pena: [22, 22, (c) => { c.beginPath(); c.moveTo(3, 20); c.quadraticCurveTo(4, 6, 19, 2); c.quadraticCurveTo(16, 14, 3, 20); c.closePath(); pinta(c, '#333344', 1.4); c.strokeStyle = '#8a8ab0'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(3, 20); c.lineTo(16, 5); c.stroke(); }],
-    nucleo: [20, 20, (c) => { circ(c, 10, 10, 8); pinta(c, '#8a8274', 1.6); circ(c, 10, 10, 4.5); c.fillStyle = '#6fd2ff'; c.fill(); c.fillStyle = '#fff'; circ(c, 8.5, 8.5, 1.4); c.fill(); }],
-    moeda: [18, 18, (c) => { circ(c, 9, 9, 7.5); pinta(c, '#e8c04a', 1.6); circ(c, 9, 9, 4.5); c.strokeStyle = '#a07a1e'; c.lineWidth = 1.2; c.stroke(); }],
+    penaRetorno: [22, 24, itemPenaRetorno],
+    gosma: [20, 16, itemGosma],
+    esporo: [18, 18, itemEsporo],
+    pelo: [22, 16, itemPelo],
+    chifre: [20, 20, itemChifre],
+    cenoura: [20, 22, (c) => itemCenoura(c, false)],
+    casca: [22, 18, itemCasca],
+    ferrao: [20, 20, itemFerrao],
+    mel: [20, 22, itemMel],
+    galho: [22, 18, itemGalho],
+    poFada: [20, 22, itemPoFada],
+    teia: [22, 22, itemTeia],
+    musgo: [20, 16, itemMusgo],
+    galhada: [24, 22, itemGalhada],
+    placa: [22, 18, itemPlaca],
+    ambar: [18, 20, itemAmbar],
+    luzVagalume: [20, 20, itemLuzVagalume],
+    penaCoruja: [22, 22, itemPenaCoruja],
+    peloPrateado: [22, 16, itemPeloPrateado],
+    palhaEncantada: [22, 20, itemPalha],
+    poEstrela: [22, 22, itemPoEstrela],
+    pena: [22, 22, itemPenaNegra],
+    nucleo: [20, 20, itemNucleo],
+    moeda: [18, 18, itemMoeda],
   };
   // ---------- v0.17: renascimento, classes transcendentes e Ruínas Celestes ----------
   Object.assign(PESSOAS, {
@@ -3178,28 +3134,19 @@
     barraca: [76, 64, desenhaBarraca],
     fogueira: [36, 40, desenhaFogueira],
     caixote: [34, 36, desenhaCaixote],
-    brasaoCavaleiro: [22, 24, (c) => {
-      c.beginPath(); c.moveTo(3, 3); c.lineTo(19, 3); c.lineTo(19, 12); c.quadraticCurveTo(19, 19, 11, 22); c.quadraticCurveTo(3, 19, 3, 12); c.closePath(); pinta(c, '#b8bec8', 1.6);
-      c.strokeStyle = '#6fa8c8'; c.lineWidth = 1.4; c.beginPath(); c.arc(11, 13, 3.5, Math.PI, 0); c.stroke(); c.beginPath(); c.moveTo(11, 9.5); c.lineTo(11, 6); c.stroke();
-      c.fillStyle = 'rgba(232,56,74,.55)'; circ(c, 15, 16, 2.4); c.fill();
-    }],
-    segundoBilhete: [22, 20, (c) => {
-      poli(c, [[2, 3], [19, 4], [20, 18], [3, 17]]); pinta(c, '#e8e0f4', 1.6);
-      c.fillStyle = '#6a5a80'; c.fillRect(5, 7, 11, 1.2); c.fillRect(5, 10, 9, 1.2);
-      c.fillStyle = '#e8384a'; circ(c, 6, 14.5, 1.6); c.fill();
-      c.fillStyle = '#3a2a5a'; c.font = 'bold 6px serif'; c.fillText('C.', 12, 16);
-    }],
+    brasaoCavaleiro: [22, 24, itemBrasao],
+    segundoBilhete: [22, 20, (c) => itemBilhete(c, true)],
     coluna: [36, 88, desenhaColuna],
     colunaQuebrada: [40, 54, desenhaColunaQuebrada],
     // ícones
-    lagrimaFonte: [20, 24, (c) => { c.fillStyle = 'rgba(120,220,255,.35)'; circ(c, 10, 14, 9.5); c.fill(); c.beginPath(); c.moveTo(10, 2); c.quadraticCurveTo(18, 12, 16, 17); c.quadraticCurveTo(13, 22, 10, 22); c.quadraticCurveTo(7, 22, 4, 17); c.quadraticCurveTo(2, 12, 10, 2); c.closePath(); pinta(c, '#9fe8ff', 1.5); c.fillStyle = '#ffffff'; ell(c, 8, 13, 2, 3); c.fill(); c.fillStyle = '#ffd84a'; circ(c, 13, 17, 1.2); c.fill(); }],
-    pedraCeleste: [22, 20, (c) => { poli(c, [[3, 14], [6, 5], [14, 2], [20, 8], [18, 17], [8, 18]]); pinta(c, '#f0ece0', 1.6); c.strokeStyle = '#e8c04a'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(6, 8); c.lineTo(11, 11); c.lineTo(16, 7); c.moveTo(11, 11); c.lineTo(12, 16); c.stroke(); }],
-    penaHarpia: [22, 22, (c) => { c.beginPath(); c.moveTo(3, 20); c.quadraticCurveTo(3, 4, 19, 2); c.quadraticCurveTo(17, 15, 3, 20); c.closePath(); pinta(c, '#6ab0e8', 1.4); c.strokeStyle = '#e8f6ff'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(3, 20); c.lineTo(16, 5); c.stroke(); }],
-    runaAntiga: [22, 22, (c) => { rr(c, 3, 3, 16, 16, 3); pinta(c, '#74748e', 1.6); c.strokeStyle = '#d8a0ff'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(8, 6); c.lineTo(8, 16); c.lineTo(14, 11); c.lineTo(14, 16); c.moveTo(11, 6); c.lineTo(15, 8); c.stroke(); }],
-    essenciaEspectral: [20, 24, (c) => { rr(c, 7, 2, 6, 4, 1); pinta(c, '#8a6a44', 1.2); c.beginPath(); c.moveTo(7, 6); c.lineTo(13, 6); c.quadraticCurveTo(18, 12, 17, 17); c.quadraticCurveTo(15, 22, 10, 22); c.quadraticCurveTo(5, 22, 3, 17); c.quadraticCurveTo(2, 12, 7, 6); c.closePath(); pinta(c, 'rgba(220,215,255,.85)', 1.4); c.fillStyle = '#9a8ae0'; ell(c, 10, 16, 4, 3); c.fill(); c.fillStyle = '#9af0ff'; circ(c, 8.5, 15.5, 0.9); c.fill(); circ(c, 11.5, 15.5, 0.9); c.fill(); }],
-    jubaQuimera: [22, 18, (c) => { c.beginPath(); c.moveTo(2, 14); c.quadraticCurveTo(4, 2, 11, 5); c.quadraticCurveTo(18, 1, 20, 13); c.quadraticCurveTo(11, 17, 2, 14); c.closePath(); pinta(c, '#c87a3a', 1.4); c.strokeStyle = '#f0c070'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 11); c.lineTo(9, 6); c.moveTo(11, 12); c.lineTo(13, 5); c.moveTo(16, 12); c.lineTo(17, 6); c.stroke(); }],
-    pocaoSuprema: [20, 24, (c) => { rr(c, 7.5, 2, 5, 4, 1); pinta(c, '#c9a13a', 1.2); c.beginPath(); c.moveTo(7, 6); c.lineTo(13, 6); c.lineTo(13, 9); c.quadraticCurveTo(19, 12, 18, 17); c.quadraticCurveTo(16, 22, 10, 22); c.quadraticCurveTo(4, 22, 2, 17); c.quadraticCurveTo(1, 12, 7, 9); c.closePath(); pinta(c, '#f4f0ff', 1.5); c.fillStyle = '#c08ae0'; ell(c, 10, 16.5, 6, 4); c.fill(); c.fillStyle = '#ffffff'; circ(c, 7, 13, 1.5); c.fill(); c.fillStyle = '#ffd84a'; circ(c, 13, 17, 1.2); c.fill(); }],
-    fragArmadura: [22, 22, (c) => { poli(c, [[3, 6], [12, 2], [19, 6], [17, 18], [8, 20], [4, 14]]); pinta(c, '#5a5a6a', 1.6); c.fillStyle = 'rgba(255,255,255,.3)'; poli(c, [[6, 7], [12, 4], [16, 7], [11, 10]]); c.fill(); c.fillStyle = '#8a2a3a'; c.fillRect(9, 12, 6, 2); }],
+    lagrimaFonte: [20, 24, itemLagrima],
+    pedraCeleste: [22, 20, itemPedraCeleste],
+    penaHarpia: [22, 22, itemPenaHarpia],
+    runaAntiga: [22, 22, itemRuna],
+    essenciaEspectral: [20, 24, itemEssencia],
+    jubaQuimera: [22, 18, itemJuba],
+    pocaoSuprema: [20, 24, itemSuprema],
+    fragArmadura: [22, 22, itemFragArmadura],
   });
   // v0.19: monstros novos do 2º andar da Caverna
   DESENHOS.morcegoAmbar = [56, 38, (c) => {
@@ -3242,13 +3189,825 @@
     golemCor(c, { a: '#ab9b82', b: '#9a8a76', s: '#7e6f5f', olho: '#ffb040', nucleo: '#ffb040', veio: '#e8a030', cristais: '#ffbe50' });
     c.restore();
   }];
-  DESENHOS.presaAmbar = [20, 22, (c) => { c.beginPath(); c.moveTo(5, 3); c.quadraticCurveTo(17, 4, 15, 19); c.quadraticCurveTo(11, 12, 5, 9); c.closePath(); pinta(c, '#f0c060', 1.5); c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, 9, 6, 2.5, 1.2); c.fill(); }];
-  DESENHOS.ferraoCristal = [20, 22, (c) => { poli(c, [[3, 19], [9, 9], [16, 2], [14, 11], [7, 20]]); pinta(c, '#bfe8ff', 1.5); c.fillStyle = 'rgba(160,230,90,.9)'; circ(c, 16, 3, 1.6); c.fill(); }];
-  DESENHOS.nucleoMineral = [22, 22, (c) => { poli(c, [[11, 2], [19, 7], [19, 15], [11, 20], [3, 15], [3, 7]]); pinta(c, '#8a7a6a', 1.6); c.fillStyle = '#ffb040'; poli(c, [[11, 6], [15, 11], [11, 16], [7, 11]]); c.fill(); }];
+  DESENHOS.presaAmbar = [20, 22, itemPresa];
+  DESENHOS.ferraoCristal = [20, 22, itemFerraoCristal];
+  DESENHOS.nucleoMineral = [22, 22, itemNucleoMineral];
   DESENHOS.npcAbilio = [40, 72, (c) => { c.translate(0, 12); pessoa(c, PESSOAS.npcAbilio); }]; // cartola alta
   for (const id in PESSOAS) if (!DESENHOS[id]) DESENHOS[id] = [40, 60, (c) => pessoa(c, PESSOAS[id])];
 
-  // ---------- ícones de equipamentos e cartas ----------
+  // ---------- v0.20.3: itens (Lote 3a) ----------
+  // Itens têm de 18 a 26 de lado: formas cheias, contorno de 1,2 a 1,5 e poucos detalhes, para lerem bem
+  // no chão e no ícone da mochila. Luz no alto à esquerda, como no resto do jogo.
+  // Brilho em volta (coisas mágicas)
+  function aura(c, x, y, r, cor, a = 0.45) {
+    c.fillStyle = radial(c, x, y, r, [[0, rgba(cor, a)], [0.55, rgba(cor, a * 0.4)], [1, rgba(cor, 0)]]);
+    circ(c, x, y, r); c.fill();
+  }
+  // Pedra lapidada ou cristal: faces claras do lado da luz, arestas finas e brilhos
+  // o: pts, cor, faces [[pts, a]] (a > 0 clareia, a < 0 escurece), arestas [[pts]], brilhos [[x, y, r]], textura, lw, r
+  function gema(c, o) {
+    const forma = () => poliR(c, o.pts, o.r ?? 0.5);
+    const xs = o.pts.map((p) => p[0]), ys = o.pts.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+    volume(c, forma, o.cor, [x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0], { lw: 0, brilho: 0, baixo: o.baixo ?? 0.15, luz: o.luz ?? 0.45, sombra: o.sombra ?? 0.45, textura: () => {
+      for (const [pts, a] of o.faces || []) { poli(c, pts); c.fillStyle = a > 0 ? `rgba(255,255,250,${a})` : `rgba(31,24,56,${-a})`; c.fill(); }
+      c.strokeStyle = o.corAresta || 'rgba(255,255,255,.5)'; c.lineWidth = 0.5;
+      for (const l of o.arestas || []) { linhaPts(c, l)(); c.stroke(); }
+      if (o.textura) o.textura();
+    } });
+    borda(c, forma, 0.7, 0.8, 'rgba(255,255,255,.6)', 0.7);
+    contorno(c, forma, o.lw ?? 1.4);
+    for (const [x, y, r] of o.brilhos || []) estrela4(c, x, y, r, '#ffffff');
+  }
+  // Folha em gota da base (bx, by) até a ponta (tx, ty), com a nervura
+  function folhaItem(c, bx, by, tx, ty, w, cor, lw = 1) {
+    const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), nx = (-dy / L) * w, ny = (dx / L) * w, mx = bx + dx * 0.5, my = by + dy * 0.5;
+    const f = () => { c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, bx, by); c.closePath(); };
+    volume(c, f, cor, [Math.min(bx, tx) - w, Math.min(by, ty) - w, Math.abs(dx) + w * 2, Math.abs(dy) + w * 2], { lw, brilho: 0.6, baixo: 0, luz: 0.4 });
+    c.strokeStyle = rgba(sombreia(cor, 0.5), 0.6); c.lineWidth = 0.45;
+    c.beginPath(); c.moveTo(bx + dx * 0.08, by + dy * 0.08); c.lineTo(tx - dx * 0.14, ty - dy * 0.14); c.stroke();
+  }
+  // Traços com contorno que se juntam (galhos, galhada, palha): primeiro todos os contornos, depois as cores
+  function ramos(c, lista, cor, luz) {
+    c.strokeStyle = OUT;
+    for (const [cam, lw] of lista) { cam(); c.lineWidth = lw + 1.7; c.stroke(); }
+    c.strokeStyle = cor;
+    for (const [cam, lw] of lista) { cam(); c.lineWidth = lw; c.stroke(); }
+    if (!luz) return;
+    c.strokeStyle = luz;
+    for (const [cam, lw] of lista) { c.save(); c.translate(-lw * 0.18, -lw * 0.22); cam(); c.restore(); c.lineWidth = lw * 0.34; c.stroke(); }
+  }
+  // Frasco alto e fino (Elixir Âmbar, Poção Suprema): líquido até o ombro, rolha com lacre
+  function frascoAlto(c, cor, lacre, enfeite) {
+    const corpo = () => { c.beginPath(); c.moveTo(7.6, 8.4); c.bezierCurveTo(3.6, 10.4, 3.4, 13, 3.6, 16.4); c.quadraticCurveTo(3.8, 22.4, 10, 22.6); c.quadraticCurveTo(16.2, 22.4, 16.4, 16.4); c.bezierCurveTo(16.6, 13, 16.4, 10.4, 12.4, 8.4); c.closePath(); };
+    corpo(); c.fillStyle = mistura('#e6f0f4', cor, 0.15); c.fill();
+    dentro(c, corpo, () => {
+      c.fillStyle = radial(c, 7.4, 14, 11, [[0, clareia(cor, 0.4)], [0.5, cor], [1, sombreia(cor, 0.45)]]);
+      c.fillRect(2, 11.4, 16, 12); ell(c, 10, 11.4, 6.6, 1.5); c.fill();
+      c.fillStyle = clareia(cor, 0.5); ell(c, 10, 11.4, 5.9, 1.2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.65)'; for (const [x, y, r] of [[12.6, 15.2, 0.9], [11, 18.6, 0.6], [14, 13.4, 0.5], [8.6, 20.4, 0.5]]) { circ(c, x, y, r); c.fill(); }
+      if (enfeite) enfeite();
+    });
+    borda(c, corpo, -1, -1, 'rgba(255,255,255,.35)', 1);
+    contorno(c, corpo, 1.6);
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath(); c.moveTo(5, 12.6); c.quadraticCurveTo(4.2, 16.4, 5.6, 20); c.quadraticCurveTo(5.4, 16.2, 6.2, 12.9); c.closePath(); c.fill();
+    const gargalo = () => rr(c, 7.4, 3.8, 5.2, 5.4, 1.1);
+    gargalo(); c.fillStyle = grad(c, 3.8, 9.2, '#f4f9fb', '#c6d8e2'); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.95)'; c.fillRect(8.4, 4.6, 0.8, 4);
+    contorno(c, gargalo, 1.3);
+    const rolha = () => rr(c, 7, 0.8, 6, 3.6, 1.4);
+    rolha(); c.fillStyle = grad(c, 0.8, 4.4, clareia(lacre, 0.3), sombreia(lacre, 0.3)); c.fill(); contorno(c, rolha, 1.3);
+    c.fillStyle = lacre; c.beginPath(); c.moveTo(7.2, 3.8); c.quadraticCurveTo(7.4, 6.2, 8.4, 5.4); c.quadraticCurveTo(9, 6.8, 9.8, 4.6); c.lineTo(12.8, 3.8); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; ell(c, 8.8, 1.8, 1.2, 0.5); c.fill();
+  }
+  // Elixir Âmbar: frasco alto âmbar com uma espadinha gravada (mais ataque)
+  function itemElixir(c) {
+    frascoAlto(c, '#f0a030', '#a0302a', () => {
+      c.strokeStyle = 'rgba(255,246,200,.9)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(8.2, 20.2); c.lineTo(12.4, 14.6); c.stroke();
+      c.lineWidth = 0.75; c.beginPath(); c.moveTo(8.8, 16.8); c.lineTo(10.6, 18.4); c.moveTo(8.2, 20.2); c.lineTo(7.4, 21); c.stroke();
+    });
+  }
+  // Poção Suprema: frasco alto lilás com tampa e argola de ouro, brilho e estrelinhas
+  function itemSuprema(c) {
+    aura(c, 10, 15, 10.5, '#d8b0ff', 0.4);
+    frascoAlto(c, '#b07ae0', '#e8b830', () => estrela4(c, 9.4, 17.4, 2.4, 'rgba(255,246,190,.9)'));
+    c.strokeStyle = OUT; c.lineWidth = 2.4; c.beginPath(); c.moveTo(7.2, 8.8); c.lineTo(12.8, 8.8); c.stroke();
+    c.strokeStyle = '#f2c230'; c.lineWidth = 1.2; c.stroke();
+    c.strokeStyle = '#fff1a8'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(7.6, 8.5); c.lineTo(11.6, 8.5); c.stroke();
+    estrela4(c, 17.6, 4.8, 1.6, '#fff6c0', 0.5); estrela4(c, 2.4, 9.6, 1.1, '#fff6c0', 0.4);
+  }
+  // Água Fresca: jarra de barro com água na boca e gotinhas de frio por fora
+  function itemAgua(c) {
+    traco(c, () => { c.beginPath(); c.moveTo(13.4, 9.4); c.bezierCurveTo(19.4, 8.6, 19.2, 16.4, 13.8, 17.4); }, 1.5, '#b8683a', 'rgba(255,220,180,.5)');
+    const jarra = () => { c.beginPath(); c.moveTo(6.6, 7.4); c.quadraticCurveTo(7.2, 9.6, 5.6, 11.2); c.bezierCurveTo(2.2, 14.6, 3, 22.6, 10, 22.6); c.bezierCurveTo(17, 22.6, 17.8, 14.6, 14.4, 11.2); c.quadraticCurveTo(12.8, 9.6, 13.4, 7.4); c.closePath(); };
+    volume(c, jarra, '#c8784a', [2.8, 7.4, 14.4, 15.2], { lw: 1.5, luz: 0.35, textura: () => {
+      c.fillStyle = 'rgba(90,40,20,.35)'; c.fillRect(2, 13.6, 16, 1.4); c.fillStyle = 'rgba(255,230,200,.35)'; c.fillRect(2, 15, 16, 0.6);
+      c.fillStyle = 'rgba(255,255,255,.75)'; for (const [x, y, r] of [[7.4, 17.4, 0.7], [12.8, 18.6, 0.6], [10.6, 16.2, 0.45], [6.2, 20, 0.5]]) { ell(c, x, y, r * 0.8, r); c.fill(); }
+    } });
+    const boca = () => ell(c, 10, 7.4, 4.4, 1.6);
+    boca(); c.fillStyle = '#a85a32'; c.fill(); contorno(c, boca, 1.3);
+    ell(c, 10, 7.6, 3.3, 1); c.fillStyle = radial(c, 9, 7.2, 4, [[0, '#d8f6ff'], [1, '#4aa8e0']]); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.9)'; ell(c, 8.8, 7.3, 1.1, 0.35); c.fill();
+    for (const [x, y, r] of [[15.6, 3.6, 0.9], [4.2, 4.4, 0.7]]) { c.beginPath(); c.moveTo(x, y - r * 1.8); c.quadraticCurveTo(x + r, y, x, y + r); c.quadraticCurveTo(x - r, y, x, y - r * 1.8); c.closePath(); pinta(c, '#9fe0ff', 0.6); }
+  }
+  // Saquinho de pano cor-de-rosa com pó brilhante saindo (Pó de Fada)
+  function itemPoFada(c) {
+    aura(c, 10, 9, 9, '#ff9ad2', 0.35);
+    const saco = () => { c.beginPath(); c.moveTo(7, 10.6); c.bezierCurveTo(2.6, 12.6, 2.6, 21.4, 10, 21.4); c.bezierCurveTo(17.4, 21.4, 17.4, 12.6, 13, 10.6); c.closePath(); };
+    volume(c, saco, '#f08ac0', [3, 10.6, 14, 10.8], { lw: 1.4, luz: 0.4, textura: () => {
+      c.strokeStyle = 'rgba(150,40,100,.45)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(8, 11.6); c.quadraticCurveTo(6.6, 15, 7.4, 19); c.moveTo(12, 11.6); c.quadraticCurveTo(13.6, 15, 12.8, 19); c.stroke();
+      for (const [x, y] of [[6.6, 16], [10, 18.4], [13.2, 15.4], [9, 14]]) estrela4(c, x, y, 0.9, 'rgba(255,255,255,.75)');
+    } });
+    const babado = () => { c.beginPath(); c.moveTo(7, 10.8); c.lineTo(5.6, 7.4); c.quadraticCurveTo(7, 8.4, 8.2, 7); c.quadraticCurveTo(9.2, 8.2, 10.2, 6.8); c.quadraticCurveTo(11.2, 8.2, 12.2, 7); c.quadraticCurveTo(13.2, 8.4, 14.4, 7.4); c.lineTo(13, 10.8); c.closePath(); };
+    volume(c, babado, '#ffb4da', [5.6, 6.8, 8.8, 4], { lw: 1.2, brilho: 0, baixo: 0 });
+    rr(c, 6.2, 9.8, 7.6, 1.8, 0.9); pinta(c, '#9a4ad8', 1);
+    c.fillStyle = '#ffe0f4';
+    for (const [x, y, r] of [[9.4, 4.6, 0.7], [11.6, 2.8, 0.55], [8, 2.2, 0.5], [13.4, 5, 0.45], [10.6, 0.9, 0.4]]) { circ(c, x, y, r); c.fill(); }
+    estrela4(c, 15.6, 3.4, 1.6, '#fff6c0', 0.5); estrela4(c, 4.2, 5.2, 1.2, '#ffffff', 0.4);
+  }
+  // Cenoura (e a dourada, com brilho): corpo com sulcos, ponta embaixo à esquerda, folhas em cima
+  function itemCenoura(c, dourada) {
+    const cor = dourada ? '#ffc83a' : '#f08a2a', folha = dourada ? '#7ac850' : '#4f9b44';
+    if (dourada) aura(c, 10.4, 11.4, 10.5, '#ffe070', 0.45);
+    folhaItem(c, 12.4, 6.6, 9.8, 0.8, 1.7, folha); folhaItem(c, 13.4, 6.4, 16.6, 0.6, 1.8, folha); folhaItem(c, 14, 7.4, 19.4, 4.6, 1.6, folha);
+    const corpo = () => { c.beginPath(); c.moveTo(9.2, 6.8); c.quadraticCurveTo(5.4, 12.5, 3.2, 20.4); c.quadraticCurveTo(10.8, 16.6, 15.4, 11); c.quadraticCurveTo(15.6, 7.2, 12.6, 5.8); c.quadraticCurveTo(10.6, 5.6, 9.2, 6.8); c.closePath(); };
+    volume(c, corpo, cor, [3.2, 5.6, 12.4, 14.8], { lw: 1.4, luz: 0.42, textura: () => {
+      for (const [x, y, w] of [[11.2, 9.6, 2.6], [8.6, 13, 2.2], [6.4, 16.4, 1.6]]) {
+        c.strokeStyle = dourada ? 'rgba(160,100,10,.55)' : 'rgba(150,60,10,.55)'; c.lineWidth = 0.55;
+        c.beginPath(); c.moveTo(x - w * 0.8, y - w * 0.6); c.quadraticCurveTo(x, y + 0.5, x + w * 0.8, y + w * 0.6); c.stroke();
+        c.strokeStyle = 'rgba(255,240,200,.55)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(x - w * 0.8, y - w * 0.6 - 0.6); c.quadraticCurveTo(x, y - 0.1, x + w * 0.5, y + w * 0.4 - 0.6); c.stroke();
+      }
+    } });
+    if (dourada) { estrela4(c, 18.4, 12.4, 1.6, '#ffffff', 0.4); estrela4(c, 5, 6.6, 1.1, '#fff6c0', 0.4); estrela4(c, 9.4, 18.6, 0.9, '#ffffff'); }
+  }
+  // Pote de mel de barro, com o mel escorrendo pela boca e a colher de pau
+  function itemMel(c) {
+    traco(c, () => { c.beginPath(); c.moveTo(11.6, 7.4); c.lineTo(16.2, 1.6); }, 1.2, '#b07a46', 'rgba(255,230,190,.5)');
+    const pote = () => { c.beginPath(); c.moveTo(5.4, 7.4); c.bezierCurveTo(1.4, 9.6, 1.4, 19.8, 6.2, 20.8); c.lineTo(13.8, 20.8); c.bezierCurveTo(18.6, 19.8, 18.6, 9.6, 14.6, 7.4); c.closePath(); };
+    volume(c, pote, '#c8742e', [1.8, 7.4, 16.4, 13.4], { lw: 1.5, luz: 0.35, textura: () => {
+      c.fillStyle = 'rgba(90,40,10,.35)'; c.fillRect(1, 9, 18, 1.6);
+      rr(c, 5.2, 12.2, 9.6, 5.4, 1.2); c.fillStyle = '#f4e4c0'; c.fill(); c.strokeStyle = 'rgba(90,50,20,.6)'; c.lineWidth = 0.5; c.stroke();
+      c.fillStyle = '#f2b030'; ell(c, 10, 14.9, 2.2, 1.6); c.fill(); c.fillStyle = '#3a2a1e'; c.fillRect(8.4, 14.2, 3.2, 0.6); c.fillRect(8.6, 15.4, 2.8, 0.5);
+      c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, 9.4, 13.4, 1.4, 0.6); c.fill();
+    } });
+    const mel = () => { c.beginPath(); c.moveTo(4.8, 7.6); c.quadraticCurveTo(10, 4.6, 15.2, 7.6); c.quadraticCurveTo(15.2, 9.4, 13.6, 9.2); c.quadraticCurveTo(12.8, 12.4, 11.8, 9.6); c.quadraticCurveTo(9, 10, 7.6, 9.4); c.quadraticCurveTo(7.2, 13.4, 6, 12.6); c.quadraticCurveTo(5.4, 10.6, 5.6, 9.4); c.quadraticCurveTo(4.4, 9, 4.8, 7.6); c.closePath(); };
+    volume(c, mel, '#ffc23a', [4.4, 5.4, 11, 7.4], { lw: 1.2, luz: 0.55, baixo: 0 });
+    reflexo(c, 8.4, 7.2, 1.6, 0.5, -0.2, 0.85); reflexo(c, 6.4, 11.2, 0.35, 0.7, 0, 0.8);
+  }
+  // Biscoito de gosma: biscoito com gotas verdes brilhantes e uma mordida
+  function itemBiscoito(c) {
+    const mordida = [[18.6, 5.4, 2.6], [20.4, 8.6, 2.2]];
+    c.save(); c.beginPath(); c.rect(0, 0, 22, 20); for (const [x, y, r] of mordida) { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } c.clip('evenodd');
+    ell(c, 11, 12, 9, 7.4); c.fillStyle = '#a8702e'; c.fill(); contorno(c, () => ell(c, 11, 12, 9, 7.4), 1.4);
+    const topo = () => ell(c, 11, 10.6, 9, 7.2);
+    volume(c, topo, '#dca860', [2, 3.4, 18, 14.4], { lw: 1.4, luz: 0.35, textura: () => {
+      c.fillStyle = 'rgba(140,80,20,.35)'; for (const [x, y] of [[6, 8], [9, 14], [14.6, 13], [12, 6.4], [16, 9], [7.4, 11.4], [11.6, 10.4]]) { circ(c, x, y, 0.45); c.fill(); }
+      c.fillStyle = 'rgba(255,240,200,.4)'; ell(c, 8, 7, 4, 2); c.fill();
+    } });
+    for (const [x, y, r] of [[7.6, 9, 1.7], [12.6, 7.6, 1.4], [10.6, 13.4, 1.8], [15.4, 12.2, 1.5], [6.2, 13.2, 1.1]]) {
+      volume(c, () => circ(c, x, y, r), '#7ad84a', [x - r, y - r, r * 2, r * 2], { lw: 0.8, brilho: 0, luz: 0.6, baixo: 0 });
+      c.fillStyle = 'rgba(255,255,255,.85)'; circ(c, x - r * 0.35, y - r * 0.4, r * 0.32); c.fill();
+    }
+    c.restore();
+    c.strokeStyle = OUT; c.lineWidth = 1.4;
+    for (const [x, y, r] of mordida) { c.beginPath(); c.arc(x, y, r, 1.6, 4.2); c.stroke(); }
+    c.fillStyle = '#c99040'; for (const [x, y] of [[15.4, 4.2], [17.2, 11.6]]) { circ(c, x, y, 0.5); c.fill(); }
+  }
+  // Regador mágico: azul, com bico de chuveiro, gotas e estrelinhas
+  function itemRegador(c) {
+    traco(c, () => { c.beginPath(); c.moveTo(5, 8.2); c.bezierCurveTo(5.4, 1.8, 13.4, 1.8, 13.8, 8.2); }, 1.3, '#4a88b8', 'rgba(220,245,255,.5)');
+    traco(c, () => { c.beginPath(); c.moveTo(14.4, 16); c.quadraticCurveTo(17.4, 13.6, 20.4, 7.8); }, 1.7, '#5aa0d0', 'rgba(220,245,255,.6)');
+    c.save(); c.translate(20.8, 7); c.rotate(-0.55);
+    volume(c, () => ell(c, 0, 0, 2.2, 1.3), '#6ab0d8', [-2.2, -1.3, 4.4, 2.6], { lw: 1.1, brilho: 0, baixo: 0 });
+    c.fillStyle = '#2a4a6a'; for (const [x, y] of [[-0.9, 0], [0, -0.4], [0.9, 0], [0, 0.5]]) { circ(c, x, y, 0.28); c.fill(); }
+    c.restore();
+    const corpo = () => rr(c, 3.4, 8, 11.8, 10.4, 2.4);
+    volume(c, corpo, '#5aa8d8', [3.4, 8, 11.8, 10.4], { lw: 1.5, luz: 0.4, textura: () => {
+      c.fillStyle = 'rgba(30,60,100,.35)'; c.fillRect(3, 11.4, 13, 1.4); c.fillStyle = 'rgba(230,250,255,.45)'; c.fillRect(3, 12.8, 13, 0.5);
+      c.fillStyle = '#e8c04a'; for (const x of [5.6, 9.3, 13]) { circ(c, x, 12.1, 0.5); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.6)'; rr(c, 4.8, 13.8, 1.3, 3.4, 0.6); c.fill();
+    } });
+    ell(c, 9.3, 8.1, 5.6, 1.3); c.fillStyle = '#2a4a6a'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
+    for (const [x, y, r] of [[22.2, 10.6, 0.9], [20.4, 12.8, 0.8], [22.6, 14.6, 0.7]]) { c.beginPath(); c.moveTo(x, y - r * 1.8); c.quadraticCurveTo(x + r, y, x, y + r); c.quadraticCurveTo(x - r, y, x, y - r * 1.8); c.closePath(); pinta(c, '#c8f0ff', 0.6); }
+    estrela4(c, 2.4, 4.2, 1.5, '#fff6a0', 0.45); estrela4(c, 17.6, 2.6, 1.2, '#ffffff', 0.4);
+  }
+  // Pote de vidro com tampa (Néctar) ou com pano xadrez amarrado (Geleia)
+  function itemPote(c, cor, pano) {
+    const vidro = () => rr(c, 3.6, 7.2, 12.8, 13.6, 3);
+    vidro(); c.fillStyle = 'rgba(230,240,248,.9)'; c.fill();
+    dentro(c, vidro, () => {
+      c.fillStyle = radial(c, 7.4, 12, 11, [[0, clareia(cor, 0.4)], [0.55, cor], [1, sombreia(cor, 0.4)]]); c.fillRect(3, 9.4, 14, 12);
+      c.fillStyle = clareia(cor, 0.5); c.fillRect(3, 9.2, 14, 0.9);
+      c.fillStyle = 'rgba(255,255,255,.6)'; rr(c, 5.2, 10.6, 1.5, 7.4, 0.7); c.fill(); circ(c, 12.8, 16.6, 0.7); c.fill(); circ(c, 11.4, 18.4, 0.45); c.fill();
+      if (!pano) {
+        rr(c, 6.6, 12.4, 6.8, 4.6, 1); c.fillStyle = '#f4ecd8'; c.fill();
+        for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; c.fillStyle = '#ff8ab0'; circ(c, 10 + Math.cos(a) * 1.1, 14.7 + Math.sin(a) * 1.1, 0.75); c.fill(); }
+        c.fillStyle = '#ffd84a'; circ(c, 10, 14.7, 0.6); c.fill();
+      }
+    });
+    borda(c, vidro, -0.9, -0.9, 'rgba(255,255,255,.45)', 0.9);
+    contorno(c, vidro, 1.5);
+    if (pano) {
+      const tecido = () => { c.beginPath(); c.moveTo(3, 7.6); c.quadraticCurveTo(2, 4.2, 4.4, 2.8); c.quadraticCurveTo(10, 1.4, 15.6, 2.8); c.quadraticCurveTo(18, 4.2, 17, 7.6); c.quadraticCurveTo(17.6, 9.6, 15.4, 9.4); c.quadraticCurveTo(10, 7.8, 4.6, 9.4); c.quadraticCurveTo(2.4, 9.6, 3, 7.6); c.closePath(); };
+      volume(c, tecido, '#f4f0ea', [2, 1.4, 16, 8.2], { lw: 1.3, baixo: 0.12, textura: () => {
+        c.fillStyle = 'rgba(214,60,60,.75)';
+        for (let x = 0; x < 20; x += 2.4) for (let y = 0; y < 11; y += 2.4) if (((x + y) / 2.4) % 2 === 0) c.fillRect(x, y, 1.2, 1.2);
+        c.fillStyle = 'rgba(214,60,60,.45)'; for (let x = 1.2; x < 20; x += 2.4) c.fillRect(x, 0, 1.2, 11);
+      } });
+      c.strokeStyle = OUT; c.lineWidth = 1.9; c.beginPath(); c.moveTo(3.4, 7.2); c.quadraticCurveTo(10, 8.8, 16.6, 7.2); c.stroke();
+      c.strokeStyle = '#e8c04a'; c.lineWidth = 0.8; c.stroke();
+    } else {
+      const tampa = () => rr(c, 3, 3.4, 14, 4.4, 1.4);
+      volume(c, tampa, '#e0a830', [3, 3.4, 14, 4.4], { lw: 1.4, luz: 0.5, baixo: 0.1, textura: () => { c.strokeStyle = 'rgba(120,70,10,.45)'; c.lineWidth = 0.5; for (let x = 4.6; x < 16; x += 1.4) { c.beginPath(); c.moveTo(x, 4); c.lineTo(x, 7.4); c.stroke(); } } });
+    }
+  }
+  // Osso suculento: osso com um pedaço de carne assada no meio
+  function itemOsso(c) {
+    const osso = () => {
+      rr(c, 4, 5.4, 16, 5.2, 2);
+      for (const [x, y] of [[4.2, 4.8], [4, 11.2], [19.8, 4.8], [20, 11.2]]) { c.moveTo(x + 2.7, y); c.arc(x, y, 2.7, 0, TAU); }
+    };
+    osso(); c.lineWidth = 2.8; c.strokeStyle = OUT; c.stroke();
+    osso(); c.fillStyle = grad(c, 2, 14, '#fffaf0', '#d8ccb0'); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.8)'; for (const [x, y] of [[3.4, 3.8], [19, 3.8]]) { ell(c, x, y, 1, 0.6); c.fill(); }
+    const carne = () => { c.beginPath(); c.moveTo(8.6, 4.4); c.bezierCurveTo(10.4, 2, 14.4, 2, 15.8, 4.4); c.bezierCurveTo(17.2, 7.4, 16.4, 12, 13, 12.8); c.bezierCurveTo(9.8, 13.4, 7.6, 11.6, 7.8, 8.6); c.quadraticCurveTo(7.6, 6, 8.6, 4.4); c.closePath(); };
+    volume(c, carne, '#b0482e', [7.6, 2.2, 9.6, 10.8], { lw: 1.4, luz: 0.45, textura: () => {
+      c.strokeStyle = 'rgba(60,15,5,.55)'; c.lineWidth = 0.8;
+      for (const [x0, y0] of [[9.4, 6.6], [10.2, 9.6], [12.4, 5]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + 3.4, y0 + 1.4); c.stroke(); }
+      c.fillStyle = 'rgba(255,200,150,.45)'; ell(c, 11.2, 4.8, 2.2, 0.9); c.fill();
+    } });
+    reflexo(c, 10.4, 4.6, 1.1, 0.42, -0.3, 0.75);
+  }
+  // Flor cintilante: cinco pétalas lilases, miolo que brilha, haste com duas folhas
+  function itemFlor(c) {
+    aura(c, 11, 8.6, 10, '#e8c8ff', 0.4);
+    traco(c, () => { c.beginPath(); c.moveTo(11, 23); c.quadraticCurveTo(10, 17, 11, 11); }, 1.4, '#4a8a3a', 'rgba(210,255,180,.5)');
+    folhaItem(c, 10.6, 19.4, 4.6, 15.4, 1.7, '#5aa83a'); folhaItem(c, 10.8, 17, 16.6, 13.6, 1.6, '#5aa83a');
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU - Math.PI / 2;
+      c.save(); c.translate(11, 8.6); c.rotate(a + Math.PI / 2);
+      volume(c, () => ell(c, 0, -4.2, 2.8, 4), '#d8b0ff', [-2.8, -8.2, 5.6, 8], { lw: 1.1, brilho: 0.6, luz: 0.45, ly: 0.2 });
+      c.strokeStyle = 'rgba(120,70,170,.4)'; c.lineWidth = 0.45; c.beginPath(); c.moveTo(0, -1.4); c.lineTo(0, -6.4); c.stroke();
+      c.restore();
+    }
+    volume(c, () => circ(c, 11, 8.6, 2.5), '#ffe070', [8.5, 6.1, 5, 5], { lw: 1, brilho: 0, luz: 0.6 });
+    c.fillStyle = '#c8901c'; for (const [x, y] of [[10.2, 8.2], [11.8, 8.4], [11, 9.6]]) { circ(c, x, y, 0.35); c.fill(); }
+    estrela4(c, 19, 3.4, 1.6, '#ffffff', 0.45); estrela4(c, 3.2, 5.4, 1.2, '#fff6c0', 0.4); estrela4(c, 18.4, 15.6, 0.9, '#ffffff');
+  }
+  // Carne assada: coxa dourada com marcas da grelha e o osso para segurar
+  function itemCarne(c) {
+    const pontas = [[2.9, 14.4], [4.5, 16.9]], haste = () => { c.beginPath(); c.moveTo(8.4, 12.4); c.lineTo(4, 15.6); };
+    haste(); c.strokeStyle = OUT; c.lineWidth = 4.4; c.stroke();
+    c.fillStyle = OUT; for (const [x, y] of pontas) { circ(c, x, y, 2.9); c.fill(); }
+    haste(); c.strokeStyle = '#f4ecd8'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#f4ecd8'; for (const [x, y] of pontas) { circ(c, x, y, 1.7); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.85)'; circ(c, 2.4, 13.8, 0.55); c.fill();
+    const carne = () => { c.beginPath(); c.moveTo(6.4, 13.6); c.bezierCurveTo(4.4, 7.6, 9.6, 2, 15.6, 2.6); c.bezierCurveTo(21.6, 3.2, 23.4, 9.6, 20.4, 13.6); c.bezierCurveTo(17.4, 17.6, 10.6, 18, 6.4, 13.6); c.closePath(); };
+    volume(c, carne, '#a8582a', [5, 2.6, 18, 15.4], { lw: 1.5, luz: 0.45, textura: () => {
+      c.strokeStyle = 'rgba(60,20,5,.6)'; c.lineWidth = 0.9;
+      for (const [x0, y0] of [[9.4, 8.4], [11.4, 11.8], [13.6, 5.6], [15.4, 9.2]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + 4.2, y0 + 1.8); c.stroke(); }
+      c.fillStyle = 'rgba(255,200,140,.5)'; ell(c, 12.4, 5.4, 4, 1.6); c.fill();
+      c.fillStyle = 'rgba(230,140,60,.6)'; ell(c, 7.6, 13.6, 1.6, 1.2); c.fill();
+    } });
+    reflexo(c, 11.6, 5.2, 1.8, 0.6, -0.35, 0.8); reflexo(c, 18.6, 6.6, 0.6, 0.4, 0, 0.7);
+  }
+  // Torrão de açúcar: cubinho branco com grãos que brilham
+  function itemAcucar(c) {
+    const f = caixaIso(c, 10, 13.6, 7.2, 3.8, 7.4, ['#ffffff', '#dfe6ee', '#c8d0dc'], 1.5);
+    for (const [P, n, s] of [[f.topo, 7, 41], [f.esq, 6, 42], [f.dir, 6, 43]]) {
+      const r = G.rng(s);
+      for (let i = 0; i < n; i++) { const [x, y] = naFace(P, 0.15 + r() * 0.7, 0.15 + r() * 0.7); c.fillStyle = r() < 0.5 ? 'rgba(150,165,190,.55)' : 'rgba(255,255,255,.95)'; circ(c, x, y, 0.4); c.fill(); }
+    }
+    estrela4(c, 15.6, 3.6, 1.5, '#ffffff', 0.45); estrela4(c, 3.6, 6.2, 1, '#fff6c0', 0.4);
+  }
+  // Pena com a base em (x, y), inclinada (ang, 0 = em pé) e de comprimento L.
+  // o: cor, base (cor perto do canhão), raque, wl/wr (largura de cada lado), listras, corListra, brilho (reflexo colorido)
+  function penaItem(c, x, y, ang, L, o) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const wl = o.wl ?? L * 0.22, wr = o.wr ?? L * 0.17;
+    const vexilo = () => {
+      c.beginPath(); c.moveTo(0.2, -L * 0.14);
+      c.bezierCurveTo(-wl * 1.3, -L * 0.26, -wl * 1.15, -L * 0.82, 0, -L);
+      c.bezierCurveTo(wr * 1.15, -L * 0.8, wr * 1.35, -L * 0.3, 0.6, -L * 0.1);
+      c.closePath();
+    };
+    vexilo();
+    const g = c.createLinearGradient(0, 0, 0, -L);
+    g.addColorStop(0, o.base || sombreia(o.cor, 0.3)); g.addColorStop(0.42, o.cor); g.addColorStop(1, clareia(o.cor, 0.22));
+    c.fillStyle = g; c.fill();
+    dentro(c, vexilo, () => {
+      c.fillStyle = 'rgba(255,255,240,.2)'; c.fillRect(-wl * 2, -L, wl * 2, L);
+      c.fillStyle = 'rgba(31,24,56,.2)'; c.fillRect(0.7, -L, wr * 2, L);
+      if (o.brilho) { c.fillStyle = rgba(o.brilho, 0.45); c.beginPath(); c.ellipse(-wl * 0.45, -L * 0.55, wl * 0.4, L * 0.3, 0.12, 0, TAU); c.fill(); }
+      if (o.listras) {
+        c.fillStyle = o.corListra || rgba(sombreia(o.cor, 0.5), 0.75);
+        for (let i = 0; i < o.listras; i++) { c.save(); c.translate(0, -L * (0.3 + i * (0.56 / o.listras))); c.rotate(-0.4); c.fillRect(-wl * 2, -0.55, wl * 4, 1.1); c.restore(); }
+      }
+      c.strokeStyle = rgba(sombreia(o.cor, 0.55), 0.4); c.lineWidth = 0.35;
+      for (let i = 1; i < 9; i++) { const t = 0.14 + i * 0.09; c.beginPath(); c.moveTo(-wl * 1.4, -L * (t + 0.08)); c.lineTo(0, -L * t); c.lineTo(wr * 1.4, -L * (t + 0.1)); c.stroke(); }
+    });
+    contorno(c, vexilo, o.lw ?? 1.2);
+    c.strokeStyle = OUT; c.lineWidth = 0.6;
+    for (const [s, t] of [[-1, 0.44], [1, 0.62], [-1, 0.7]]) { const w = s < 0 ? wl : wr, yy = -L * t; c.beginPath(); c.moveTo(s * w * 1.04, yy - L * 0.02); c.lineTo(s * w * 0.42, yy - L * 0.08); c.stroke(); }
+    traco(c, () => { c.beginPath(); c.moveTo(0.2, 1.8); c.lineTo(0.25, -L * 0.14); }, 0.7, o.raque || '#f4ecd8');
+    c.beginPath(); c.moveTo(0.25, -L * 0.14); c.quadraticCurveTo(0.35, -L * 0.55, 0, -L * 0.95);
+    c.strokeStyle = 'rgba(31,24,56,.35)'; c.lineWidth = 0.9; c.stroke();
+    c.strokeStyle = o.raque || '#f4ecd8'; c.lineWidth = 0.5; c.stroke();
+    c.restore();
+  }
+  // Tufo de pelo deitado: pontas finas em cima, fios por dentro (Pelo de Lobo, Pelo Prateado, Juba)
+  function tufoPelo(c, pontas, base, cor, fio) {
+    const forma = () => {
+      c.beginPath(); c.moveTo(pontas[0][0], base);
+      let [px, py] = pontas[0];
+      c.quadraticCurveTo(px - 0.6, (base + py) / 2, px, py);
+      for (let i = 1; i < pontas.length; i++) {
+        const [x, y] = pontas[i], vx = (px + x) / 2 + 0.4, vy = Math.max(py, y) + 2.6;
+        c.quadraticCurveTo(vx - 0.8, vy - 0.6, vx, vy); c.quadraticCurveTo(vx + 0.3, (vy + y) / 2, x, y);
+        [px, py] = [x, y];
+      }
+      c.quadraticCurveTo(px + 1.4, (base + py) / 2, px - 0.2, base);
+      c.quadraticCurveTo((pontas[0][0] + px) / 2, base + 2.6, pontas[0][0], base);
+      c.closePath();
+    };
+    const xs = pontas.map((p) => p[0]), ys = pontas.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+    volume(c, forma, cor, [x0, y0, Math.max(...xs) - x0, base - y0], { lw: 1.3, luz: 0.4, textura: () => {
+      for (const [k, [x, y]] of pontas.entries()) {
+        const bx = x0 + (k + 0.5) * ((Math.max(...xs) - x0) / pontas.length);
+        c.strokeStyle = rgba(sombreia(cor, 0.5), 0.5); c.lineWidth = 0.5;
+        c.beginPath(); c.moveTo(bx - 0.6, base + 0.6); c.quadraticCurveTo(bx - 0.4, (y + base) / 2, x + 0.3, y + 1.6); c.stroke();
+        c.strokeStyle = fio || 'rgba(255,255,250,.45)'; c.lineWidth = 0.45;
+        c.beginPath(); c.moveTo(bx - 1.6, base - 0.4); c.quadraticCurveTo(bx - 1.4, (y + base) / 2, x - 0.6, y + 2.4); c.stroke();
+      }
+    } });
+  }
+  // Gosma pegajosa: poça verde e brilhante com um morrinho e uma gota pulando
+  function itemGosma(c) {
+    const g = () => { c.beginPath(); c.moveTo(2.6, 13.2); c.bezierCurveTo(1.4, 9.6, 4.4, 8.4, 6.2, 8.2); c.bezierCurveTo(6.6, 4.2, 9.4, 2.4, 11.6, 3.2); c.bezierCurveTo(14.6, 4.2, 14.8, 7.2, 14.2, 8.4); c.bezierCurveTo(17.2, 8.6, 18.8, 11, 17.6, 13.4); c.bezierCurveTo(13, 15.2, 7, 15.2, 2.6, 13.2); c.closePath(); };
+    volume(c, g, '#7fd04e', [1.4, 2.4, 17.6, 12.6], { lw: 1.4, luz: 0.5, textura: () => {
+      c.fillStyle = 'rgba(40,110,30,.35)'; for (const [x, y, r] of [[13.4, 11.6, 1.4], [6, 12, 1], [10.6, 9.4, 0.8]]) { circ(c, x, y, r); c.fill(); }
+      c.strokeStyle = 'rgba(230,255,200,.7)'; c.lineWidth = 0.5; for (const [x, y, r] of [[5.4, 10.6, 0.9], [15.4, 10.8, 0.7], [12.4, 6.4, 0.6]]) { circ(c, x, y, r); c.stroke(); }
+    } });
+    reflexo(c, 9.4, 5.8, 1.7, 0.95, -0.5, 0.85); reflexo(c, 14.4, 10.4, 0.7, 0.4, -0.3, 0.75);
+    volume(c, () => circ(c, 17, 4.4, 1.3), '#8fd662', [15.7, 3.1, 2.6, 2.6], { lw: 0.9, brilho: 0, baixo: 0, luz: 0.6 });
+    c.fillStyle = 'rgba(255,255,255,.85)'; circ(c, 16.6, 3.9, 0.4); c.fill();
+  }
+  // Chifre pequeno de marfim, com anéis e a base quebrada
+  function itemChifre(c) {
+    const h = () => { c.beginPath(); c.moveTo(3.2, 15.6); c.quadraticCurveTo(4.6, 6, 16.8, 2.4); c.quadraticCurveTo(10.6, 7.6, 9.6, 17.2); c.quadraticCurveTo(6.2, 18.4, 3.2, 15.6); c.closePath(); };
+    volume(c, h, '#efe2c4', [3.2, 2.4, 13.6, 15.6], { lw: 1.4, luz: 0.3, textura: () => {
+      c.fillStyle = 'rgba(150,100,50,.35)'; ell(c, 6.4, 16.4, 4.6, 3); c.fill();
+      for (const [a, b] of [[[4, 12.6], [9.8, 13.8]], [[5, 9.6], [10.4, 10.6]], [[6.8, 7], [11.6, 7.8]], [[9.6, 4.9], [13.4, 5.6]]]) {
+        c.strokeStyle = 'rgba(130,90,50,.5)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.9, b[0], b[1]); c.stroke();
+        c.strokeStyle = 'rgba(255,252,240,.6)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(a[0], a[1] - 0.6); c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.3, b[0], b[1] - 0.6); c.stroke();
+      }
+    } });
+    c.save(); c.translate(6.4, 16.5); c.rotate(0.22);
+    ell(c, 0, 0, 3.2, 1.2); c.fillStyle = '#d8c09a'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.8; c.stroke();
+    ell(c, 0.2, 0, 1.6, 0.55); c.strokeStyle = 'rgba(140,100,60,.6)'; c.lineWidth = 0.4; c.stroke();
+    c.restore();
+  }
+  // Esporo saltitante: bolinha com pintas, achatada do pulo, e o rastro de pontinhos de onde veio
+  function itemEsporo(c) {
+    for (const [x, y, r] of [[2.2, 9.6, 0.75], [3, 6, 0.6], [4.8, 3.2, 0.5]]) { circ(c, x, y, r); pinta(c, '#e2c27e', 0.5); }
+    volume(c, () => ell(c, 10.4, 11, 6.4, 5.6), '#e2c27e', [4, 5.4, 12.8, 11.2], { lw: 1.4, luz: 0.4, textura: () => {
+      for (const [x, y, r] of [[7.8, 9.2, 1.3], [12.8, 8, 1], [13.2, 12.8, 1.4], [8.2, 13.6, 0.9], [10.8, 10.8, 0.7]]) {
+        c.fillStyle = '#a9824a'; circ(c, x, y, r); c.fill(); c.fillStyle = 'rgba(255,240,200,.6)'; circ(c, x - r * 0.3, y - r * 0.35, r * 0.4); c.fill();
+      }
+    } });
+  }
+  // Casca de besouro: as duas asas duras, verdes e metálicas, com a costura no meio
+  function itemCasca(c) {
+    const casca = () => { c.beginPath(); c.moveTo(11, 2.8); c.bezierCurveTo(19.4, 2.8, 21, 10.6, 18.4, 14.2); c.quadraticCurveTo(15.2, 17, 11, 16.8); c.quadraticCurveTo(6.8, 17, 3.6, 14.2); c.bezierCurveTo(1, 10.6, 2.6, 2.8, 11, 2.8); c.closePath(); };
+    volume(c, casca, '#3fa58c', [2, 2.8, 18, 14], { lw: 1.4, luz: 0.5, sombra: 0.5, textura: () => {
+      c.fillStyle = '#2c7a68'; ell(c, 11, 3.4, 4.6, 1.8); c.fill();
+      c.strokeStyle = 'rgba(190,255,235,.55)'; c.lineWidth = 1.3; c.beginPath(); c.arc(9.6, 11, 6, 3.5, 4.5); c.stroke(); c.beginPath(); c.arc(16.4, 11, 4, 3.9, 4.6); c.stroke();
+      c.fillStyle = 'rgba(20,60,50,.45)'; for (const [x, y] of [[6, 8.6], [7.4, 11.6], [5.4, 12.2], [15.4, 8], [16.4, 11.4], [14.2, 13]]) { circ(c, x, y, 0.45); c.fill(); }
+    } });
+    c.strokeStyle = OUT; c.lineWidth = 0.9; c.beginPath(); c.moveTo(11, 4.6); c.lineTo(11, 16.6); c.stroke();
+    c.strokeStyle = 'rgba(200,255,240,.5)'; c.lineWidth = 0.45; c.beginPath(); c.moveTo(11.7, 5.2); c.lineTo(11.7, 15.6); c.stroke();
+  }
+  // Ferrão de vespa: a ponta listrada do corpo da vespa, com o ferrão preto e afiado saindo dela
+  function itemFerrao(c) {
+    c.save(); c.translate(11.4, 8.6); c.rotate(0.78); c.scale(0.9, 0.9);
+    const f = () => { c.beginPath(); c.moveTo(-1.7, 2); c.quadraticCurveTo(-0.7, 7, 0, 13.4); c.quadraticCurveTo(0.7, 7, 1.7, 2); c.closePath(); };
+    volume(c, f, '#3a2a22', [-1.7, 2, 3.4, 11.4], { lw: 1.2, luz: 0.55, brilho: 0.6 });
+    const corpo = () => { c.beginPath(); c.moveTo(-5, -5.4); c.quadraticCurveTo(-5.6, 1.4, 0, 3.6); c.quadraticCurveTo(5.6, 1.4, 5, -5.4); c.quadraticCurveTo(0, -7.2, -5, -5.4); c.closePath(); };
+    volume(c, corpo, '#f2c230', [-5.4, -6.4, 10.8, 10], { lw: 1.4, luz: 0.45, textura: () => {
+      c.fillStyle = '#3a2a22'; c.fillRect(-6, -3.4, 12, 1.7); c.fillRect(-6, 0, 12, 1.5);
+    } });
+    c.restore();
+    estrela4(c, 4.4, 17.2, 1.2, '#ffffff', 0.4);
+  }
+  // Galho seco com um raminho, uma folha seca e a ponta quebrada
+  function itemGalho(c) {
+    ramos(c, [
+      [() => { c.beginPath(); c.moveTo(2.6, 15.6); c.quadraticCurveTo(10, 11.4, 19.6, 3.8); }, 2.6],
+      [() => { c.beginPath(); c.moveTo(10.8, 10.6); c.quadraticCurveTo(11, 6.4, 12.8, 2.8); }, 1.4],
+      [() => { c.beginPath(); c.moveTo(15.2, 7.4); c.quadraticCurveTo(18, 7.8, 20.6, 9.6); }, 1.1],
+    ], '#9a6a3a', 'rgba(230,200,160,.6)');
+    c.strokeStyle = 'rgba(60,35,15,.6)'; c.lineWidth = 0.4;
+    for (const [x, y] of [[5.6, 13.6], [8.6, 11.8], [14.4, 7.8], [17.4, 5.6]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1.2, y - 0.2); c.stroke(); }
+    folhaItem(c, 12.8, 3, 16.6, 0.6, 1.3, '#c8803a', 0.9);
+    c.save(); c.translate(2.6, 15.6); c.rotate(-0.5); ell(c, 0, 0, 0.9, 1.4); c.fillStyle = '#e0c090'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.7; c.stroke(); c.restore();
+  }
+  // Teia: fios em raio e em espiral, brancos com contorno, e uma gota de orvalho
+  function itemTeia(c) {
+    const n = 8, raio = [9.6, 9, 9.8, 8.6, 9.4, 9.8, 8.8, 9.2];
+    const P = (r, i) => { const a = 0.25 + (i / n) * TAU; return [11 + Math.cos(a) * r * (raio[i] / 9.4), 11 + Math.sin(a) * r * (raio[i] / 9.4)]; };
+    const fios = () => {
+      c.beginPath();
+      for (let i = 0; i < n; i++) { const [x, y] = P(9.4, i); c.moveTo(11, 11); c.lineTo(x, y); }
+      for (const r of [2.8, 5.4, 8]) {
+        const [x0, y0] = P(r, 0); c.moveTo(x0, y0);
+        for (let i = 1; i <= n; i++) { const [ax, ay] = P(r, i - 1), [bx, by] = P(r, i % n); c.quadraticCurveTo((ax + bx) / 2 * 0.88 + 11 * 0.12, (ay + by) / 2 * 0.88 + 11 * 0.12, bx, by); }
+      }
+    };
+    fios(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
+    fios(); c.strokeStyle = '#f4f6fa'; c.lineWidth = 0.7; c.stroke();
+    volume(c, () => circ(c, 15.2, 14.6, 1.3), '#a8e0ff', [13.9, 13.3, 2.6, 2.6], { lw: 0.8, brilho: 0, baixo: 0, luz: 0.6 });
+    c.fillStyle = '#ffffff'; circ(c, 14.8, 14.1, 0.45); c.fill();
+  }
+  // Musgo: tufo fofo e úmido com hastes de esporos
+  function itemMusgo(c) {
+    c.strokeStyle = OUT; c.lineWidth = 1.5;
+    const hastes = [[6.4, 8, 5.4, 2.6], [9.6, 7, 10, 1.6], [13.4, 7.6, 14.8, 3]];
+    for (const [x0, y0, x1, y1] of hastes) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x1 - 0.4, (y0 + y1) / 2, x1, y1); c.stroke(); }
+    c.strokeStyle = '#b8903e'; c.lineWidth = 0.6;
+    for (const [x0, y0, x1, y1] of hastes) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x1 - 0.4, (y0 + y1) / 2, x1, y1); c.stroke(); }
+    for (const [, , x, y] of hastes) volume(c, () => ell(c, x, y - 0.4, 0.8, 1.1), '#d8a050', [x - 0.8, y - 1.5, 1.6, 2.2], { lw: 0.6, brilho: 0, baixo: 0 });
+    const tufo2 = () => { c.save(); c.translate(10, 10.8); c.scale(1, 0.6); c.beginPath(); nuvem(c, 0, 0, 8.2, 9, 0.35); c.restore(); };
+    volume(c, tufo2, '#5d8e3a', [1.8, 5.8, 16.4, 10], { lw: 1.3, luz: 0.45, textura: () => {
+      const r = G.rng(44);
+      for (let i = 0; i < 18; i++) { c.fillStyle = r() < 0.5 ? 'rgba(200,240,140,.6)' : 'rgba(30,60,20,.4)'; circ(c, 3 + r() * 14, 7 + r() * 8, 0.35 + r() * 0.35); c.fill(); }
+    } });
+  }
+  // Galhada do Cervo: galho de osso com pontas, base com a coroa áspera
+  function itemGalhada(c) {
+    ramos(c, [
+      [() => { c.beginPath(); c.moveTo(4.6, 18.8); c.bezierCurveTo(7, 12.6, 12.4, 8.6, 21.6, 4.6); }, 2.6],
+      [() => { c.beginPath(); c.moveTo(7.8, 13.6); c.quadraticCurveTo(4.4, 10.6, 3.6, 6.4); }, 1.8],
+      [() => { c.beginPath(); c.moveTo(11.6, 10.2); c.quadraticCurveTo(10.2, 6.4, 10.8, 2.4); }, 1.7],
+      [() => { c.beginPath(); c.moveTo(16.2, 7.2); c.quadraticCurveTo(16.4, 4, 18.4, 1.6); }, 1.5],
+    ], '#efe3c4', 'rgba(255,255,250,.75)');
+    volume(c, () => { c.beginPath(); nuvem(c, 4.4, 19.2, 2.3, 7, 0.2); }, '#c9b08a', [2.1, 16.9, 4.6, 4.6], { lw: 1.1, brilho: 0, baixo: 0 });
+  }
+  // Placa de pedra: pedaço curvo da couraça do Tatu-Pedra, em faixas
+  function itemPlaca(c) {
+    const placa = () => { c.beginPath(); c.moveTo(2.4, 7.2); c.quadraticCurveTo(11, 0.6, 19.6, 7.2); c.lineTo(18.6, 14.4); c.quadraticCurveTo(11, 17.6, 3.4, 14.4); c.closePath(); };
+    volume(c, placa, '#aba18e', [2.4, 2.4, 17.2, 14.8], { lw: 1.4, luz: 0.35, textura: () => {
+      for (const dy of [3, 6]) {
+        c.strokeStyle = 'rgba(60,50,40,.55)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(2.6, 7.2 + dy); c.quadraticCurveTo(11, 0.8 + dy, 19.4, 7.2 + dy); c.stroke();
+        c.strokeStyle = 'rgba(255,250,235,.55)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(2.6, 7.9 + dy); c.quadraticCurveTo(11, 1.5 + dy, 19.4, 7.9 + dy); c.stroke();
+      }
+      const r = G.rng(45);
+      for (let i = 0; i < 14; i++) { c.fillStyle = r() < 0.5 ? 'rgba(60,50,40,.35)' : 'rgba(255,250,235,.45)'; circ(c, 3.4 + r() * 15, 5 + r() * 10, 0.3 + r() * 0.3); c.fill(); }
+    } });
+    rachadura(c, [[13.6, 5.2], [14.6, 8], [13.8, 10.6]], 'rgba(45,35,30,.65)', 0.7);
+  }
+  // Âmbar bruto: resina dourada e transparente com bolhas e um mosquito preso
+  function itemAmbar(c) {
+    gema(c, {
+      pts: [[9, 1.6], [15.2, 5.6], [16.4, 12.4], [12.8, 18.4], [5.4, 18.6], [1.8, 12.2], [3, 5.4]], cor: '#f0a030', r: 1.4, luz: 0.55,
+      faces: [[[[9, 1.6], [3, 5.4], [5.4, 9.6], [10.2, 7.4]], 0.32], [[[15.2, 5.6], [16.4, 12.4], [11.8, 11.6], [10.2, 7.4]], -0.15], [[[12.8, 18.4], [5.4, 18.6], [8.4, 14.6], [11.8, 11.6]], -0.2]],
+      textura: () => {
+        c.fillStyle = radial(c, 8.6, 10.6, 6, [[0, 'rgba(255,240,170,.6)'], [1, 'rgba(255,240,170,0)']]); c.fillRect(0, 0, 18, 20);
+        c.strokeStyle = 'rgba(90,40,10,.6)'; c.lineWidth = 0.4; c.fillStyle = 'rgba(90,40,10,.6)';
+        ell(c, 9.6, 12.4, 1, 0.55); c.fill();
+        c.beginPath(); c.moveTo(9, 12.2); c.lineTo(7.6, 11); c.moveTo(9.2, 12.8); c.lineTo(7.8, 13.6); c.moveTo(10.2, 12.2); c.lineTo(11.4, 11); c.moveTo(10, 12.8); c.lineTo(11.2, 13.8); c.stroke();
+        c.fillStyle = 'rgba(255,250,230,.55)'; ell(c, 9.2, 11.6, 1.1, 0.45); c.fill();
+        c.strokeStyle = 'rgba(255,250,220,.75)'; c.lineWidth = 0.4; for (const [x, y, r] of [[6, 14.6, 0.7], [12.6, 15.2, 0.5], [12.2, 8.6, 0.6]]) { circ(c, x, y, r); c.stroke(); }
+      },
+      brilhos: [[6.4, 5.4, 1.3]],
+    });
+  }
+  // Núcleo de pedra: bola de pedra rachada com o cristal azul aceso dentro
+  function itemNucleo(c) {
+    volume(c, () => circ(c, 10, 10.4, 7.8), '#8a8274', [2.2, 2.6, 15.6, 15.6], { lw: 1.5, luz: 0.35, textura: () => {
+      const r = G.rng(46);
+      for (let i = 0; i < 12; i++) { c.fillStyle = r() < 0.5 ? 'rgba(40,35,30,.35)' : 'rgba(255,250,235,.4)'; circ(c, 3 + r() * 14, 3.4 + r() * 14, 0.3 + r() * 0.35); c.fill(); }
+      c.fillStyle = radial(c, 10.4, 10.6, 6, [[0, 'rgba(200,245,255,.95)'], [0.4, 'rgba(110,210,255,.6)'], [1, 'rgba(60,140,220,0)']]); c.fillRect(2, 2, 16, 16);
+      c.strokeStyle = 'rgba(150,235,255,.9)'; c.lineWidth = 0.6;
+      for (const pts of [[[10.4, 7], [8.6, 4.6], [9.2, 3]], [[13.4, 11], [16, 12.6], [17.2, 12]], [[9.4, 14], [7.4, 16], [7.8, 17.6]]]) { linhaPts(c, pts)(); c.stroke(); }
+    } });
+    gema(c, { pts: [[10.4, 6.4], [13.6, 10.2], [10.6, 14.4], [7.4, 10.6]], cor: '#6fd2ff', r: 0.4, lw: 1.1, luz: 0.6,
+      faces: [[[[10.4, 6.4], [7.4, 10.6], [10.4, 10.4]], 0.45], [[[13.6, 10.2], [10.6, 14.4], [10.4, 10.4]], -0.25]] });
+    estrela4(c, 9.2, 8.6, 1, '#ffffff');
+  }
+  // Moeda antiga de ouro, um pouco inclinada, com uma coroa em relevo e a borda gasta
+  function itemMoeda(c) {
+    ell(c, 9, 10, 7.4, 6.9); c.fillStyle = '#a8761c'; c.fill(); contorno(c, () => ell(c, 9, 10, 7.4, 6.9), 1.4);
+    const face = () => ell(c, 9, 8.9, 7.2, 6.8);
+    volume(c, face, '#ecc24a', [1.8, 2.1, 14.4, 13.6], { lw: 1.3, luz: 0.5, textura: () => {
+      c.strokeStyle = 'rgba(140,90,20,.55)'; c.lineWidth = 0.7; ell(c, 9, 8.9, 5.4, 5.1); c.stroke();
+      c.strokeStyle = 'rgba(255,245,200,.6)'; c.lineWidth = 0.45; c.beginPath(); c.ellipse(9, 9.4, 5.4, 5.1, 0, 0.1, Math.PI - 0.1); c.stroke();
+      c.fillStyle = 'rgba(140,90,20,.5)'; for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; circ(c, 9 + Math.cos(a) * 6.3, 8.9 + Math.sin(a) * 5.95, 0.32); c.fill(); }
+      const cr = () => poli(c, [[6, 10.8], [5.6, 6.8], [7.4, 8.4], [9, 5.8], [10.6, 8.4], [12.4, 6.8], [12, 10.8]]);
+      cr(); c.fillStyle = '#d29c2a'; c.fill(); c.strokeStyle = 'rgba(110,70,10,.7)'; c.lineWidth = 0.5; c.stroke();
+      c.strokeStyle = 'rgba(255,245,200,.75)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(5.9, 7.4); c.lineTo(6.2, 10.4); c.moveTo(7.6, 8.8); c.lineTo(9, 6.6); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(3.6, 6.4); c.lineTo(6, 3.6); c.lineTo(7.2, 4); c.lineTo(4.6, 7.4); c.closePath(); c.fill();
+    } });
+  }
+  // Asa de morcego: membrana roxa entre os ossos dos dedos, com a garrinha no punho
+  function itemAsaMorcego(c) {
+    const pulso = [4.4, 5.4], dedos = [[22.6, 3.6], [21, 11.4], [14.8, 17.4], [6.8, 16.8]];
+    const membrana = () => {
+      c.beginPath(); c.moveTo(pulso[0], pulso[1]); c.quadraticCurveTo(13, 1.4, dedos[0][0], dedos[0][1]);
+      c.quadraticCurveTo(18, 7.6, dedos[1][0], dedos[1][1]); c.quadraticCurveTo(16.4, 12.6, dedos[2][0], dedos[2][1]);
+      c.quadraticCurveTo(11.2, 13.6, dedos[3][0], dedos[3][1]); c.quadraticCurveTo(4.6, 12, pulso[0], pulso[1]); c.closePath();
+    };
+    volume(c, membrana, '#6a587a', [4.4, 1.4, 18.2, 16], { lw: 1.3, luz: 0.4, textura: () => {
+      c.fillStyle = 'rgba(200,170,220,.25)'; c.beginPath(); c.moveTo(pulso[0], pulso[1]); c.lineTo(dedos[0][0], dedos[0][1]); c.lineTo(dedos[1][0], dedos[1][1]); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(40,25,50,.4)'; c.lineWidth = 0.4;
+      for (const [a, b] of [[[9, 6], [12, 9.6]], [[14, 6.8], [16.4, 9.8]], [[8.4, 9.6], [9.6, 13]]]) { c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(b[0] + 1, (a[1] + b[1]) / 2, b[0], b[1]); c.stroke(); }
+    } });
+    for (const [x, y] of dedos) {
+      c.beginPath(); c.moveTo(pulso[0], pulso[1]); c.lineTo(x, y);
+      c.strokeStyle = '#2e2238'; c.lineWidth = 1.1; c.stroke(); c.strokeStyle = '#a090b0'; c.lineWidth = 0.45; c.stroke();
+    }
+    volume(c, () => circ(c, pulso[0], pulso[1], 1.6), '#7a6a8a', [2.8, 3.8, 3.2, 3.2], { lw: 1, brilho: 0, baixo: 0 });
+    c.beginPath(); c.moveTo(3.6, 4.4); c.quadraticCurveTo(2.2, 2.6, 3.4, 1.4); c.quadraticCurveTo(3.4, 2.8, 4.8, 3.8); c.closePath(); pinta(c, '#f4ecd8', 0.7);
+  }
+  // Candeia apagada: lamparina de ferro do mineiro, pendurada no gancho, com fumacinha
+  function itemCandeia(c) {
+    c.strokeStyle = 'rgba(200,200,210,.75)'; c.lineWidth = 0.7;
+    c.beginPath(); c.moveTo(19, 10.6); c.quadraticCurveTo(17.6, 8.4, 19.2, 6.6); c.quadraticCurveTo(20.6, 4.8, 19.2, 2.8); c.stroke();
+    ramos(c, [[() => { c.beginPath(); c.moveTo(10.4, 11.4); c.lineTo(10.4, 4.6); c.quadraticCurveTo(10.4, 1.6, 7.8, 1.8); c.quadraticCurveTo(6.2, 2.2, 6.8, 3.8); }, 1]], '#7a8494', 'rgba(230,235,245,.6)');
+    const corpo = () => { c.beginPath(); c.moveTo(3.4, 14.8); c.quadraticCurveTo(4, 20.6, 10.4, 20.4); c.quadraticCurveTo(15.6, 20, 19.8, 12.8); c.quadraticCurveTo(15, 12.4, 13.8, 11.4); c.quadraticCurveTo(7.6, 10.4, 3.4, 14.8); c.closePath(); };
+    volume(c, corpo, '#7f8fa0', [3.4, 10.4, 16.4, 10], { lw: 1.5, luz: 0.45, textura: () => {
+      c.fillStyle = 'rgba(160,90,50,.55)'; for (const [x, y, r] of [[6.6, 17.6, 1.2], [12.6, 18.4, 0.9], [9, 19.6, 0.7]]) { circ(c, x, y, r); c.fill(); }
+      c.strokeStyle = 'rgba(30,35,45,.5)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(4, 16.4); c.quadraticCurveTo(10, 18.4, 16.6, 15.2); c.stroke();
+    } });
+    ell(c, 9.4, 13, 3.8, 1.1); c.fillStyle = '#2a2420'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#1e1814'; c.beginPath(); c.moveTo(18.6, 12.6); c.quadraticCurveTo(19.6, 10.6, 19, 10.2); c.quadraticCurveTo(20.6, 11.4, 19.8, 12.8); c.closePath(); c.fill();
+  }
+  // Fragmento de cristal: três pontas azuis saindo de uma pedra, com brilho
+  function itemFragCristal(c) {
+    aura(c, 11, 13, 11, '#9fe0ff', 0.4);
+    cristal(c, 6, 21.6, 4.6, 11, -0.45, '#bfeaff', 1.2);
+    cristal(c, 16.6, 21.6, 4.6, 10, 0.5, '#8fd0f4', 1.2);
+    cristal(c, 11.2, 21.8, 7, 19, 0.06, '#9fe0ff', 1.4);
+    volume(c, () => poliR(c, [[3.4, 23.4], [5.4, 20.6], [9.6, 19.8], [14.6, 20], [18, 20.8], [19.6, 23.4]], 0.8), '#6e627c', [3.4, 19.8, 16.2, 3.6], { lw: 1.2, brilho: 0.6, baixo: 0 });
+    estrela4(c, 15.4, 4.6, 1.6, '#ffffff', 0.4); estrela4(c, 4, 9.6, 1.1, '#ffffff');
+  }
+  // Luz de vaga-lume: bolinha verde que brilha sozinha
+  function itemLuzVagalume(c) {
+    aura(c, 10, 10, 9.8, '#d8ff70', 0.6);
+    circ(c, 10, 10, 4.8); c.fillStyle = radial(c, 9, 8.8, 5.4, [[0, '#ffffe8'], [0.45, '#e8ff90'], [1, '#88c838']]); c.fill();
+    c.strokeStyle = '#4a7a22'; c.lineWidth = 0.9; c.stroke();
+    c.fillStyle = '#ffffff'; ell(c, 8.4, 8, 1.4, 0.9); c.fill();
+    estrela4(c, 16.4, 4.4, 1.3, '#ffffe0'); estrela4(c, 3.8, 15, 1, '#ffffe0'); estrela4(c, 16.2, 15.6, 0.8, '#ffffe0');
+  }
+  // Juba de quimera: tufo grosso, dourado, com um raio pequeno (cheira a trovão)
+  function itemJuba(c) {
+    tufoPelo(c, [[3.6, 7.6], [6.6, 2.4], [10.4, 1.2], [14.4, 2.2], [18.4, 4.6], [20.4, 9.2]], 15.6, '#d8863a', 'rgba(255,230,150,.6)');
+    poli(c, [[16.6, 0.4], [14.6, 4], [16.4, 4], [15, 7.4], [18.6, 3], [16.8, 3], [18.2, 0.4]]); pinta(c, '#fff070', 0.7);
+  }
+  // Palha encantada: feixe de palha amarrado com fita roxa, com fios que se mexem e brilhinhos
+  function itemPalha(c) {
+    const fios = [];
+    for (let k = -4; k <= 4; k++) {
+      const topo = [11 + k * 2, 2.6 + Math.abs(k) * 0.7], baixo = [11 + k * 0.9, 19.2 - Math.abs(k) * 0.3];
+      fios.push([() => { c.beginPath(); c.moveTo(baixo[0], baixo[1]); c.quadraticCurveTo(11 + k * 0.5, 12, topo[0] + (k % 2 ? 0.8 : -0.6), topo[1]); }, 0.95]);
+    }
+    ramos(c, fios, '#e8c860', 'rgba(255,250,210,.7)');
+    c.strokeStyle = 'rgba(150,110,30,.6)'; c.lineWidth = 0.4;
+    for (let k = -3; k <= 3; k += 2) { c.beginPath(); c.moveTo(11 + k * 0.9, 18.6); c.quadraticCurveTo(11 + k * 0.5, 12, 11 + k * 2 + 0.4, 3.4 + Math.abs(k) * 0.7); c.stroke(); }
+    rr(c, 6.6, 10.6, 8.8, 2.8, 1.2); pinta(c, '#7a5a9a', 1.1);
+    for (const [s, x] of [[-1, 6.8], [1, 15.2]]) { c.beginPath(); c.moveTo(x, 12); c.quadraticCurveTo(x + s * 3.4, 9.4, x + s * 3, 13.4); c.closePath(); pinta(c, '#9a7abe', 0.9); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(7.4, 11.1, 7, 0.6);
+    estrela4(c, 19.4, 4, 1.4, '#e8d0ff', 0.4); estrela4(c, 2.6, 7.6, 1.1, '#e8d0ff', 0.4); estrela4(c, 18.6, 16.4, 0.9, '#ffffff');
+  }
+  // Pó de estrela: pedacinho de estrela cadente, chanfrado, com pó brilhando em volta
+  function itemPoEstrela(c) {
+    aura(c, 11, 11, 10.5, '#ffe48a', 0.5);
+    const pts = [], cx = 11, cy = 11.6;
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 3.4 : 8; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+    poliR(c, pts, 0.7); c.fillStyle = '#ffd84a'; c.fill();
+    for (let k = 0; k < 10; k++) {
+      const a = pts[k], b = pts[(k + 1) % 10], ang = Math.atan2((a[1] + b[1]) / 2 - cy, (a[0] + b[0]) / 2 - cx);
+      const luz = Math.cos(ang + 2.4);
+      poli(c, [[cx, cy], a, b]); c.fillStyle = luz > 0 ? `rgba(255,252,230,${0.2 + luz * 0.5})` : `rgba(160,90,10,${-luz * 0.35})`; c.fill();
+    }
+    contorno(c, () => poliR(c, pts, 0.7), 1.3);
+    c.fillStyle = '#fff8d8';
+    for (const [x, y, r] of [[3.2, 18.6, 0.6], [5.4, 20.4, 0.45], [18.6, 19.4, 0.55], [20.2, 7.6, 0.45], [2, 6, 0.4]]) { circ(c, x, y, r); c.fill(); }
+    estrela4(c, 18.4, 3.2, 1.5, '#ffffff', 0.4); estrela4(c, 3.4, 13.6, 1, '#ffffff');
+  }
+  // Lágrima da Fonte: gota de luz azul com um brilho dourado dentro
+  function itemLagrima(c) {
+    aura(c, 10, 14, 10, '#8fe0ff', 0.5);
+    const gota = () => { c.beginPath(); c.moveTo(10, 1.8); c.bezierCurveTo(13, 7.4, 17, 11.4, 16.6, 15.8); c.bezierCurveTo(16.2, 20.4, 13.2, 22.6, 10, 22.6); c.bezierCurveTo(6.8, 22.6, 3.8, 20.4, 3.4, 15.8); c.bezierCurveTo(3, 11.4, 7, 7.4, 10, 1.8); c.closePath(); };
+    gota(); c.fillStyle = radial(c, 8.4, 14.6, 10, [[0, '#ffffff'], [0.35, '#c8f4ff'], [1, '#3aa0e0']]); c.fill();
+    dentro(c, gota, () => { c.fillStyle = 'rgba(20,80,160,.25)'; ell(c, 12.6, 20, 6, 3.6); c.fill(); });
+    borda(c, gota, 0.8, 0.9, 'rgba(255,255,255,.7)', 0.8);
+    contorno(c, gota, 1.3);
+    reflexo(c, 7.4, 12.6, 1.1, 2.2, 0.3, 0.9);
+    estrela4(c, 11.6, 17, 2.2, '#ffe070'); estrela4(c, 15.6, 4.6, 1.2, '#ffffff', 0.4);
+  }
+  // Pedra celeste: seixo branco e polido com veios de ouro
+  function itemPedraCeleste(c) {
+    aura(c, 11, 10.4, 10, '#fff2c0', 0.35);
+    const pedra = () => poliR(c, [[2.6, 12.8], [4.6, 5.6], [11.6, 2.4], [18.6, 5.4], [19.8, 12], [15.6, 17.4], [7, 17.6]], 3);
+    volume(c, pedra, '#f2eee2', [2.6, 2.4, 17.2, 15.2], { lw: 1.4, luz: 0.5, sombra: 0.35, textura: () => {
+      for (const pts of [[[5, 8.4], [8.4, 10], [11.4, 9.4], [14, 11.6], [18.6, 11]], [[11.4, 9.4], [12.4, 6], [15, 4.6]], [[8.4, 10], [7.6, 13.6], [9.4, 16.6]]]) {
+        linhaPts(c, pts)(); c.strokeStyle = '#c9961e'; c.lineWidth = 1.1; c.stroke(); c.strokeStyle = '#fff0a8'; c.lineWidth = 0.4; c.stroke();
+      }
+    } });
+    reflexo(c, 7.4, 6.4, 1.8, 0.8, -0.5, 0.8);
+  }
+  // Runa antiga: plaquinha de pedra com um símbolo gravado que brilha lilás
+  function itemRuna(c) {
+    const lado = () => poliR(c, [[3, 6], [19, 6], [19.4, 19.6], [2.6, 19.6]], 2.2);
+    volume(c, lado, '#5a5a72', [2.6, 6, 16.8, 13.6], { lw: 1.4, brilho: 0, baixo: 0.3 });
+    const frente = () => poliR(c, [[3, 3], [19, 3], [19.2, 17.2], [2.8, 17.2]], 2.4);
+    volume(c, frente, '#7c7c96', [2.8, 3, 16.4, 14.2], { lw: 1.4, luz: 0.35, textura: () => {
+      const r = G.rng(47);
+      for (let i = 0; i < 10; i++) { c.fillStyle = r() < 0.5 ? 'rgba(30,25,45,.35)' : 'rgba(255,250,240,.35)'; circ(c, 4 + r() * 14, 4 + r() * 12, 0.3 + r() * 0.3); c.fill(); }
+      c.fillStyle = radial(c, 11, 10, 7, [[0, 'rgba(216,160,255,.55)'], [1, 'rgba(216,160,255,0)']]); c.fillRect(2, 2, 18, 16);
+    } });
+    const simbolo = () => { c.beginPath(); c.moveTo(8, 5.6); c.lineTo(8, 14.6); c.lineTo(14, 10); c.lineTo(14, 14.6); c.moveTo(11, 5.6); c.lineTo(15, 7.6); };
+    simbolo(); c.strokeStyle = 'rgba(40,20,60,.7)'; c.lineWidth = 2.2; c.stroke();
+    simbolo(); c.strokeStyle = '#e2b8ff'; c.lineWidth = 1.1; c.stroke();
+    simbolo(); c.strokeStyle = '#ffffff'; c.lineWidth = 0.4; c.stroke();
+  }
+  // Essência espectral: vidrinho com fumaça fria e uma carinha de fantasma
+  function itemEssencia(c) {
+    const bulbo = () => circ(c, 10, 15.2, 6.8);
+    bulbo(); c.fillStyle = radial(c, 9, 14, 8, [[0, '#9a8ae8'], [1, '#3a3270']]); c.fill();
+    dentro(c, bulbo, () => {
+      c.strokeStyle = 'rgba(235,230,255,.85)'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(5, 19); c.bezierCurveTo(7, 15, 12.6, 20.6, 14.4, 15.6); c.bezierCurveTo(15.6, 12, 10.6, 10.2, 8.4, 12.4); c.stroke();
+      c.fillStyle = 'rgba(240,238,255,.9)'; c.beginPath(); c.moveTo(7.6, 18.6); c.bezierCurveTo(6.8, 13, 13.2, 13, 12.4, 18.6); c.quadraticCurveTo(11.4, 17.6, 10, 18.8); c.quadraticCurveTo(8.6, 17.6, 7.6, 18.6); c.closePath(); c.fill();
+      c.fillStyle = '#4ad8f0'; circ(c, 9.1, 15.8, 0.7); c.fill(); circ(c, 10.9, 15.8, 0.7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.3)'; ell(c, 7.6, 12.4, 2.6, 1.6); c.fill();
+    });
+    borda(c, bulbo, -0.9, -0.9, 'rgba(255,255,255,.45)', 0.9);
+    contorno(c, bulbo, 1.5);
+    reflexo(c, 6.6, 12.6, 0.8, 1.8, 0.4, 0.85);
+    const gargalo = () => rr(c, 7.6, 5.6, 4.8, 4.4, 1);
+    gargalo(); c.fillStyle = grad(c, 5.6, 10, '#eef2ff', '#b8c0dc'); c.fill(); contorno(c, gargalo, 1.3);
+    const rolha = () => rr(c, 7.2, 2.2, 5.6, 3.8, 1.3);
+    rolha(); c.fillStyle = grad(c, 2.2, 6, '#b48a5a', '#7a5432'); c.fill(); contorno(c, rolha, 1.3);
+  }
+  // Fragmento de armadura: pedaço de ombreira escura, quebrado de um lado, com rebites e faixa vermelha
+  function itemFragArmadura(c) {
+    const placa = () => { c.beginPath(); c.moveTo(3, 7); c.quadraticCurveTo(10, 1.4, 17.4, 4.2); c.lineTo(15.6, 7.4); c.lineTo(18.8, 9.4); c.lineTo(15.8, 12.4); c.lineTo(18.2, 15.4); c.lineTo(13.4, 19.8); c.quadraticCurveTo(6.4, 18.6, 3.6, 14.6); c.quadraticCurveTo(2.2, 10.6, 3, 7); c.closePath(); };
+    volume(c, placa, '#6a6a7c', [2.2, 1.4, 16.6, 18.4], { lw: 1.5, luz: 0.5, textura: () => {
+      c.strokeStyle = 'rgba(230,232,245,.6)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(4, 7.6); c.quadraticCurveTo(10, 2.8, 16.4, 5.2); c.stroke();
+      c.strokeStyle = 'rgba(20,20,30,.5)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(4.2, 9); c.quadraticCurveTo(10, 4.4, 16.2, 6.6); c.stroke();
+      c.fillStyle = '#8a2a3a'; c.beginPath(); c.moveTo(3, 13); c.quadraticCurveTo(6, 17.4, 12.8, 18.4); c.lineTo(12.4, 20.4); c.lineTo(2, 20.4); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,180,190,.4)'; c.fillRect(2, 14.4, 6, 0.6);
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 0.4; for (const [a, b] of [[[7, 11], [10.4, 9.6]], [[9.4, 13.6], [12.2, 12.2]]]) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+      c.fillStyle = 'rgba(150,80,40,.5)'; circ(c, 13.6, 14.6, 1.1); c.fill();
+    } });
+    for (const [x, y] of [[5.4, 8.2], [9.6, 5.6], [14.4, 5.8]]) volume(c, () => circ(c, x, y, 0.9), '#b8bccc', [x - 0.9, y - 0.9, 1.8, 1.8], { lw: 0.6, brilho: 0, baixo: 0, luz: 0.6 });
+  }
+  // Presa de âmbar: dente curvo e amarelado, com a raiz mais escura
+  function itemPresa(c) {
+    const dente = () => { c.beginPath(); c.moveTo(4.4, 3.6); c.quadraticCurveTo(10.2, 1.4, 15.4, 3.8); c.quadraticCurveTo(17.6, 12.4, 13.8, 20.6); c.quadraticCurveTo(11.6, 12.4, 4.4, 3.6); c.closePath(); };
+    volume(c, dente, '#f0c060', [4.4, 2, 13.2, 18.6], { lw: 1.4, luz: 0.45, textura: () => {
+      c.fillStyle = 'rgba(150,80,20,.45)'; c.beginPath(); c.moveTo(3, 3); c.quadraticCurveTo(10, 0.6, 17, 3); c.lineTo(17, 6.4); c.quadraticCurveTo(10, 4.4, 3, 6.4); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,245,210,.7)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(12.2, 6.6); c.quadraticCurveTo(14.4, 12, 13.6, 17.4); c.stroke();
+    } });
+    reflexo(c, 11.6, 7.4, 0.5, 1.6, -0.25, 0.8);
+  }
+  // Ferrão de cristal: espinho transparente e lapidado, pingando veneno verde
+  function itemFerraoCristal(c) {
+    gema(c, { pts: [[3.6, 19.6], [6.6, 12.4], [12.4, 5.6], [17.4, 1.8], [16, 7.6], [11.8, 13.6], [6.2, 19.8]], cor: '#bfe8ff', r: 0.4, lw: 1.3, luz: 0.55,
+      faces: [[[[3.6, 19.6], [6.6, 12.4], [12.4, 5.6], [17.4, 1.8], [9.6, 12.6]], 0.35], [[[17.4, 1.8], [16, 7.6], [11.8, 13.6], [6.2, 19.8], [9.6, 12.6]], -0.18]],
+      brilhos: [[10.4, 8.4, 1.2]] });
+    c.beginPath(); c.moveTo(4, 19.2); c.quadraticCurveTo(5.2, 21, 4.4, 21.8); c.quadraticCurveTo(3.2, 21.6, 4, 19.2); c.closePath(); pinta(c, '#a8e050', 0.6);
+  }
+  // Núcleo mineral: bloco de pedra de seis lados, pesado, com o cristal laranja aceso no meio
+  function itemNucleoMineral(c) {
+    const topo = [[11, 2.4], [18.8, 6.2], [18.8, 8.2], [11, 12], [3.2, 8.2], [3.2, 6.2]];
+    volume(c, () => poliR(c, [[3.2, 6.6], [11, 2.6], [18.8, 6.6], [18.8, 15.6], [11, 20.2], [3.2, 15.6]], 0.8), '#8a7a6a', [3.2, 2.6, 15.6, 17.6], { lw: 0, brilho: 0, luz: 0.25, textura: () => {
+      poli(c, [[3.2, 6.6], [11, 10.4], [11, 21], [3.2, 16]]); c.fillStyle = 'rgba(255,245,230,.12)'; c.fill();
+      poli(c, [[18.8, 6.6], [11, 10.4], [11, 21], [18.8, 16]]); c.fillStyle = 'rgba(31,24,56,.25)'; c.fill();
+      poli(c, topo); c.fillStyle = 'rgba(255,245,230,.3)'; c.fill();
+      c.fillStyle = radial(c, 11, 11.8, 6, [[0, 'rgba(255,200,90,.85)'], [1, 'rgba(255,170,60,0)']]); c.fillRect(3, 3, 16, 18);
+      c.strokeStyle = 'rgba(255,190,90,.9)'; c.lineWidth = 0.55;
+      for (const pts of [[[8.6, 13], [6, 14.6], [4.6, 13.8]], [[13.6, 13.6], [16, 15.6]], [[11, 15.4], [10.4, 18.6]]]) { linhaPts(c, pts)(); c.stroke(); }
+    } });
+    c.strokeStyle = 'rgba(31,24,56,.5)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(3.2, 6.6); c.lineTo(11, 10.4); c.lineTo(18.8, 6.6); c.moveTo(11, 10.4); c.lineTo(11, 20.2); c.stroke();
+    contorno(c, () => poliR(c, [[3.2, 6.6], [11, 2.6], [18.8, 6.6], [18.8, 15.6], [11, 20.2], [3.2, 15.6]], 0.8), 1.5);
+    gema(c, { pts: [[11, 9.2], [14, 12.4], [11, 15.8], [8, 12.4]], cor: '#ffb040', r: 0.3, lw: 1, luz: 0.6, faces: [[[[11, 9.2], [8, 12.4], [11, 12.4]], 0.45], [[[14, 12.4], [11, 15.8], [11, 12.4]], -0.25]] });
+  }
+  // Minério com cristais saindo da pedra (Pedra de Refino e Pedra Encantada)
+  function minerio(c, rocha2, cristal2, encantada) {
+    if (encantada) aura(c, 11, 11, 10.5, '#c890ff', 0.45);
+    cristal(c, 13.6, 9.6, 4, 8, 0.45, cristal2, 1.1);
+    cristal(c, 9.4, 9.4, 4.6, 9, -0.2, clareia(cristal2, 0.15), 1.2);
+    pedregulho(c, { pts: [[2.8, 15.4], [3.6, 10.4], [7.6, 7.6], [13.6, 7.4], [18.6, 9.8], [19.6, 15], [16, 18.4], [6.6, 18.6]], cor: rocha2, semente: encantada ? 49 : 48, lw: 1.4, pintas: 8, r: 1.4,
+      topo: [[[4.4, 10.8], [7.8, 8.4], [13.6, 8.2], [17.6, 10.2], [13.4, 11.8], [7.4, 12]]],
+      lado: [[[13.4, 11.8], [17.6, 10.2], [18.6, 10.4], [19.4, 15], [16, 18], [13.8, 17]]] });
+    cristal(c, 6.4, 13, 3.4, 6, -0.6, cristal2, 1);
+    gema(c, { pts: [[11.6, 12.2], [14.2, 13.4], [13.6, 16], [10.6, 16.2], [9.8, 13.8]], cor: cristal2, r: 0.3, lw: 1, luz: 0.6, faces: [[[[11.6, 12.2], [9.8, 13.8], [12, 14.2]], 0.4]] });
+    if (encantada) { estrela4(c, 18.4, 3.2, 1.6, '#fff6b0', 0.45); estrela4(c, 3.4, 6.2, 1.1, '#fff6b0', 0.4); estrela4(c, 16.8, 17.4, 1, '#ffffff'); }
+    else estrela4(c, 8.6, 3.6, 1.1, '#ffffff');
+  }
+  // Bolsa do Seu Bento: saco de couro com cordão e um "B" bordado em fio dourado
+  function itemBolsa(c) {
+    const saco = () => { c.beginPath(); c.moveTo(7.6, 8.6); c.bezierCurveTo(2.4, 11, 1.6, 22.6, 11, 22.6); c.bezierCurveTo(20.4, 22.6, 19.6, 11, 14.4, 8.6); c.closePath(); };
+    volume(c, saco, '#8a5a32', [2.2, 8.6, 17.6, 14], { lw: 1.5, luz: 0.35, textura: () => {
+      c.strokeStyle = 'rgba(50,25,10,.4)'; c.lineWidth = 0.55;
+      c.beginPath(); c.moveTo(8.4, 10); c.quadraticCurveTo(6, 13, 6.6, 17); c.moveTo(13.6, 10); c.quadraticCurveTo(16, 13, 15.4, 17); c.stroke();
+      c.strokeStyle = 'rgba(255,230,190,.55)'; c.lineWidth = 0.5; c.setLineDash([0.9, 0.8]);
+      c.beginPath(); c.moveTo(4.4, 18.4); c.quadraticCurveTo(11, 23.2, 17.6, 18.4); c.stroke(); c.setLineDash([]);
+    } });
+    const babado = () => { c.beginPath(); c.moveTo(7.6, 9); c.lineTo(6, 4.6); c.quadraticCurveTo(7.4, 5.6, 8.6, 3.8); c.quadraticCurveTo(9.8, 5.2, 11, 3.4); c.quadraticCurveTo(12.2, 5.2, 13.4, 3.8); c.quadraticCurveTo(14.6, 5.6, 16, 4.6); c.lineTo(14.4, 9); c.closePath(); };
+    volume(c, babado, '#a8743e', [6, 3.4, 10, 5.6], { lw: 1.3, brilho: 0.7, baixo: 0.15 });
+    rr(c, 6.4, 7.8, 9.2, 2.2, 1.1); pinta(c, '#5a3a1e', 1.1);
+    traco(c, () => { c.beginPath(); c.moveTo(14, 9.4); c.quadraticCurveTo(17.2, 10.6, 17.6, 14.2); }, 0.7, '#c8a46a');
+    traco(c, () => { c.beginPath(); c.moveTo(14.4, 9.6); c.quadraticCurveTo(15.6, 12.4, 14.8, 15.2); }, 0.7, '#c8a46a');
+    for (const [x, y] of [[17.6, 14.6], [14.8, 15.6]]) volume(c, () => circ(c, x, y, 0.95), '#c8a46a', [x - 0.95, y - 0.95, 1.9, 1.9], { lw: 0.7, brilho: 0, baixo: 0 });
+    const letra = () => {
+      c.beginPath(); c.moveTo(8.8, 12.6); c.lineTo(8.8, 19);
+      c.moveTo(8.8, 12.6); c.lineTo(11.2, 12.6); c.quadraticCurveTo(13.2, 12.8, 13, 14.5); c.quadraticCurveTo(12.8, 15.7, 11, 15.8); c.lineTo(8.8, 15.8);
+      c.moveTo(11, 15.8); c.quadraticCurveTo(13.6, 15.9, 13.4, 17.5); c.quadraticCurveTo(13.2, 19, 11.2, 19); c.lineTo(8.8, 19);
+    };
+    letra(); c.strokeStyle = '#3a2414'; c.lineWidth = 1.7; c.stroke();
+    letra(); c.strokeStyle = '#e8c04a'; c.lineWidth = 0.8; c.stroke();
+  }
+  // Pedrinha brilhante: seixo azul-claro que pulsa como um coração
+  function itemPedraBrilhante(c) {
+    aura(c, 10, 10.4, 9.8, '#8fd8ff', 0.55);
+    const pedra = () => poliR(c, [[4.4, 12.6], [6, 6.2], [11.6, 4], [16, 8.4], [15.2, 14.4], [9.6, 16.4]], 2.6);
+    pedra(); c.fillStyle = radial(c, 9, 9, 8, [[0, '#ffffff'], [0.35, '#bfeeff'], [1, '#4aa0e0']]); c.fill();
+    dentro(c, pedra, () => {
+      c.fillStyle = 'rgba(255,190,220,.7)'; c.beginPath(); c.moveTo(10.4, 13.2); c.bezierCurveTo(6.6, 10.6, 8, 7.2, 10.4, 9); c.bezierCurveTo(12.8, 7.2, 14.2, 10.6, 10.4, 13.2); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(30,80,150,.25)'; ell(c, 12.6, 15, 5, 2.4); c.fill();
+    });
+    borda(c, pedra, 0.7, 0.8, 'rgba(255,255,255,.7)', 0.7);
+    contorno(c, pedra, 1.3);
+    estrela4(c, 7.4, 7.4, 1.2, '#ffffff'); estrela4(c, 17, 3.4, 1.3, '#ffffff', 0.4);
+  }
+  // Lasca do Coração: cristal rosa comprido, com brilho
+  function itemLasca(c) {
+    aura(c, 10, 13, 10, '#ff8ac8', 0.5);
+    gema(c, { pts: [[10, 1.2], [15.6, 8.6], [13.4, 19.6], [10.4, 24.6], [6.6, 18.4], [4.4, 9]], cor: '#e070b8', r: 0.4, lw: 1.4, luz: 0.55,
+      faces: [[[[10, 1.2], [4.4, 9], [6.6, 18.4], [9.4, 12.6]], 0.42], [[[10, 1.2], [15.6, 8.6], [13.4, 19.6], [9.4, 12.6]], -0.12], [[[6.6, 18.4], [10.4, 24.6], [13.4, 19.6], [9.4, 12.6]], -0.28]],
+      brilhos: [[7.4, 8.6, 1.3], [16.4, 17.6, 1]] });
+  }
+  // Envelope lacrado (Carta do Tonico, Carta do Colecionador)
+  function itemEnvelope(c, papel, lacre, fino) {
+    const env = () => rr(c, 1.8, 3, 20.4, 13.4, 1.4);
+    volume(c, env, papel, [1.8, 3, 20.4, 13.4], { lw: 1.4, luz: 0.25, sombra: 0.2, baixo: 0.12, textura: () => {
+      c.strokeStyle = rgba(sombreia(papel, 0.45), 0.5); c.lineWidth = 0.5;
+      c.beginPath(); c.moveTo(1.8, 16.4); c.lineTo(9.6, 10.6); c.moveTo(22.2, 16.4); c.lineTo(14.4, 10.6); c.stroke();
+      if (fino) { c.strokeStyle = 'rgba(200,160,60,.8)'; c.lineWidth = 0.5; rr(c, 3, 4.2, 18, 11, 0.8); c.stroke(); }
+    } });
+    const aba = () => { c.beginPath(); c.moveTo(2.2, 3.4); c.lineTo(12, 11.4); c.lineTo(21.8, 3.4); c.closePath(); };
+    aba(); c.fillStyle = grad(c, 3, 11.4, clareia(papel, 0.25), sombreia(papel, 0.08)); c.fill();
+    c.strokeStyle = rgba(sombreia(papel, 0.6), 0.75); c.lineWidth = 0.8; c.beginPath(); c.moveTo(2.2, 3.4); c.lineTo(12, 11.4); c.lineTo(21.8, 3.4); c.stroke();
+    const selo = () => poliR(c, Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * TAU, r = k % 2 ? 2.4 : 2.9; return [12 + Math.cos(a) * r, 11 + Math.sin(a) * r]; }), 0.6);
+    volume(c, selo, lacre, [9.1, 8.1, 5.8, 5.8], { lw: 1, brilho: 0.6, baixo: 0, luz: 0.45 });
+    c.strokeStyle = rgba(sombreia(lacre, 0.5), 0.8); c.lineWidth = 0.5; circ(c, 12, 11, 1.6); c.stroke();
+    if (fino) { c.strokeStyle = '#ffe070'; c.lineWidth = 0.7; c.beginPath(); c.arc(12.2, 11, 1, 0.8, 5.4); c.stroke(); }
+    else estrela4(c, 12, 11, 1.2, rgba(sombreia(lacre, 0.45), 0.85));
+    reflexo(c, 10.8, 9.7, 0.6, 0.35, -0.5, 0.75);
+  }
+  // Bilhete do Colecionador: papel com a ponta dobrada, letra caprichada e a assinatura "C."
+  function itemBilhete(c, segundo) {
+    const papel = segundo ? '#ece8f2' : '#efe6d2';
+    const folha = () => { c.beginPath(); c.moveTo(2.6, 3.6); c.lineTo(15.4, 2.2); c.lineTo(19.8, 6.2); c.lineTo(20.4, 17.4); c.lineTo(3.6, 18.6); c.closePath(); };
+    volume(c, folha, papel, [2.6, 2.2, 17.8, 16.4], { lw: 1.4, luz: 0.25, sombra: 0.2, baixo: 0.1, textura: () => {
+      c.strokeStyle = '#5a4a7a'; c.lineWidth = 0.55;
+      for (const [y, w] of [[6.6, 9.6], [9, 12.2], [11.4, 10.4], [13.8, 6.6]]) { c.beginPath(); c.moveTo(5.2, y + 0.2); for (let x = 5.2; x < 5.2 + w; x += 1.2) c.quadraticCurveTo(x + 0.3, y - 0.5, x + 0.6, y + ((x * 7) % 2 ? 0.1 : -0.1)); c.stroke(); }
+    } });
+    c.beginPath(); c.moveTo(15.4, 2.2); c.lineTo(15.8, 6.6); c.lineTo(19.8, 6.2); c.closePath(); c.fillStyle = sombreia(papel, 0.15); c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.8; c.stroke();
+    c.strokeStyle = '#3a2a5a'; c.lineWidth = 0.9; c.beginPath(); c.arc(14.6, 15.2, 1.7, 0.7, 5.4); c.stroke();
+    c.fillStyle = '#3a2a5a'; circ(c, 17, 16.6, 0.55); c.fill();
+    if (segundo) volume(c, () => circ(c, 6.4, 16.4, 1.8), '#7a4ab0', [4.6, 14.6, 3.6, 3.6], { lw: 0.9, brilho: 0.5, baixo: 0, luz: 0.45 });
+  }
+  // Pedaço de mapa: pergaminho rasgado com trilha pontilhada, montanhas e o X
+  function itemMapa(c) {
+    const folha = () => { c.beginPath(); c.moveTo(2, 5); c.lineTo(5, 3.4); c.lineTo(7.6, 4.4); c.lineTo(12, 2); c.lineTo(15.4, 3.6); c.lineTo(20, 5.6); c.lineTo(18.6, 9.6); c.lineTo(20.2, 13); c.lineTo(17.8, 18.2); c.lineTo(13.6, 16.4); c.lineTo(9.4, 17.8); c.lineTo(6.6, 16.2); c.lineTo(3, 17.6); c.lineTo(3.6, 12.2); c.lineTo(1.8, 9); c.closePath(); };
+    volume(c, folha, '#e8d5a8', [1.8, 2, 18.4, 16.2], { lw: 1.4, luz: 0.25, sombra: 0.25, baixo: 0.12, textura: () => {
+      c.fillStyle = 'rgba(160,110,50,.25)'; ell(c, 15.6, 13.4, 3.4, 2.2); c.fill(); ell(c, 4.6, 6.6, 2, 1.4); c.fill();
+      c.strokeStyle = '#8a5a3a'; c.lineWidth = 0.6;
+      for (const [x, y] of [[6, 9.4], [9, 8.6]]) { c.beginPath(); c.moveTo(x - 1.8, y + 1.4); c.lineTo(x, y - 1.4); c.lineTo(x + 1.8, y + 1.4); c.stroke(); }
+      c.setLineDash([1.1, 0.9]); c.lineWidth = 0.75; c.strokeStyle = '#a0603a';
+      c.beginPath(); c.moveTo(4.6, 14.6); c.quadraticCurveTo(9, 15.4, 11, 12.2); c.quadraticCurveTo(12.6, 9.6, 15.4, 8.6); c.stroke(); c.setLineDash([]);
+    } });
+    c.strokeStyle = '#c0302a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(14.4, 6.2); c.lineTo(17.4, 9.2); c.moveTo(17.4, 6.2); c.lineTo(14.4, 9.2); c.stroke();
+  }
+  // Brasão do cavaleiro: escudinho de prata amassado, com a fonte gravada, ferrugem e o brilho vermelho
+  function itemBrasao(c) {
+    const escudo = () => { c.beginPath(); c.moveTo(3.4, 3.4); c.quadraticCurveTo(11, 1.2, 18.6, 3.4); c.lineTo(18.6, 11.4); c.quadraticCurveTo(18.4, 18.6, 11, 22.6); c.quadraticCurveTo(3.6, 18.6, 3.4, 11.4); c.closePath(); };
+    volume(c, escudo, '#c4c8d4', [3.4, 1.2, 15.2, 21.4], { lw: 1.5, luz: 0.5, textura: () => {
+      c.strokeStyle = 'rgba(80,85,100,.55)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(5, 4.8); c.quadraticCurveTo(11, 3, 17, 4.8); c.lineTo(17, 11.4); c.quadraticCurveTo(16.8, 17.4, 11, 20.8); c.quadraticCurveTo(5.2, 17.4, 5, 11.4); c.closePath(); c.stroke();
+      c.strokeStyle = 'rgba(60,65,85,.75)'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(7.2, 13.6); c.quadraticCurveTo(11, 16.6, 14.8, 13.6); c.moveTo(11, 14.4); c.lineTo(11, 8.6); c.moveTo(11, 8.8); c.quadraticCurveTo(8.4, 7.4, 7.6, 10.4); c.moveTo(11, 8.8); c.quadraticCurveTo(13.6, 7.4, 14.4, 10.4); c.stroke();
+      c.fillStyle = 'rgba(150,80,40,.55)'; for (const [x, y, r] of [[15.4, 15.4, 1.6], [6.2, 6.4, 1.1], [13.6, 18, 0.9]]) { circ(c, x, y, r); c.fill(); }
+      c.fillStyle = 'rgba(40,45,60,.3)'; ell(c, 14.4, 7, 1.8, 1.2); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, 14.8, 7.6, 1.4, 0.5); c.fill();
+    } });
+    aura(c, 11, 17.2, 4.4, '#ff3a3a', 0.65);
+    volume(c, () => circ(c, 11, 17.2, 1.4), '#e03a3a', [9.6, 15.8, 2.8, 2.8], { lw: 0.8, brilho: 0, baixo: 0, luz: 0.6 });
+    c.fillStyle = '#ffffff'; circ(c, 10.6, 16.7, 0.4); c.fill();
+  }
+  // Pena de retorno: pena branca com brilho azul e um redemoinho de magia em volta do canhão
+  function itemPenaRetorno(c) {
+    aura(c, 11.6, 11.4, 11, '#9fd0ff', 0.5);
+    const anel = (a0, a1) => { c.beginPath(); c.ellipse(6.4, 20.4, 4.4, 1.5, -0.25, a0, a1); c.strokeStyle = 'rgba(42,29,21,.8)'; c.lineWidth = 1.9; c.stroke(); c.strokeStyle = '#9fd4ff'; c.lineWidth = 0.9; c.stroke(); };
+    anel(Math.PI, TAU);
+    penaItem(c, 5.2, 22.4, 0.5, 21.6, { cor: '#fbfaf4', base: '#cfe0f4', raque: '#7fb8e8' });
+    anel(0, Math.PI);
+    estrela4(c, 18.8, 5.6, 1.5, '#ffe070', 0.45); estrela4(c, 2.8, 11.6, 1.1, '#ffffff', 0.4); estrela4(c, 17.6, 19.6, 0.9, '#ffffff');
+  }
+  // Penas que caem dos monstros
+  function itemPenaNegra(c) { penaItem(c, 4.6, 19.8, 0.72, 20.4, { cor: '#3c3c56', base: '#22222c', raque: '#a0a0c0', brilho: '#7a8aff' }); }
+  function itemPenaCoruja(c) { penaItem(c, 4.6, 19.8, 0.72, 20, { cor: '#7a6a9a', base: '#4a3e66', raque: '#e0d8f0', listras: 4, corListra: 'rgba(50,40,75,.7)' }); }
+  function itemPenaHarpia(c) { penaItem(c, 4.2, 20.4, 0.68, 21.4, { cor: '#6ab0e8', base: '#2e6ab8', raque: '#eef8ff', wl: 4, wr: 3.2 }); }
+  // Pelos: cinza do Lobo da Campina e prateado (com brilho de lua) do Lobo da Lua
+  function itemPelo(c) { tufoPelo(c, [[2.8, 8.4], [6.4, 3], [10.6, 1.6], [14.8, 2.4], [19.2, 5.2]], 12.8, '#9a9da7'); }
+  function itemPeloPrateado(c) {
+    aura(c, 11, 8, 10, '#e0e8ff', 0.4);
+    tufoPelo(c, [[2.6, 7.6], [6.2, 2.6], [10.6, 1.2], [15, 2.2], [19.4, 4.8]], 12.8, '#c4cee8', 'rgba(255,255,255,.85)');
+    estrela4(c, 18.8, 11.6, 1.2, '#ffffff', 0.4); estrela4(c, 3.6, 2.4, 0.9, '#ffffff');
+  }
+  // ---------- ícones de equipamentos ----------
   function iconeEquip(c, d) {
     const cor = d.cor || '#cfd5dc', madeira = '#8a6038';
     const linha = (x1, y1, x2, y2, w, col) => { c.strokeStyle = OUT; c.lineWidth = w + 2; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
@@ -3272,18 +4031,88 @@
     else if (t === 'pes') { c.beginPath(); c.moveTo(6, 4); c.lineTo(13, 4); c.lineTo(13, 14); c.lineTo(21, 16); c.lineTo(21, 20); c.lineTo(5, 20); c.closePath(); pinta(c, cor, 1.6); }
     else { circ(c, 12, 14, 6.5); c.strokeStyle = OUT; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#e8c04a'; c.lineWidth = 2.4; c.stroke(); circ(c, 12, 7, 3.2); pinta(c, cor, 1.4); }
   }
-  function iconeCarta(c, cor) {
-    rr(c, 3, 1, 16, 22, 2.5); pinta(c, '#f4ecd8', 1.6);
-    rr(c, 5.5, 3.5, 11, 11, 1.5); c.fillStyle = cor; c.fill();
-    c.fillStyle = 'rgba(255,255,255,.45)'; circ(c, 9, 7, 2); c.fill();
-    c.fillStyle = '#c9a13a'; c.fillRect(6, 17, 10, 1.6); c.fillRect(6, 19.6, 7, 1.6);
+  // ---------- v0.20.3: cartas com o retrato do monstro ----------
+  // Pergaminho (dourado e com coroa nos chefes), o monstro numa janela com o fundo da cor dele e, embaixo,
+  // o símbolo do lugar onde a carta encaixa. O retrato sai da textura do monstro, que fica pronta antes
+  // (com a imagem trocada, se houver); fora do jogo e em G.arte.desenhar, sai do desenho feito em K,
+  // que dá o mesmo resultado.
+  const retratos = {};
+  let exportando = false;
+  function fonteRetrato(m) {
+    if (!exportando && texturasJogo && texturasJogo.exists(m)) return texturasJogo.get(m).getSourceImage();
+    if (!retratos[m]) {
+      const [w, h, fn] = DESENHOS[m], cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * K); cv.height = Math.ceil(h * K);
+      const c = cv.getContext('2d');
+      c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
+      fn(c, w, h);
+      retratos[m] = cv;
+    }
+    return retratos[m];
+  }
+  // Enquadramento do retrato: [zoom, dx, dy] (1, 0, 0 = o monstro inteiro, de pé no chão da janela)
+  const ENQUADRA = {};
+  // Símbolo do lugar de encaixe, centrado em (0, 0), com uns 4 de largura
+  const SIMBOLO = {
+    arma: (c) => {
+      c.lineWidth = 0.95; c.beginPath(); c.moveTo(-1.3, 1.3); c.lineTo(1.8, -1.8); c.stroke();
+      c.lineWidth = 0.8; c.beginPath(); c.moveTo(-1.7, 0.1); c.lineTo(-0.1, 1.7); c.moveTo(-1.3, 1.3); c.lineTo(-2.1, 2.1); c.stroke();
+    },
+    escudo: (c) => { c.beginPath(); c.moveTo(-1.7, -1.8); c.lineTo(1.7, -1.8); c.lineTo(1.7, -0.1); c.quadraticCurveTo(1.6, 1.4, 0, 2.1); c.quadraticCurveTo(-1.6, 1.4, -1.7, -0.1); c.closePath(); c.fill(); },
+    corpo: (c) => { poli(c, [[-1, -1.9], [-0.4, -1.3], [0.4, -1.3], [1, -1.9], [2.1, -1], [1.4, -0.2], [1.3, 2], [-1.3, 2], [-1.4, -0.2], [-2.1, -1]]); c.fill(); },
+    cabeca: (c) => { c.beginPath(); c.arc(0, 0.8, 1.75, Math.PI, 0); c.lineTo(2.3, 0.8); c.lineTo(2.3, 1.6); c.lineTo(-2.3, 1.6); c.lineTo(-2.3, 0.8); c.closePath(); c.fill(); },
+    capa: (c) => { poli(c, [[-0.9, -1.9], [0.9, -1.9], [2, 1.9], [0.7, 1.5], [0, 2], [-0.7, 1.5], [-2, 1.9]]); c.fill(); },
+    pes: (c) => { poli(c, [[-1.5, -2], [0.3, -2], [0.3, 0.4], [2.1, 1], [2.1, 2], [-1.5, 2]]); c.fill(); },
+    acessorio: (c) => { c.lineWidth = 0.75; circ(c, 0, 0.7, 1.35); c.stroke(); poli(c, [[0, -2.1], [0.9, -1.1], [0, -0.3], [-0.9, -1.1]]); c.fill(); },
+  };
+  function desenhaCarta(c, id) {
+    const it = G.ITENS[id], m = id[5].toLowerCase() + id.slice(6), chefe = !!(G.MONSTROS[m] && G.MONSTROS[m].chefe);
+    const cor = it.cor || '#c9a13a';
+    const cartao = () => rr(c, 2.2, 0.8, 17.6, 22.4, 2.4);
+    cartao(); c.fillStyle = chefe ? grad(c, 0.8, 23.2, '#ffeaa8', '#d49a36') : grad(c, 0.8, 23.2, '#fbf2d8', '#dcc38a'); c.fill();
+    dentro(c, cartao, () => { c.fillStyle = 'rgba(255,255,255,.28)'; poli(c, [[2, 8.6], [10.6, 0], [14.4, 0], [2, 12.6]]); c.fill(); });
+    borda(c, cartao, 0.8, 0.9, 'rgba(255,255,240,.65)', 0.9);
+    contorno(c, cartao, 1.35);
+    rr(c, 3.5, 2.1, 15, 19.8, 1.5); c.strokeStyle = chefe ? '#a06a14' : '#b08a50'; c.lineWidth = 0.6; c.stroke();
+    // janela com o monstro, funda: sombra no alto à esquerda, luz embaixo à direita.
+    // Fundo claro da cor do monstro; monstro claro (fantasma, pedra branca) ganha fundo escuro para aparecer.
+    const janela = () => rr(c, 4.4, 3, 13.2, 12.2, 1.2), n = parseInt(cor.slice(1), 16);
+    const claro = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.72;
+    janela();
+    c.fillStyle = radial(c, 10, 7.4, 11, claro
+      ? [[0, mistura(cor, '#8a7aa8', 0.55)], [0.55, mistura(cor, '#4a3e66', 0.62)], [1, mistura(cor, '#211a33', 0.74)]]
+      : [[0, mistura(cor, '#fffbea', 0.74)], [0.55, mistura(cor, '#f4ead0', 0.46)], [1, mistura(cor, '#3a2e4a', 0.32)]]);
+    c.fill();
+    dentro(c, janela, () => {
+      c.fillStyle = 'rgba(31,24,56,.2)'; ell(c, 11, 14.4, 5.4, 1.3); c.fill();
+      const img = fonteRetrato(m), [w, h] = DESENHOS[m], [z, dx, dy] = ENQUADRA[m] || [1, 0, 0];
+      const f = Math.min(12.2 / w, 11.4 / h) * z;
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      c.drawImage(img, 11 - (w * f) / 2 + dx, 14.7 - h * f + dy, w * f, h * f);
+    });
+    borda(c, janela, 0.7, 0.7, 'rgba(31,24,56,.38)', 0.9);
+    borda(c, janela, -0.6, -0.6, 'rgba(255,255,240,.55)', 0.6);
+    contorno(c, janela, 1);
+    // placa com o lugar de encaixe, entre dois rebites (pedrinhas vermelhas nos chefes)
+    const placa = () => rr(c, 6.1, 16.5, 9.8, 4.4, 1.4);
+    placa(); c.fillStyle = chefe ? grad(c, 16.5, 20.9, '#a8402e', '#6a1e1a') : grad(c, 16.5, 20.9, '#7e5a36', '#523620'); c.fill();
+    borda(c, placa, 0.5, 0.6, 'rgba(255,240,200,.35)', 0.6);
+    contorno(c, placa, 0.9);
+    c.save(); c.translate(11, 18.7); c.scale(1.1, 1.1); c.fillStyle = c.strokeStyle = chefe ? '#ffe27a' : '#f4dca0';
+    (SIMBOLO[it.encaixe] || SIMBOLO.acessorio)(c);
+    c.restore();
+    for (const x of [4.7, 17.3]) volume(c, () => circ(c, x, 18.7, 0.95), chefe ? '#e04848' : '#c9a13a', [x - 0.95, 17.75, 1.9, 1.9], { brilho: 0, lw: 0.6, luz: 0.5 });
+    if (chefe) {
+      coroa(c, 11, 2.7, 0.2, '#d63c3c');
+      estrela4(c, 18.3, 3.4, 1.5, '#fff8d0'); estrela4(c, 3.9, 21.5, 1, '#fff8d0');
+    }
   }
   G.registrarIcones = function () {
     for (const id in G.EQUIPS) DESENHOS[id] = [24, 24, (c) => iconeEquip(c, G.EQUIPS[id])];
-    for (const id in G.ITENS) if (G.ITENS[id].carta) DESENHOS[id] = [22, 24, (c) => iconeCarta(c, G.ITENS[id].cor)];
-    DESENHOS.pedraRefino = [22, 20, (c) => { poli(c, [[3, 14], [7, 4], [15, 2], [20, 9], [17, 18], [7, 18]]); pinta(c, '#7a8aa0', 1.6); c.fillStyle = '#bfe0ff'; poli(c, [[8, 7], [13, 5], [15, 10], [10, 12]]); c.fill(); }];
+    for (const id in G.ITENS) if (G.ITENS[id].carta) DESENHOS[id] = [22, 24, (c) => desenhaCarta(c, id)];
+    DESENHOS.pedraRefino = [22, 20, (c) => minerio(c, '#7a8aa0', '#8fd0ff', false)];
     // v0.19.4: Pedra Encantada (Transmutação): a pedra de refino com brilho lilás e estrelinhas
-    DESENHOS.pedraEncantada = [22, 20, (c) => { c.fillStyle = 'rgba(200,150,255,.35)'; circ(c, 11, 11, 10); c.fill(); poli(c, [[3, 14], [7, 4], [15, 2], [20, 9], [17, 18], [7, 18]]); pinta(c, '#8a64c0', 1.6); c.fillStyle = '#ead8ff'; poli(c, [[8, 7], [13, 5], [15, 10], [10, 12]]); c.fill(); c.fillStyle = '#fff6b0'; for (const [x, y, r] of [[18, 3, 1.6], [4, 6, 1.1], [15, 15, 1.2]]) { poli(c, [[x, y - r * 2], [x + r * 0.6, y - r * 0.6], [x + r * 2, y], [x + r * 0.6, y + r * 0.6], [x, y + r * 2], [x - r * 0.6, y + r * 0.6], [x - r * 2, y], [x - r * 0.6, y - r * 0.6]]); c.fill(); } }];
+    DESENHOS.pedraEncantada = [22, 20, (c) => minerio(c, '#8a64c0', '#e0b8ff', true)];
   };
 
   function escurece(hex, f) {
@@ -3366,13 +4195,47 @@
   }
   G.trocasUsadas = {};
 
+  // ---------- v0.20.3: ícones nítidos na interface ----------
+  // O <img> da mochila mostra cada unidade do desenho com até ~1,7 ponto CSS. A textura do jogo (K = 2 no
+  // celular) ficava esticada e borrada em telas densas: o ícone é desenhado de novo com pixels de sobra para
+  // a tela (2 no computador comum, 4 a 6 no celular), só quando aparece pela primeira vez, e fica guardado.
+  const KI = Math.min(6, Math.max(2, Math.ceil(1.67 * (window.devicePixelRatio || 1) - 0.05)));
+  const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const icones = {};
+  G.icone = function (chave) {
+    if (icones[chave]) return icones[chave];
+    const d = DESENHOS[chave];
+    if (d) {
+      const [w, h, fn] = d, cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * KI); cv.height = Math.ceil(h * KI);
+      const c = cv.getContext('2d');
+      c.scale(KI, KI); c.lineJoin = 'round'; c.lineCap = 'round';
+      if (!trocada(c, chave, w, h)) fn(c, w, h);
+      return (icones[chave] = cv.toDataURL());
+    }
+    if (texturasJogo && texturasJogo.exists(chave)) return (icones[chave] = texturasJogo.get(chave).getSourceImage().toDataURL());
+    return VAZIO;
+  };
+  // Prepara os ícones aos poucos, quando o navegador está à toa: a mochila abre sem esperar
+  G.prepararIcones = function (ids) {
+    const fila = [...new Set(ids)].filter((id) => !icones[id] && DESENHOS[id]);
+    if (!fila.length) return;
+    const espera = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 3000 }) : (fn) => setTimeout(fn, 60);
+    function passo(prazo) {
+      const temTempo = () => !!prazo && prazo.timeRemaining() > 3;
+      do G.icone(fila.shift()); while (fila.length && temTempo());
+      if (fila.length) espera(passo);
+    }
+    espera(passo);
+  };
+
   // Chão: todos os tipos num único canvas, um quadro por tipo/variante
   const QUADROS_CHAO = [];
   for (const t of 'gfc') for (let v = 0; v < 4; v++) QUADROS_CHAO.push(t + v);
   QUADROS_CHAO.push('d0', 'd1', 's0', 's1', 'a0', 'a1', 'p0', 'p1', 'r0', 'r1', 'k0', 'k1', 'x0');
 
   G.criarTexturas = function (scene) {
-    const T = scene.textures;
+    const T = (texturasJogo = scene.textures);
     function tela(chave, w, h, desenho, k = K) {
       if (T.exists(chave)) T.remove(chave);
       const t = T.createCanvas(chave, Math.ceil(w * k), Math.ceil(h * k));
@@ -3435,9 +4298,6 @@
       G.predios[chave] = { w: p.w, h: p.h, md, tiras: n };
     }
 
-    G.icones = {};
-    for (const id in G.ITENS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
-    for (const id in G.EQUIPS) G.icones[id] = T.get(id).getSourceImage().toDataURL();
     const sobras = Object.keys(G.trocas).filter((k) => !G.trocasUsadas[k]);
     if (sobras.length) {
       const msg = 'nenhum desenho com o nome ' + sobras.join(', ');
@@ -3469,7 +4329,8 @@
       cv.width = Math.ceil(w * escala); cv.height = Math.ceil(h * escala);
       const c = cv.getContext('2d');
       c.scale(escala, escala); c.lineJoin = 'round'; c.lineCap = 'round';
-      fn(c, w, h);
+      exportando = true;
+      try { fn(c, w, h); } finally { exportando = false; }
       return cv;
     },
     boneco(o, escala, tipoMontaria) {

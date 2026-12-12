@@ -21,6 +21,23 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.3 (arte caprichada, lote 3a de 6)
+
+- **Ícones nítidos na mochila:** os ícones de itens, cartas, equipamentos e bichinhos são desenhados de novo no tamanho
+  certo para a tela. No celular eles ficam bem mais nítidos (no iPhone, cada ícone tem 2,5 vezes mais pontos de cada
+  lado). O jogo desenha cada ícone só quando ele aparece pela primeira vez, e os da mochila aos poucos, nos momentos em
+  que o celular está à toa.
+- **Cartas (36):** cada carta mostra o monstro dela numa janela, com o símbolo do lugar onde encaixa (arma, escudo,
+  corpo, cabeça, capa, pés ou acessório). As cartas de chefe são douradas e têm coroa.
+- **Itens (60 redesenhados):** partes de monstros, pedras e cristais, comida e frascos, cartas e bilhetes de missão,
+  penas e pelos. As 4 poções simples já tinham o frasco novo.
+- **Custo:** no teste, o jogo abre no mesmo tempo e usa a mesma memória para as imagens.
+- **Pasta `assets`:** as imagens dos itens e das cartas foram exportadas de novo. Trocar a imagem de um monstro troca
+  também o retrato dele na carta.
+- **Próximo:** os 108 equipamentos (lote 3b).
+
+Detalhes na seção 27.5 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.2 (arte caprichada, lote 2 de 6)
 
 - **Chão novo:** acabou o xadrez de losangos.
@@ -416,7 +433,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.2) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.3) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
