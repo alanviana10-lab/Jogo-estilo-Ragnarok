@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1, 2 e 3a de 6 no jogo (v0.20.3) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1, 2, 3a e 3b de 6 no jogo (v0.20.4) |
 | depois | Som e música | Próxima |
 
 ---
@@ -931,7 +931,7 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | 1 | Monstros, chefes e companheiros, e nitidez em telas grandes | v0.20.1 ✅ |
 | 2 | Cenário, objetos e chão | v0.20.2 ✅ |
 | 3a | Itens e cartas, com ícones mais nítidos na mochila | v0.20.3 ✅ |
-| 3b | Equipamentos (os 108 ícones) | v0.20.4 |
+| 3b | Equipamentos (os 108 ícones) | v0.20.4 ✅ |
 | 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 |
 | 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 |
 | 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 |
@@ -1111,3 +1111,77 @@ os ícones ao começar. Os desenhos novos de itens e cartas levam uns 6 ms a mai
 
 **Pasta `assets`.** As imagens foram exportadas de novo: 60 itens, as 36 cartas e as folhas de catálogo de itens e de
 cartas. A lista de desenhos não mudou.
+
+### 27.6 Lote 3b: equipamentos (v0.20.4)
+
+Os 108 ícones de equipamento foram desenhados de novo. Antes, cada tipo tinha uma forma simples pintada com a cor da
+peça: todas as espadas eram o mesmo traço, e todos os escudos, a mesma forma. Agora cada peça tem o seu desenho de
+24×24, com luz vindo de cima à esquerda, sombra, brilho e o material à mostra: madeira com veios, couro com costura,
+metal com fio e reflexo, pedra lascada, cristal com faces e âmbar com bichinho dentro.
+
+**Como o desenho é escolhido.** `G.registrarIcones` passa o id da peça para `iconeEquip(c, d, id)`, que usa o
+primeiro que existir:
+1. `ICONE_EQUIP[id]`, o desenho daquela peça. São 79: as 44 armas, as 30 peças de corpo, escudo, capa, pés e
+   acessório, e 5 chapéus especiais (Bandana da Guarda, Elmo Celeste, Coroa Gelatinosa, Coroa do Conquistador e
+   Chapéu do Explorador).
+2. `ICONE_VISUAL[d.visual]`, o desenho do visual do chapéu ou da peça de rosto, na cor da peça. São 30, com os mesmos
+   nomes que o herói usa (`palha`, `elmo`, `mago`, `capuz`, `coroa`, `oculos`, `bigode`...).
+3. `ICONE_TIPO[tipo]`, um desenho geral na cor da peça: um para cada tipo de arma (12) e um para cada lugar (corpo,
+   escudo, capa, pés, acessório, cabeça e rosto). Num chapéu de visual desconhecido, sai um chapéu de aba com pena.
+4. `ICONE_TIPO.acessorio` (pingente dourado com pedra), para um tipo desconhecido.
+
+Assim, um equipamento novo já aparece com um desenho bom, mesmo sem desenho próprio. Sem `cor`, usa um creme
+padrão.
+
+**Armas (44).** São desenhadas em pé, com a ponta para cima, e giradas 45° por `diagonal()`, com o cabo embaixo à
+esquerda. Em pé a luz vem da esquerda; girada, fica no alto à esquerda. Tudo cabe no losango |x| + |y| < 15,5.
+- Peças: `lamina` (face clara à esquerda, escura à direita, reflexo e sombra perto da guarda), `cabo` (tiras
+  enroladas), `guarda` (reta, curva ou em asas), `pomo`, `joia` (pedra redonda com brilho), `tira` (faixa de largura
+  variável, com ponta redonda se pedir, para arcos, cordas e bigodes), `curvaPts`, `volD`, `estrelaN` e `emPe` (coisas
+  que ficam em pé mesmo dentro da diagonal, como notas e frasquinhos pendurados).
+- Um desenho por tipo, com opções: `espadaIc`, `facaIc`, `adagaIc`, `cajadoIc`, `arcoIc`, `macaIc`, `machadoIc`,
+  `marteloIc`, `katarIc`, `livroIc` e `manoplaIc`. Exemplos: a Espada de Âmbar tem a lâmina de âmbar transparente, o
+  Arco de Teia tem fios de teia entre o arco e a corda e o Arco Melódico tem notas musicais.
+
+**Cabeça e rosto (34).** Chapéus vistos um pouco de cima, com a aba mostrando o lado de baixo.
+- Peças: `abaIc`, `fitaIc`, `elmoIc` (aro, crista, nasal e rebites), `capuzIc` (abertura escura do rosto, dobras e
+  fecho), `coroaIc` (coroa em 3D: as pontas de trás aparecem por dentro), `pontudoIc`, `tiaraIc`, `bandanaIc`,
+  `asinhaIc` (asinha de penas), `chifreIc`, `luaIc`, `gosmaIc` (gota de gosma pingando), `arcoCabecaIc` (arco de
+  cabeça) e `chapeuPenaIc` (chapéu de aba com pena).
+- O Capuz de Lobo tem a cara do lobo no alto (orelhas, olhos amarelos bravos, focinho e nariz) e as presas de cima na
+  borda da abertura, que vira a boca do lobo em volta do rosto. O Capuz da Coruja tem olhos grandes, bico e tufos.
+
+**Corpo, escudos, capas, pés e acessórios (30).**
+- `roupaIc` (manga curta, longa ou larga) e `cintoIc`: Roupa de Algodão, Jaqueta de Couro (costura e cadarço), Cota de
+  Malha (anéis da malha, gola e punhos de couro), Couraça de Pedra (lascas, ombreiras e musgo), Túnica do Sábio,
+  Casaco do Explorador e Manto Celeste (asas, gola de ouro e estrelas).
+- `gotaEscudo` (escudo de bico): Escudo de Madeira (tábuas, aro e umbo), Escudo de Ferro, Escudo do Colosso (pedra em
+  volta de um núcleo de âmbar com bichinho preso), Escudo de Torre e Égide Sagrada (asas, sol dourado e pedra azul).
+- `capaIc` (forro, gola, fecho e barra): Capa de Lã, Capa de Penas, Manto de Cristal, Capa do Explorador (com capuz) e
+  Capa Celeste.
+- `botaIc` e `parBotasIc` (par de botas de lado, a de trás mais escura): Botas de Couro, Botas do Andarilho, Botas do
+  Explorador e Grevas Celestes (com asinha). As Sandálias são vistas de cima (`sandaliaIc`).
+- Acessórios: Brinco de Flor, Luvas de Couro (`luvaIc`), Anel de Âmbar (bichinho no âmbar), Broche da Rainha (vespa de
+  ouro com asas de vidro), Pingente Rachado (pedra rachada), Lanterna de Cristal, Amuleto do Eco (coração com ondas de
+  eco) e Amuleto da Fonte (gota azul). `correnteIc` desenha a corrente dos pingentes.
+
+**Texturas na hora (`G.texturaNaHora`).** As texturas do mapa dos equipamentos e das cartas (144 desenhos) não são
+mais criadas ao abrir o jogo: `G.criarTexturas` pula essas chaves, e `soltarItem` chama `G.texturaNaHora(cena, id)`,
+que cria a textura quando a peça ou a carta cai no chão pela primeira vez (com a imagem trocada, se houver). Só o
+item no chão usa essas texturas; a mochila, as lojas e o baú usam `G.icone`, que desenha direto do `DESENHOS`. Como a
+troca de imagem dessas peças só é usada quando elas caem no chão, o aviso "nenhum desenho com o nome ..." conta os
+nomes de equipamentos e cartas como conhecidos.
+
+**Custo medido** (navegador sem placa de vídeo; "celular lento" é um iPhone 13 simulado com o processador 4 vezes mais
+lento).
+- Desenhar os 108 equipamentos leva 17 ms num computador (antes, 5,5 ms) e 100 a 130 ms no celular lento (antes, 30
+  a 45 ms). O mais caro era a Cota de Malha: os 340 anéis passaram a ser 2 traços em vez de 680 (de 0,97 para
+  0,37 ms).
+- Com as texturas na hora, o jogo prepara as texturas em uns 1,15 s no celular lento, contra 1,34 s na v0.20.3, e
+  usa 15,0 MB de memória para elas na tela de um celular (309 texturas), contra 16,2 MB (453 texturas).
+- Os ícones da mochila têm `KI = 5` no iPhone: cada equipamento leva uns 8 ms no celular lento (antes, 2 ms). Os do
+  que o jogador carrega são desenhados aos poucos, com o navegador à toa (`G.prepararIcones`). Na loja, só aparecem
+  as peças da classe do jogador.
+
+**Pasta `assets`.** As imagens dos 108 equipamentos (`jogo` e `4x`) e a folha de catálogo de equipamentos foram
+exportadas de novo. A lista de desenhos não mudou.

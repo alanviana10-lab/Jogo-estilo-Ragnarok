@@ -4007,30 +4007,1940 @@
     tufoPelo(c, [[2.6, 7.6], [6.2, 2.6], [10.6, 1.2], [15, 2.2], [19.4, 4.8]], 12.8, '#c4cee8', 'rgba(255,255,255,.85)');
     estrela4(c, 18.8, 11.6, 1.2, '#ffffff', 0.4); estrela4(c, 3.6, 2.4, 0.9, '#ffffff');
   }
-  // ---------- ícones de equipamentos ----------
-  function iconeEquip(c, d) {
-    const cor = d.cor || '#cfd5dc', madeira = '#8a6038';
-    const linha = (x1, y1, x2, y2, w, col) => { c.strokeStyle = OUT; c.lineWidth = w + 2; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
-    const t = d.tipo === 'arma' ? d.arma : d.tipo;
-    if (t === 'espada') { linha(4, 20, 18, 6, 3.2, cor); linha(5, 15, 9, 19, 2, '#c9a13a'); }
-    else if (t === 'montante') { linha(3, 21, 20, 4, 3.8, cor); linha(4, 14, 10, 20, 2.2, '#c9a13a'); }
-    else if (t === 'livro') { rr(c, 5, 4, 14, 17, 2); pinta(c, cor, 1.6); c.fillStyle = '#f4ecd8'; c.fillRect(7, 5.5, 2, 14); c.fillStyle = '#e8c04a'; circ(c, 13, 12, 2.2); c.fill(); }
-    else if (t === 'martelo') { linha(5, 21, 15, 9, 2.4, madeira); c.save(); c.translate(16, 7); c.rotate(-0.7); rr(c, -6, -3.5, 12, 7, 1.5); pinta(c, cor, 1.5); c.restore(); }
-    else if (t === 'manoplas') { rr(c, 3, 8, 9, 10, 3); pinta(c, cor, 1.5); rr(c, 12, 6, 9, 10, 3); pinta(c, cor, 1.5); }
-    else if (t === 'katar') { poli(c, [[8, 21], [15, 2], [16, 21]]); pinta(c, cor, 1.5); rr(c, 6, 18, 12, 4, 1); pinta(c, '#7a2f3a', 1.3); }
-    else if (t === 'faca' || t === 'adagas') { linha(6, 18, 16, 8, 3, cor); linha(4, 20, 7, 17, 2.4, '#7a4d28'); }
-    else if (t === 'cajado') { linha(5, 21, 16, 7, 2.4, madeira); circ(c, 17, 6, 3.6); pinta(c, cor, 1.4); }
-    else if (t === 'arco') { c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.arc(5, 12, 11, -1.1, 1.1); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2.2; c.stroke(); linha(10, 2.4, 10, 21.6, 0.6, '#f4efe2'); }
-    else if (t === 'maca') { linha(5, 20, 14, 10, 2.4, madeira); circ(c, 16, 8, 5); pinta(c, cor, 1.6); }
-    else if (t === 'machado') { linha(5, 21, 15, 5, 2.4, madeira); c.beginPath(); c.moveTo(13, 4); c.quadraticCurveTo(22, 4, 21, 13); c.quadraticCurveTo(17, 10, 13, 10); c.closePath(); pinta(c, cor, 1.4); }
-    else if (t === 'corpo') { poli(c, [[6, 4], [10, 3], [12, 6], [14, 3], [18, 4], [21, 9], [18, 11], [18, 21], [6, 21], [6, 11], [3, 9]]); pinta(c, cor, 1.6); }
-    else if (t === 'escudo') { c.beginPath(); c.moveTo(4, 4); c.lineTo(20, 4); c.lineTo(20, 12); c.quadraticCurveTo(20, 19, 12, 22); c.quadraticCurveTo(4, 19, 4, 12); c.closePath(); pinta(c, cor, 1.6); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(11, 6, 2, 13); }
-    else if (t === 'cabeca') { ell(c, 12, 16, 10, 3.5); pinta(c, cor, 1.5); c.beginPath(); c.arc(12, 15, 6.5, Math.PI, 0); c.closePath(); pinta(c, cor, 1.5); }
-    else if (t === 'rosto') { c.strokeStyle = OUT; c.lineWidth = 4; circ(c, 7, 13, 4.5); c.stroke(); circ(c, 17, 13, 4.5); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2.2; circ(c, 7, 13, 4.5); c.stroke(); circ(c, 17, 13, 4.5); c.stroke(); c.beginPath(); c.moveTo(11.5, 12.5); c.lineTo(12.5, 12.5); c.stroke(); }
-    else if (t === 'capa') { poli(c, [[8, 3], [16, 3], [21, 21], [3, 21]]); pinta(c, cor, 1.6); c.fillStyle = '#e8c04a'; circ(c, 12, 5, 1.8); c.fill(); }
-    else if (t === 'pes') { c.beginPath(); c.moveTo(6, 4); c.lineTo(13, 4); c.lineTo(13, 14); c.lineTo(21, 16); c.lineTo(21, 20); c.lineTo(5, 20); c.closePath(); pinta(c, cor, 1.6); }
-    else { circ(c, 12, 14, 6.5); c.strokeStyle = OUT; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#e8c04a'; c.lineWidth = 2.4; c.stroke(); circ(c, 12, 7, 3.2); pinta(c, cor, 1.4); }
+  // ---------- v0.20.4: ícones de equipamentos (Lote 3b) ----------
+  // Cada equipamento tem o seu desenho em ICONE_EQUIP. Um equipamento novo, sem desenho próprio, usa o do tipo
+  // (ICONE_TIPO) com a cor dele. Tudo cabe em 24×24.
+  // Armas em diagonal: desenhadas em pé (ponta para cima, em y negativo, e cabo para baixo), em volta de (0, 0), e
+  // giradas 45°, com o cabo embaixo à esquerda. Em pé, a luz vem da esquerda (girada, fica no alto à esquerda), e
+  // tudo cabe no losango |x| + |y| < 15,5.
+  const ICONE_EQUIP = {}, ICONE_TIPO = {}, ICONE_VISUAL = {};
+  const OURO = '#e8c04a', COURO = '#6b4a2a', MADEIRA = '#8a6038', FERRO = '#9aa3ad';
+  function iconeEquip(c, d, id) { (ICONE_EQUIP[id] || ICONE_VISUAL[d.visual] || ICONE_TIPO[d.tipo === 'arma' ? d.arma : d.tipo] || ICONE_TIPO.acessorio)(c, d); }
+  function diagonal(c, fn) { c.save(); c.translate(12, 12); c.rotate(Math.PI / 4); fn(); c.restore(); }
+  // volume() para o desenho em pé dentro de diagonal(): a luz e a luz de borda vêm da esquerda
+  // lin: degradê da esquerda para a direita (hastes retas); aro: cor lisa com borda clara à esquerda e escura à direita (curvas finas)
+  function volD(c, f, cor, caixa, op = {}) {
+    if (op.lin || op.aro) {
+      const [x, , w] = caixa;
+      f(); c.fillStyle = op.aro ? cor : gradX(c, x, x + w, [[0, clareia(cor, op.luz ?? 0.32)], [0.45, cor], [1, sombreia(cor, op.sombra ?? 0.42)]]); c.fill();
+      if (op.aro) borda(c, f, -0.75, 0, 'rgba(31,24,56,.38)', 1.1);
+      if (op.textura) dentro(c, f, op.textura);
+    } else volume(c, f, cor, caixa, { lx: 0.12, ly: 0.5, baixo: 0, ...op, brilho: 0, lw: 0 });
+    if (op.brilho !== 0) borda(c, f, 0.85, 0, op.corBrilho || 'rgba(255,255,235,.55)', op.brilho ?? 0.8);
+    if (op.lw !== 0) contorno(c, f, op.lw ?? 1.1);
   }
+  // Pontos de uma curva de Bézier cúbica
+  function curvaPts(p0, p1, p2, p3, n) {
+    const r = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, e = 3 * u * t * t, f = t * t * t;
+      r.push([a * p0[0] + b * p1[0] + e * p2[0] + f * p3[0], a * p0[1] + b * p1[1] + e * p2[1] + f * p3[1]]);
+    }
+    return r;
+  }
+  // Faixa de largura variável ao longo de uma linha de pontos (braços de arco, hastes tortas); ws = meia-largura
+  // redonda: a ponta final fica arredondada (orelhas, bigode)
+  function tira(c, pts, ws, redonda) {
+    const esq = [], dir = [];
+    let angFim = 0;
+    pts.forEach(([x, y], i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      esq.push([x + nx * ws[i], y + ny * ws[i]]); dir.push([x - nx * ws[i], y - ny * ws[i]]);
+      angFim = Math.atan2(ny, nx);
+    });
+    c.beginPath();
+    esq.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    if (redonda) { const [x, y] = pts[pts.length - 1]; c.arc(x, y, ws[ws.length - 1], angFim, angFim - Math.PI, true); }
+    for (let i = dir.length - 1; i >= 0; i--) c.lineTo(dir[i][0], dir[i][1]);
+    c.closePath();
+  }
+  // Estrela de n pontas (raios r1 e r2), só o caminho
+  function estrelaN(c, x, y, r1, r2, n, giro = 0) {
+    c.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a = giro - Math.PI / 2 + (i * Math.PI) / n, r = i % 2 ? r2 : r1; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    c.closePath();
+  }
+  // Coisas que ficam em pé na tela mesmo dentro de diagonal() (frasquinhos e moedas pendurados, notas, trevos)
+  function emPe(c, x, y, fn) { c.save(); c.translate(x, y); c.rotate(-Math.PI / 4); fn(); c.restore(); }
+  // Lâmina em pé com o fio em x = meio: face esquerda clara, direita escura, reflexo e sombra perto da guarda
+  function lamina(c, f, yt, yb, cor, o = {}) {
+    const m = o.meio ?? 0, h = yb - yt;
+    f(); c.fillStyle = cor; c.fill();
+    dentro(c, f, () => {
+      c.fillStyle = rgba(clareia(cor, 0.6), o.vidro ? 0.4 : 0.72); c.fillRect(-12, yt - 1, 12 + m, h + 2);
+      c.fillStyle = rgba(sombreia(cor, 0.45), o.vidro ? 0.3 : 0.48); c.fillRect(m, yt - 1, 12, h + 2);
+      if (o.textura) o.textura();
+      if (o.reflexo !== 0) { c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(m - (o.reflexo ?? 1), yt + (o.ponta ?? 3.2), 0.5, Math.max(0, h - (o.ponta ?? 3.2) - 1.6)); }
+      c.fillStyle = grad(c, yb - 2.4, yb, 'rgba(31,24,56,0)', 'rgba(31,24,56,.38)'); c.fillRect(-12, yb - 2.4, 24, 2.4);
+    });
+    if (o.sulco) { c.strokeStyle = rgba(sombreia(cor, 0.55), 0.55); c.lineWidth = 0.5; c.beginPath(); c.moveTo(m, yb - 0.5); c.lineTo(m, yt + o.sulco); c.stroke(); }
+    contorno(c, f, o.lw ?? 1.15);
+  }
+  // Empunhadura com tiras enroladas
+  function cabo(c, y0, y1, w, cor, voltas) {
+    const f = () => rr(c, -w, y0, w * 2, y1 - y0, Math.min(w, 0.9));
+    volD(c, f, cor, [-w, y0, w * 2, y1 - y0], { lin: true, luz: 0.45, sombra: 0.5, brilho: 0.45, lw: 1, textura: voltas ? () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.8); c.lineWidth = 0.45;
+      for (let y = y0 + 0.8; y < y1 + 0.6; y += 1.25) { c.beginPath(); c.moveTo(-w - 0.4, y + 0.55); c.lineTo(w + 0.4, y - 0.55); c.stroke(); }
+    } : undefined });
+  }
+  // Pedra redonda com brilho. emDiag: dentro de diagonal(), o brilho vai para a esquerda
+  function joia(c, x, y, r, cor, emDiag) {
+    volume(c, () => circ(c, x, y, r), cor, [x - r, y - r, r * 2, r * 2], { lw: Math.min(1, 0.35 + r * 0.3), brilho: 0, baixo: 0, luz: 0.6, lx: emDiag ? 0.15 : 0.3, ly: emDiag ? 0.5 : 0.3 });
+    c.fillStyle = 'rgba(255,255,255,.9)'; circ(c, x - r * (emDiag ? 0.45 : 0.35), y - r * (emDiag ? 0.05 : 0.35), r * 0.32); c.fill();
+  }
+  function pomo(c, y, r, cor, pedra) {
+    volD(c, () => circ(c, 0, y, r), cor, [-r, y - r, r * 2, r * 2], { luz: 0.55, lx: 0.2, ly: 0.4, brilho: 0.5, lw: 1 });
+    if (pedra) joia(c, 0, y, r * 0.55, pedra, true);
+  }
+  // Guarda: reta, curva (pontas viradas para a lâmina) ou em asas
+  function guarda(c, y, w, h, cor, forma) {
+    let f;
+    if (forma === 'curva') {
+      f = () => {
+        c.beginPath(); c.moveTo(-w, y - h * 1.15);
+        c.quadraticCurveTo(-w * 0.6, y + h * 0.05, 0, y - h * 0.15); c.quadraticCurveTo(w * 0.6, y + h * 0.05, w, y - h * 1.15);
+        c.quadraticCurveTo(w * 0.75, y + h * 1.05, 0, y + h * 0.75); c.quadraticCurveTo(-w * 0.75, y + h * 1.05, -w, y - h * 1.15);
+        c.closePath();
+      };
+    } else if (forma === 'asas') {
+      f = () => {
+        c.beginPath(); c.moveTo(0, y + h * 0.75);
+        c.quadraticCurveTo(-w * 0.55, y + h * 0.9, -w, y - h * 1.7);
+        c.quadraticCurveTo(-w * 0.82, y - h * 0.5, -w * 0.62, y - h * 0.85);
+        c.quadraticCurveTo(-w * 0.5, y - h * 0.2, -w * 0.32, y - h * 0.55);
+        c.quadraticCurveTo(-w * 0.2, y - h * 0.1, 0, y - h * 0.4);
+        c.quadraticCurveTo(w * 0.2, y - h * 0.1, w * 0.32, y - h * 0.55);
+        c.quadraticCurveTo(w * 0.5, y - h * 0.2, w * 0.62, y - h * 0.85);
+        c.quadraticCurveTo(w * 0.82, y - h * 0.5, w, y - h * 1.7);
+        c.quadraticCurveTo(w * 0.55, y + h * 0.9, 0, y + h * 0.75);
+        c.closePath();
+      };
+    } else f = () => rr(c, -w, y - h / 2, w * 2, h, h / 2);
+    volD(c, f, cor, [-w, y - h, w * 2, h * 2], { luz: 0.55, brilho: 0.6, lw: 1.05 });
+  }
+
+  // ----- espadas e montantes -----
+  // o = { lam, comp, larg, forma(yb, yt, w), opLam, guarda, formaGuarda, guardaW, guardaH, cabo, caboL, caboW, pomo,
+  //       pomoR, joia, aura, naLamina(yb, yt, w), extra(yb, yt, w), dy }
+  function espadaIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 0);
+      const L = o.comp ?? 16, w = o.larg ?? 1.7, yb = 3, yt = yb - L, cl = o.caboL ?? 5.6;
+      if (o.aura) aura(c, 0, yb - L * 0.5, L * 0.6, o.aura, 0.42);
+      const f = o.forma ? () => o.forma(yb, yt, w) : () => poliR(c, [[-w, yb], [-w, yt + w * 2.3], [0, yt], [w, yt + w * 2.3], [w, yb]], 0.3);
+      lamina(c, f, yt, yb, o.lam, { sulco: 3.4, ...o.opLam });
+      if (o.naLamina) o.naLamina(yb, yt, w);
+      cabo(c, yb + 0.9, yb + cl, o.caboW ?? 0.95, o.cabo ?? COURO, true);
+      guarda(c, yb + 0.8, o.guardaW ?? 4.3, o.guardaH ?? 1.6, o.guarda ?? OURO, o.formaGuarda);
+      pomo(c, yb + cl + 1.2, o.pomoR ?? 1.45, o.pomo ?? o.guarda ?? OURO, o.joia);
+      if (o.extra) o.extra(yb, yt, w);
+    });
+  }
+  ICONE_EQUIP.espadaCurta = (c) => espadaIc(c, { lam: '#dfe4ea', comp: 12, larg: 1.85, dy: -1, guarda: '#c9a13a', cabo: '#7a4d28', caboL: 5 });
+  ICONE_EQUIP.espadaLonga = (c) => espadaIc(c, { lam: '#d2d9e2', comp: 17, larg: 1.65, dy: 1, guarda: FERRO, formaGuarda: 'curva', guardaW: 5, cabo: '#5a3a22', pomo: FERRO });
+  ICONE_EQUIP.espadaAmbar = (c) => espadaIc(c, {
+    lam: '#f0a030', comp: 15.6, larg: 1.95, dy: 0.4, aura: '#ffc04a', guarda: OURO, formaGuarda: 'curva', guardaW: 4.6, cabo: '#6a3a1a', joia: '#f0a030',
+    opLam: { vidro: true, textura: () => {
+      c.fillStyle = 'rgba(255,244,200,.9)';
+      for (const [x, y, r] of [[-0.7, -2.6, 0.45], [0.6, -6, 0.35], [-0.4, -8.8, 0.3]]) { circ(c, x, y, r); c.fill(); }
+      c.fillStyle = 'rgba(120,50,10,.45)'; circ(c, 0.8, -0.8, 0.5); c.fill();
+    } },
+    extra: (yb, yt) => estrela4(c, -2.8, yt + 4.2, 1.2, '#fff6c0'),
+  });
+  ICONE_EQUIP.espadaAlquimia = (c) => espadaIc(c, {
+    lam: '#7ad0a0', comp: 15, larg: 1.8, dy: 0.5, guarda: '#b08a4a', cabo: '#2f5a4a', pomo: '#b08a4a', joia: '#5ae0a0',
+    opLam: { textura: () => { c.fillStyle = 'rgba(225,255,240,.85)'; circ(c, -0.6, -4.4, 0.4); c.fill(); circ(c, 0.5, -7.8, 0.3); c.fill(); } },
+    extra: (yb) => {
+      // frasquinho pendurado na guarda e bolhas saindo da lâmina
+      emPe(c, 4.4, yb + 2.4, () => {
+        c.strokeStyle = OUT; c.lineWidth = 0.5; c.beginPath(); c.moveTo(0, -3.4); c.lineTo(0, -2.2); c.stroke();
+        volume(c, () => circ(c, 0, 0.5, 1.55), '#5ae0a0', [-1.55, -1.05, 3.1, 3.1], { lw: 0.9, brilho: 0, luz: 0.6 });
+        volume(c, () => rr(c, -0.6, -2.3, 1.2, 1.5, 0.4), '#eef6f2', [-0.6, -2.3, 1.2, 1.5], { lw: 0.8, brilho: 0, baixo: 0 });
+        c.fillStyle = 'rgba(255,255,255,.85)'; circ(c, -0.55, 0, 0.45); c.fill();
+      });
+      for (const [x, y, r] of [[-3, -7, 0.75], [-3.7, -9.8, 0.55], [-2.2, -12, 0.4]]) { circ(c, x, y, r); c.fillStyle = 'rgba(205,255,228,.8)'; c.fill(); c.strokeStyle = '#2f7a5a'; c.lineWidth = 0.35; c.stroke(); }
+    },
+  });
+  ICONE_EQUIP.espadaPedra = (c) => espadaIc(c, {
+    lam: '#a39a88', comp: 15, larg: 2.4, dy: 0.4, guarda: '#6a5a48', guardaW: 4.4, guardaH: 2.1, cabo: '#6a4a2a', pomo: '#8a8270',
+    forma: (yb, yt) => poliR(c, [[-2.3, yb], [-2.6, yb - 4.6], [-2.1, yb - 7.4], [-2.5, yb - 10.4], [-1.2, yt + 1.4], [0.2, yt], [1.6, yt + 2.2], [2.4, yb - 9.6], [2, yb - 6.2], [2.5, yb - 3], [2.3, yb]], 0.45),
+    opLam: { sulco: 0, reflexo: 1.6, textura: () => {
+      c.strokeStyle = 'rgba(50,40,30,.6)'; c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(-1.2, -2); c.lineTo(0.2, -3.6); c.lineTo(-0.3, -5.2); c.moveTo(0.6, -8.4); c.lineTo(1.4, -9.6); c.stroke();
+      c.fillStyle = '#6a9a4a'; ell(c, -1.5, 1.7, 1.4, 0.9); c.fill(); c.fillStyle = '#8ac25a'; ell(c, -1.9, 1.3, 0.6, 0.4); c.fill();
+    } },
+  });
+  ICONE_EQUIP.espadaFilosofal = (c) => espadaIc(c, {
+    lam: '#c08ae0', comp: 16.4, larg: 1.95, dy: 0.7, aura: '#d8a0ff', guarda: OURO, formaGuarda: 'asas', guardaW: 5.3, guardaH: 1.7, cabo: '#4a2a5a', joia: '#e04050',
+    opLam: { sulco: 0, textura: () => {
+      c.strokeStyle = '#ffe27a'; c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(-0.75, -1.2); c.lineTo(0, -2.5); c.lineTo(0.75, -1.2); c.closePath(); c.stroke();
+      circ(c, 0, -5.2, 0.7); c.stroke();
+      c.beginPath(); c.moveTo(-0.75, -8.4); c.lineTo(0.75, -8.4); c.moveTo(0, -9.2); c.lineTo(0, -7.6); c.stroke();
+    } },
+    extra: (yb, yt) => { joia(c, 0, yb + 0.55, 1.05, '#e04050', true); estrela4(c, -3, yt + 3.6, 1.3, '#fff0ff'); estrela4(c, 3.1, yt + 8.2, 0.9, '#ffffff'); },
+  });
+  ICONE_EQUIP.montante = (c) => espadaIc(c, {
+    lam: '#d6dde6', comp: 18, larg: 2.3, dy: 0.5, guarda: '#c9a13a', formaGuarda: 'curva', guardaW: 6.2, guardaH: 1.9, cabo: '#5a3a22', caboL: 8.2, caboW: 1.05, pomoR: 1.6,
+    naLamina: (yb, yt, w) => { for (const s of [-1, 1]) { poli(c, [[s * (w - 0.2), yb - 3.2], [s * (w + 1.5), yb - 4.3], [s * (w - 0.2), yb - 5.2]]); pinta(c, '#c9a13a', 0.9); } },
+  });
+  ICONE_EQUIP.montanteRubro = (c) => espadaIc(c, {
+    lam: '#e04050', comp: 18, larg: 2.3, dy: 0.5, aura: '#ff6a4a', guarda: '#4a3a48', formaGuarda: 'curva', guardaW: 6.2, guardaH: 1.9, cabo: '#2a1a24', caboL: 8.2, caboW: 1.05, pomo: OURO, pomoR: 1.6, joia: '#ff4a4a',
+    forma: (yb, yt, w) => {
+      const pts = [];
+      for (let i = 0; i <= 8; i++) pts.push([-w - Math.sin(i * 1.6) * 0.5, yb - (yb - yt - 3.8) * (i / 8)]);
+      pts.push([0, yt]);
+      for (let i = 8; i >= 0; i--) pts.push([w + Math.sin(i * 1.6 + 0.9) * 0.5, yb - (yb - yt - 3.8) * (i / 8)]);
+      poliR(c, pts, 0.4);
+    },
+    opLam: { sulco: 0, textura: () => { c.fillStyle = 'rgba(255,200,110,.6)'; c.fillRect(-0.4, -11, 0.8, 12.4); } },
+    extra: (yb, yt) => { c.fillStyle = '#ffb060'; for (const [x, y, r] of [[-3.6, yt + 5, 0.5], [3.4, yt + 9, 0.4], [-3.2, yt + 11.6, 0.35]]) { circ(c, x, y, r); c.fill(); } },
+  });
+
+  // ----- faca e adagas -----
+  function facaIc(c, o) {
+    diagonal(c, () => {
+      c.translate(-0.4, o.dy ?? -0.2);
+      const yb = 1.4, yt = -10.6;
+      const f = () => { c.beginPath(); c.moveTo(-1.3, yb); c.lineTo(-1.3, yt + 2.4); c.quadraticCurveTo(-1.25, yt + 0.4, -0.2, yt); c.quadraticCurveTo(2.5, yt + 4.4, 2.15, yb); c.closePath(); };
+      lamina(c, f, yt, yb, o.lam, { meio: 0.3, reflexo: 1, ponta: 3 });
+      c.strokeStyle = rgba(sombreia(o.lam, 0.3), 0.6); c.lineWidth = 0.5; c.beginPath(); c.moveTo(-0.75, yb - 0.6); c.lineTo(-0.75, yt + 2.6); c.stroke();
+      volD(c, () => rr(c, -1.7, yb - 0.3, 4.2, 1.7, 0.6), '#b8bec6', [-1.7, yb - 0.3, 4.2, 1.7], { lw: 1, luz: 0.6 });
+      const fc = () => { c.beginPath(); c.moveTo(-1.5, yb + 1.3); c.lineTo(2.3, yb + 1.3); c.quadraticCurveTo(2.4, yb + 6.2, 1.7, yb + 8.6); c.quadraticCurveTo(0.3, yb + 9.6, -1.2, yb + 8.6); c.quadraticCurveTo(-1.7, yb + 5, -1.5, yb + 1.3); c.closePath(); };
+      volD(c, fc, o.cabo ?? '#8a5a32', [-1.6, yb + 1.3, 4, 8.3], { lw: 1.05, luz: 0.4, textura: () => {
+        c.strokeStyle = 'rgba(60,35,15,.35)'; c.lineWidth = 0.4;
+        c.beginPath(); c.moveTo(-0.6, yb + 2); c.quadraticCurveTo(-0.9, yb + 5, -0.2, yb + 8); c.moveTo(1.3, yb + 2.2); c.quadraticCurveTo(1.6, yb + 5.5, 1, yb + 8.2); c.stroke();
+      } });
+      for (const y of [yb + 3.5, yb + 6.6]) { circ(c, 0.4, y, 0.55); c.fillStyle = '#e4e8ee'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.4; c.stroke(); }
+    });
+  }
+  // o = { lam, yt, larg, forma(yb, yt, w), opLam, guarda, formaGuarda, guardaW, guardaH, cabo, caboL, pomo, pomoR, joia, aura, naLamina, extra, dy }
+  function adagaIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 0.4);
+      const yb = 1.6, yt = o.yt ?? -11.6, w = o.larg ?? 1.45, cl = o.caboL ?? 5;
+      if (o.aura) aura(c, 0, (yb + yt) / 2, 7, o.aura, 0.4);
+      const f = o.forma ? () => o.forma(yb, yt, w)
+        : () => { c.beginPath(); c.moveTo(-w, yb); c.quadraticCurveTo(-w * 1.75, yb - 4.5, -w * 0.55, yt + 2.6); c.lineTo(0, yt); c.lineTo(w * 0.55, yt + 2.6); c.quadraticCurveTo(w * 1.75, yb - 4.5, w, yb); c.closePath(); };
+      lamina(c, f, yt, yb, o.lam, { sulco: 2.6, ...o.opLam });
+      if (o.naLamina) o.naLamina(yb, yt, w);
+      cabo(c, yb + 0.8, yb + cl, o.caboW ?? 0.85, o.cabo ?? COURO, true);
+      if (o.guarda !== null) guarda(c, yb + 0.7, o.guardaW ?? 3.2, o.guardaH ?? 1.4, o.guarda ?? FERRO, o.formaGuarda);
+      pomo(c, yb + cl + 1, o.pomoR ?? 1.2, o.pomo ?? o.guarda ?? FERRO, o.joia);
+      if (o.extra) o.extra(yb, yt, w);
+    });
+  }
+  // Lâmina de ferrão: cone amarelo com faixas pretas e a ponta escura
+  const formaFerrao = (c, yb, yt, w) => { c.beginPath(); c.moveTo(-w, yb); c.bezierCurveTo(-w * 1.05, yb - 5, -w * 0.5, yt + 3.5, 0.3, yt); c.bezierCurveTo(w * 0.45, yt + 3.5, w * 1.1, yb - 5, w, yb); c.closePath(); };
+  const listrasFerrao = (c, yb, yt) => () => {
+    c.fillStyle = 'rgba(42,30,26,.88)';
+    for (const y of [yb - 2.6, yb - 5.4]) c.fillRect(-4, y, 8, 1.1);
+    c.fillStyle = '#3a2e2a'; c.fillRect(-4, yt - 1, 8, 3.5);
+  };
+  ICONE_EQUIP.faca = (c) => facaIc(c, { lam: '#d4d9e0' });
+  ICONE_EQUIP.adaga = (c) => adagaIc(c, { lam: '#dfe4ea', guarda: FERRO, cabo: '#6b4a2a' });
+  ICONE_EQUIP.punhalMusgo = (c) => adagaIc(c, {
+    lam: '#7ab04a', larg: 1.6, guarda: '#6a5a32', guardaW: 2.9, cabo: '#5a4024', pomo: '#7a5a32',
+    forma: (yb, yt) => { c.beginPath(); c.moveTo(-0.8, yb); c.bezierCurveTo(-3.3, yb - 3, -2.7, yt + 4.4, 0, yt); c.bezierCurveTo(2.7, yt + 4.4, 3.3, yb - 3, 0.8, yb); c.closePath(); },
+    opLam: { sulco: 0, reflexo: 1.3, textura: () => {
+      c.strokeStyle = 'rgba(40,70,20,.6)'; c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(0, 1.4); c.lineTo(0, -10.4);
+      for (const y of [-1.4, -4, -6.6]) { c.moveTo(0, y); c.lineTo(-1.6, y - 1.5); c.moveTo(0, y - 0.6); c.lineTo(1.6, y - 2.1); }
+      c.stroke();
+    } },
+    extra: (yb) => {
+      // musgo na guarda e uma folhinha no cabo
+      c.fillStyle = '#5a9a32'; for (const [x, y, r] of [[-2, yb + 0.2, 0.9], [-0.6, yb - 0.1, 0.8], [1.4, yb + 0.3, 0.85]]) { circ(c, x, y, r); c.fill(); }
+      c.fillStyle = '#8ac25a'; circ(c, -2.2, yb - 0.1, 0.4); c.fill(); circ(c, 1.2, yb, 0.35); c.fill();
+      folhaItem(c, 0.6, yb + 4.2, 3.2, yb + 2.6, 0.9, '#6aaa3a', 0.75);
+    },
+  });
+  ICONE_EQUIP.ferraoReal = (c) => adagaIc(c, {
+    lam: '#f2c230', larg: 1.75, yt: -12, guarda: OURO, guardaW: 2.6, guardaH: 1.5, cabo: '#2a2420', pomo: OURO, pomoR: 1.35, joia: '#e04050', aura: '#ffe27a',
+    forma: (yb, yt, w) => formaFerrao(c, yb, yt, w), opLam: { sulco: 0, textura: listrasFerrao(c, 1.6, -12) },
+    naLamina: (yb) => {
+      // asas de vespa na guarda
+      for (const s of [-1, 1]) {
+        const fa = () => { c.save(); c.translate(s * 1.9, yb - 0.8); c.rotate(s * 0.42); c.beginPath(); c.ellipse(0, -2, 1.05, 2.4, 0, 0, TAU); c.restore(); };
+        fa(); c.fillStyle = 'rgba(255,252,225,.92)'; c.fill();
+        dentro(c, fa, () => { c.strokeStyle = 'rgba(160,130,60,.55)'; c.lineWidth = 0.35; c.beginPath(); c.moveTo(s * 1.9, yb - 0.8); c.lineTo(s * 2.9, yb - 4.2); c.stroke(); });
+        contorno(c, fa, 0.85);
+      }
+    },
+    extra: (yb, yt) => { estrela4(c, -2.6, yt + 3.4, 1.15, '#fff6c0'); },
+  });
+  ICONE_EQUIP.adagaFerrao = (c) => adagaIc(c, {
+    lam: '#f2c230', larg: 1.6, guarda: '#3a3430', guardaW: 2.8, cabo: '#2a2420', pomo: '#3a3430',
+    forma: (yb, yt, w) => formaFerrao(c, yb, yt, w), opLam: { sulco: 0, textura: listrasFerrao(c, 1.6, -11.6) },
+  });
+
+  // ----- cajados e cetros -----
+  // o = { haste, w, yTopo, yPe, torto, nos, aneis, corAnel, pegada: [y0, y1, cor], aura, topo(yT), dy }
+  function cajadoIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 0.4);
+      const yT = o.yTopo ?? -6.6, yP = o.yPe ?? 13.4, w = o.w ?? 1.05, cor = o.haste ?? MADEIRA;
+      if (o.aura) aura(c, 0, yT - 3.4, 6.6, o.aura, 0.5);
+      const fh = o.torto
+        ? () => tira(c, [[0.2, yP], [-0.5, yP - 5], [0.5, yT + 9], [-0.4, yT + 4], [0, yT]], [w * 0.95, w, w * 1.05, w, w * 1.15])
+        : () => rr(c, -w, yT, w * 2, yP - yT, w);
+      volD(c, fh, cor, [-w, yT, w * 2, yP - yT], { lin: !o.torto, aro: o.torto, luz: 0.4, lw: 1.1, textura: o.nos ? () => {
+        c.fillStyle = rgba(sombreia(cor, 0.5), 0.7); for (const [x, y] of o.nos) { ell(c, x, y, 0.55, 0.85); c.fill(); }
+      } : undefined });
+      if (o.pegada) cabo(c, o.pegada[0], o.pegada[1], w + 0.2, o.pegada[2], true);
+      for (const y of o.aneis || []) volD(c, () => rr(c, -w - 0.45, y - 0.7, w * 2 + 0.9, 1.4, 0.6), o.corAnel ?? OURO, [-w - 0.45, y - 0.7, w * 2 + 0.9, 1.4], { lw: 0.9, luz: 0.6, brilho: 0.4 });
+      o.topo(yT);
+    });
+  }
+  ICONE_EQUIP.cajado = (c) => cajadoIc(c, {
+    torto: true, haste: '#8a6038', nos: [[-0.3, 3], [0.2, 9]], yTopo: -6.2,
+    topo: (yT) => {
+      traco(c, () => { c.beginPath(); c.moveTo(0, yT + 1.4); c.bezierCurveTo(0.3, yT - 3.2, -4.2, yT - 4.4, -4.1, yT - 1.3); c.bezierCurveTo(-4, yT + 0.6, -1.9, yT + 0.7, -2, yT - 1.1); }, 1.9, '#8a6038', 'rgba(255,230,190,.55)');
+      folhaItem(c, 0.9, yT + 1.6, 4.3, yT - 1.4, 1.35, '#6aaa3a', 0.9);
+      folhaItem(c, 0.8, yT + 3.6, 3.9, yT + 5.2, 1.05, '#5a9a32', 0.85);
+    },
+  });
+  ICONE_EQUIP.cajadoCristal = (c) => cajadoIc(c, {
+    haste: '#7a5432', yTopo: -5.2, aneis: [-4.2], corAnel: '#c9a13a', aura: '#8fd3ff',
+    topo: (yT) => {
+      for (const s of [-1, 1]) traco(c, () => { c.beginPath(); c.moveTo(s * 0.7, yT + 0.6); c.quadraticCurveTo(s * 3.4, yT - 1, s * 2.3, yT - 5); }, 0.85, '#7a5432');
+      cristal(c, 0, yT + 0.2, 3.6, 7.6, 0, '#8fd3ff', 1.1);
+      estrela4(c, -3.3, yT - 6.2, 1.2, '#ffffff');
+    },
+  });
+  ICONE_EQUIP.cajadoCristalPuro = (c) => cajadoIc(c, {
+    haste: '#e2e8f0', yTopo: -5, aneis: [-4.1, 6.4], corAnel: OURO, aura: '#bfe8ff',
+    topo: (yT) => {
+      cristal(c, -2.4, yT + 0.8, 2, 4.4, -0.5, '#a8dcff', 0.9);
+      cristal(c, 2.4, yT + 0.8, 2, 4.4, 0.5, '#a8dcff', 0.9);
+      cristal(c, 0, yT + 0.4, 4, 8.4, 0, '#cfeeff', 1.1);
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.6; ell(c, 0, yT - 3.2, 4.1, 1.15); c.stroke();
+      estrela4(c, -3.5, yT - 6.4, 1.3, '#ffffff'); estrela4(c, 3.4, yT - 1.8, 0.9, '#ffffff');
+    },
+  });
+  ICONE_EQUIP.cetroArcano = (c) => cajadoIc(c, {
+    haste: OURO, w: 0.95, yTopo: -4.6, yPe: 11.4, dy: 1.4, aura: '#ffd27a', pegada: [5, 10, '#5a3a8a'], aneis: [-3.7, 4.4, 10.9], corAnel: '#c9a13a',
+    topo: (yT) => {
+      const cy = yT - 4;
+      for (const a of [-Math.PI / 2, -Math.PI / 2 - 0.9, -Math.PI / 2 + 0.9]) {
+        const ca = Math.cos(a), sa = Math.sin(a);
+        poli(c, [[ca * 3.7 - sa * 0.9, cy + sa * 3.7 + ca * 0.9], [ca * 5.1, cy + sa * 5.1], [ca * 3.7 + sa * 0.9, cy + sa * 3.7 - ca * 0.9]]); pinta(c, OURO, 0.8);
+      }
+      c.strokeStyle = OUT; c.lineWidth = 2.7; circ(c, 0, cy, 3.5); c.stroke();
+      c.strokeStyle = OURO; c.lineWidth = 1.3; c.stroke();
+      c.strokeStyle = 'rgba(255,250,220,.85)'; c.lineWidth = 0.5; c.beginPath(); c.arc(0, cy, 3.5, Math.PI * 0.7, Math.PI * 1.3); c.stroke();
+      joia(c, 0, cy, 2.1, '#9a5ae0', true);
+      estrela4(c, -3.9, cy - 3.6, 1.1, '#ffffff');
+    },
+  });
+  ICONE_EQUIP.cetroCeleste = (c) => cajadoIc(c, {
+    haste: '#e6eef8', w: 0.95, yTopo: -4.4, yPe: 12, dy: 0.8, aura: '#a0d8ff', aneis: [-3.5, 3.6, 11.3], corAnel: OURO,
+    topo: (yT) => {
+      const cy = yT - 3.4;
+      for (const s of [-1, 1]) {
+        const fa = () => {
+          c.beginPath(); c.moveTo(s * 0.9, cy + 1.2); c.quadraticCurveTo(s * 3, cy - 0.4, s * 4.4, cy - 3.2);
+          c.quadraticCurveTo(s * 4.4, cy - 1.1, s * 3.8, cy - 0.5); c.quadraticCurveTo(s * 3.8, cy + 0.6, s * 2.9, cy + 0.8);
+          c.quadraticCurveTo(s * 2.6, cy + 1.9, s * 1.5, cy + 2); c.closePath();
+        };
+        volD(c, fa, '#ffffff', [s > 0 ? 0.9 : -4.4, cy - 3.2, 3.5, 5.2], { luz: 0.2, sombra: 0.28, lw: 0.9, brilho: 0 });
+      }
+      estrelaN(c, 0, cy, 2.9, 1.25, 5);
+      volD(c, () => estrelaN(c, 0, cy, 2.9, 1.25, 5), '#8fd3ff', [-2.9, cy - 2.9, 5.8, 5.8], { luz: 0.6, lw: 0.95, brilho: 0.5 });
+      estrela4(c, -3.4, cy - 4, 1.1, '#ffffff'); estrela4(c, 3.6, cy + 2.4, 0.8, '#ffffff');
+    },
+  });
+
+  // ----- arcos -----
+  // Braços que afinam até as pontas, empunhadura no meio e a corda. o = { cor, A (meia altura), B (curva), xt (x das
+  // pontas), rec (pontas viradas para a frente), wg, wp, pegada, corda, ponta(x, y, s), textura(s), atras(pts), extra(px, py), dx }
+  function arcoIc(c, o) {
+    diagonal(c, () => {
+      c.translate(o.dx ?? 0.3, 0);
+      const A = Math.min(o.A ?? 12, 12), B = o.B ?? 5.4, xt = o.xt ?? 1.5, wg = o.wg ?? 1.2, wp = o.wp ?? 0.5;
+      const sup = o.rec
+        ? curvaPts([-B, -2.2], [-B + 0.2, -A * 0.62], [xt + 1.2, -A * 0.74], [xt - 1, -A], 16)
+        : curvaPts([-B, -2.2], [-B, -A * 0.58], [xt - 1.8, -A * 0.92], [xt, -A], 16);
+      const ws = sup.map((p, i) => wg + (wp - wg) * Math.pow(i / (sup.length - 1), 0.85));
+      const [px, py] = sup[sup.length - 1];
+      if (o.atras) o.atras(sup, px, py);
+      c.strokeStyle = OUT; c.lineWidth = 1.25; c.beginPath(); c.moveTo(px, py); c.lineTo(px, -py); c.stroke();
+      c.strokeStyle = o.corda ?? '#f4efe2'; c.lineWidth = 0.55; c.stroke();
+      for (const s of [1, -1]) {
+        const pts = sup.map(([x, y]) => [x, y * s]);
+        volD(c, () => tira(c, pts, ws), o.cor, [-B - wg, -A, B + xt + wg * 2, A * 2], { aro: true, lw: 1.1, brilho: 0.7, textura: o.textura ? () => o.textura(s, pts) : undefined });
+      }
+      const pg = o.pegada ?? COURO, fg = () => rr(c, -B - wg - 0.3, -2.7, wg * 2 + 0.6, 5.4, 0.9);
+      volD(c, fg, pg, [-B - wg - 0.3, -2.7, wg * 2 + 0.6, 5.4], { lw: 1.05, luz: 0.45, textura: () => {
+        c.strokeStyle = rgba(sombreia(pg, 0.6), 0.8); c.lineWidth = 0.45;
+        for (let y = -2.2; y < 3; y += 1.1) { c.beginPath(); c.moveTo(-B - wg - 1, y - 0.4); c.lineTo(-B + wg + 1, y + 0.4); c.stroke(); }
+      } });
+      for (const s of [1, -1]) if (o.ponta) o.ponta(px, py * s, s);
+      if (o.extra) o.extra(px, py, sup);
+    });
+  }
+  const pontaBola = (c, cor) => (x, y) => { circ(c, x, y, 0.75); pinta(c, cor, 0.7); };
+  // Nota musical (cabeça, haste e bandeirinha), em pé
+  function nota(c, x, y, s, cor) {
+    emPe(c, x, y, () => {
+      c.scale(s, s);
+      traco(c, () => { c.beginPath(); c.moveTo(1.1, 0.2); c.lineTo(1.1, -4); c.quadraticCurveTo(2.6, -3.2, 2.6, -1.6); }, 0.55, cor);
+      c.save(); c.rotate(-0.35); ell(c, 0, 0.5, 1.3, 0.95); c.restore(); pinta(c, cor, 0.8);
+    });
+  }
+  ICONE_EQUIP.arcoCurto = (c) => arcoIc(c, { cor: '#a8743e', A: 10.6, B: 4.6, xt: 1.8, pegada: '#6b4a2a', ponta: pontaBola(c, '#c9a13a') });
+  ICONE_EQUIP.arcoComposto = (c) => arcoIc(c, {
+    cor: '#7a4d28', A: 12, B: 5, rec: true, pegada: '#a03a32',
+    textura: (s, pts) => { c.strokeStyle = 'rgba(240,200,140,.55)'; c.lineWidth = 0.45; c.beginPath(); pts.slice(1, 14).forEach(([x, y], i) => (i ? c.lineTo(x + 0.55, y) : c.moveTo(x + 0.55, y))); c.stroke(); },
+    ponta: (x, y, s) => { c.save(); c.translate(x, y); c.rotate(s * 0.9); rr(c, -0.7, -1.4, 1.4, 2.8, 0.6); c.restore(); pinta(c, '#efe3c4', 0.8); },
+  });
+  ICONE_EQUIP.arcoGalhada = (c) => arcoIc(c, {
+    cor: '#efe3c4', A: 12, B: 5.4, wg: 1.3, pegada: '#7a4d28',
+    atras: (sup) => {
+      // pontas da galhada nas costas do arco
+      for (const s of [1, -1]) for (const i of [5, 10]) {
+        const [x, y] = sup[i], a = sup[i - 1], b = sup[i + 1], dx = b[0] - a[0], dy = (b[1] - a[1]) * s, L = Math.hypot(dx, dy);
+        const nx = (dy / L) * s, ny = (-dx / L) * s;
+        const yy = y * s, tx = x + nx * 2.6 - (dx / L) * 1.2, ty = yy + ny * 2.6 - (dy / L) * 1.2;
+        const pts = curvaPts([x, yy], [x + nx * 1, yy + ny * 1], [x + nx * 1.9, yy + ny * 1.9], [tx, ty], 5);
+        volD(c, () => tira(c, pts, [0.75, 0.62, 0.5, 0.38, 0.24, 0.08]), '#efe3c4', [tx - 1, ty - 1, 2, 2], { aro: true, lw: 0.85, brilho: 0.5 });
+      }
+    },
+    textura: (s, pts) => { c.fillStyle = 'rgba(150,120,80,.4)'; for (const i of [3, 7, 11]) { const [x, y] = pts[i]; ell(c, x, y, 0.5, 0.3); c.fill(); } },
+    ponta: pontaBola(c, '#d8c8a0'),
+  });
+  ICONE_EQUIP.arcoLongo = (c) => arcoIc(c, { cor: '#6a4424', A: 13, B: 5, xt: 2.2, wg: 1.1, pegada: '#c8a050', ponta: pontaBola(c, '#4a3020') });
+  ICONE_EQUIP.arcoTrapaceiro = (c) => arcoIc(c, {
+    cor: '#5a4a3a', A: 11.4, B: 5.2, pegada: '#4a2a5a',
+    textura: (s, pts) => { c.strokeStyle = 'rgba(190,120,230,.6)'; c.lineWidth = 0.5; c.beginPath(); pts.slice(2, 12).forEach(([x, y], i) => (i ? c.lineTo(x - 0.4, y) : c.moveTo(x - 0.4, y))); c.stroke(); },
+    ponta: (x, y, s) => { poli(c, [[x - 0.8, y + s * 0.8], [x - 0.6, y - s * 1.5], [x + 0.8, y + s * 0.4]]); pinta(c, '#dfe4ea', 0.8); },
+    extra: () => joia(c, -5.2, 0, 1, '#b05ae0', true),
+  });
+  ICONE_EQUIP.arcoTeia = (c) => arcoIc(c, {
+    cor: '#5d8e3a', A: 12, B: 5.2, pegada: '#3a5a2a', corda: '#ffffff',
+    atras: (sup, px, py) => {
+      // fios de teia entre o arco e a corda
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.4;
+      for (const s of [1, -1]) {
+        c.beginPath();
+        for (const [i, t] of [[4, 0.32], [8, 0.6], [12, 0.84]]) { const [x, y] = sup[i]; c.moveTo(x, y * s); c.lineTo(px, py * t * s); }
+        c.stroke();
+        c.beginPath(); const p1 = sup[6], p2 = sup[10];
+        c.moveTo(p1[0] + 1.4, p1[1] * s); c.quadraticCurveTo((p1[0] + px) / 2 + 0.6, p1[1] * 0.9 * s, px, py * 0.46 * s);
+        c.moveTo(p2[0] + 0.8, p2[1] * s); c.quadraticCurveTo((p2[0] + px) / 2 + 0.5, p2[1] * 0.95 * s, px, py * 0.72 * s);
+        c.stroke();
+      }
+    },
+    ponta: pontaBola(c, '#e8e8e0'),
+  });
+  ICONE_EQUIP.arcoReal = (c) => arcoIc(c, {
+    cor: '#c89a40', A: 12.4, B: 5.4, pegada: '#3a4a8a',
+    textura: (s, pts) => { c.strokeStyle = 'rgba(255,245,200,.7)'; c.lineWidth = 0.4; for (const i of [3, 7, 11]) { const [x, y] = pts[i]; c.beginPath(); c.arc(x, y, 0.7, 0, Math.PI * 1.4); c.stroke(); } },
+    ponta: (x, y, s) => { c.save(); c.translate(x, y); c.rotate(s > 0 ? 0 : Math.PI); estrelaN(c, 0, -0.4, 1.5, 0.55, 3); c.restore(); pinta(c, OURO, 0.8); },
+    extra: () => { joia(c, -5.6, 0, 1.05, '#e04050', true); estrela4(c, -2.4, -9, 1.1, '#fff6c0'); },
+  });
+  ICONE_EQUIP.arcoMelodico = (c) => arcoIc(c, {
+    cor: '#d070b0', A: 12, B: 4.8, rec: true, pegada: '#7a3a8a',
+    atras: (sup, px, py) => {
+      c.strokeStyle = 'rgba(255,235,250,.8)'; c.lineWidth = 0.35;
+      for (const dx of [-1.3, -2.6]) { c.beginPath(); c.moveTo(px + dx * 0.6, py * 0.9); c.lineTo(px + dx, 0); c.lineTo(px + dx * 0.6, -py * 0.9); c.stroke(); }
+    },
+    ponta: (x, y, s) => { c.save(); c.translate(x, y); c.rotate(s * 0.9); rr(c, -0.65, -1.3, 1.3, 2.6, 0.6); c.restore(); pinta(c, OURO, 0.8); },
+    extra: () => { nota(c, 5.6, -3.4, 0.9, '#ffd84a'); nota(c, 5, 4.6, 0.7, '#ffffff'); },
+  });
+  ICONE_EQUIP.arcoFortuna = (c) => arcoIc(c, {
+    cor: '#e8c04a', A: 11.6, B: 5.2, pegada: '#3a8a4a',
+    ponta: pontaBola(c, '#fff0a0'),
+    extra: (px, py) => {
+      // trevo de quatro folhas na empunhadura e moedas penduradas na ponta de baixo
+      emPe(c, -5.4, 0, () => { for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; circ(c, Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0.95); pinta(c, '#5ac85a', 0.6); } c.fillStyle = '#c8f0a0'; circ(c, 0, 0, 0.45); c.fill(); });
+      emPe(c, -4.2, 2.4, () => {
+        c.strokeStyle = OUT; c.lineWidth = 0.45; c.beginPath(); c.moveTo(0, -0.6); c.lineTo(-0.7, 2.2); c.moveTo(0, -0.6); c.lineTo(1, 1.6); c.stroke();
+        for (const [x, y] of [[-0.7, 3], [1.1, 2.4]]) { circ(c, x, y, 1.05); pinta(c, '#ffd84a', 0.7); c.fillStyle = '#c8901c'; circ(c, x, y, 0.42); c.fill(); }
+      });
+      estrela4(c, -2.2, -9.4, 1.1, '#fff6c0');
+    },
+  });
+
+  // n raios em volta de (0, y), da distância r0 até r1, com meia-largura w na base (sol da maça)
+  function raios(c, y, n, giro, r0, r1, w, cor) {
+    for (let k = 0; k < n; k++) {
+      const a = giro + (k * TAU) / n, ca = Math.cos(a), sa = Math.sin(a);
+      const fr = () => poliR(c, [[ca * r0 - sa * w, y + sa * r0 + ca * w], [ca * r1, y + sa * r1], [ca * r0 + sa * w, y + sa * r0 - ca * w]], 0.35);
+      volD(c, fr, cor(k), [-r1, y - r1, r1 * 2, r1 * 2], { luz: 0.55, lw: 0.6, brilho: 0 });
+    }
+  }
+  // ----- maças -----
+  // o = { haste, metal, pegada, aura, cabeca(yC), yC, dy }
+  function macaIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 0.4);
+      const yC = o.yC ?? -8, yb = 11.4, yt = yC + 2, metal = o.metal ?? FERRO;
+      if (o.aura) aura(c, 0, yC, 6, o.aura, 0.45);
+      volD(c, () => rr(c, -0.95, yt, 1.9, yb - yt, 0.9), o.haste ?? MADEIRA, [-0.95, yt, 1.9, yb - yt], { lin: true, luz: 0.4, lw: 1.05 });
+      cabo(c, yb - 5.4, yb - 0.4, 1.1, o.pegada ?? COURO, true);
+      pomo(c, yb + 0.5, 1.2, metal);
+      volD(c, () => rr(c, -1.6, yC + 2.7, 3.2, 1.5, 0.7), metal, [-1.6, yC + 2.7, 3.2, 1.5], { lw: 1, luz: 0.55 });
+      o.cabeca(yC);
+    });
+  }
+  ICONE_EQUIP.maca = (c) => macaIc(c, {
+    metal: '#c9a13a',
+    cabeca: (y) => {
+      for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 3; circ(c, Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, 0.95); pinta(c, '#c9a13a', 0.8); }
+      volD(c, () => circ(c, 0, y, 3.5), '#e8dfc4', [-3.5, y - 3.5, 7, 7], { luz: 0.4, lw: 1.15 });
+      joia(c, 0, y, 1.15, '#c9a13a', true);
+    },
+  });
+  ICONE_EQUIP.macaPesada = (c) => macaIc(c, {
+    metal: '#7a828c', pegada: '#4a3020',
+    cabeca: (y) => {
+      for (const s of [-1, 1]) volD(c, () => poliR(c, [[s * 1.4, y - 4], [s * 4.3, y - 2.2], [s * 4.3, y + 1.3], [s * 1.4, y + 3]], 0.5), '#b8b0a0', [s > 0 ? 1.4 : -4.3, y - 4, 2.9, 7], { luz: 0.35, lw: 1.05 });
+      volD(c, () => rr(c, -1.8, y - 4.6, 3.6, 7.6, 1.2), '#c4bcac', [-1.8, y - 4.6, 3.6, 7.6], { luz: 0.5, lw: 1.1 });
+      c.strokeStyle = 'rgba(255,255,240,.6)'; c.lineWidth = 0.45; c.beginPath(); c.moveTo(-4, y - 1.6); c.lineTo(-4, y + 0.8); c.stroke();
+      volD(c, () => circ(c, 0, y - 5.2, 1), '#7a828c', [-1, y - 6.2, 2, 2], { lw: 0.9 });
+    },
+  });
+  ICONE_EQUIP.macaSagrada = (c) => macaIc(c, {
+    haste: '#efe4c8', metal: OURO, pegada: '#3a5aa0', aura: '#fff0a0',
+    cabeca: (y) => {
+      raios(c, y, 8, 0, 1.8, 5, 1.35, () => OURO);
+      volD(c, () => circ(c, 0, y, 2.5), '#f6eabc', [-2.5, y - 2.5, 5, 5], { luz: 0.5, lw: 0.9 });
+      joia(c, 0, y, 1.35, '#6ab8ff', true);
+      estrela4(c, -4.1, y - 3.5, 1, '#ffffff');
+    },
+  });
+  ICONE_EQUIP.macaMusgo = (c) => macaIc(c, {
+    haste: '#7a5a32', metal: '#7a6a4a', pegada: '#4a5a2a',
+    cabeca: (y) => {
+      const fk = () => { c.beginPath(); c.ellipse(0, y - 0.4, 3.3, 4.4, 0, 0, TAU); };
+      volD(c, fk, '#7a5a32', [-3.3, y - 4.8, 6.6, 8.8], { luz: 0.35, lw: 1.15, textura: () => {
+        c.strokeStyle = 'rgba(50,30,15,.45)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(-1.2, y + 2.8); c.quadraticCurveTo(-1.8, y, -1, y - 2.6); c.moveTo(1.1, y + 3); c.quadraticCurveTo(1.6, y + 0.6, 0.9, y - 1.6); c.stroke();
+        c.fillStyle = '#5a9a32'; ell(c, -1, y - 3.6, 3.4, 2); c.fill(); c.fillStyle = '#7ab84a'; ell(c, -1.8, y - 4.2, 1.6, 0.9); c.fill();
+      } });
+      // cogumelinho de lado
+      emPe(c, 3, y + 0.8, () => {
+        volume(c, () => rr(c, -0.45, -0.4, 0.9, 1.7, 0.4), '#f4ecd8', [-0.45, -0.4, 0.9, 1.7], { lw: 0.6, brilho: 0, baixo: 0 });
+        volume(c, () => { c.beginPath(); c.ellipse(0, -0.4, 1.5, 1.1, 0, Math.PI, 0); c.closePath(); }, '#d94a3a', [-1.5, -1.5, 3, 1.1], { lw: 0.7, brilho: 0, baixo: 0 });
+        c.fillStyle = '#fbf6ea'; circ(c, -0.5, -0.9, 0.3); c.fill();
+      });
+    },
+  });
+  ICONE_EQUIP.macaAurora = (c) => macaIc(c, {
+    haste: '#f4ecd0', metal: OURO, pegada: '#d07090', aura: '#ffd8a0',
+    cabeca: (y) => {
+      for (const s of [-1, 1]) {
+        const fa = () => { c.beginPath(); c.moveTo(s * 1.2, y + 3.3); c.quadraticCurveTo(s * 3.6, y + 3, s * 4.4, y + 0.6); c.quadraticCurveTo(s * 3.6, y + 2.2, s * 3.2, y + 2); c.quadraticCurveTo(s * 2.8, y + 3.4, s * 1.4, y + 4); c.closePath(); };
+        volD(c, fa, '#ffffff', [s > 0 ? 1.2 : -4.4, y + 0.6, 3.2, 3.4], { luz: 0.2, sombra: 0.25, lw: 0.8, brilho: 0 });
+      }
+      raios(c, y - 0.4, 4, Math.PI / 4, 1.8, 4.1, 1.15, () => '#f4a0b0');
+      raios(c, y - 0.4, 4, 0, 1.8, 5.3, 1.45, () => '#ffe39a');
+      volD(c, () => circ(c, 0, y - 0.4, 2.4), '#fff6dc', [-2.4, y - 2.8, 4.8, 4.8], { luz: 0.5, lw: 0.9 });
+      joia(c, 0, y - 0.4, 1.3, '#ffd84a', true);
+      estrela4(c, -3.9, y - 3.6, 1, '#ffffff');
+    },
+  });
+
+  // ----- machados -----
+  // o = { lam, metal, haste, pegada, duplo, ponta, aura, esc, dx, dy, extra }
+  function machadoIc(c, o) {
+    diagonal(c, () => {
+      c.translate(o.dx ?? 0.4, o.dy ?? 0.6);
+      const s = o.esc ?? 1, yTop = -11.4, yb = 13.4;
+      c.scale(s, s);
+      if (o.aura) aura(c, -2.6, -7.4, 7, o.aura, 0.45);
+      volD(c, () => rr(c, -0.95, yTop, 1.9, yb - yTop, 0.9), o.haste ?? MADEIRA, [-0.95, yTop, 1.9, yb - yTop], { lin: true, luz: 0.4, lw: 1.05, textura: () => {
+        c.strokeStyle = 'rgba(60,35,15,.3)'; c.lineWidth = 0.35; c.beginPath(); c.moveTo(-0.3, yTop + 2); c.lineTo(-0.3, yb - 1); c.stroke();
+      } });
+      if (o.pegada) cabo(c, yb - 5, yb - 0.2, 1.1, o.pegada, true);
+      if (o.ponta) { poli(c, [[-0.9, yTop + 1], [0, yTop - 2.2], [0.9, yTop + 1]]); pinta(c, o.metal ?? FERRO, 0.9); }
+      for (const sx of o.duplo ? [-1, 1] : [-1]) {
+        const f = () => { c.beginPath(); c.moveTo(sx * 1.2, -9.8); c.quadraticCurveTo(sx * 3, -10.4, sx * 4.6, -11); c.quadraticCurveTo(sx * 7.7, -7.4, sx * 6.6, -3); c.quadraticCurveTo(sx * 3.4, -4.4, sx * 1.2, -4.8); c.closePath(); };
+        volD(c, f, o.lam, [sx > 0 ? 1.2 : -7.4, -11, 6.2, 8], { luz: 0.5, lw: 1.15, brilho: 0.5, textura: () => {
+          c.strokeStyle = rgba(clareia(o.lam, 0.75), 0.9); c.lineWidth = 1.5;
+          c.beginPath(); c.moveTo(sx * 4.6, -11); c.quadraticCurveTo(sx * 7.7, -7.4, sx * 6.6, -3); c.stroke();
+          if (o.vidro) { c.fillStyle = 'rgba(255,244,200,.85)'; circ(c, sx * 3.6, -8.4, 0.4); c.fill(); circ(c, sx * 4.6, -5.6, 0.3); c.fill(); }
+        } });
+      }
+      volD(c, () => rr(c, -1.65, -10.6, 3.3, 6.6, 0.8), o.metal ?? FERRO, [-1.65, -10.6, 3.3, 6.6], { luz: 0.5, lw: 1.05 });
+      c.fillStyle = '#e8ecf0'; for (const y of [-9, -6.2]) { circ(c, 0, y, 0.45); c.fill(); }
+      if (o.extra) o.extra();
+    });
+  }
+  ICONE_EQUIP.machado = (c) => machadoIc(c, { lam: '#cfd5dc', metal: '#7a828c' });
+  ICONE_EQUIP.machadoGuerra = (c) => machadoIc(c, { lam: '#a4adb8', metal: '#5e6670', haste: '#5a3a22', pegada: '#3a2a1e', duplo: true, ponta: true, dy: 1 });
+  ICONE_EQUIP.machadoAmbar = (c) => machadoIc(c, { lam: '#f0a030', metal: '#c9a13a', haste: '#6a3a1a', pegada: '#4a2a14', vidro: true, aura: '#ffc04a', extra: () => estrela4(c, -6, -10, 1.1, '#fff6c0') });
+  ICONE_EQUIP.machadinhaLenhador = (c) => machadoIc(c, { lam: '#cfd5dc', metal: '#7a828c', haste: '#a8743e', pegada: '#7a2f3a', esc: 0.82, dx: 0.6, dy: 1.2 });
+
+  // ----- martelos -----
+  function marteloIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 1.4);
+      if (o.aura) aura(c, 0, -8.6, 5.6, o.aura, 0.45);
+      volD(c, () => rr(c, -0.95, -7.2, 1.9, 19.6, 0.9), o.haste ?? MADEIRA, [-0.95, -7.2, 1.9, 19.6], { lin: true, luz: 0.4, lw: 1.05 });
+      cabo(c, 7.6, 12.2, 1.1, o.pegada ?? COURO, true);
+      const f = () => poliR(c, [[-4.8, -11.4], [1.4, -11.4], [4.9, -10], [4.9, -7.8], [1.4, -6.4], [-4.8, -6.4]], 0.5);
+      volD(c, f, o.cabeca, [-4.8, -11.4, 9.7, 5], { luz: 0.45, lw: 1.15, brilho: 0.55, textura: () => {
+        c.fillStyle = o.face ?? rgba(clareia(o.cabeca, 0.6), 0.8); c.fillRect(-4.8, -11.4, 1.3, 5);
+        if (o.desenho) o.desenho();
+      } });
+      volD(c, () => rr(c, -1.4, -6.9, 2.8, 1.5, 0.6), o.metal ?? '#5e6670', [-1.4, -6.9, 2.8, 1.5], { lw: 0.9 });
+      if (o.extra) o.extra();
+    });
+  }
+  ICONE_EQUIP.martelo = (c) => marteloIc(c, { cabeca: '#9aa3ad' });
+  ICONE_EQUIP.marteloMestre = (c) => marteloIc(c, {
+    cabeca: '#e8a040', face: 'rgba(255,170,70,.95)', metal: '#8a5a20', pegada: '#7a2f3a', aura: '#ffb060', dy: 1.8,
+    desenho: () => {
+      // bigorna gravada
+      c.fillStyle = 'rgba(90,50,10,.6)'; poli(c, [[-1.8, -9.9], [2.2, -9.9], [1.6, -9.1], [0.6, -9.1], [0.9, -7.9], [-0.9, -7.9], [-0.6, -9.1], [-1.4, -9.1]]); c.fill();
+    },
+    extra: () => { c.fillStyle = '#ffd070'; for (const [x, y, r] of [[-6.2, -10, 0.5], [-6.4, -7.4, 0.4], [-4.6, -12, 0.35]]) { circ(c, x, y, r); c.fill(); } estrela4(c, 5.2, -9.2, 0.9, '#fff6c0'); },
+  });
+
+  // ----- katares -----
+  function katarIc(c, o) {
+    diagonal(c, () => {
+      c.translate(0, o.dy ?? 0.6);
+      const yb = 1.8, yt = -14, w = 3.1, barra = o.barra ?? '#8a929c';
+      if (o.aura) aura(c, 0, -5, 6, o.aura, 0.45);
+      if (o.atras) o.atras(yb, yt);
+      const f = () => poliR(c, [[-w, yb], [-0.5, yt + 1.2], [0, yt], [0.5, yt + 1.2], [w, yb]], 0.3);
+      lamina(c, f, yt, yb, o.lam, { sulco: 2, reflexo: 1.2, ponta: 4.2, vidro: o.vidro });
+      for (const s of [-1, 1]) volD(c, () => rr(c, s * 3.5 - 0.75, yb - 0.4, 1.5, 9, 0.7), barra, [s * 3.5 - 0.75, yb - 0.4, 1.5, 9], { lw: 1, luz: 0.5 });
+      volD(c, () => rr(c, -4.4, yb - 0.5, 8.8, 1.9, 0.8), barra, [-4.4, yb - 0.5, 8.8, 1.9], { lw: 1.05, luz: 0.55 });
+      const pg = o.pegada ?? '#7a2f3a';
+      volD(c, () => rr(c, -2.8, 5.9, 5.6, 2, 0.9), pg, [-2.8, 5.9, 5.6, 2], { lw: 1, textura: () => {
+        c.strokeStyle = rgba(sombreia(pg, 0.6), 0.8); c.lineWidth = 0.45; for (let x = -2.2; x < 3; x += 1.1) { c.beginPath(); c.moveTo(x - 0.4, 5.6); c.lineTo(x + 0.4, 8.2); c.stroke(); }
+      } });
+      for (const s of [-1, 1]) { circ(c, s * 3.5, yb + 8.6, 0.85); pinta(c, o.ponteira ?? '#c9a13a', 0.8); }
+      if (o.extra) o.extra(yb, yt);
+    });
+  }
+  ICONE_EQUIP.katar = (c) => katarIc(c, { lam: '#d0d7e0' });
+  ICONE_EQUIP.katarFantasma = (c) => katarIc(c, {
+    lam: '#c8c0ff', vidro: true, barra: '#5a4a7a', pegada: '#2e2440', ponteira: '#a090e0', aura: '#b0a0ff',
+    atras: (yb, yt) => {
+      // fiapos de fumaça saindo da lâmina
+      c.strokeStyle = 'rgba(220,214,255,.8)'; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(-2.4, -2); c.bezierCurveTo(-4.4, -4, -2.8, -6.4, -4.6, -8.6);
+      c.moveTo(2.2, -4); c.bezierCurveTo(4.2, -6, 2.6, -8.4, 4, -10.2);
+      c.moveTo(-1, yt + 5); c.bezierCurveTo(-2.4, yt + 3.8, -1.4, yt + 2.8, -2.4, yt + 1.8); c.stroke();
+    },
+    extra: (yb, yt) => { estrela4(c, -2.8, yt + 6, 1, '#ffffff'); },
+  });
+
+  // ----- livros -----
+  // Livro fechado, de frente e um pouco de lado: contracapa e folhas aparecendo à direita e embaixo
+  function livroIc(c, o) {
+    const cor = o.cor;
+    if (o.aura) aura(c, 12, 12, 11, o.aura, 0.4);
+    rr(c, 6.4, 3.6, 14.4, 18.4, 1.6); pinta(c, sombreia(cor, 0.4), 1.2);
+    poli(c, [[18.4, 4.4], [20, 5.4], [20, 21], [18.4, 21.4]]); c.fillStyle = '#f2e6c8'; c.fill();
+    c.fillStyle = '#f2e6c8'; c.fillRect(6.6, 19.8, 12, 1.6);
+    c.strokeStyle = 'rgba(150,120,80,.6)'; c.lineWidth = 0.35; for (const x of [18.9, 19.4]) { c.beginPath(); c.moveTo(x, 5.6); c.lineTo(x, 20.6); c.stroke(); }
+    const fc = () => rr(c, 3.4, 2.4, 15.4, 18.6, 1.6);
+    volume(c, fc, cor, [3.4, 2.4, 15.4, 18.6], { lw: 1.3, luz: 0.32, sombra: 0.4, textura: () => {
+      c.fillStyle = rgba(sombreia(cor, 0.4), 0.7); c.fillRect(3.4, 2.4, 2.4, 18.6);
+      c.fillStyle = 'rgba(255,255,240,.25)'; c.fillRect(5.8, 2.4, 0.6, 18.6);
+      c.strokeStyle = rgba(sombreia(cor, 0.5), 0.6); c.lineWidth = 0.4; for (const y of [5, 18.4]) { c.beginPath(); c.moveTo(3.6, y); c.lineTo(5.6, y); c.stroke(); }
+      for (const [x, y, sx, sy] of [[18.8, 2.4, -1, 1], [18.8, 21, -1, -1]]) { poli(c, [[x, y], [x + sx * 3.4, y], [x, y + sy * 3.4]]); c.fillStyle = o.cantos ?? OURO; c.fill(); }
+      if (o.capa) o.capa();
+    } });
+    if (o.extra) o.extra();
+  }
+  ICONE_EQUIP.grimorio = (c) => livroIc(c, {
+    cor: '#4a8a5a', cantos: '#c9a13a',
+    capa: () => {
+      c.strokeStyle = '#e8c04a'; c.lineWidth = 0.8; circ(c, 12.2, 11.4, 3.6); c.stroke();
+      c.lineWidth = 0.5; circ(c, 12.2, 11.4, 2.5); c.stroke();
+      c.fillStyle = '#f4ecd8'; ell(c, 12.2, 11.4, 2, 1.2); c.fill();
+      c.fillStyle = '#3a6a2a'; circ(c, 12.2, 11.4, 0.85); c.fill(); c.fillStyle = OUT; circ(c, 12.2, 11.4, 0.4); c.fill();
+    },
+    extra: () => {
+      // fecho de couro com fivela
+      volume(c, () => rr(c, 15.6, 9.8, 5.6, 3.2, 1), '#7a4d28', [15.6, 9.8, 5.6, 3.2], { lw: 1, brilho: 0, baixo: 0, luz: 0.4 });
+      volume(c, () => rr(c, 15, 9.4, 2.6, 4, 0.8), '#c9a13a', [15, 9.4, 2.6, 4], { lw: 0.9, brilho: 0, baixo: 0, luz: 0.6 });
+    },
+  });
+  ICONE_EQUIP.tomoArcano = (c) => livroIc(c, {
+    cor: '#7a4ab0', aura: '#c8a0ff',
+    capa: () => {
+      c.fillStyle = 'rgba(140,230,255,.35)'; circ(c, 12, 11.6, 4.6); c.fill();
+      estrelaN(c, 12, 11.6, 4.2, 1.7, 4); c.fillStyle = '#ffe48a'; c.fill(); c.strokeStyle = '#a07a20'; c.lineWidth = 0.4; c.stroke();
+      c.strokeStyle = '#8ce6ff'; c.lineWidth = 0.55; circ(c, 12, 11.6, 4.6); c.stroke();
+    },
+    extra: () => {
+      // fita marcadora saindo embaixo
+      poli(c, [[14.2, 20.6], [16, 20.6], [16, 22.6], [15.1, 21.9], [14.2, 22.6]]); pinta(c, '#e04a6a', 0.8);
+      estrela4(c, 20.6, 3.6, 1.4, '#ffffff', 0.4); estrela4(c, 2.6, 13, 0.9, '#e8d8ff');
+    },
+  });
+
+  // ----- manoplas -----
+  // Punho fechado visto de frente: dedos em cima, polegar à esquerda e o punho (cano) embaixo
+  function punhoIc(c, x, y, s, cor, o = {}) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    const metal = o.metal ?? '#cfd5dc';
+    const fp = () => { c.beginPath(); c.moveTo(-3.6, 3.4); c.lineTo(3.6, 3.4); c.lineTo(4.4, 8); c.lineTo(-4.4, 8); c.closePath(); };
+    volume(c, fp, sombreia(cor, 0.15), [-4.4, 3.4, 8.8, 4.6], { lw: 1.05, brilho: 0, luz: 0.3, textura: () => { c.fillStyle = 'rgba(255,255,240,.35)'; c.fillRect(-4.4, 3.6, 8.8, 0.7); } });
+    if (o.asa) for (const sx of [-1, 1]) { const fa = () => { c.beginPath(); c.moveTo(sx * 3.6, 5); c.quadraticCurveTo(sx * 6.4, 4.4, sx * 7, 1.6); c.quadraticCurveTo(sx * 5.8, 3, sx * 5.4, 2.8); c.quadraticCurveTo(sx * 5, 4.4, sx * 3.8, 6.4); c.closePath(); }; volume(c, fa, '#ffffff', [-7, 1.6, 14, 4.8], { lw: 0.8, brilho: 0, baixo: 0, luz: 0.2, sombra: 0.25 }); }
+    const fm = () => rr(c, -3.8, -2.6, 7.6, 6.4, 2);
+    volume(c, fm, cor, [-3.8, -2.6, 7.6, 6.4], { lw: 1.15, luz: 0.42, brilho: 0.8 });
+    for (let i = 0; i < 4; i++) {
+      const fx = -3.1 + i * 2.05, fd = () => rr(c, fx - 1, -5.8, 2.05, 4, 1);
+      volume(c, fd, cor, [fx - 1, -5.8, 2.05, 4], { lw: 1, luz: 0.5, brilho: 0.6, baixo: 0.15 });
+      joia(c, fx, -4.4, 0.55, metal);
+    }
+    const fpo = () => rr(c, -5.2, -1.4, 2.6, 4.4, 1.2);
+    volume(c, fpo, cor, [-5.2, -1.4, 2.6, 4.4], { lw: 1, luz: 0.45, brilho: 0.6 });
+    if (o.joia) joia(c, 0.3, 0.8, 1.2, o.joia);
+    c.restore();
+  }
+  function manoplaIc(c, o) {
+    punhoIc(c, 15.6, 9.6, 0.86, sombreia(o.cor, 0.12), o);
+    punhoIc(c, 9.2, 13.2, 1, o.cor, o);
+    if (o.extra) o.extra();
+  }
+  ICONE_EQUIP.manoplas = (c) => manoplaIc(c, { cor: '#e8b040' });
+  ICONE_EQUIP.manoplasCelestes = (c) => manoplaIc(c, { cor: '#ffd84a', metal: '#ffffff', asa: true, joia: '#6ab8ff', extra: () => { estrela4(c, 20.4, 3.2, 1.3, '#ffffff', 0.4); estrela4(c, 3, 3.8, 1, '#fff6c0'); } });
+
+  // Tipos de arma sem desenho próprio (armas novas): a forma do tipo com a cor do equipamento
+  ICONE_TIPO.espada = (c, d) => espadaIc(c, { lam: d.cor || '#dfe4ea' });
+  ICONE_TIPO.montante = (c, d) => espadaIc(c, { lam: d.cor || '#dfe4ea', comp: 18, larg: 2.3, dy: 0.5, formaGuarda: 'curva', guardaW: 6.2, guardaH: 1.9, caboL: 8.2, caboW: 1.05, pomoR: 1.6 });
+  ICONE_TIPO.faca = (c, d) => facaIc(c, { lam: d.cor || '#d4d9e0' });
+  ICONE_TIPO.adagas = (c, d) => adagaIc(c, { lam: d.cor || '#dfe4ea' });
+  ICONE_TIPO.cajado = (c, d) => cajadoIc(c, { yTopo: -5.2, topo: (yT) => joia(c, 0, yT - 2.6, 2.6, d.cor || '#8fd3ff', true) });
+  ICONE_TIPO.arco = (c, d) => arcoIc(c, { cor: d.cor || '#a8743e' });
+  ICONE_TIPO.maca = (c, d) => macaIc(c, { cabeca: (y) => volD(c, () => circ(c, 0, y, 3.5), d.cor || '#c8ccd2', [-3.5, y - 3.5, 7, 7], { lw: 1.15 }) });
+  ICONE_TIPO.machado = (c, d) => machadoIc(c, { lam: d.cor || '#cfd5dc' });
+  ICONE_TIPO.martelo = (c, d) => marteloIc(c, { cabeca: d.cor || '#9aa3ad' });
+  ICONE_TIPO.katar = (c, d) => katarIc(c, { lam: d.cor || '#d0d7e0' });
+  ICONE_TIPO.livro = (c, d) => livroIc(c, { cor: d.cor || '#4a8a5a' });
+  ICONE_TIPO.manoplas = (c, d) => manoplaIc(c, { cor: d.cor || '#e8b040' });
+
+  // ----- chapéus e enfeites de rosto -----
+  // Vistos de frente e um pouco de cima, com a luz no alto à esquerda. ICONE_VISUAL tem um desenho por visual (a forma
+  // que o herói veste), pintado com a cor do equipamento: um chapéu novo com um visual que já existe ganha o desenho
+  // certo. Os que têm enfeite só deles ficam em ICONE_EQUIP.
+  // Faixa entre os arcos da frente de duas elipses de mesmo centro x e mesmos raios (fitas, aros, bandas)
+  function faixaArcos(c, x, y0, y1, rx, ry) {
+    c.beginPath(); c.ellipse(x, y0, rx, ry, 0, Math.PI, 0, true); c.lineTo(x + rx, y1); c.ellipse(x, y1, rx, ry, 0, 0, Math.PI); c.closePath();
+  }
+  // Quanto o arco da frente de uma elipse desce no ponto px (enfeites que seguem a curva)
+  const arcoFrente = (x, rx, ry, px) => ry * Math.sqrt(Math.max(0, 1 - ((px - x) / rx) ** 2));
+  // Aba de chapéu: a beirada escura embaixo dá a espessura; a copa faz sombra à direita
+  function abaIc(c, x, y, rx, ry, cor, o = {}) {
+    const fb = () => ell(c, x, y + (o.esp ?? 1), rx, ry);
+    fb(); c.fillStyle = sombreia(cor, 0.45); c.fill(); contorno(c, fb, 1.2);
+    const f = () => ell(c, x, y, rx, ry);
+    volume(c, f, cor, [x - rx, y - ry, rx * 2, ry * 2], { lw: 1.2, luz: o.luz ?? 0.35, sombra: 0.4, brilho: 0, baixo: 0, lx: 0.3, ly: 0.1, textura: () => {
+      if (o.textura) o.textura();
+      if (o.copa) { c.fillStyle = 'rgba(31,24,56,.3)'; ell(c, x + o.copa * 0.42, y + ry * 0.18, o.copa * 1.15, ry * 0.68); c.fill(); }
+      c.strokeStyle = 'rgba(255,252,235,.5)'; c.lineWidth = 0.55; c.beginPath(); c.ellipse(x, y, rx - 0.55, ry - 0.5, 0, Math.PI * 0.62, Math.PI * 1.12); c.stroke();
+    } });
+  }
+  // Fita em volta da copa (chamada por dentro da copa, que a recorta)
+  function fitaIc(c, x, y0, y1, rx, ry, cor) {
+    faixaArcos(c, x, y0, y1, rx, ry);
+    c.fillStyle = gradX(c, x - rx, x + rx, [[0, clareia(cor, 0.3)], [0.45, cor], [1, sombreia(cor, 0.45)]]); c.fill();
+    c.lineWidth = 0.45;
+    c.strokeStyle = 'rgba(255,250,230,.5)'; c.beginPath(); c.ellipse(x, y0 + 0.35, rx, ry, 0, Math.PI, 0, true); c.stroke();
+    c.strokeStyle = 'rgba(31,24,56,.5)'; c.beginPath(); c.ellipse(x, y0, rx, ry, 0, Math.PI, 0, true); c.stroke();
+  }
+  // Lua crescente
+  function luaIc(c, x, y, r, cor) {
+    c.save(); circ(c, x, y, r); c.clip();
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.moveTo(x + r * 1.32, y - r * 0.3); c.arc(x + r * 0.5, y - r * 0.3, r * 0.82, 0, TAU);
+    c.fillStyle = cor; c.fill('evenodd');
+    c.restore();
+  }
+
+  // Chapéu de palha: aba larga, copa redonda e fita; a palha trançada em riscos finos
+  ICONE_VISUAL.palha = (c, d) => {
+    const cor = d.cor || '#e8c86a', trama = rgba(sombreia(cor, 0.5), 0.5);
+    abaIc(c, 12, 15.2, 10.8, 4.5, cor, { copa: 5.8, textura: () => {
+      c.strokeStyle = trama; c.lineWidth = 0.4;
+      for (const k of [0.68, 0.85]) { ell(c, 12, 15.2, 10.8 * k, 4.5 * k); c.stroke(); }
+      for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, ca = Math.cos(a), sa = Math.sin(a); c.beginPath(); c.moveTo(12 + ca * 7.4, 15.2 + sa * 3.1); c.lineTo(12 + ca * 10.8, 15.2 + sa * 4.5); c.stroke(); }
+    } });
+    const fc = () => { c.beginPath(); c.moveTo(6.2, 14.2); c.bezierCurveTo(6, 8.2, 8.4, 4.8, 12, 4.8); c.bezierCurveTo(15.6, 4.8, 18, 8.2, 17.8, 14.2); c.ellipse(12, 14.2, 5.8, 2, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fc, cor, [6, 4.8, 12, 11.4], { lw: 1.2, luz: 0.42, brilho: 0.7, textura: () => {
+      c.strokeStyle = trama; c.lineWidth = 0.4;
+      for (const y of [6.9, 8.9]) { c.beginPath(); c.ellipse(12, y, 6.4, 1.8, 0, Math.PI, 0, true); c.stroke(); }
+      for (let i = 0; i < 8; i++) for (let k = 0; k < 2; k++) { const px = 6.9 + i * 1.45 + k * 0.72, py = 7.9 + k * 2 + arcoFrente(12, 6.4, 1.8, px); c.beginPath(); c.moveTo(px, py - 0.5); c.lineTo(px, py + 0.5); c.stroke(); }
+      fitaIc(c, 12, 11.2, 14.2, 6.2, 2, '#c2453b');
+    } });
+  };
+
+  // Bandana amarrada: um aro de pano visto de cima, com o nó e as duas pontas à direita
+  function bandanaIc(c, o) {
+    c.save(); c.translate(-0.5, 0);
+    const cor = o.cor, x = 10.4, yt = 9.4, yb = 13.6, rx = 7.8, ry = 3.2, esc = sombreia(cor, 0.45);
+    const estampa = () => {
+      if (!o.bolinhas) return;
+      c.fillStyle = o.bolinhas;
+      for (let i = 0; i < 12; i++) for (let k = 0; k < 9; k++) { circ(c, 1.2 + i * 2 + (k % 2), 4 + k * 1.5, 0.38); c.fill(); }
+    };
+    // as duas pontas do nó, atrás do aro
+    const p1 = () => { c.beginPath(); c.moveTo(17.4, 10.4); c.quadraticCurveTo(20.8, 10, 23.2, 12.2); c.lineTo(21.8, 14.4); c.quadraticCurveTo(20, 12.6, 17.4, 12.8); c.closePath(); };
+    const p2 = () => { c.beginPath(); c.moveTo(18, 11.8); c.quadraticCurveTo(20.6, 14, 21.2, 17.8); c.lineTo(18.8, 18.4); c.quadraticCurveTo(18.6, 15.4, 16.6, 13.4); c.closePath(); };
+    for (const f of [p2, p1]) volume(c, f, cor, [16.6, 10, 6.6, 8.4], { lw: 1, luz: 0.3, sombra: 0.45, brilho: 0, baixo: 0.2, textura: estampa });
+    // o aro: a parede de dentro aparece pela abertura, e o meio é vazado
+    const silh = () => { c.beginPath(); c.ellipse(x, yt, rx, ry, 0, Math.PI, 0); c.lineTo(x + rx, yb); c.ellipse(x, yb, rx, ry, 0, 0, Math.PI); c.closePath(); };
+    silh(); c.fillStyle = grad(c, yt - ry, yb, sombreia(cor, 0.3), sombreia(cor, 0.6)); c.fill();
+    const abertura = () => ell(c, x, yt, rx, ry), fundo = () => { c.beginPath(); c.ellipse(x, yb, rx, ry, 0, Math.PI, 0); };
+    c.save(); c.globalCompositeOperation = 'destination-out';
+    dentro(c, abertura, () => { fundo(); c.lineTo(x + rx, 24); c.lineTo(x - rx, 24); c.closePath(); c.fill(); });
+    c.restore();
+    dentro(c, abertura, () => { fundo(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); });
+    contorno(c, silh, 1.2);
+    // a frente do aro
+    const fr = () => { c.beginPath(); c.ellipse(x, yt, rx, ry, 0, Math.PI, 0, true); c.lineTo(x + rx, yb); c.ellipse(x, yb, rx, ry, 0, 0, Math.PI); c.closePath(); };
+    fr(); c.fillStyle = gradX(c, x - rx, x + rx, [[0, clareia(cor, 0.32)], [0.4, cor], [1, sombreia(cor, 0.42)]]); c.fill();
+    dentro(c, fr, () => {
+      if (o.bolinhas) { c.fillStyle = o.bolinhas; for (let i = 0; i < 9; i++) { const px = x - rx + 0.6 + i * 1.85, a = arcoFrente(x, rx, ry, px); for (let k = 0; k < 3; k++) { circ(c, px + (k % 2) * 0.9, yt + a + 1 + k * 1.3, 0.38); c.fill(); } } }
+      c.strokeStyle = rgba(esc, 0.75); c.lineWidth = 0.5;
+      c.beginPath(); c.moveTo(17.6, 11.2); c.quadraticCurveTo(14.8, 13.6, 11.6, 13.8); c.moveTo(17.6, 12.6); c.quadraticCurveTo(15.6, 15.2, 13, 15.8); c.moveTo(4.6, 12.6); c.quadraticCurveTo(6, 14.2, 6.4, 16.2); c.stroke();
+      c.strokeStyle = 'rgba(255,250,235,.5)'; c.beginPath(); c.ellipse(x, yt + 0.4, rx, ry, 0, Math.PI, 0, true); c.stroke();
+      c.fillStyle = grad(c, yb, yb + ry, 'rgba(31,24,56,0)', 'rgba(31,24,56,.25)'); c.fillRect(0, yb, 24, ry + 1);
+    });
+    contorno(c, fr, 1.2);
+    volume(c, () => ell(c, 17.9, 11.7, 1.9, 1.7), cor, [16, 10, 3.8, 3.4], { lw: 1, luz: 0.45, brilho: 0, baixo: 0 });
+    if (o.extra) o.extra(x, yt + ry, yb + ry);
+    c.restore();
+  }
+  ICONE_VISUAL.bandana = (c, d) => bandanaIc(c, { cor: d.cor || '#c2453b', bolinhas: 'rgba(255,248,235,.8)' });
+  ICONE_EQUIP.bandanaGuarda = (c, d) => bandanaIc(c, { cor: d.cor, extra: (x, y0, y1) => {
+    // distintivo da guarda: escudinho dourado com uma estrela
+    const ym = (y0 + y1) / 2;
+    const f = () => { c.beginPath(); c.moveTo(x - 1.7, ym - 1.9); c.lineTo(x + 1.7, ym - 1.9); c.lineTo(x + 1.7, ym - 0.1); c.quadraticCurveTo(x + 1.6, ym + 1.6, x, ym + 2.3); c.quadraticCurveTo(x - 1.6, ym + 1.6, x - 1.7, ym - 0.1); c.closePath(); };
+    volume(c, f, OURO, [x - 1.7, ym - 1.9, 3.4, 4.2], { lw: 0.8, luz: 0.55, brilho: 0, baixo: 0 });
+    estrelaN(c, x, ym, 1.1, 0.48, 5); c.fillStyle = '#fff6c8'; c.fill();
+  } });
+
+  // Elmo de metal: cúpula com crista, aro com rebites e, se quiser, o protetor de nariz
+  function elmoIc(c, o) {
+    const cor = o.cor, x = 12, rx = o.rx ?? 8.2, yt = o.yt ?? 4.2, yb = o.yb ?? 14.4, ry = 2.5, corAro = o.aro ?? sombreia(cor, 0.1);
+    if (o.atras) o.atras();
+    const fd = () => { c.beginPath(); c.moveTo(x - rx, yb); c.bezierCurveTo(x - rx, yt + 3.4, x - rx * 0.55, yt, x, yt); c.bezierCurveTo(x + rx * 0.55, yt, x + rx, yt + 3.4, x + rx, yb); c.ellipse(x, yb, rx, ry, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fd, cor, [x - rx, yt, rx * 2, yb + ry - yt], { lw: 1.2, luz: 0.6, sombra: 0.5, brilho: 0.8, lx: 0.3, ly: 0.2, raio: 0.95, textura: () => {
+      c.fillStyle = 'rgba(31,24,56,.18)'; ell(c, x + rx * 0.62, yb - 1.4, rx * 0.42, 4.6); c.fill();
+      reflexo(c, x - rx * 0.46, yt + 3.8, 1.2, 2.4, 0.5, 0.8);
+    } });
+    if (o.crista !== false) volD(c, () => { c.beginPath(); c.moveTo(x - 0.7, yt + 0.15); c.lineTo(x + 0.7, yt + 0.15); c.lineTo(x + 1.1, yb + 0.4); c.lineTo(x - 1.1, yb + 0.4); c.closePath(); }, o.crista ?? clareia(cor, 0.08), [x - 1.1, yt, 2.2, yb - yt], { lin: true, lw: 0.8, brilho: 0.5, luz: 0.5 });
+    if (o.nasal) volD(c, () => rr(c, x - 1.1, yb + 1.4, 2.2, 5.4, 1), corAro, [x - 1.1, yb + 1.4, 2.2, 5.4], { lin: true, lw: 1, brilho: 0.5 });
+    const fb = () => faixaArcos(c, x, yb - 1.9, yb + 0.7, rx + 0.5, ry);
+    volume(c, fb, corAro, [x - rx - 0.5, yb - 1.9, (rx + 0.5) * 2, 2.6 + ry], { lw: 1.1, luz: 0.55, sombra: 0.45, brilho: 0, baixo: 0, textura: () => {
+      c.strokeStyle = 'rgba(255,255,240,.6)'; c.lineWidth = 0.5; c.beginPath(); c.ellipse(x, yb - 1.55, rx + 0.5, ry, 0, Math.PI, 0, true); c.stroke();
+    } });
+    if (o.rebites !== false) for (const t of [-0.8, -0.42, 0.42, 0.8]) joia(c, x + t * (rx + 0.5), yb - 0.6 + ry * Math.sqrt(1 - t * t), 0.6, clareia(corAro, 0.25));
+    if (o.frente) o.frente(x, yb - 0.6 + ry);
+  }
+  // Asa de penas presa em (x, y), aberta para o lado s (−1 esquerda, 1 direita) e para cima
+  function asinhaIc(c, x, y, s, e = 1) {
+    const X = (v) => x + s * v * e, Y = (v) => y + v * e;
+    const f = () => { c.beginPath(); c.moveTo(X(0), Y(0)); c.bezierCurveTo(X(1.4), Y(-3.4), X(3.2), Y(-6.6), X(6), Y(-8)); c.quadraticCurveTo(X(5.6), Y(-5.6), X(4.4), Y(-4.6)); c.quadraticCurveTo(X(5), Y(-3), X(3.6), Y(-2.2)); c.quadraticCurveTo(X(3.8), Y(-0.6), X(2.2), Y(0)); c.quadraticCurveTo(X(1.4), Y(1.2), X(0), Y(1.2)); c.closePath(); };
+    volume(c, f, '#ffffff', [Math.min(X(0), X(6)), Y(-8), 6 * e, 9.2 * e], { lw: 0.9, luz: 0.2, sombra: 0.3, brilho: 0, baixo: 0, textura: () => {
+      c.strokeStyle = 'rgba(120,140,190,.55)'; c.lineWidth = 0.45; c.beginPath(); c.moveTo(X(1), Y(-0.4)); c.quadraticCurveTo(X(2.8), Y(-2.6), X(4.4), Y(-4.6)); c.moveTo(X(0.8), Y(0.4)); c.quadraticCurveTo(X(2.2), Y(-0.8), X(3.6), Y(-2.2)); c.stroke();
+    } });
+  }
+  // Chifre de osso que sai do lado s do elmo e sobe
+  function chifreIc(c, s) {
+    const X = (v) => 12 + s * v;
+    const pts = curvaPts([X(5.6), 12.2], [X(9.4), 11.6], [X(10.8), 7], [X(8.6), 1.8], 10);
+    const ws = pts.map((p, i) => 2.3 * (1 - i / 10) + 0.12);
+    const f = () => tira(c, pts, ws);
+    volume(c, f, '#efe3c4', [Math.min(X(5.6), X(10.8)), 1.8, 5.2, 10.4], { lw: 1, luz: 0.35, sombra: 0.45, brilho: 0, baixo: 0, textura: () => {
+      c.strokeStyle = 'rgba(150,115,70,.6)'; c.lineWidth = 0.5;
+      for (const i of [2, 3, 4, 5]) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1], [px, py] = pts[i], L = Math.hypot(bx - ax, by - ay), k = ws[i] + 0.3;
+        c.beginPath(); c.moveTo(px - ((by - ay) / L) * k, py + ((bx - ax) / L) * k); c.lineTo(px + ((by - ay) / L) * k, py - ((bx - ax) / L) * k); c.stroke();
+      }
+    } });
+  }
+  ICONE_VISUAL.elmo = (c, d) => elmoIc(c, { cor: d.cor || '#aab1ba', nasal: true });
+  ICONE_VISUAL.chifres = (c, d) => elmoIc(c, { cor: d.cor || '#aab1ba', rx: 7.2, atras: () => { chifreIc(c, -1); chifreIc(c, 1); } });
+  ICONE_EQUIP.elmoCeleste = (c, d) => elmoIc(c, {
+    cor: d.cor, rx: 7.2, aro: OURO, crista: OURO, rebites: false,
+    atras: () => { asinhaIc(c, 6.4, 11.6, -1, 0.85); asinhaIc(c, 17.6, 11.6, 1, 0.85); },
+    frente: (x, y) => { joia(c, x, y, 1.5, '#6ab8ff'); estrela4(c, 19.6, 15.8, 1.2, '#ffffff', 0.4); },
+  });
+
+  // Chapéu pontudo de mago: aba larga, cone com a ponta caída e fita dourada
+  function pontudoIc(c, o) {
+    const cor = o.cor;
+    abaIc(c, 12, 17.8, 10.7, 3.8, cor, { copa: 5.6 });
+    volume(c, o.cone, cor, [6.4, 2, 13.4, 16.6], { lw: 1.2, luz: 0.42, sombra: 0.5, brilho: 0.7, lx: 0.2, ly: 0.45, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.6); c.lineWidth = 0.6; c.beginPath(); c.moveTo(10.4, 6.6); c.quadraticCurveTo(12.4, 5.2, 14.4, 6.8); c.stroke();
+      if (o.enfeite) o.enfeite();
+      fitaIc(c, 12, 14, 16.8, 6.2, 1.7, o.fita ?? OURO);
+    } });
+    if (o.extra) o.extra();
+  }
+  ICONE_VISUAL.mago = (c, d) => pontudoIc(c, { cor: d.cor || '#3f6ab0', cone: () => {
+    c.beginPath(); c.moveTo(6.4, 16.8); c.bezierCurveTo(7.4, 12.6, 9, 8, 11, 5.2); c.quadraticCurveTo(13, 2.4, 16.8, 2); c.quadraticCurveTo(14.4, 3.8, 13.8, 6.6);
+    c.bezierCurveTo(14.6, 10.4, 16.6, 13.8, 17.6, 16.8); c.ellipse(12, 16.8, 5.6, 1.7, 0, 0, Math.PI); c.closePath();
+  } });
+  ICONE_VISUAL.estrelado = (c, d) => pontudoIc(c, {
+    cor: d.cor || '#2f3f8a',
+    cone: () => {
+      c.beginPath(); c.moveTo(6.4, 16.8); c.bezierCurveTo(7, 12.2, 8.2, 7, 10.6, 4.2); c.quadraticCurveTo(14.4, 0.4, 19.8, 4.6); c.quadraticCurveTo(15.6, 3.6, 14, 6.8);
+      c.bezierCurveTo(14.8, 10.6, 16.6, 14, 17.6, 16.8); c.ellipse(12, 16.8, 5.6, 1.7, 0, 0, Math.PI); c.closePath();
+    },
+    enfeite: () => {
+      luaIc(c, 11.2, 10.8, 2, '#ffe48a');
+      for (const [x, y, r] of [[14.6, 12.2, 1.1], [9.2, 13.6, 0.9], [12.6, 7.4, 0.8], [16.6, 4.6, 0.7]]) estrela4(c, x, y, r, '#ffe48a');
+      c.fillStyle = '#ffe48a'; for (const [x, y] of [[8.6, 10.6], [14.8, 9.4], [11.4, 5.6], [16.2, 14.4]]) { circ(c, x, y, 0.35); c.fill(); }
+    },
+    extra: () => { estrelaN(c, 20, 5.8, 1.7, 0.75, 5); c.fillStyle = '#ffe48a'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.6; c.stroke(); },
+  });
+
+  // Tiara: aro fino visto de cima, com um enfeite na frente
+  function tiaraIc(c, o) {
+    const x = 12, y = 13.4, rx = 9.4, ry = 3.9, ouro = o.aro ?? OURO;
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, Math.PI, 0);
+    c.strokeStyle = OUT; c.lineWidth = 2.5; c.stroke(); c.strokeStyle = sombreia(ouro, 0.4); c.lineWidth = 1; c.stroke();
+    if (o.atras) o.atras(x, y + ry);
+    const fa = () => faixaArcos(c, x, y - 0.8, y + 0.8, rx + 0.2, ry);
+    volume(c, fa, ouro, [x - rx, y, rx * 2, ry + 1], { lw: 1, luz: 0.6, sombra: 0.4, brilho: 0, baixo: 0, textura: () => { c.strokeStyle = 'rgba(255,255,235,.75)'; c.lineWidth = 0.4; c.beginPath(); c.ellipse(x, y - 0.45, rx + 0.2, ry, 0, Math.PI, 0, true); c.stroke(); } });
+    // pontinhas com pérolas dos lados
+    for (const t of [-0.56, 0.56]) {
+      const px = x + t * rx, py = y + arcoFrente(x, rx, ry, px) - 0.5;
+      volume(c, () => poli(c, [[px - 1.1, py], [px, py - 2.6], [px + 1.1, py]]), ouro, [px - 1.1, py - 2.6, 2.2, 2.6], { lw: 0.8, luz: 0.55, brilho: 0, baixo: 0 });
+      joia(c, px, py - 3.1, 0.85, o.perola ?? '#fbf6ea');
+    }
+    o.enfeite(x, y + ry);
+  }
+  ICONE_VISUAL.tiara = (c, d) => tiaraIc(c, { aro: d.cor || OURO, enfeite: (x, yb) => {
+    const f = () => { c.beginPath(); c.moveTo(x, 3.8); c.bezierCurveTo(x + 2.2, 6.4, x + 4, 9.6, x + 2.6, 13); c.quadraticCurveTo(x + 1.8, 15.6, x, yb + 0.6); c.quadraticCurveTo(x - 1.8, 15.6, x - 2.6, 13); c.bezierCurveTo(x - 4, 9.6, x - 2.2, 6.4, x, 3.8); c.closePath(); };
+    volume(c, f, d.cor || OURO, [x - 3.4, 3.8, 6.8, yb - 3.2], { lw: 1.1, luz: 0.6, sombra: 0.45, brilho: 0.6, textura: () => {
+      c.strokeStyle = rgba(sombreia(d.cor || OURO, 0.5), 0.7); c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(x, 5.8); c.bezierCurveTo(x + 1.6, 7.8, x + 2.6, 10, x + 1.6, 12.8); c.quadraticCurveTo(x + 1, 14.6, x, 15.8); c.quadraticCurveTo(x - 1, 14.6, x - 1.6, 12.8); c.bezierCurveTo(x - 2.6, 10, x - 1.6, 7.8, x, 5.8); c.stroke();
+    } });
+    aura(c, x, 11.2, 5, '#bfeaff', 0.5);
+    joia(c, x, 11.2, 2.3, '#8fd3ff');
+    estrela4(c, x + 4.6, 4.6, 1.3, '#ffffff', 0.4); estrela4(c, x - 5, 7.4, 0.9, '#fff6c0');
+  } });
+  ICONE_VISUAL.estelar = (c, d) => tiaraIc(c, { aro: '#c9a13a', atras: (x) => aura(c, x, 10.6, 9, '#fff2a0', 0.55), enfeite: (x, yb) => {
+    volD(c, () => rr(c, x - 0.8, 13.8, 1.6, yb - 13.4, 0.6), '#c9a13a', [x - 0.8, 13.8, 1.6, yb - 13.4], { lin: true, lw: 0.8, brilho: 0 });
+    const f = () => estrelaN(c, x, 9.8, 5.8, 2.5, 5);
+    volume(c, f, d.cor || '#ffe48a', [x - 5.8, 4, 11.6, 11], { lw: 1.1, luz: 0.5, sombra: 0.35, brilho: 0.7, textura: () => {
+      c.strokeStyle = 'rgba(200,140,40,.55)'; c.lineWidth = 0.45;
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i * TAU) / 5; c.beginPath(); c.moveTo(x, 9.8); c.lineTo(x + Math.cos(a) * 5.2, 9.8 + Math.sin(a) * 5.2); c.stroke(); }
+    } });
+    reflexo(c, x - 1.4, 8.2, 0.9, 0.5, -0.6, 0.85);
+    estrela4(c, 20.4, 4.2, 1.4, '#ffffff', 0.4); estrela4(c, 3.8, 6.4, 1, '#ffffff', 0.35);
+  } });
+
+  // Capuz de frente: a abertura do rosto escura, as dobras do pano e o fecho embaixo
+  function capuzIc(c, o) {
+    const cor = o.cor, yA = o.yA ?? 7.6, yF = 19.8;
+    if (o.atras) o.atras();
+    const fh = () => { c.beginPath(); c.moveTo(12, 2.4); c.bezierCurveTo(17.2, 2.4, 19.6, 6.8, 19.8, 11.8); c.bezierCurveTo(20, 15.4, 21.4, 18.2, 22.4, 21.2); c.quadraticCurveTo(17, 22.8, 12, 22.8); c.quadraticCurveTo(7, 22.8, 1.6, 21.2); c.bezierCurveTo(2.6, 18.2, 4, 15.4, 4.2, 11.8); c.bezierCurveTo(4.4, 6.8, 6.8, 2.4, 12, 2.4); c.closePath(); };
+    volume(c, fh, cor, [1.6, 2.4, 20.8, 20.4], { lw: 1.2, luz: o.luz ?? 0.4, sombra: 0.45, brilho: 0.7, corBrilho: o.corBrilho, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.55); c.lineWidth = 0.55;
+      c.beginPath(); c.moveTo(6.6, 5.6); c.quadraticCurveTo(4.6, 11.6, 5.4, 18.8); c.moveTo(17.4, 5.6); c.quadraticCurveTo(19.4, 11.6, 18.6, 18.8);
+      c.moveTo(3.4, 19.4); c.quadraticCurveTo(5.4, 20.6, 7, 22.4); c.moveTo(20.6, 19.4); c.quadraticCurveTo(18.6, 20.6, 17, 22.4); c.stroke();
+      if (o.textura) o.textura();
+    } });
+    const ym = (yA + yF) / 2 + 0.6;
+    const fa = () => { c.beginPath(); c.moveTo(12, yA); c.bezierCurveTo(15.4, yA, 16.8, yA + 2.8, 16.8, ym); c.bezierCurveTo(16.8, yF - 2, 14.6, yF, 12, yF); c.bezierCurveTo(9.4, yF, 7.2, yF - 2, 7.2, ym); c.bezierCurveTo(7.2, yA + 2.8, 8.6, yA, 12, yA); c.closePath(); };
+    fa(); c.fillStyle = grad(c, yA, yF, '#0a0710', '#2c2436'); c.fill();
+    if (o.barra) { fa(); c.strokeStyle = OUT; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = o.barra; c.lineWidth = 1.3; c.stroke(); }
+    else contorno(c, fa, 1.1);
+    if (o.rosto) o.rosto();
+    joia(c, 12, 21.2, 1.2, o.fecho ?? '#cfd5dc');
+  }
+  ICONE_VISUAL.capuz = (c, d) => capuzIc(c, { cor: d.cor || '#2c2a33', luz: 0.55, corBrilho: 'rgba(205,195,255,.42)', barra: '#7a2f3a' });
+  ICONE_VISUAL.lobo = (c, d) => {
+    const cor = d.cor || '#9a9da7', claro = clareia(cor, 0.5);
+    capuzIc(c, {
+      cor, yA: 11.6,
+      atras: () => {
+        for (const s of [-1, 1]) {
+          const X = (v) => 12 + s * v;
+          volume(c, () => poli(c, [[X(2.4), 5.6], [X(6.4), 1.4], [X(7.9), 7.2]]), cor, [Math.min(X(2.4), X(7.9)), 1.4, 5.5, 5.8], { lw: 1.1, luz: 0.35, brilho: 0, baixo: 0 });
+          c.fillStyle = '#e8b0a8'; poli(c, [[X(3.9), 5.4], [X(6.2), 3.1], [X(6.9), 6.3]]); c.fill();
+        }
+      },
+      textura: () => {
+        c.lineWidth = 0.45;
+        for (const [x, y, s] of [[6.4, 11, -1], [6, 14.6, -1], [17.6, 11, 1], [18, 14.6, 1], [5.2, 18, -1], [18.8, 18, 1]]) {
+          c.strokeStyle = 'rgba(255,255,250,.4)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s * 0.8, y + 1.6); c.stroke();
+          c.strokeStyle = rgba(sombreia(cor, 0.55), 0.5); c.beginPath(); c.moveTo(x + s * 0.9, y - 0.4); c.lineTo(x + s * 1.7, y + 1.2); c.stroke();
+        }
+      },
+      rosto: () => {
+        // a cara do lobo no alto do capuz: focinho claro por cima da abertura, nariz, olhos bravos
+        const ff = () => { c.beginPath(); c.moveTo(12, 5); c.quadraticCurveTo(14.6, 6.6, 14.8, 12.2); c.quadraticCurveTo(12, 13.2, 9.2, 12.2); c.quadraticCurveTo(9.4, 6.6, 12, 5); c.closePath(); };
+        // presas da mandíbula de cima: a abertura vira a boca do lobo e emoldura o rosto de quem veste
+        for (const s of [-1, 1]) {
+          const fx = 12 + s * 2.5;
+          c.beginPath(); c.moveTo(fx - 0.62, 12.3); c.lineTo(fx + 0.62, 12.3); c.lineTo(fx + s * 0.18, 14.5); c.closePath();
+          c.fillStyle = '#f4efe2'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.5; c.stroke();
+        }
+        volume(c, ff, claro, [9.2, 5, 5.6, 8], { lw: 0.9, luz: 0.3, sombra: 0.3, brilho: 0, baixo: 0.2 });
+        volume(c, () => ell(c, 12, 11.4, 1.5, 1.05), '#3a2e34', [10.5, 10.35, 3, 2.1], { lw: 0.6, luz: 0.5, brilho: 0, baixo: 0 });
+        c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, 11.5, 11, 0.5, 0.3); c.fill();
+        for (const s of [-1, 1]) {
+          const ex = 12 + s * 3.7;
+          c.beginPath(); c.moveTo(ex - 1.4, 7.6); c.quadraticCurveTo(ex, 6.2, ex + 1.4, 7.6); c.quadraticCurveTo(ex, 8.5, ex - 1.4, 7.6); c.closePath(); pinta(c, '#f2c230', 0.6);
+          c.fillStyle = OUT; c.fillRect(ex - 0.25, 6.8, 0.5, 1.5);
+          c.strokeStyle = OUT; c.lineWidth = 0.7; c.beginPath(); c.moveTo(ex - s * 1.8, 5.6); c.lineTo(ex + s * 1.4, 6.6); c.stroke();
+        }
+      },
+    });
+  };
+  ICONE_VISUAL.coruja = (c, d) => {
+    const cor = d.cor || '#6a5a8a', claro = clareia(cor, 0.35);
+    capuzIc(c, {
+      cor, yA: 11.4,
+      atras: () => {
+        for (const s of [-1, 1]) {
+          const X = (v) => 12 + s * v;
+          volume(c, () => poli(c, [[X(3.4), 7], [X(5.2), 1.4], [X(6.2), 3.4], [X(7.6), 2.2], [X(8), 5.4]]), cor, [Math.min(X(3.4), X(8)), 1.4, 4.6, 5.6], { lw: 1.1, luz: 0.35, brilho: 0, baixo: 0 });
+        }
+      },
+      textura: () => {
+        c.strokeStyle = rgba(sombreia(cor, 0.55), 0.55); c.lineWidth = 0.45;
+        for (const [y, x0, n] of [[3.6, 9.2, 4], [12, 3.8, 2], [12, 18.4, 2], [15.4, 3.6, 2], [15.4, 18.8, 2], [18.8, 2.8, 2], [18.8, 19.6, 2]]) for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x0 + i * 1.8, y, 0.85, 0.15, Math.PI - 0.15); c.stroke(); }
+      },
+      rosto: () => {
+        for (const s of [-1, 1]) {
+          const ex = 12 + s * 3.6;
+          volume(c, () => circ(c, ex, 7.6, 3.1), claro, [ex - 3.1, 4.5, 6.2, 6.2], { lw: 0.8, luz: 0.3, brilho: 0, baixo: 0 });
+          volume(c, () => circ(c, ex, 7.6, 2.2), '#ffd84a', [ex - 2.2, 5.4, 4.4, 4.4], { lw: 0.8, luz: 0.5, brilho: 0, baixo: 0 });
+          c.fillStyle = OUT; circ(c, ex + 0.1, 7.7, 1.05); c.fill();
+          c.fillStyle = '#ffffff'; circ(c, ex - 0.5, 7.1, 0.42); c.fill();
+        }
+        volume(c, () => poli(c, [[10.9, 9.4], [13.1, 9.4], [12, 11.8]]), '#e8a83a', [10.9, 9.4, 2.2, 2.4], { lw: 0.8, luz: 0.5, brilho: 0, baixo: 0 });
+      },
+    });
+  };
+
+  // Coroa de ouro vista de cima: as pontas de trás aparecem por dentro, três pontas na frente e pedras no aro
+  function coroaIc(c, o) {
+    const x = 12, yt = 11, yb = 16.2, rx = 8.6, ry = 3, ouro = OURO;
+    const naElipse = (t, dy) => [x + rx * Math.cos(t), yt + ry * Math.sin(t) + dy];
+    const t1 = (Math.PI * 4) / 3, t2 = (Math.PI * 5) / 3, w = 0.3, pt1 = naElipse(t1, -5.6), pt2 = naElipse(t2, -5.6);
+    // a parede de dentro, com as duas pontas de trás
+    const ft = () => { c.beginPath(); c.ellipse(x, yt, rx, ry, 0, Math.PI, t1 - w); c.lineTo(...pt1); c.ellipse(x, yt, rx, ry, 0, t1 + w, t2 - w); c.lineTo(...pt2); c.ellipse(x, yt, rx, ry, 0, t2 + w, TAU); c.ellipse(x, yt, rx, ry, 0, 0, Math.PI); c.closePath(); };
+    ft(); c.fillStyle = grad(c, yt - 8.6, yt + ry, sombreia(ouro, 0.22), sombreia(ouro, 0.62)); c.fill();
+    contorno(c, ft, 1.05);
+    for (const [px, py] of [pt1, pt2]) joia(c, px, py, 0.9, o.perola ? sombreia(o.perola, 0.2) : sombreia(ouro, 0.15));
+    if (o.veludo) {
+      const fv = () => { c.beginPath(); c.moveTo(x - rx + 0.8, yt); c.bezierCurveTo(x - rx + 0.6, yt - 6.4, x - 3.8, yt - 8.4, x, yt - 8.4); c.bezierCurveTo(x + 3.8, yt - 8.4, x + rx - 0.6, yt - 6.4, x + rx - 0.8, yt); c.ellipse(x, yt, rx - 0.8, ry - 0.3, 0, 0, Math.PI); c.closePath(); };
+      volume(c, fv, o.veludo, [x - rx, yt - 8.4, rx * 2, 8.4 + ry], { lw: 1.1, luz: 0.4, sombra: 0.5, brilho: 0.6, textura: () => {
+        c.strokeStyle = rgba(sombreia(o.veludo, 0.6), 0.6); c.lineWidth = 0.5;
+        for (const k of [-0.55, 0, 0.55]) { c.beginPath(); c.moveTo(x + k * 2, yt - 7.8); c.quadraticCurveTo(x + k * 5.6, yt - 4, x + k * 7, yt + 1); c.stroke(); }
+      } });
+      joia(c, x, yt - 8.7, 1, OURO);
+    }
+    // a frente
+    const ff = () => {
+      c.beginPath(); c.moveTo(x - rx, yt); c.lineTo(4.55, 6.9); c.quadraticCurveTo(5.4, 11.6, 7.7, 12.4); c.quadraticCurveTo(11, 12.4, 12, 8.4); c.quadraticCurveTo(13, 12.4, 16.3, 12.4);
+      c.quadraticCurveTo(18.6, 11.6, 19.45, 6.9); c.lineTo(x + rx, yt); c.lineTo(x + rx, yb); c.ellipse(x, yb, rx, ry, 0, 0, Math.PI); c.closePath();
+    };
+    volume(c, ff, ouro, [x - rx, 6.9, rx * 2, yb + ry - 6.9], { lw: 1.2, luz: 0.55, sombra: 0.45, brilho: 0.7, lx: 0.3, ly: 0.25, textura: () => {
+      faixaArcos(c, x, yt + 1.8, yb, rx, ry); c.fillStyle = rgba(sombreia(ouro, 0.3), 0.5); c.fill();
+      c.lineWidth = 0.5;
+      c.strokeStyle = 'rgba(120,80,20,.6)'; c.beginPath(); c.ellipse(x, yt + 1.6, rx, ry, 0, Math.PI, 0, true); c.stroke();
+      c.strokeStyle = 'rgba(255,250,200,.85)'; c.beginPath(); c.ellipse(x, yt + 2.05, rx, ry, 0, Math.PI, 0, true); c.stroke();
+    } });
+    for (const [px, py] of [[4.55, 6.9], [12, 8.4], [19.45, 6.9]]) joia(c, px, py, 1.15, o.perola ?? '#ffe070');
+    const yMeio = (yt + 1.8 + yb) / 2;
+    for (const s of [-1, 1]) { const px = x + s * 5.4; joia(c, px, yMeio + arcoFrente(x, rx, ry, px), 1, o.lado ?? '#5ac8ff'); }
+    joia(c, x, yMeio + ry, 1.9, o.joia);
+    if (o.extra) o.extra(x, yb, rx, ry);
+  }
+  // Gosma escorrendo: uma bolha em cima e o pingo descendo
+  function gosmaIc(c, px, py, h, cor) {
+    const f = () => {
+      c.beginPath(); c.moveTo(px - 2, py); c.quadraticCurveTo(px - 1.4, py - 1.5, px, py - 1.3); c.quadraticCurveTo(px + 1.4, py - 1.5, px + 2, py);
+      c.quadraticCurveTo(px + 1.1, py + 0.6, px + 0.85, py + 1.3); c.lineTo(px + 0.85, py + h - 0.9); c.arc(px, py + h - 0.9, 0.85, 0, Math.PI);
+      c.lineTo(px - 0.85, py + 1.3); c.quadraticCurveTo(px - 1.1, py + 0.6, px - 2, py); c.closePath();
+    };
+    volume(c, f, cor, [px - 2, py - 1.5, 4, h + 1.5], { lw: 0.9, luz: 0.55, sombra: 0.35, brilho: 0, baixo: 0 });
+    c.fillStyle = 'rgba(255,255,255,.85)'; ell(c, px - 0.9, py - 0.5, 0.6, 0.35); c.fill(); circ(c, px - 0.25, py + h - 1.3, 0.28); c.fill();
+  }
+  ICONE_VISUAL.coroa = (c, d) => coroaIc(c, { joia: d.cor || '#d63c3c' });
+  ICONE_EQUIP.coroaGosma = (c, d) => coroaIc(c, { joia: d.cor, extra: (x, yb, rx, ry) => {
+    for (const [px, h] of [[6.4, 4.4], [16.2, 3.4]]) gosmaIc(c, px, yb + arcoFrente(x, rx, ry, px) - 2.2, h, d.cor);
+  } });
+  ICONE_EQUIP.coroaConquistador = (c, d) => coroaIc(c, { joia: d.cor, veludo: sombreia(d.cor, 0.08), perola: '#fbf6ea', lado: '#d63c3c' });
+
+  // Tiara de arco vista de frente (orelhas, antenas)
+  function arcoCabecaIc(c, cor, textura) {
+    const f = () => { c.beginPath(); c.moveTo(3.6, 21.4); c.bezierCurveTo(3.2, 14.6, 6.8, 11.6, 12, 11.6); c.bezierCurveTo(17.2, 11.6, 20.8, 14.6, 20.4, 21.4); c.lineTo(18, 21.4); c.bezierCurveTo(18.2, 16, 15.6, 14, 12, 14); c.bezierCurveTo(8.4, 14, 5.8, 16, 6, 21.4); c.closePath(); };
+    volume(c, f, cor, [3.2, 11.6, 17.6, 9.8], { lw: 1.1, luz: 0.45, brilho: 0.6, baixo: 0, textura });
+  }
+  ICONE_VISUAL.orelhas = (c, d) => {
+    const cor = d.cor || '#f4efe2', rosa = '#f2a8b8';
+    // orelha em pé, à esquerda
+    c.save(); c.translate(8.4, 12.8); c.rotate(-0.22);
+    const fe = () => { c.beginPath(); c.moveTo(-1.6, 0); c.bezierCurveTo(-3.6, -4, -3.4, -10.4, 0, -11.6); c.bezierCurveTo(3.4, -10.4, 3.4, -4, 1.6, 0); c.closePath(); };
+    volume(c, fe, cor, [-3.4, -11.6, 6.8, 11.6], { lw: 1.1, luz: 0.3, sombra: 0.35, brilho: 0.6, textura: () => {
+      c.fillStyle = rosa; c.beginPath(); c.moveTo(-0.6, -1); c.bezierCurveTo(-2, -4.4, -1.8, -9, 0, -9.8); c.bezierCurveTo(1.8, -9, 2, -4.4, 0.6, -1); c.closePath(); c.fill();
+    } });
+    c.restore();
+    // orelha dobrada no meio, caindo para a direita
+    const pts = curvaPts([15.6, 13], [16.8, 6], [18.4, 2.6], [21.4, 6.6], 12);
+    const ws = [1.5, 2.1, 2.5, 2.7, 2.8, 2.7, 2.6, 2.4, 2.2, 1.9, 1.6, 1.3, 1.1];
+    const fd = () => tira(c, pts, ws, true);
+    volume(c, fd, cor, [13, 2, 10, 11], { lw: 1.1, luz: 0.3, sombra: 0.35, brilho: 0.6, textura: () => {
+      tira(c, pts.slice(0, 6), [0.5, 0.9, 1.2, 1.3, 1.3, 0.6]); c.fillStyle = rosa; c.fill();
+      c.strokeStyle = 'rgba(31,24,56,.3)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(pts[5][0] - 2.4, pts[5][1] + 0.6); c.lineTo(pts[6][0] + 2, pts[6][1] - 0.4); c.stroke();
+    } });
+    arcoCabecaIc(c, rosa);
+  };
+  ICONE_VISUAL.antenas = (c, d) => {
+    const cor = d.cor || '#f2c230', preto = '#3a2e24';
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      traco(c, () => { c.beginPath(); c.moveTo(X(1.8), 12.4); c.quadraticCurveTo(X(2.4), 5.6, X(7), 4); }, 1.1, preto, 'rgba(255,255,255,.35)');
+    }
+    for (const s of [-1, 1]) { const px = 12 + s * 7.6; volume(c, () => circ(c, px, 3.6, 2.4), cor, [px - 2.4, 1.2, 4.8, 4.8], { lw: 1, luz: 0.5, brilho: 0.6 }); }
+    arcoCabecaIc(c, cor, () => {
+      c.fillStyle = preto;
+      for (const a of [-1.05, -0.35, 0.35, 1.05]) { c.beginPath(); c.moveTo(12, 21.4); c.arc(12, 21.4, 12, -Math.PI / 2 + a - 0.13, -Math.PI / 2 + a + 0.13); c.closePath(); c.fill(); }
+    });
+  };
+
+  // Chapéu de copa redonda com fita e uma pena presa do lado (Aventureiro)
+  function chapeuPenaIc(c, o) {
+    const cor = o.cor;
+    abaIc(c, 11.6, 17, 10, 3.6, cor, { copa: 5.8 });
+    const fc = () => { c.beginPath(); c.moveTo(5.8, 16); c.bezierCurveTo(5.4, 10.4, 7.8, 6.6, 11.6, 6.4); c.bezierCurveTo(15.2, 6.2, 17.8, 9.8, 17.4, 16); c.ellipse(11.6, 16, 5.8, 1.9, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fc, cor, [5.4, 6.2, 12.4, 11.7], { lw: 1.2, luz: 0.42, brilho: 0.7, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.5); c.lineWidth = 0.5; c.beginPath(); c.moveTo(11.4, 6.8); c.quadraticCurveTo(10.6, 9.6, 11, 12.4); c.stroke();
+      fitaIc(c, 11.6, 13.2, 16, 6.4, 1.9, sombreia(cor, 0.5));
+    } });
+    if (o.pena) penaItem(c, 16, 15.2, 0.62, 10.6, { cor: o.pena, brilho: '#ffffff', lw: 1 });
+  }
+  ICONE_VISUAL.pena = (c, d) => chapeuPenaIc(c, { cor: d.cor || '#7a4d28', pena: d.corPena || OURO });
+  // Chapéu do Explorador: copa com vinco e apertos na frente, fita de couro com fivela e a pena do outro lado
+  ICONE_EQUIP.chapeuExplorador = (c, d) => {
+    const cor = d.cor;
+    abaIc(c, 12, 16.6, 10.6, 3.8, cor, { copa: 5.8 });
+    penaItem(c, 8, 14.2, -0.5, 10.6, { cor: d.corPena || OURO, brilho: '#ffffff', lw: 1 });
+    const fc = () => { c.beginPath(); c.moveTo(6.2, 15.6); c.bezierCurveTo(6, 11.8, 6.4, 8.2, 7.6, 6.8); c.quadraticCurveTo(9.8, 5.4, 12, 7.4); c.quadraticCurveTo(14.2, 5.4, 16.4, 6.8); c.bezierCurveTo(17.6, 8.2, 18, 11.8, 17.8, 15.6); c.ellipse(12, 15.6, 5.8, 1.9, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fc, cor, [6, 5.4, 12, 12.1], { lw: 1.2, luz: 0.42, brilho: 0.7, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.65), 0.7); c.lineWidth = 0.6; c.beginPath(); c.moveTo(12, 7.4); c.quadraticCurveTo(12.2, 9.4, 12, 11); c.stroke();
+      c.fillStyle = rgba(sombreia(cor, 0.5), 0.35); ell(c, 9.6, 9.4, 1.2, 2); c.fill(); ell(c, 14.6, 9.4, 1.2, 2); c.fill();
+      fitaIc(c, 12, 12.6, 15.6, 6.4, 1.9, '#3a2a1a');
+    } });
+    rr(c, 15.2, 13.6, 1.7, 2.1, 0.3); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); c.strokeStyle = OURO; c.lineWidth = 0.55; c.stroke();
+  };
+
+  // Chapéu de cogumelo visto um pouco de baixo: as lamelas aparecem sob a aba
+  ICONE_VISUAL.cogumelo = (c, d) => {
+    const cor = d.cor || '#d94a3a';
+    const fl = () => ell(c, 12, 15.4, 9.6, 3.3);
+    fl(); c.fillStyle = '#efdcb8'; c.fill();
+    dentro(c, fl, () => {
+      c.strokeStyle = 'rgba(150,110,70,.55)'; c.lineWidth = 0.4;
+      for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; c.beginPath(); c.moveTo(12 + Math.cos(a) * 3, 15.8 + Math.sin(a) * 1.1); c.lineTo(12 + Math.cos(a) * 9.6, 15.4 + Math.sin(a) * 3.3); c.stroke(); }
+      c.fillStyle = 'rgba(70,45,30,.55)'; ell(c, 12, 15.9, 3.2, 1.2); c.fill();
+    });
+    contorno(c, fl, 1.1);
+    const f = () => { c.beginPath(); c.moveTo(1.4, 15.2); c.bezierCurveTo(1.2, 6.4, 6.2, 2.4, 12, 2.4); c.bezierCurveTo(17.8, 2.4, 22.8, 6.4, 22.6, 15.2); c.ellipse(12, 15.2, 10.6, 3.2, 0, 0, -Math.PI, true); c.closePath(); };
+    volume(c, f, cor, [1.2, 2.4, 21.6, 12.8], { lw: 1.2, luz: 0.42, brilho: 0.8, textura: () => {
+      for (const [x, y, r] of [[6.8, 7.2, 2.1], [13.2, 4.8, 2.4], [18.8, 9, 1.8], [10.6, 10.2, 1.3], [3.8, 11.6, 1], [15.8, 11.4, 1.1]]) volume(c, () => ell(c, x, y, r, r * 0.86), '#fbf6ea', [x - r, y - r, 2 * r, 2 * r], { lw: 0.6, brilho: 0, baixo: 0, luz: 0.2, sombra: 0.25 });
+    } });
+    reflexo(c, 7.4, 4.4, 1.8, 0.8, -0.5, 0.5);
+  };
+
+  // Touca de gosminha: geleia brilhante com carinha e pingos na beirada
+  ICONE_VISUAL.touca = (c, d) => {
+    const cor = d.cor || '#8fd662';
+    const f = () => {
+      c.beginPath(); c.moveTo(2.6, 16.8); c.bezierCurveTo(2.2, 8, 6.6, 3.6, 12, 3.6); c.bezierCurveTo(17.4, 3.6, 21.8, 8, 21.4, 16.8);
+      c.bezierCurveTo(21.2, 18.2, 19.8, 18.4, 19.2, 17.6); c.bezierCurveTo(19, 20.4, 16.4, 20.6, 16.4, 18); c.bezierCurveTo(14, 19, 10, 19, 7.6, 18);
+      c.bezierCurveTo(7.4, 21.2, 4.8, 21.2, 4.8, 18.2); c.bezierCurveTo(3.6, 18.4, 2.6, 18, 2.6, 16.8); c.closePath();
+    };
+    volume(c, f, cor, [2.2, 3.6, 19.6, 17], { lw: 1.2, luz: 0.5, sombra: 0.4, brilho: 0.8, textura: () => {
+      c.fillStyle = rgba(clareia(cor, 0.6), 0.45); ell(c, 11, 9.4, 6, 4); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 0.45;
+      for (const [x, y, r] of [[17.4, 8.6, 0.9], [18.6, 12.4, 0.6], [5.8, 13.6, 0.55]]) { circ(c, x, y, r); c.stroke(); }
+    } });
+    reflexo(c, 7.6, 7.2, 2.4, 1.2, -0.6, 0.85); reflexo(c, 10.6, 5.6, 0.6, 0.45, 0, 0.8);
+    olhoFofo(c, 9.4, 12, 1.15, 1.55); olhoFofo(c, 14.6, 12, 1.15, 1.55);
+    c.strokeStyle = OUT; c.lineWidth = 0.6; c.beginPath(); c.arc(12, 13.4, 1, 0.3, Math.PI - 0.3); c.stroke();
+    bochechas(c, [[7.2, 14], [16.8, 14]], 1, 0.6);
+  };
+
+  // Coroa de flores: um ramo em volta, visto de cima, com flores de cores alternadas
+  ICONE_VISUAL.flores = (c, d) => {
+    const cor = d.cor || '#ff9ad2', x = 12, y = 13, rx = 8.6, ry = 4;
+    const cores = [cor, '#ffe48a', '#fbf6ea', '#8fd3ff'];
+    const flor = (t, r, i, apagada) => {
+      const px = x + rx * Math.cos(t), py = y + ry * Math.sin(t), k = cores[i % cores.length];
+      const f = () => { c.beginPath(); nuvem(c, px, py, r, 5, -Math.PI / 2 + i); };
+      volume(c, f, apagada ? sombreia(k, 0.25) : k, [px - r, py - r, r * 2, r * 2], { lw: 0.75, luz: 0.3, sombra: 0.3, brilho: 0, baixo: 0 });
+      joia(c, px, py, r * 0.38, '#f0a030');
+    };
+    traco(c, () => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, Math.PI, 0); }, 1.4, '#3f7a34');
+    [Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75].forEach((t, i) => flor(t, 1.5, i + 1, true));
+    traco(c, () => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI); }, 1.6, '#5a9a44', 'rgba(220,255,200,.45)');
+    for (const [t, s] of [[0.12, 1], [0.38, -1], [0.62, 1], [0.88, -1]]) {
+      const a = t * Math.PI, px = x + rx * Math.cos(a), py = y + ry * Math.sin(a);
+      folhaItem(c, px, py, px + s * 2.2, py + 1.6, 1, '#6aac4a', 0.7);
+    }
+    [Math.PI, Math.PI * 0.75, 0, Math.PI * 0.25, Math.PI * 0.5].forEach((t, i) => flor(t, t === Math.PI * 0.5 ? 2.5 : t === 0 || t === Math.PI ? 1.9 : 2.1, i * 3, false));
+  };
+
+  // Laço grande: duas laçadas com a dobra de dentro, o nó e as pontas
+  ICONE_VISUAL.laco = (c, d) => {
+    const cor = d.cor || '#e04a6a', esc = sombreia(cor, 0.4);
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      const f = () => { c.beginPath(); c.moveTo(X(0.6), 12.2); c.quadraticCurveTo(X(2.4), 16, X(5.4), 20.4); c.lineTo(X(3.6), 20.2); c.lineTo(X(2.8), 22); c.quadraticCurveTo(X(0.6), 17.6, X(-0.8), 13); c.closePath(); };
+      volume(c, f, s < 0 ? cor : sombreia(cor, 0.08), [Math.min(X(-0.8), X(5.4)), 12.2, 6.2, 9.8], { lw: 1, luz: 0.3, brilho: 0, baixo: 0.25 });
+    }
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      const f = () => { c.beginPath(); c.moveTo(X(1.6), 9); c.bezierCurveTo(X(3.8), 5.2, X(8.8), 3.4, X(9.8), 6.2); c.bezierCurveTo(X(10.7), 9, X(9.8), 13.8, X(8), 14.8); c.bezierCurveTo(X(6.2), 15.8, X(3.4), 13.8, X(1.6), 12.2); c.closePath(); };
+      volume(c, f, cor, [s < 0 ? 1.3 : 13.6, 3.8, 9.2, 11.6], { lw: 1.2, luz: 0.4, sombra: 0.45, brilho: s < 0 ? 0.7 : 0.45, textura: () => {
+        c.fillStyle = rgba(esc, 0.6); c.beginPath(); c.moveTo(X(1.6), 9.4); c.bezierCurveTo(X(4), 7.6, X(6.2), 8, X(6.4), 10.6); c.bezierCurveTo(X(6.2), 12.6, X(4), 12.8, X(1.6), 11.8); c.closePath(); c.fill();
+        c.strokeStyle = rgba(esc, 0.65); c.lineWidth = 0.5; c.beginPath(); c.moveTo(X(2.4), 8.6); c.quadraticCurveTo(X(5.8), 5.4, X(8.8), 6.2); c.moveTo(X(2.4), 12.6); c.quadraticCurveTo(X(5.4), 14.4, X(7.8), 13.8); c.stroke();
+      } });
+    }
+    volume(c, () => rr(c, 9.8, 7.8, 4.4, 5.6, 1.6), cor, [9.8, 7.8, 4.4, 5.6], { lw: 1.1, luz: 0.5, brilho: 0.5, textura: () => {
+      c.strokeStyle = rgba(esc, 0.6); c.lineWidth = 0.45; c.beginPath(); c.moveTo(10.8, 8.4); c.quadraticCurveTo(11.4, 10.6, 10.8, 12.8); c.moveTo(13.2, 8.4); c.quadraticCurveTo(12.6, 10.6, 13.2, 12.8); c.stroke();
+    } });
+  };
+
+  // Cartola de seda com fita vermelha
+  ICONE_VISUAL.cartola = (c, d) => {
+    const cor = d.cor || '#2c2a33';
+    abaIc(c, 12, 18.4, 10.6, 3, cor, { copa: 6, luz: 0.55 });
+    const fc = () => { c.beginPath(); c.moveTo(5.4, 4.4); c.lineTo(6, 17.4); c.ellipse(12, 17.4, 6, 1.8, 0, Math.PI, 0, true); c.lineTo(18.6, 4.4); c.ellipse(12, 4.4, 6.6, 2, 0, 0, Math.PI); c.closePath(); };
+    fc(); c.fillStyle = gradX(c, 5.4, 18.6, [[0, clareia(cor, 0.35)], [0.3, clareia(cor, 0.12)], [0.6, cor], [1, sombreia(cor, 0.35)]]); c.fill();
+    dentro(c, fc, () => {
+      c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(7.6, 2, 1.4, 16); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(9.6, 2, 0.6, 16);
+      fitaIc(c, 12, 14.2, 17.4, 6.6, 1.8, '#b53a32');
+    });
+    borda(c, fc, 0.9, 0, 'rgba(205,195,255,.45)', 0.8);
+    contorno(c, fc, 1.2);
+    volume(c, () => ell(c, 12, 4.4, 6.6, 2), clareia(cor, 0.12), [5.4, 2.4, 13.2, 4], { lw: 1.2, luz: 0.35, brilho: 0, baixo: 0 });
+  };
+
+  // Chapéu de festa: cone listrado, pompom e confete em volta
+  ICONE_VISUAL.festa = (c, d) => {
+    const cor = d.cor || '#e8c04a';
+    for (const [x, y, a, k] of [[3.6, 7.4, 0.5, '#e04a6a'], [20.4, 9.6, -0.6, '#3d6fb0'], [4.6, 16.4, 1.1, '#5ab04a'], [19.6, 18.2, 0.3, '#c2453b'], [2.6, 12, -0.4, '#8fd3ff'], [21.2, 14, 0.9, '#ffe48a']]) {
+      c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = OUT; c.fillRect(-1.25, -0.8, 2.5, 1.6); c.fillStyle = k; c.fillRect(-0.85, -0.42, 1.7, 0.84); c.restore();
+    }
+    const fc = () => { c.beginPath(); c.moveTo(12.6, 4.6); c.lineTo(17.8, 19); c.ellipse(12, 19, 5.8, 1.8, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fc, cor, [6.2, 4.6, 11.6, 16.2], { lw: 1.2, luz: 0.45, brilho: 0.6, lx: 0.25, ly: 0.5, textura: () => {
+      const meio = (y) => 12.6 - 0.6 * ((y - 4.6) / 14.4), ryY = (y) => 1.8 * ((y - 4.6) / 14.4);
+      for (const [y0, y1, k] of [[8.2, 9.8, '#c2453b'], [12.2, 13.8, '#3d6fb0'], [16.2, 17.8, '#c2453b']]) { faixaArcos(c, meio(y0), y0, y1, 8, ryY(y0) + 0.2); c.fillStyle = k; c.fill(); }
+      c.fillStyle = '#fbf6ea'; for (const [x, y] of [[11.4, 7.4], [10.4, 11.4], [13.6, 11.2], [9, 15.6], [12.2, 15.8], [15.2, 15.4], [12.8, 19.6], [8.8, 19.2]]) { circ(c, x, y, 0.5); c.fill(); }
+    } });
+    volume(c, () => { c.beginPath(); nuvem(c, 12.7, 3.6, 2.3, 7, 0.3); }, '#fbf6ea', [10.4, 1.3, 4.6, 4.6], { lw: 1, luz: 0.2, sombra: 0.3, brilho: 0, baixo: 0 });
+  };
+
+  // Chapéu do Espantalho: aba mole caída, copa amassada, remendo costurado e palha saindo por baixo
+  ICONE_VISUAL.espantalho = (c, d) => {
+    const cor = d.cor || '#c8a050';
+    ramos(c, [[3.4, 16.4, 2.2, 20.4], [5.2, 17.6, 4.8, 21.6], [7.4, 18.2, 7.8, 21.8], [19.2, 17.8, 20, 21.6], [20.8, 17, 21.9, 20.2]].map(([a, b, e, g]) => [linhaPts(c, [[a, b], [e, g]]), 0.75]), '#e8c860');
+    const trama = () => { c.fillStyle = rgba(sombreia(cor, 0.5), 0.35); for (let i = 0; i < 19; i++) for (let j = 0; j < 19; j++) c.fillRect(i * 1.3 + (j % 2) * 0.65, j * 1.3, 0.45, 0.45); };
+    const fa = () => { c.beginPath(); c.moveTo(1.6, 14.8); c.bezierCurveTo(1.9, 11.6, 7.8, 11.2, 12, 11.4); c.bezierCurveTo(16.6, 11.4, 22.3, 11.8, 22.4, 15); c.bezierCurveTo(22.5, 17.6, 21.2, 19, 19.4, 18.4); c.bezierCurveTo(16.4, 19.6, 8, 19.6, 4.8, 18.6); c.bezierCurveTo(2.8, 18, 1.4, 16.8, 1.6, 14.8); c.closePath(); };
+    volume(c, fa, cor, [1.4, 11.2, 21.1, 8.4], { lw: 1.2, luz: 0.35, brilho: 0, baixo: 0.3, textura: () => { trama(); c.fillStyle = 'rgba(31,24,56,.3)'; ell(c, 14.4, 14.6, 7, 2.6); c.fill(); } });
+    const fc = () => { c.beginPath(); c.moveTo(6.4, 14.6); c.bezierCurveTo(6, 10.6, 6.6, 7.2, 7.4, 4.4); c.lineTo(9.8, 5.4); c.lineTo(12.2, 3.8); c.lineTo(14.6, 5.2); c.lineTo(16.6, 4.2); c.bezierCurveTo(17.4, 7.4, 17.8, 10.8, 17.6, 14.6); c.ellipse(12, 14.6, 5.6, 1.8, 0, 0, Math.PI); c.closePath(); };
+    volume(c, fc, cor, [6, 3.8, 11.8, 12.6], { lw: 1.2, luz: 0.4, brilho: 0.6, textura: () => {
+      trama();
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.6); c.lineWidth = 0.5; c.beginPath(); c.moveTo(9.8, 5.4); c.quadraticCurveTo(10.2, 7.6, 9.4, 9.6); c.moveTo(14.6, 5.2); c.quadraticCurveTo(14, 7, 14.8, 8.4); c.stroke();
+      fitaIc(c, 12, 11.6, 14.6, 6.4, 1.8, '#8a6a3a');
+    } });
+    c.save(); c.translate(13.6, 8.4); c.rotate(-0.12);
+    volume(c, () => rr(c, -1.9, -1.6, 3.8, 3.2, 0.3), '#7a5a9a', [-1.9, -1.6, 3.8, 3.2], { lw: 0.8, luz: 0.35, brilho: 0, baixo: 0 });
+    c.strokeStyle = '#efe3c4'; c.lineWidth = 0.4;
+    for (const [a, b] of [[-1.9, -0.9], [-1.9, 0.5], [1.9, -0.7], [1.9, 0.7], [-0.4, -1.6], [0.8, 1.6]]) { c.beginPath(); c.moveTo(a - 0.4, b - 0.4); c.lineTo(a + 0.4, b + 0.4); c.moveTo(a + 0.4, b - 0.4); c.lineTo(a - 0.4, b + 0.4); c.stroke(); }
+    c.restore();
+  };
+
+  // Auréola: aro de luz flutuando, com brilho em volta
+  ICONE_VISUAL.aureola = (c, d) => {
+    const cor = d.cor || '#ffe48a', x = 12, y = 12.4, rx = 9.4, ry = 4;
+    aura(c, x, y, 11.6, cor, 0.6);
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.strokeStyle = OUT; c.lineWidth = 3.6; c.stroke();
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, Math.PI, 0); c.strokeStyle = sombreia(cor, 0.22); c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI); c.strokeStyle = cor; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.ellipse(x, y - 0.35, rx, ry, 0, Math.PI * 0.55, Math.PI * 0.98); c.strokeStyle = '#ffffff'; c.lineWidth = 0.7; c.stroke();
+    for (const [px, py, r] of [[3.6, 5, 1.7], [20.2, 4.4, 1.3], [19.6, 19.6, 1.5], [5.8, 19.8, 1]]) estrela4(c, px, py, r, '#ffffff', 0.4);
+  };
+
+  // Coroa de penas: leque de penas claras saindo de um aro de ouro com uma pedra azul
+  ICONE_VISUAL.penasCelestes = (c, d) => {
+    const cor = d.cor || '#8fd3ff';
+    aura(c, 12, 10, 11.4, '#dff4ff', 0.55);
+    for (const [ang, L, k] of [[-0.95, 9.2, '#bfe8ff'], [0.95, 9.2, '#bfe8ff'], [-0.48, 11.4, cor], [0.48, 11.4, cor], [0, 13, '#ffffff']]) penaItem(c, 12 + ang * 2.4, 16.6, ang, L, { cor: k, brilho: '#ffffff', lw: 1 });
+    const fa = () => faixaArcos(c, 12, 15.4, 18, 8.2, 2.4);
+    volume(c, fa, OURO, [3.8, 15.4, 16.4, 5], { lw: 1.1, luz: 0.6, sombra: 0.45, brilho: 0, baixo: 0, textura: () => { c.strokeStyle = 'rgba(255,255,235,.75)'; c.lineWidth = 0.45; c.beginPath(); c.ellipse(12, 15.8, 8.2, 2.4, 0, Math.PI, 0, true); c.stroke(); } });
+    joia(c, 12, 19.1, 1.6, '#6fd2ff');
+    for (const s of [-1, 1]) joia(c, 12 + s * 5, 17 + arcoFrente(12, 8.2, 2.4, 12 + s * 5), 0.75, '#fbf6ea');
+    estrela4(c, 3, 5, 1.3, '#ffffff', 0.4); estrela4(c, 21.2, 7.4, 1, '#ffffff', 0.35);
+  };
+
+  // ----- enfeites de rosto -----
+  ICONE_VISUAL.oculos = (c, d) => {
+    const cor = d.cor || '#c9a13a';
+    for (const s of [-1, 1]) traco(c, linhaPts(c, [[12 + s * 9.2, 11.4], [12 + s * 10, 13.4], [12 + s * 9.7, 15.8]]), 0.8, sombreia(cor, 0.15));
+    for (const s of [-1, 1]) {
+      const x = 12 + s * 5.1, y = 12.6, r = 4.1;
+      circ(c, x, y, r); c.fillStyle = 'rgba(205,232,255,.55)'; c.fill();
+      dentro(c, () => circ(c, x, y, r), () => { c.save(); c.translate(x, y); c.rotate(0.7); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(-1.6, -6, 1.2, 12); c.fillRect(0.3, -6, 0.5, 12); c.restore(); });
+      circ(c, x, y, r); c.strokeStyle = OUT; c.lineWidth = 2.5; c.stroke(); c.strokeStyle = cor; c.lineWidth = 1.1; c.stroke();
+      c.beginPath(); c.arc(x, y, r, Math.PI * 1.05, Math.PI * 1.55); c.strokeStyle = clareia(cor, 0.6); c.lineWidth = 0.45; c.stroke();
+    }
+    traco(c, () => { c.beginPath(); c.moveTo(9.4, 11.2); c.quadraticCurveTo(12, 9.3, 14.6, 11.2); }, 0.9, cor);
+  };
+  ICONE_VISUAL.escuros = (c, d) => {
+    const cor = d.cor || '#2c2a33';
+    for (const s of [-1, 1]) traco(c, linhaPts(c, [[12 + s * 9.8, 9.8], [12 + s * 10.2, 12.4]]), 0.8, cor);
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      const f = () => { c.beginPath(); c.moveTo(X(1.4), 9.6); c.lineTo(X(9.8), 9.6); c.quadraticCurveTo(X(10.2), 14, X(8.3), 15.6); c.quadraticCurveTo(X(5.6), 16.9, X(3.2), 15.4); c.quadraticCurveTo(X(1.4), 13.6, X(1.4), 9.6); c.closePath(); };
+      f(); c.fillStyle = grad(c, 9.6, 16.4, '#1a1622', '#56487a'); c.fill();
+      dentro(c, f, () => { c.save(); c.translate(X(5.6), 12.6); c.rotate(0.7); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-2.2, -6, 1.3, 12); c.fillRect(-0.3, -6, 0.5, 12); c.restore(); });
+      contorno(c, f, 1.1);
+    }
+    volume(c, () => rr(c, 1.6, 8.6, 20.8, 2, 1), cor, [1.6, 8.6, 20.8, 2], { lw: 1, luz: 0.5, brilho: 0.5, baixo: 0, corBrilho: 'rgba(220,210,255,.5)' });
+    c.fillStyle = OUT; c.fillRect(10.8, 10.2, 2.4, 1.2);
+  };
+  ICONE_VISUAL.tapa = (c, d) => {
+    const cor = d.cor || '#2c2a33', tira2 = mistura(cor, '#5a5468', 0.5);
+    traco(c, linhaPts(c, [[2.1, 6.9], [10.6, 10.2]]), 1.2, tira2, 'rgba(255,255,255,.25)');
+    traco(c, linhaPts(c, [[19.4, 13.6], [21.9, 14.9]]), 1.2, tira2);
+    const f = () => ell(c, 14.6, 13, 5.4, 4.5);
+    volume(c, f, cor, [9.2, 8.5, 10.8, 9], { lw: 1.2, luz: 0.55, sombra: 0.4, brilho: 0.8, corBrilho: 'rgba(210,200,255,.45)', textura: () => {
+      c.setLineDash([0.8, 0.7]); c.strokeStyle = 'rgba(205,200,220,.7)'; c.lineWidth = 0.45; ell(c, 14.6, 13, 4.3, 3.4); c.stroke(); c.setLineDash([]);
+    } });
+    // caveirinha
+    c.fillStyle = '#efe8dc'; circ(c, 14.6, 12.4, 1.55); c.fill(); rr(c, 13.7, 13.1, 1.8, 1.4, 0.4); c.fill();
+    c.fillStyle = cor; circ(c, 14, 12.4, 0.45); c.fill(); circ(c, 15.2, 12.4, 0.45); c.fill();
+    c.strokeStyle = '#efe8dc'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(12.6, 14.4); c.lineTo(16.6, 16); c.moveTo(16.6, 14.4); c.lineTo(12.6, 16); c.stroke();
+  };
+  ICONE_VISUAL.bigode = (c, d) => {
+    const cor = d.cor || '#4a3020';
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      const pts = [[0, 11.6], [1.8, 11.2], [3.8, 11.6], [5.8, 12.6], [7.6, 13], [9.2, 12.4], [10, 11], [9.6, 9.6], [8.5, 9.2], [7.9, 10]].map(([v, y]) => [X(v), y]);
+      const ws = [2.6, 2.6, 2.4, 2, 1.55, 1.15, 0.85, 0.68, 0.56, 0.46];
+      volume(c, () => tira(c, pts, ws, true), cor, [Math.min(X(0), X(10)), 9, 10, 6], { lw: 1, luz: 0.5, sombra: 0.45, brilho: 0.5, baixo: 0.15, textura: () => {
+        c.strokeStyle = rgba(sombreia(cor, 0.5), 0.7); c.lineWidth = 0.4;
+        for (const dy of [-0.8, 0.5]) { c.beginPath(); pts.slice(0, 6).forEach(([px, py], i) => (i ? c.lineTo(px, py + dy * ws[i]) : c.moveTo(px, py + dy * ws[i]))); c.stroke(); }
+        c.strokeStyle = 'rgba(255,240,220,.35)'; c.beginPath(); pts.slice(0, 5).forEach(([px, py], i) => (i ? c.lineTo(px, py - 1.3 * ws[i] * 0.6) : c.moveTo(px, py - 1.3 * ws[i] * 0.6))); c.stroke();
+      } });
+    }
+  };
+  ICONE_VISUAL.mascara = (c, d) => {
+    const cor = d.cor || '#7a3aa0', y = 13.4;
+    penaItem(c, 5.6, y - 3.4, -0.42, 9.2, { cor: '#f0c0ff', base: '#c070e0', brilho: '#ffffff', lw: 1 });
+    const meia = (s) => [[0, -2.6], [3.4, -3.4], [7.2, -3.4], [10.4, -6], [10.6, -2.2], [9.6, 1], [7.4, 3.6], [4.4, 4], [1.6, 2.4], [0, 1.2]].map(([v, dy]) => [12 + s * v, y + dy]);
+    const pts = [...meia(1), ...meia(-1).reverse().slice(1, -1)];
+    const f = () => poliR(c, pts, 0.8);
+    volume(c, f, cor, [1.4, y - 6, 21.2, 10], { lw: 0, luz: 0.45, sombra: 0.45, brilho: 0, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.5), 0.6); c.lineWidth = 0.45; c.beginPath(); c.moveTo(12, y - 1.8); c.lineTo(12, y + 0.8); c.stroke();
+    } });
+    borda(c, f, 0, 0, OURO, 2.6);
+    contorno(c, f, 1.2);
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      const fo = () => { c.beginPath(); c.moveTo(X(2.2), y - 0.2); c.quadraticCurveTo(X(4.6), y - 2.8, X(7.6), y - 0.8); c.quadraticCurveTo(X(4.8), y + 1.8, X(2.2), y - 0.2); c.closePath(); };
+      fo(); c.fillStyle = '#1c1428'; c.fill(); c.strokeStyle = OURO; c.lineWidth = 0.9; c.stroke(); c.strokeStyle = OUT; c.lineWidth = 0.45; c.stroke();
+      joia(c, X(10.2), y - 5.3, 0.75, OURO);
+    }
+    joia(c, 12, y - 2.4, 1.1, '#ff8ad2');
+  };
+  ICONE_VISUAL.lencoRosto = (c, d) => {
+    const cor = d.cor || '#b53a32';
+    const f = () => { c.beginPath(); c.moveTo(2.2, 6.2); c.quadraticCurveTo(12, 8.8, 21.8, 6.2); c.quadraticCurveTo(17.2, 13.6, 12.6, 21.4); c.quadraticCurveTo(12, 22.4, 11.4, 21.4); c.quadraticCurveTo(6.8, 13.6, 2.2, 6.2); c.closePath(); };
+    volume(c, f, cor, [2.2, 6.2, 19.6, 16], { lw: 1.2, luz: 0.35, sombra: 0.45, brilho: 0.7, textura: () => {
+      c.fillStyle = 'rgba(255,248,235,.85)';
+      for (let i = 0; i < 11; i++) for (let k = 0; k < 8; k++) { circ(c, 2.4 + i * 2 + (k % 2), 9 + k * 1.8, 0.42); c.fill(); }
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.6); c.lineWidth = 0.55;
+      c.beginPath(); c.moveTo(6, 8.8); c.quadraticCurveTo(9.6, 13, 11.4, 19); c.moveTo(18, 8.8); c.quadraticCurveTo(14.6, 13, 12.8, 18.4); c.moveTo(10.6, 8.6); c.quadraticCurveTo(12.2, 11.6, 12, 14); c.stroke();
+      c.fillStyle = rgba(clareia(cor, 0.25), 0.85); c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(12, 8.8, 24, 6); c.lineTo(24, 7.6); c.quadraticCurveTo(12, 10.4, 0, 7.6); c.closePath(); c.fill();
+    } });
+  };
+  // Chapéus e enfeites novos, de um visual que ainda não tem desenho
+  ICONE_TIPO.cabeca = (c, d) => chapeuPenaIc(c, { cor: d.cor || '#7a4d28', pena: d.corPena });
+  ICONE_TIPO.rosto = (c, d) => ICONE_VISUAL.oculos(c, d);
+
+  // ----- roupas (vistas de frente) -----
+  // manga: 'curta', 'longa' ou 'larga' (de túnica de mago, aberta embaixo)
+  function roupaIc(c, o) {
+    const cor = o.cor;
+    if (o.atras) o.atras();
+    const f = () => {
+      c.beginPath(); c.moveTo(8.8, 3.2); c.quadraticCurveTo(12, 6, 15.2, 3.2);
+      if (o.manga === 'larga') {
+        c.lineTo(19.2, 4.4); c.quadraticCurveTo(21.2, 5.4, 21.6, 8); c.lineTo(22.4, 15.4); c.quadraticCurveTo(20.6, 16.8, 18.6, 15.8); c.lineTo(18.4, 10.6);
+        c.lineTo(19.4, 21.8); c.quadraticCurveTo(12, 23, 4.6, 21.8); c.lineTo(5.6, 10.6);
+        c.lineTo(5.4, 15.8); c.quadraticCurveTo(3.4, 16.8, 1.6, 15.4); c.lineTo(2.4, 8); c.quadraticCurveTo(2.8, 5.4, 4.8, 4.4);
+      } else if (o.manga === 'longa') {
+        c.lineTo(19.4, 4.6); c.quadraticCurveTo(21.4, 5.6, 21.8, 8.4); c.lineTo(22.3, 16.6); c.lineTo(19.6, 17); c.lineTo(18.8, 10.4);
+        c.lineTo(18.8, o.barra ?? 20.6); c.quadraticCurveTo(12, (o.barra ?? 20.6) + 1.2, 5.2, o.barra ?? 20.6); c.lineTo(5.2, 10.4);
+        c.lineTo(4.4, 17); c.lineTo(1.7, 16.6); c.lineTo(2.2, 8.4); c.quadraticCurveTo(2.6, 5.6, 4.6, 4.6);
+      } else {
+        c.lineTo(19.4, 4.6); c.quadraticCurveTo(21.2, 5.4, 21.8, 7.4); c.lineTo(22.3, 10.6); c.lineTo(19.2, 11.6); c.lineTo(18.6, 10);
+        c.lineTo(18.8, 20.4); c.quadraticCurveTo(12, 21.6, 5.2, 20.4); c.lineTo(5.4, 10);
+        c.lineTo(4.8, 11.6); c.lineTo(1.7, 10.6); c.lineTo(2.2, 7.4); c.quadraticCurveTo(2.8, 5.4, 4.6, 4.6);
+      }
+      c.closePath();
+    };
+    volume(c, f, cor, [1.6, 3.2, 20.8, 19.6], { lw: 1.2, luz: o.luz ?? 0.35, sombra: 0.45, brilho: 0.7, textura: () => {
+      // as costas aparecendo pela gola e as dobras do pano
+      c.fillStyle = rgba(sombreia(cor, 0.5), 0.8); c.beginPath(); c.moveTo(8.8, 3.2); c.quadraticCurveTo(12, 6, 15.2, 3.2); c.quadraticCurveTo(12, 4.2, 8.8, 3.2); c.fill();
+      c.strokeStyle = rgba(sombreia(cor, 0.55), 0.45); c.lineWidth = 0.5;
+      c.beginPath(); c.moveTo(7.6, 12); c.quadraticCurveTo(7.2, 16, 7.8, 20.4); c.moveTo(16.4, 12.4); c.quadraticCurveTo(16.8, 16, 16.2, 20.6); c.stroke();
+      if (o.textura) o.textura();
+    } });
+    if (o.extra) o.extra();
+  }
+  // Cinto: faixa com fivela, levemente curvada
+  function cintoIc(c, y, cor, fivela = OURO) {
+    const f = () => { c.beginPath(); c.moveTo(5.3, y); c.quadraticCurveTo(12, y + 1.2, 18.7, y); c.lineTo(18.7, y + 1.8); c.quadraticCurveTo(12, y + 3, 5.3, y + 1.8); c.closePath(); };
+    volume(c, f, cor, [5.3, y, 13.4, 3], { lw: 1, luz: 0.35, brilho: 0, baixo: 0 });
+    rr(c, 10.8, y + 0.15, 2.4, 2.3, 0.4); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke(); c.strokeStyle = fivela; c.lineWidth = 0.6; c.stroke();
+  }
+  ICONE_EQUIP.roupaAlgodao = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'curta',
+    textura: () => {
+      // costuras e um remendo
+      c.setLineDash([0.7, 0.6]); c.strokeStyle = 'rgba(120,90,60,.55)'; c.lineWidth = 0.4;
+      c.beginPath(); c.moveTo(2.6, 9.6); c.lineTo(4.9, 10.4); c.moveTo(21.4, 9.6); c.lineTo(19.1, 10.4); c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(160,120,80,.35)'; rr(c, 14.4, 16.6, 2.6, 2.2, 0.4); c.fill();
+    },
+    extra: () => {
+      cintoIc(c, 14, '#7a4d28');
+      // lenço vermelho no pescoço
+      const fl = () => { c.beginPath(); c.moveTo(8.6, 3.4); c.quadraticCurveTo(12, 5.8, 15.4, 3.4); c.lineTo(14.2, 5.6); c.lineTo(12, 9.4); c.lineTo(9.8, 5.6); c.closePath(); };
+      volume(c, fl, '#c2453b', [8.6, 3.4, 6.8, 6], { lw: 1, luz: 0.4, brilho: 0, baixo: 0.15 });
+      volume(c, () => ell(c, 12, 5.4, 1.2, 1), '#c2453b', [10.8, 4.4, 2.4, 2], { lw: 0.8, luz: 0.45, brilho: 0, baixo: 0 });
+    },
+  });
+  ICONE_EQUIP.jaquetaCouro = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'curta',
+    textura: () => {
+      // costuras claras e a abertura com cordão
+      c.setLineDash([0.8, 0.6]); c.strokeStyle = 'rgba(255,230,190,.55)'; c.lineWidth = 0.4;
+      c.beginPath(); c.moveTo(6, 11); c.lineTo(6.2, 19.6); c.moveTo(18, 11); c.lineTo(17.8, 19.8); c.moveTo(5.8, 19.6); c.quadraticCurveTo(12, 20.8, 18.2, 19.8); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = rgba(sombreia(d.cor, 0.6), 0.8); c.lineWidth = 0.6; c.beginPath(); c.moveTo(12, 5.4); c.lineTo(12, 20.8); c.stroke();
+      c.strokeStyle = '#e8d8b8'; c.lineWidth = 0.45; for (let y = 6.6; y < 12; y += 1.5) { c.beginPath(); c.moveTo(11, y); c.lineTo(13, y + 1); c.moveTo(13, y); c.lineTo(11, y + 1); c.stroke(); }
+    },
+    extra: () => {
+      // ombreiras de couro mais escuro
+      for (const s of [-1, 1]) {
+        const X = (v) => 12 + s * v;
+        const f = () => { c.beginPath(); c.moveTo(X(3.4), 4.2); c.quadraticCurveTo(X(8.8), 3.4, X(10.2), 7.6); c.quadraticCurveTo(X(7.4), 8.8, X(4.4), 7.6); c.closePath(); };
+        volume(c, f, sombreia(d.cor, 0.22), [s < 0 ? 1.8 : 15.4, 3.4, 6.8, 5.4], { lw: 1, luz: 0.4, brilho: 0, baixo: 0 });
+      }
+      cintoIc(c, 14.4, '#4a3020');
+    },
+  });
+  ICONE_EQUIP.cotaMalha = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'longa', luz: 0.5,
+    textura: () => {
+      // anéis da malha
+      // (um caminho só para cada tom: 2 traços em vez de 680)
+      c.lineWidth = 0.4;
+      for (const [cor, dy, r, a0, a1] of [['rgba(40,44,56,.5)', 0, 0.5, 0.2, Math.PI - 0.2], ['rgba(255,255,255,.35)', 0.1, 0.45, Math.PI + 0.4, -0.4]]) {
+        c.strokeStyle = cor; c.beginPath();
+        for (let j = 0; j < 17; j++) for (let i = 0; i < 20; i++) {
+          const x = 1.6 + i * 1.15 + (j % 2) * 0.58, y = 4 + j * 1.1 + dy;
+          c.moveTo(x + r * Math.cos(a0), y + r * Math.sin(a0)); c.arc(x, y, r, a0, a1);
+        }
+        c.stroke();
+      }
+    },
+    extra: () => {
+      // gola, barra e punhos de couro
+      const fg = () => { c.beginPath(); c.moveTo(8.4, 3.1); c.quadraticCurveTo(12, 6.4, 15.6, 3.1); c.lineTo(16.4, 4.4); c.quadraticCurveTo(12, 8, 7.6, 4.4); c.closePath(); };
+      volume(c, fg, '#7a4d28', [7.6, 3.1, 8.8, 4.9], { lw: 1, luz: 0.35, brilho: 0, baixo: 0 });
+      const fb = () => { c.beginPath(); c.moveTo(5.2, 19.2); c.quadraticCurveTo(12, 20.4, 18.8, 19.2); c.lineTo(18.8, 20.6); c.quadraticCurveTo(12, 21.8, 5.2, 20.6); c.closePath(); };
+      volume(c, fb, '#7a4d28', [5.2, 19.2, 13.6, 2.6], { lw: 1, luz: 0.35, brilho: 0, baixo: 0 });
+      for (const s of [-1, 1]) { const X = (v) => 12 + s * v; volume(c, () => poli(c, [[X(7.6), 15.6], [X(10.3), 15.2], [X(10.3), 16.6], [X(7.6), 17]]), '#7a4d28', [s < 0 ? 1.7 : 19.6, 15.2, 2.7, 1.8], { lw: 0.9, luz: 0.35, brilho: 0, baixo: 0 }); }
+    },
+  });
+  // Couraça de pedra: placa do peito em lascas, ombreiras redondas, rachaduras e musgo
+  ICONE_EQUIP.couracaPedra = (c, d) => {
+    const cor = d.cor, esc = sombreia(cor, 0.5);
+    const fp = () => { c.beginPath(); c.moveTo(5.6, 6.2); c.lineTo(9.2, 5.2); c.quadraticCurveTo(12, 7.6, 14.8, 5.2); c.lineTo(18.4, 6.2); c.lineTo(18.8, 13); c.quadraticCurveTo(18.6, 18.4, 15.6, 21); c.quadraticCurveTo(12, 22.2, 8.4, 21); c.quadraticCurveTo(5.4, 18.4, 5.2, 13); c.closePath(); };
+    volume(c, fp, cor, [5.2, 5.2, 13.6, 17], { lw: 1.2, luz: 0.45, sombra: 0.5, brilho: 0.7, textura: () => {
+      c.strokeStyle = rgba(esc, 0.75); c.lineWidth = 0.6;
+      c.beginPath(); c.moveTo(12, 7.4); c.lineTo(12, 21.6); c.moveTo(5.4, 15.2); c.quadraticCurveTo(12, 16.6, 18.6, 15.2); c.moveTo(6.4, 18.4); c.quadraticCurveTo(12, 19.8, 17.6, 18.4); c.stroke();
+      c.strokeStyle = 'rgba(255,250,235,.45)'; c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(5.6, 15.7); c.quadraticCurveTo(12, 17.1, 18.4, 15.7); c.moveTo(6.6, 18.9); c.quadraticCurveTo(12, 20.3, 17.4, 18.9); c.stroke();
+      c.strokeStyle = rgba(esc, 0.85); c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(8, 8.4); c.lineTo(9.2, 10); c.lineTo(8.6, 11.4); c.lineTo(9.8, 12.8); c.moveTo(15.4, 9.6); c.lineTo(14.6, 11); c.lineTo(15.6, 12.2); c.moveTo(14.4, 16.4); c.lineTo(15.2, 17.6); c.stroke();
+      c.fillStyle = 'rgba(31,24,56,.18)'; c.fillRect(12, 6, 7, 16);
+    } });
+    for (const [x, y] of [[8.2, 13.4], [15.8, 13.4], [9.4, 20], [14.6, 20]]) joia(c, x, y, 0.6, '#c8ccd2');
+    for (const s of [-1, 1]) {
+      const px = 12 + s * 6.9;
+      const fo = () => { c.beginPath(); c.ellipse(px, 7.6, 3.6, 3.1, s * 0.2, 0, TAU); };
+      volume(c, fo, cor, [px - 3.6, 4.5, 7.2, 6.2], { lw: 1.2, luz: 0.5, sombra: 0.5, brilho: 0.7, textura: () => {
+        c.strokeStyle = rgba(esc, 0.7); c.lineWidth = 0.5; c.beginPath(); c.ellipse(px + s * 0.3, 8.3, 2.7, 2, s * 0.2, Math.PI * 0.1, Math.PI * 0.9); c.stroke();
+        c.beginPath(); c.moveTo(px - 1.4, 5.6); c.lineTo(px - 0.6, 6.8); c.lineTo(px - 1.2, 7.8); c.stroke();
+      } });
+      // musgo em cima da ombreira
+      volume(c, () => { c.beginPath(); nuvem(c, px - s * 0.6, 4.8, 1.5, 5, 0.4); }, '#6aa04a', [px - 2.1, 3.3, 3, 3], { lw: 0.7, luz: 0.4, brilho: 0, baixo: 0 });
+    }
+  };
+  ICONE_EQUIP.tunicaSabio = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'larga',
+    textura: () => {
+      c.fillStyle = gradX(c, 10.8, 13.2, [[0, '#ffe58a'], [0.5, OURO], [1, '#a07a20']]); c.fillRect(10.9, 4, 2.2, 19);
+      faixaArcos(c, 12, 20.6, 21.9, 9, 1.2); c.fillStyle = OURO; c.fill();
+      c.fillStyle = 'rgba(255,240,180,.8)'; for (const [x, y] of [[7.6, 18.4], [16.4, 18.4], [8.4, 9.4], [15.6, 9.4]]) estrela4(c, x, y, 0.9, 'rgba(255,240,180,.85)');
+      for (const s of [-1, 1]) { c.strokeStyle = OURO; c.lineWidth = 0.9; c.beginPath(); c.moveTo(12 + s * 6.6, 15.8 + (s < 0 ? 0 : 0)); c.quadraticCurveTo(12 + s * 8.6, 16.9, 12 + s * 10.4, 15.4); c.stroke(); }
+    },
+    extra: () => {
+      // gola dourada e cordão na cintura com pingentes
+      const fg = () => { c.beginPath(); c.moveTo(8.6, 3.1); c.quadraticCurveTo(12, 6.6, 15.4, 3.1); c.lineTo(16, 4.2); c.quadraticCurveTo(12, 8, 8, 4.2); c.closePath(); };
+      volume(c, fg, OURO, [8, 3.1, 8, 4.9], { lw: 0.9, luz: 0.55, brilho: 0, baixo: 0 });
+      traco(c, () => { c.beginPath(); c.moveTo(5.8, 12.4); c.quadraticCurveTo(12, 14, 18.2, 12.4); }, 0.9, OURO);
+      traco(c, linhaPts(c, [[14.2, 13.2], [14.8, 16.6]]), 0.6, OURO); joia(c, 14.9, 17.2, 0.8, OURO);
+      joia(c, 12, 6.6, 1.3, '#8fd3ff');
+    },
+  });
+  ICONE_EQUIP.casacoExplorador = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'longa', barra: 21.6,
+    textura: () => {
+      // a abertura embaixo mostra o forro
+      c.fillStyle = sombreia(d.cor, 0.55); c.beginPath(); c.moveTo(12, 15.6); c.lineTo(14.2, 23); c.lineTo(9.8, 23); c.closePath(); c.fill();
+      c.strokeStyle = rgba(sombreia(d.cor, 0.65), 0.8); c.lineWidth = 0.6; c.beginPath(); c.moveTo(12.6, 7); c.lineTo(12.2, 15.6); c.stroke();
+      c.fillStyle = OURO; for (const y of [8.6, 11]) { circ(c, 13.4, y, 0.45); c.fill(); }
+    },
+    extra: () => {
+      // lapelas, bolsos e cinto
+      for (const s of [-1, 1]) {
+        const X = (v) => 12 + s * v;
+        volume(c, () => poli(c, [[X(3.2), 3.6], [X(0.6), 7.8], [X(1.4), 9.6], [X(4.6), 5]]), sombreia(d.cor, 0.2), [s < 0 ? 7.4 : 12.6, 3.6, 4, 6], { lw: 0.9, luz: 0.4, brilho: 0, baixo: 0 });
+        const bx = 12 + s * 3.6;
+        volume(c, () => rr(c, bx - 2, 16.4, 4, 3.4, 0.6), d.cor, [bx - 2, 16.4, 4, 3.4], { lw: 0.9, luz: 0.3, brilho: 0, baixo: 0 });
+        volume(c, () => { c.beginPath(); c.moveTo(bx - 2.2, 16); c.lineTo(bx + 2.2, 16); c.lineTo(bx + 2, 17.6); c.quadraticCurveTo(bx, 18.4, bx - 2, 17.6); c.closePath(); }, sombreia(d.cor, 0.2), [bx - 2.2, 16, 4.4, 2.4], { lw: 0.9, luz: 0.4, brilho: 0, baixo: 0 });
+        joia(c, bx, 17.4, 0.45, OURO);
+      }
+      cintoIc(c, 12.6, '#3a2a1a');
+    },
+  });
+  ICONE_EQUIP.mantoCeleste = (c, d) => roupaIc(c, {
+    cor: d.cor, manga: 'larga', luz: 0.25,
+    atras: () => { aura(c, 12, 11, 11.6, '#cfe6ff', 0.55); asinhaIc(c, 6.2, 7.6, -1, 0.82); asinhaIc(c, 17.8, 7.6, 1, 0.82); },
+    textura: () => {
+      faixaArcos(c, 12, 20.4, 21.9, 9, 1.2); c.fillStyle = OURO; c.fill();
+      for (const s of [-1, 1]) { c.strokeStyle = OURO; c.lineWidth = 0.9; c.beginPath(); c.moveTo(12 + s * 6.6, 15.8); c.quadraticCurveTo(12 + s * 8.6, 16.9, 12 + s * 10.4, 15.4); c.stroke(); }
+      for (const [x, y, r] of [[8, 12.6, 1], [15.8, 16.4, 1.1], [9.4, 18.2, 0.8], [15, 10.4, 0.8]]) estrela4(c, x, y, r, '#8ab4ff');
+      c.fillStyle = 'rgba(120,160,230,.35)'; c.beginPath(); c.moveTo(12, 6); c.lineTo(14.6, 22); c.lineTo(9.4, 22); c.closePath(); c.fill();
+    },
+    extra: () => {
+      const fg = () => { c.beginPath(); c.moveTo(8.4, 3.1); c.quadraticCurveTo(12, 6.8, 15.6, 3.1); c.lineTo(16.6, 4.6); c.quadraticCurveTo(12, 8.6, 7.4, 4.6); c.closePath(); };
+      volume(c, fg, OURO, [7.4, 3.1, 9.2, 5.5], { lw: 0.9, luz: 0.55, brilho: 0, baixo: 0 });
+      joia(c, 12, 6.8, 1.5, '#6ab8ff');
+      traco(c, () => { c.beginPath(); c.moveTo(5.8, 12.2); c.quadraticCurveTo(12, 13.8, 18.2, 12.2); }, 1, '#6a8fd8');
+      estrela4(c, 20.8, 19.6, 1.3, '#ffffff', 0.4);
+    },
+  });
+
+  // ----- escudos -----
+  // Escudo em gota (heater); k recua a borda para fazer o aro
+  function gotaEscudo(c, k = 0, x0 = 3.4, x1 = 20.6) {
+    c.beginPath(); c.moveTo(x0 + k, 4 + k * 0.9); c.quadraticCurveTo(12, 2.4 + k, x1 - k, 4 + k * 0.9); c.lineTo(x1 - k, 10.2);
+    c.quadraticCurveTo(x1 - k * 1.2, 17.6 - k * 0.5, 12, 22 - k * 1.4); c.quadraticCurveTo(x0 + k * 1.2, 17.6 - k * 0.5, x0 + k, 10.2); c.closePath();
+  }
+  ICONE_EQUIP.escudoMadeira = (c, d) => {
+    const cor = d.cor, aro = '#8a929c';
+    volume(c, () => circ(c, 12, 12, 10.3), aro, [1.7, 1.7, 20.6, 20.6], { lw: 1.2, luz: 0.55, sombra: 0.45, brilho: 0.7 });
+    const fm = () => circ(c, 12, 12, 8.7);
+    volume(c, fm, cor, [3.3, 3.3, 17.4, 17.4], { lw: 1, luz: 0.35, sombra: 0.45, brilho: 0, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.8); c.lineWidth = 0.6;
+      for (const x of [6.2, 9.1, 14.9, 17.8]) { c.beginPath(); c.moveTo(x, 2); c.lineTo(x, 22); c.stroke(); }
+      c.strokeStyle = rgba(sombreia(cor, 0.4), 0.5); c.lineWidth = 0.4;
+      for (const [x, s] of [[4.8, 1], [7.6, -1], [10.4, 1], [13.6, -1], [16.4, 1], [19, -1]]) { c.beginPath(); c.moveTo(x, 3); c.bezierCurveTo(x + s * 0.6, 8, x - s * 0.6, 14, x + s * 0.3, 21); c.stroke(); }
+      c.strokeStyle = 'rgba(255,240,210,.3)'; c.lineWidth = 0.5;
+      for (const x of [6.7, 9.6, 15.4]) { c.beginPath(); c.moveTo(x, 3); c.lineTo(x, 21); c.stroke(); }
+    } });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.4; joia(c, 12 + Math.cos(a) * 9.5, 12 + Math.sin(a) * 9.5, 0.5, '#d8dde4'); }
+    volume(c, () => circ(c, 12, 12, 3.2), '#b8bfc8', [8.8, 8.8, 6.4, 6.4], { lw: 1.1, luz: 0.7, sombra: 0.45, brilho: 0.6 });
+    reflexo(c, 11, 10.9, 1, 0.6, -0.6, 0.85);
+  };
+  ICONE_EQUIP.escudoFerro = (c, d) => {
+    const cor = d.cor;
+    volume(c, () => gotaEscudo(c), sombreia(cor, 0.25), [3.4, 2.4, 17.2, 19.6], { lw: 1.2, luz: 0.5, sombra: 0.45, brilho: 0.6 });
+    const ff = () => gotaEscudo(c, 1.5);
+    volume(c, ff, cor, [4.9, 3.9, 14.2, 16], { lw: 0.9, luz: 0.6, sombra: 0.5, brilho: 0.7, lx: 0.3, ly: 0.2, textura: () => {
+      c.fillStyle = 'rgba(31,24,56,.2)'; c.beginPath(); c.moveTo(12, 2); c.lineTo(22, 2); c.lineTo(22, 22); c.lineTo(12, 22); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(6.4, 5); c.lineTo(8.4, 5); c.lineTo(6.2, 13); c.lineTo(5.6, 9); c.closePath(); c.fill();
+    } });
+    volD(c, () => { c.beginPath(); c.moveTo(11.1, 3.4); c.lineTo(12.9, 3.4); c.lineTo(12.9, 19.6); c.lineTo(12, 20.8); c.lineTo(11.1, 19.6); c.closePath(); }, clareia(cor, 0.1), [11.1, 3.4, 1.8, 17.4], { lin: true, lw: 0.8, brilho: 0.5 });
+    const ft = () => { c.beginPath(); c.moveTo(4.9, 8.6); c.quadraticCurveTo(12, 9.6, 19.1, 8.6); c.lineTo(19.1, 10.6); c.quadraticCurveTo(12, 11.6, 4.9, 10.6); c.closePath(); };
+    volume(c, ft, sombreia(cor, 0.15), [4.9, 8.6, 14.2, 3], { lw: 0.9, luz: 0.5, brilho: 0, baixo: 0 });
+    for (const x of [6.6, 9.2, 14.8, 17.4]) joia(c, x, 9.7 + (x < 12 ? (12 - x) * -0.05 : (x - 12) * -0.05) + 0.45, 0.55, '#e8ecf0');
+    for (const [x, y] of [[5.6, 5.4], [18.4, 5.4], [12, 21]]) joia(c, x, y, 0.5, '#e8ecf0');
+  };
+  // Escudo do Colosso: aro de pedra em oito lados e o miolo de âmbar, com um bichinho preso dentro
+  ICONE_EQUIP.escudoColosso = (c, d) => {
+    const cor = d.cor, pts = (r) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return [12 + Math.cos(a) * r, 12.4 + Math.sin(a) * r * 1.06]; });
+    cristal(c, 6.8, 5.8, 2.4, 4, -0.5, '#ffb84a', 0.8); cristal(c, 17.4, 5.6, 2.2, 4.4, 0.45, '#ffc860', 0.8);
+    const fa = () => poliR(c, pts(10.2), 1.4);
+    volume(c, fa, '#7a6248', [2, 1.6, 20, 21.6], { lw: 1.2, luz: 0.45, sombra: 0.5, brilho: 0.6, textura: () => {
+      c.strokeStyle = 'rgba(40,28,20,.6)'; c.lineWidth = 0.45;
+      c.beginPath(); c.moveTo(3.4, 9); c.lineTo(4.8, 10.2); c.moveTo(19.6, 15.4); c.lineTo(18.2, 16.8); c.lineTo(18.8, 18); c.moveTo(9, 21.2); c.lineTo(9.8, 19.8); c.stroke();
+    } });
+    const fi = () => poliR(c, pts(7.6), 1);
+    fi(); c.fillStyle = radial(c, 10.6, 10.4, 9, [[0, '#fff0b0'], [0.35, '#ffc050'], [0.75, cor], [1, '#a85a10']]); c.fill();
+    dentro(c, fi, () => {
+      // o bichinho preso no âmbar
+      c.fillStyle = 'rgba(90,45,10,.75)'; ell(c, 12.6, 13.4, 1.1, 1.8); c.fill(); circ(c, 12.6, 11.2, 0.8); c.fill();
+      c.strokeStyle = 'rgba(90,45,10,.7)'; c.lineWidth = 0.35;
+      c.beginPath(); for (const s of [-1, 1]) for (const k of [-0.6, 0.4, 1.4]) { c.moveTo(12.6 + s * 0.8, 13 + k); c.lineTo(12.6 + s * 2, 12.6 + k * 1.3); } c.stroke();
+      c.fillStyle = 'rgba(255,240,200,.45)'; ell(c, 11.2, 12.4, 1.4, 0.6); c.fill(); ell(c, 14, 12.4, 1.4, 0.6); c.fill();
+      c.strokeStyle = 'rgba(255,250,220,.75)'; c.lineWidth = 0.4; for (const [x, y, r] of [[8.6, 15.2, 0.6], [15.4, 9, 0.45], [9.6, 9.4, 0.35]]) { circ(c, x, y, r); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(7, 9.6); c.lineTo(10.6, 6); c.lineTo(12, 6); c.lineTo(7.4, 11.6); c.closePath(); c.fill();
+    });
+    borda(c, fi, 0.8, 0.9, 'rgba(255,250,220,.6)', 0.7);
+    contorno(c, fi, 1);
+  };
+  ICONE_EQUIP.escudoTorre = (c, d) => {
+    const cor = d.cor, aco = '#aab1ba';
+    const fo = () => { c.beginPath(); c.moveTo(4.6, 5.8); c.quadraticCurveTo(12, 0.6, 19.4, 5.8); c.lineTo(19.4, 19.8); c.quadraticCurveTo(12, 23.6, 4.6, 19.8); c.closePath(); };
+    volume(c, fo, aco, [4.6, 2.6, 14.8, 19.2], { lw: 1.2, luz: 0.55, sombra: 0.45, brilho: 0.6 });
+    const fi = () => { c.beginPath(); c.moveTo(5.9, 6.4); c.quadraticCurveTo(12, 2.2, 18.1, 6.4); c.lineTo(18.1, 19.2); c.quadraticCurveTo(12, 22.2, 5.9, 19.2); c.closePath(); };
+    volume(c, fi, cor, [5.9, 3.6, 12.2, 17], { lw: 0.9, luz: 0.4, sombra: 0.5, brilho: 0.6, textura: () => {
+      for (const y of [7.6, 16.4]) { c.fillStyle = aco; c.beginPath(); c.moveTo(4, y); c.quadraticCurveTo(12, y + 1, 20, y); c.lineTo(20, y + 1.6); c.quadraticCurveTo(12, y + 2.6, 4, y + 1.6); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.6; c.stroke(); }
+      c.fillStyle = 'rgba(31,24,56,.2)'; c.fillRect(12, 2, 8, 22);
+    } });
+    for (const y of [8.4, 17.2]) for (const x of [7.4, 16.6]) joia(c, x, y + 0.3, 0.5, '#e8ecf0');
+    // a torre de prata no meio
+    const ft = () => { c.beginPath(); c.moveTo(9.6, 15.4); c.lineTo(9.6, 10.6); c.lineTo(9.4, 10.6); c.lineTo(9.4, 9.2); c.lineTo(10.4, 9.2); c.lineTo(10.4, 10); c.lineTo(11.5, 10); c.lineTo(11.5, 9.2); c.lineTo(12.5, 9.2); c.lineTo(12.5, 10); c.lineTo(13.6, 10); c.lineTo(13.6, 9.2); c.lineTo(14.6, 9.2); c.lineTo(14.6, 10.6); c.lineTo(14.4, 10.6); c.lineTo(14.4, 15.4); c.closePath(); };
+    volume(c, ft, '#e8ecf0', [9.4, 9.2, 5.2, 6.2], { lw: 0.8, luz: 0.4, brilho: 0, baixo: 0 });
+    c.fillStyle = sombreia(cor, 0.4); c.beginPath(); c.moveTo(11.2, 15.4); c.lineTo(11.2, 13.8); c.arc(12, 13.8, 0.8, Math.PI, 0); c.lineTo(12.8, 15.4); c.closePath(); c.fill();
+  };
+  // Égide Sagrada: escudo de ouro com sol, asas dos lados e um brilho em volta
+  ICONE_EQUIP.egideSagrada = (c, d) => {
+    const cor = d.cor;
+    aura(c, 12, 12, 11.6, '#fff4c0', 0.6);
+    asinhaIc(c, 7.2, 12.4, -1, 0.95); asinhaIc(c, 16.8, 12.4, 1, 0.95);
+    volume(c, () => gotaEscudo(c, 0, 5.4, 18.6), cor, [5.4, 2.4, 13.2, 19.6], { lw: 1.2, luz: 0.55, sombra: 0.45, brilho: 0.7 });
+    const ff = () => gotaEscudo(c, 1.5, 5.4, 18.6);
+    volume(c, ff, '#fbf6ea', [6.9, 3.9, 10.2, 16], { lw: 0.9, luz: 0.2, sombra: 0.3, brilho: 0, textura: () => {
+      c.fillStyle = 'rgba(31,24,56,.12)'; c.fillRect(12, 2, 8, 22);
+    } });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU, r1 = i % 2 ? 4.4 : 5.4;
+      c.beginPath(); c.moveTo(12 + Math.cos(a - 0.2) * 2.2, 11.4 + Math.sin(a - 0.2) * 2.2); c.lineTo(12 + Math.cos(a) * r1, 11.4 + Math.sin(a) * r1); c.lineTo(12 + Math.cos(a + 0.2) * 2.2, 11.4 + Math.sin(a + 0.2) * 2.2); c.closePath();
+      c.fillStyle = i % 2 ? '#f0b830' : OURO; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.5; c.stroke();
+    }
+    volume(c, () => circ(c, 12, 11.4, 2.6), OURO, [9.4, 8.8, 5.2, 5.2], { lw: 0.9, luz: 0.6, brilho: 0, baixo: 0 });
+    joia(c, 12, 11.4, 1.4, '#6ab8ff');
+    for (const [x, y] of [[8.2, 5.6], [15.8, 5.6], [12, 19.6]]) joia(c, x, y, 0.75, '#e04a6a');
+    estrela4(c, 20.8, 3.2, 1.4, '#ffffff', 0.4); estrela4(c, 3, 19.6, 1, '#ffffff', 0.35);
+  };
+
+  // ----- capas (vistas de frente, abertas no meio) -----
+  function capaIc(c, o) {
+    const cor = o.cor, forro = o.forro ?? sombreia(cor, 0.45);
+    if (o.atras) o.atras();
+    const f = () => {
+      c.beginPath(); c.moveTo(8.4, 3.2); c.quadraticCurveTo(12, 4.6, 15.6, 3.2); c.quadraticCurveTo(19.6, 4, 20.6, 8); c.quadraticCurveTo(21.6, 14, 22.2, 20.4);
+      if (o.barraPenas) { for (let i = 0; i < 7; i++) { const x0 = 22.2 - i * 2.94, x1 = x0 - 2.94; c.quadraticCurveTo(x0 - 0.6, 23, (x0 + x1) / 2, 22.4 + (i % 2) * 0.4); c.quadraticCurveTo(x1 + 0.6, 22.4, x1, 20.6); } }
+      else { c.quadraticCurveTo(20.6, 21.6, 18.8, 20.8); c.quadraticCurveTo(16.8, 22.2, 14.8, 21); c.quadraticCurveTo(12, 22.4, 9.2, 21); c.quadraticCurveTo(7.2, 22.2, 5.2, 20.8); c.quadraticCurveTo(3.4, 21.6, 1.8, 20.4); }
+      c.quadraticCurveTo(2.4, 14, 3.4, 8); c.quadraticCurveTo(4.4, 4, 8.4, 3.2); c.closePath();
+    };
+    volume(c, f, cor, [1.8, 3.2, 20.4, 19.2], { lw: 1.2, luz: o.luz ?? 0.38, sombra: 0.45, brilho: 0.7, textura: () => {
+      if (o.textura) o.textura();
+      // dobras
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.5); c.lineWidth = 0.55;
+      c.beginPath(); c.moveTo(6.2, 8); c.quadraticCurveTo(5.4, 14, 5.2, 20.6); c.moveTo(17.8, 8); c.quadraticCurveTo(18.6, 14, 18.8, 20.6); c.stroke();
+      c.strokeStyle = 'rgba(255,252,235,.3)'; c.beginPath(); c.moveTo(4.6, 9); c.quadraticCurveTo(3.8, 14, 3.6, 19.6); c.stroke();
+      // o forro aparece no meio
+      const fv = () => { c.beginPath(); c.moveTo(10.6, 5); c.lineTo(13.4, 5); c.quadraticCurveTo(14.2, 13, 15.8, 22.6); c.lineTo(8.2, 22.6); c.quadraticCurveTo(9.8, 13, 10.6, 5); c.closePath(); };
+      fv(); c.fillStyle = forro; c.fill();
+      dentro(c, fv, () => { c.fillStyle = grad(c, 5, 12, 'rgba(31,24,56,.55)', 'rgba(31,24,56,0)'); c.fillRect(6, 5, 12, 8); if (o.forroTex) o.forroTex(); });
+      fv(); c.strokeStyle = OUT; c.lineWidth = 0.9; c.stroke();
+    } });
+    // gola
+    const fg = () => { c.beginPath(); c.moveTo(7.8, 3.4); c.quadraticCurveTo(12, 5.4, 16.2, 3.4); c.quadraticCurveTo(16.8, 5.4, 15.8, 6.4); c.quadraticCurveTo(12, 7.4, 8.2, 6.4); c.quadraticCurveTo(7.2, 5.4, 7.8, 3.4); c.closePath(); };
+    volume(c, fg, o.gola ?? sombreia(cor, 0.15), [7.2, 3.4, 9.6, 4], { lw: 1, luz: 0.4, brilho: 0, baixo: 0, textura: o.golaTex });
+    if (o.fecho) o.fecho(); else joia(c, 12, 6.4, 1.3, OURO);
+    if (o.extra) o.extra();
+  }
+  ICONE_EQUIP.capaLa = (c, d) => capaIc(c, {
+    cor: d.cor, forro: '#d8c49a', gola: '#efe3c4',
+    textura: () => {
+      // tricô: fileiras de vezinhos
+      c.strokeStyle = rgba(sombreia(d.cor, 0.5), 0.5); c.lineWidth = 0.4;
+      for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) { const x = 2 + i * 1.8, y = 8 + j * 1.6; c.beginPath(); c.moveTo(x - 0.5, y - 0.5); c.lineTo(x, y); c.lineTo(x + 0.5, y - 0.5); c.stroke(); }
+    },
+    golaTex: () => { c.fillStyle = 'rgba(160,130,90,.4)'; for (let i = 0; i < 9; i++) { circ(c, 8.4 + i * 0.95, 5.2 + Math.sin(i) * 0.5, 0.45); c.fill(); } },
+    fecho: () => { volD(c, () => rr(c, 10.2, 6, 3.6, 1.3, 0.6), '#8a6038', [10.2, 6, 3.6, 1.3], { lin: true, lw: 0.8, brilho: 0 }); },
+  });
+  ICONE_EQUIP.capaPena = (c, d) => capaIc(c, {
+    cor: d.cor, forro: '#4a3a5a', barraPenas: true, luz: 0.5, gola: '#2a2a38',
+    textura: () => {
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) {
+        const x = 2 + i * 2.5 + (j % 2) * 1.25, y = 6.6 + j * 2;
+        c.fillStyle = 'rgba(120,120,160,.28)'; c.beginPath(); c.moveTo(x - 1.2, y - 0.8); c.quadraticCurveTo(x - 1.1, y + 1.2, x, y + 1.4); c.quadraticCurveTo(x + 1.1, y + 1.2, x + 1.2, y - 0.8); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(170,170,210,.45)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(x - 1.1, y + 0.2); c.quadraticCurveTo(x - 0.9, y + 1.3, x, y + 1.4); c.stroke();
+      }
+    },
+    fecho: () => joia(c, 12, 6.4, 1.3, '#cfd5dc'),
+  });
+  ICONE_EQUIP.mantoCristal = (c, d) => capaIc(c, {
+    cor: d.cor, forro: '#d8f4ff', luz: 0.45, gola: '#c8f0ff',
+    textura: () => {
+      c.fillStyle = 'rgba(255,255,255,.35)'; for (const [x, y] of [[4.6, 12], [18.6, 14], [6.6, 18], [17, 9.6]]) { c.beginPath(); c.moveTo(x, y - 1.6); c.lineTo(x + 1, y); c.lineTo(x, y + 1.6); c.lineTo(x - 1, y); c.closePath(); c.fill(); }
+      c.strokeStyle = 'rgba(70,140,190,.4)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(3, 12); c.lineTo(7.6, 15); c.lineTo(5, 19); c.moveTo(21, 11); c.lineTo(16.6, 14.4); c.lineTo(19.4, 18.6); c.stroke();
+    },
+    extra: () => {
+      for (const [x, y, w, h, a, k] of [[4.4, 7.6, 1.8, 4.6, -0.5, '#bff0ff'], [6.4, 6, 1.5, 3.6, -0.15, '#9fe0ff'], [19.6, 7.6, 1.8, 4.6, 0.5, '#bff0ff'], [17.6, 6, 1.5, 3.6, 0.15, '#9fe0ff']]) cristal(c, x, y, w, h, a, k, 0.8);
+      estrela4(c, 20.8, 17.4, 1.3, '#ffffff', 0.4); estrela4(c, 3.4, 16, 1, '#ffffff', 0.35);
+    },
+    fecho: () => cristal(c, 12, 7.8, 2, 3.6, 0, '#6fd2ff', 0.8),
+  });
+  ICONE_EQUIP.capaExplorador = (c, d) => capaIc(c, {
+    cor: d.cor, forro: '#6a4a2a', gola: sombreia(d.cor, 0.1),
+    atras: () => {
+      // o capuz caído atrás da gola
+      const f = () => { c.beginPath(); c.moveTo(6.6, 5.6); c.bezierCurveTo(6.4, 1.2, 17.6, 1.2, 17.4, 5.6); c.closePath(); };
+      volume(c, f, sombreia(d.cor, 0.15), [6.4, 2, 11.2, 3.6], { lw: 1.1, luz: 0.35, brilho: 0, baixo: 0 });
+    },
+    textura: () => {
+      c.strokeStyle = rgba(sombreia(d.cor, 0.6), 0.6); c.lineWidth = 0.45; c.setLineDash([0.7, 0.6]);
+      c.beginPath(); c.moveTo(2.4, 19.4); c.quadraticCurveTo(12, 21.4, 21.6, 19.4); c.stroke(); c.setLineDash([]);
+      c.fillStyle = rgba(sombreia(d.cor, 0.3), 0.6); rr(c, 4.6, 13, 2.6, 2.4, 0.4); c.fill();
+    },
+    fecho: () => { volume(c, () => circ(c, 12, 6.4, 1.4), '#c9a13a', [10.6, 5, 2.8, 2.8], { lw: 0.9, luz: 0.6, brilho: 0, baixo: 0 }); c.strokeStyle = '#7a5a20'; c.lineWidth = 0.4; circ(c, 12, 6.4, 0.7); c.stroke(); },
+  });
+  ICONE_EQUIP.capaCeleste = (c, d) => capaIc(c, {
+    cor: d.cor, forro: '#f4f0e6', gola: OURO, luz: 0.42,
+    textura: () => {
+      for (const [x, y, r] of [[4.6, 10.6, 1.1], [6.8, 15.4, 0.9], [4, 18.4, 0.8], [18.8, 11.4, 1], [17, 17, 1.1], [20.2, 16, 0.7], [7.8, 9.4, 0.6]]) estrela4(c, x, y, r, '#fff2b0');
+      c.fillStyle = '#fff2b0'; for (const [x, y] of [[5.8, 13], [19.4, 19], [16.6, 13.4], [3.4, 14.4]]) { circ(c, x, y, 0.35); c.fill(); }
+      c.fillStyle = OURO; c.beginPath(); c.moveTo(1, 19.6); c.quadraticCurveTo(3.4, 20.6, 5.2, 19.8); c.quadraticCurveTo(7.2, 21.2, 9.2, 20); c.quadraticCurveTo(12, 21.4, 14.8, 20); c.quadraticCurveTo(16.8, 21.2, 18.8, 19.8); c.quadraticCurveTo(20.6, 20.6, 23, 19.6); c.lineTo(23, 24); c.lineTo(1, 24); c.closePath(); c.fill();
+    },
+    fecho: () => joia(c, 12, 6.4, 1.5, '#6ab8ff'),
+  });
+
+  // ----- botas (de lado, a ponta para a direita, em par) -----
+  function botaIc(c, x, y, cor, o = {}) {
+    c.save(); c.translate(x, y);
+    const h = o.cano ?? 0;
+    const f = () => { c.beginPath(); c.moveTo(0.5, -h); c.lineTo(6.3, -h); c.lineTo(6.5, 7.4); c.quadraticCurveTo(7.3, 9.3, 10.4, 9.9); c.quadraticCurveTo(13.6, 10.5, 13.8, 12.6); c.lineTo(13.8, 13.4); c.lineTo(0, 13.4); c.quadraticCurveTo(-0.6, 10.6, 0, 8.2); c.closePath(); };
+    volume(c, f, cor, [0, -h, 13.8, 13.4 + h], { lw: 1.1, luz: 0.42, sombra: 0.45, brilho: 0.6, lx: 0.25, ly: 0.3, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.6), 0.5); c.lineWidth = 0.45; c.beginPath(); c.moveTo(1.2, 9.6); c.quadraticCurveTo(4, 10.6, 6.8, 9.2); c.stroke();
+      if (o.textura) o.textura(h);
+    } });
+    const sola = o.sola ?? '#3a2a1e';
+    volume(c, () => { c.beginPath(); c.moveTo(-0.2, 12.4); c.lineTo(13.9, 12.4); c.quadraticCurveTo(14.4, 14.2, 13, 14.2); c.lineTo(-0.2, 14.2); c.closePath(); }, sola, [-0.2, 12.4, 14.4, 1.8], { lw: 1, luz: 0.3, brilho: 0, baixo: 0 });
+    volume(c, () => rr(c, -0.2, 13.4, 3.6, 2, 0.4), sola, [-0.2, 13.4, 3.6, 2], { lw: 1, luz: 0.3, brilho: 0, baixo: 0 });
+    if (o.extra) o.extra(h);
+    c.restore();
+  }
+  function parBotasIc(c, cor, o = {}) {
+    const dy = o.dy ?? 0;
+    botaIc(c, 7.4, 4.6 + dy, sombreia(cor, 0.2), o);
+    botaIc(c, 2.4, 6.6 + dy, cor, o);
+  }
+  // dobra clara no alto do cano
+  const dobraIc = (c, h, cor) => volume(c, () => rr(c, -0.1, -h - 0.4, 6.9, 2.8, 0.6), cor, [-0.1, -h - 0.4, 6.9, 2.8], { lw: 1, luz: 0.4, brilho: 0, baixo: 0 });
+  // tira com fivela em volta do cano
+  const tiraBotaIc = (c, y, cor, fivela = OURO) => {
+    volume(c, () => { c.beginPath(); c.moveTo(-0.3, y); c.lineTo(6.9, y - 0.4); c.lineTo(6.9, y + 1.2); c.lineTo(-0.3, y + 1.6); c.closePath(); }, cor, [-0.3, y - 0.4, 7.2, 2], { lw: 0.8, luz: 0.35, brilho: 0, baixo: 0 });
+    rr(c, 4.2, y - 0.6, 1.8, 2.2, 0.3); c.strokeStyle = OUT; c.lineWidth = 0.9; c.stroke(); c.strokeStyle = fivela; c.lineWidth = 0.5; c.stroke();
+  };
+  ICONE_EQUIP.botas = (c, d) => parBotasIc(c, d.cor, { extra: (h) => dobraIc(c, h, clareia(d.cor, 0.15)) });
+  ICONE_EQUIP.botasAndarilho = (c, d) => parBotasIc(c, d.cor, {
+    textura: () => {
+      c.strokeStyle = '#e8d8b8'; c.lineWidth = 0.45;
+      for (let y = 2.6; y < 8.6; y += 1.5) { c.beginPath(); c.moveTo(4.6, y); c.lineTo(6.6, y + 0.9); c.moveTo(6.6, y); c.lineTo(4.6, y + 0.9); c.stroke(); }
+      c.fillStyle = 'rgba(200,170,120,.35)'; rr(c, 8.4, 10.2, 2.4, 1.6, 0.4); c.fill();
+    },
+    extra: (h) => { dobraIc(c, h, '#a8784a'); tiraBotaIc(c, 7.6, '#4a3020', '#cfd5dc'); },
+  });
+  ICONE_EQUIP.botasExplorador = (c, d) => parBotasIc(c, d.cor, {
+    cano: 2.2, dy: 0.8, sola: '#2a1e16',
+    extra: (h) => { dobraIc(c, h, sombreia(d.cor, 0.25)); tiraBotaIc(c, 2.6, '#2a1e16'); tiraBotaIc(c, 6.6, '#2a1e16'); },
+  });
+  ICONE_EQUIP.grevasCelestes = (c, d) => parBotasIc(c, d.cor, {
+    cano: 1.4, dy: 0.6, sola: '#8a929c',
+    textura: (h) => {
+      c.strokeStyle = rgba(sombreia(d.cor, 0.5), 0.7); c.lineWidth = 0.5;
+      for (const y of [1.6, 4.4]) { c.beginPath(); c.moveTo(0, y); c.lineTo(6.8, y - 0.3); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(1.2, -h + 0.6, 0.8, 8);
+      c.fillStyle = OURO; c.fillRect(-1, -h, 9, 1.1); c.beginPath(); c.moveTo(6.6, 8.4); c.quadraticCurveTo(9.4, 8.6, 11.6, 10.4); c.lineTo(10.8, 11.2); c.quadraticCurveTo(8.8, 9.8, 6.4, 9.6); c.closePath(); c.fill();
+    },
+    extra: (h) => { asinhaIc(c, 1.4, 3 - h * 0.3, -1, 0.46); joia(c, 3.6, 7.4, 0.8, '#6ab8ff'); },
+  });
+  // Sandália vista de cima: sola no formato do pé, tiras cruzadas na frente e a tira do calcanhar com fivela
+  function sandaliaIc(c, x, y, ang, s, cor) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, 1);
+    const fs = (dx, dy) => () => { c.beginPath(); c.moveTo(dx + 0.4, dy - 8.4); c.bezierCurveTo(dx + 3, dy - 8.4, dx + 3.6, dy - 4.4, dx + 3.2, dy - 1.6); c.bezierCurveTo(dx + 2.8, dy + 1, dx + 3.2, dy + 3.4, dx + 3, dy + 5.6); c.bezierCurveTo(dx + 2.8, dy + 8.6, dx - 2.8, dy + 8.6, dx - 2.9, dy + 5.6); c.bezierCurveTo(dx - 3, dy + 3, dx - 2.2, dy + 0.6, dx - 2.6, dy - 2); c.bezierCurveTo(dx - 3.2, dy - 5, dx - 2.4, dy - 8.4, dx + 0.4, dy - 8.4); c.closePath(); };
+    volume(c, fs(0.5, 0.9), sombreia(cor, 0.45), [-2.5, -7.5, 6.6, 16.5], { lw: 1, luz: 0.2, brilho: 0, baixo: 0 });
+    volume(c, fs(0, 0), cor, [-3, -8.4, 6.6, 16.5], { lw: 1, luz: 0.4, sombra: 0.4, brilho: 0.6, textura: () => {
+      c.fillStyle = 'rgba(31,24,56,.18)'; ell(c, 0.3, -4.6, 1.8, 2.4); c.fill(); ell(c, 0.1, 4.8, 1.6, 2); c.fill();
+    } });
+    const correia = (pts) => volume(c, () => poli(c, pts), sombreia(cor, 0.25), [-4, -7, 8, 14], { lw: 0.9, luz: 0.45, brilho: 0, baixo: 0 });
+    correia([[-3.4, -5.6], [-2.6, -6.8], [3.6, -2.8], [2.8, -1.6]]);
+    correia([[3.6, -5.6], [2.8, -6.8], [-3.4, -2.8], [-2.6, -1.6]]);
+    correia([[-3.4, 3.4], [3.4, 3.4], [3.4, 4.9], [-3.4, 4.9]]);
+    joia(c, 0.3, -4.2, 0.65, OURO);
+    rr(c, 1.6, 3.1, 1.6, 2.1, 0.3); c.strokeStyle = OUT; c.lineWidth = 0.9; c.stroke(); c.strokeStyle = OURO; c.lineWidth = 0.45; c.stroke();
+    c.restore();
+  }
+  ICONE_EQUIP.sandalias = (c, d) => { sandaliaIc(c, 15.6, 11.2, 0.16, -1, sombreia(d.cor, 0.12)); sandaliaIc(c, 8.4, 12.6, -0.16, 1, d.cor); };
+
+  // ----- acessórios -----
+  ICONE_EQUIP.brincoFlor = (c, d) => {
+    const cor = d.cor;
+    traco(c, () => { c.beginPath(); c.moveTo(12, 8.6); c.lineTo(12, 4.4); c.quadraticCurveTo(12.2, 1.8, 14.4, 2.2); c.quadraticCurveTo(16.4, 2.8, 15.8, 5.6); }, 0.8, OURO, 'rgba(255,255,255,.5)');
+    traco(c, linhaPts(c, [[12, 15], [12, 18]]), 0.5, OURO);
+    folhaItem(c, 10.2, 13.2, 5, 15.4, 1.6, '#6aac4a', 0.8); folhaItem(c, 13.8, 13.2, 19, 15.4, 1.6, '#5a9a44', 0.8);
+    volume(c, () => { c.beginPath(); nuvem(c, 12, 11.4, 3.9, 5, -Math.PI / 2); }, cor, [7.6, 7, 8.8, 8.8], { lw: 1.1, luz: 0.4, sombra: 0.35, brilho: 0.6, textura: () => {
+      c.strokeStyle = rgba(sombreia(cor, 0.45), 0.6); c.lineWidth = 0.45;
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i * TAU) / 5; c.beginPath(); c.moveTo(12 + Math.cos(a) * 1.4, 11.4 + Math.sin(a) * 1.4); c.lineTo(12 + Math.cos(a) * 3.2, 11.4 + Math.sin(a) * 3.2); c.stroke(); }
+    } });
+    joia(c, 12, 11.4, 1.3, '#f0b030');
+    volume(c, () => { c.beginPath(); c.moveTo(12, 17.6); c.quadraticCurveTo(14.2, 20.4, 12, 21.8); c.quadraticCurveTo(9.8, 20.4, 12, 17.6); c.closePath(); }, '#fbf0f6', [10.3, 17.6, 3.4, 4.2], { lw: 0.8, luz: 0.5, brilho: 0, baixo: 0 });
+    c.fillStyle = '#ffffff'; circ(c, 11.4, 19.6, 0.45); c.fill();
+  };
+  // Luva aberta de frente, dedos para cima
+  function luvaIc(c, x, y, ang, cor) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const w = 1.75, dedos = [[-3.5, -6.4], [-1.75, -7.5], [0, -7.2], [1.75, -6]];
+    const f = () => {
+      c.beginPath(); c.moveTo(-3.6, 3.8); c.lineTo(-3.7, 0.6); c.quadraticCurveTo(-5.2, 0, -5.9, -1.8); c.arc(-5, -2.3, 1, Math.PI * 0.85, -Math.PI * 0.25); c.quadraticCurveTo(-4.1, -1.6, -3.5, -2.2);
+      dedos.forEach(([dx, topo], i) => { c.lineTo(dx, topo + w / 2); c.arc(dx + w / 2, topo + w / 2, w / 2, Math.PI, 0); c.lineTo(dx + w, i < 3 ? -2 : -1.4); });
+      c.lineTo(3.6, 0.6); c.lineTo(3.6, 3.8); c.closePath();
+    };
+    volume(c, f, cor, [-6, -7.5, 9.6, 11.3], { lw: 1, luz: 0.42, sombra: 0.45, brilho: 0.6, textura: () => {
+      c.setLineDash([0.6, 0.5]); c.strokeStyle = 'rgba(255,230,190,.6)'; c.lineWidth = 0.4;
+      for (const k of [-1.6, 0, 1.6]) { c.beginPath(); c.moveTo(k, -1); c.lineTo(k * 1.1, 2.4); c.stroke(); }
+      c.setLineDash([]);
+    } });
+    volume(c, () => { c.beginPath(); c.moveTo(-4, 3.2); c.lineTo(4, 3.2); c.lineTo(4.6, 6.6); c.lineTo(-4.6, 6.6); c.closePath(); }, sombreia(cor, 0.25), [-4.6, 3.2, 9.2, 3.4], { lw: 1, luz: 0.4, brilho: 0, baixo: 0 });
+    c.restore();
+  }
+  ICONE_EQUIP.luvaCouro = (c, d) => { luvaIc(c, 15, 11.4, 0.3, sombreia(d.cor, 0.15)); luvaIc(c, 9, 13, -0.22, d.cor); };
+  ICONE_EQUIP.anelAmbar = (c, d) => {
+    const cor = d.cor;
+    // aro: atrás mais escuro, na frente mais claro
+    c.beginPath(); c.ellipse(12, 15.4, 7.2, 4.4, 0, 0, TAU); c.strokeStyle = OUT; c.lineWidth = 3.4; c.stroke();
+    c.beginPath(); c.ellipse(12, 15.4, 7.2, 4.4, 0, Math.PI, 0); c.strokeStyle = '#a07a20'; c.lineWidth = 1.8; c.stroke();
+    c.beginPath(); c.ellipse(12, 15.4, 7.2, 4.4, 0, 0, Math.PI); c.strokeStyle = OURO; c.lineWidth = 1.8; c.stroke();
+    c.beginPath(); c.ellipse(12, 15.1, 7.2, 4.4, 0, Math.PI * 0.6, Math.PI * 0.95); c.strokeStyle = '#fff4c0'; c.lineWidth = 0.5; c.stroke();
+    // engaste e a pedra
+    volume(c, () => ell(c, 12, 9.8, 5.2, 4.4), OURO, [6.8, 5.4, 10.4, 8.8], { lw: 1.1, luz: 0.55, brilho: 0, baixo: 0 });
+    for (const [x, y] of [[8, 7], [16, 7], [8, 12.6], [16, 12.6]]) joia(c, x, y, 0.6, '#ffe070');
+    const fp = () => ell(c, 12, 9.8, 3.9, 3.2);
+    fp(); c.fillStyle = radial(c, 10.8, 8.6, 5.4, [[0, '#fff0b0'], [0.4, '#ffc050'], [0.8, cor], [1, '#a85a10']]); c.fill();
+    dentro(c, fp, () => {
+      c.fillStyle = 'rgba(90,45,10,.7)'; ell(c, 12.6, 10.4, 0.7, 1.1); c.fill(); circ(c, 12.6, 9, 0.5); c.fill();
+      c.strokeStyle = 'rgba(90,45,10,.6)'; c.lineWidth = 0.3; c.beginPath(); for (const s of [-1, 1]) for (const k of [-0.3, 0.4]) { c.moveTo(12.6 + s * 0.5, 10.2 + k); c.lineTo(12.6 + s * 1.3, 9.9 + k * 1.3); } c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.ellipse(10.6, 8.4, 1.5, 0.8, -0.5, 0, TAU); c.fill();
+    });
+    contorno(c, fp, 0.9);
+    estrela4(c, 18.4, 4.4, 1.3, '#ffffff', 0.4);
+  };
+  // Broche da Rainha: uma vespa de ouro de coroa, com asas de vidro e um rubi
+  ICONE_EQUIP.brocheRainha = (c, d) => {
+    const cor = d.cor;
+    for (const s of [-1, 1]) {
+      const X = (v) => 12 + s * v;
+      for (const [a, L, W, yy] of [[0.92, 7.6, 2.6, 10.2], [1.42, 5.8, 2.1, 12]]) {
+        c.save(); c.translate(X(1.6), yy); c.rotate(s * -a);
+        const fa = () => ell(c, 0, -L / 2, W, L / 2);
+        asaVidro(c, fa, [-W, -L, W * 2, L], '#fff2c0', () => { c.moveTo(0, -0.4); c.lineTo(0, -L + 0.8); }, 'rgba(160,120,40,.45)');
+        c.restore();
+      }
+    }
+    const fb = () => ell(c, 12, 15.4, 2.9, 4.4);
+    volume(c, fb, cor, [9.1, 11, 5.8, 8.8], { lw: 1.1, luz: 0.5, brilho: 0.6, textura: () => { c.fillStyle = '#3a2e24'; for (const y of [13.6, 16.2, 18.6]) { c.beginPath(); c.ellipse(12, y, 3.2, 0.7, 0, 0, TAU); c.fill(); } } });
+    volume(c, () => poli(c, [[11.2, 19.4], [12.8, 19.4], [12, 21.8]]), '#3a2e24', [11.2, 19.4, 1.6, 2.4], { lw: 0.7, luz: 0.4, brilho: 0, baixo: 0 });
+    volume(c, () => circ(c, 12, 10, 2.3), cor, [9.7, 7.7, 4.6, 4.6], { lw: 1, luz: 0.5, brilho: 0, baixo: 0 });
+    joia(c, 12, 10.1, 1.05, '#d63c3c');
+    volume(c, () => circ(c, 12, 6.6, 1.7), cor, [10.3, 4.9, 3.4, 3.4], { lw: 1, luz: 0.5, brilho: 0, baixo: 0 });
+    c.fillStyle = OUT; circ(c, 11.3, 6.6, 0.45); c.fill(); circ(c, 12.7, 6.6, 0.45); c.fill();
+    coroa(c, 12, 4.6, 0.22);
+  };
+  // Corrente em V do alto até a argola do pingente
+  function correnteIc(c, y, cor = '#cfd5dc') {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const t = i / 5.6, px = 12 + s * (8.6 - t * 7.4), py = 2.5 + t * (y - 3.1);
+        c.save(); c.translate(px, py); c.rotate(s * -0.9 + (i % 2) * s * 1.2);
+        ell(c, 0, 0, 0.75, 0.48); c.strokeStyle = OUT; c.lineWidth = 0.95; c.stroke(); c.strokeStyle = cor; c.lineWidth = 0.4; c.stroke();
+        c.restore();
+      }
+    }
+    circ(c, 12, y, 1); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.strokeStyle = cor; c.lineWidth = 0.55; c.stroke();
+  }
+  ICONE_EQUIP.pingenteRachado = (c, d) => {
+    const cor = d.cor;
+    aura(c, 12, 14.4, 8, cor, 0.5);
+    correnteIc(c, 6.6);
+    volume(c, () => { c.beginPath(); c.moveTo(12, 7.4); c.quadraticCurveTo(17.4, 12.6, 16.2, 17.4); c.quadraticCurveTo(14.8, 21.6, 12, 21.6); c.quadraticCurveTo(9.2, 21.6, 7.8, 17.4); c.quadraticCurveTo(6.6, 12.6, 12, 7.4); c.closePath(); }, '#cfd5dc', [6.6, 7.4, 10.8, 14.2], { lw: 1.1, luz: 0.55, brilho: 0, baixo: 0 });
+    gema(c, { pts: [[12, 9.4], [15, 13.6], [14.6, 18.2], [12, 20], [9.4, 18.2], [9, 13.6]], cor, r: 0.6, lw: 0.9, luz: 0.5,
+      faces: [[[[12, 9.4], [12, 15], [9, 13.6]], 0.45], [[[12, 9.4], [15, 13.6], [12, 15]], -0.1], [[[12, 15], [14.6, 18.2], [12, 20]], -0.25]],
+      textura: () => { c.strokeStyle = 'rgba(40,60,90,.85)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(9.4, 12.6); c.lineTo(11.2, 14.2); c.lineTo(10.6, 15.6); c.lineTo(12.8, 17); c.lineTo(12.4, 18.6); c.lineTo(14, 19.6); c.stroke(); },
+      brilhos: [[10.4, 11.6, 1]] });
+  };
+  ICONE_EQUIP.lanternaCristal = (c, d) => {
+    const cor = d.cor, metal = '#5a5048';
+    aura(c, 12, 12.4, 11.4, cor, 0.6);
+    circ(c, 12, 3.2, 1.3); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke(); c.strokeStyle = '#8a8078'; c.lineWidth = 0.7; c.stroke();
+    volume(c, () => poli(c, [[7.4, 6.6], [16.6, 6.6], [14.6, 4.2], [9.4, 4.2]]), metal, [7.4, 4.2, 9.2, 2.4], { lw: 1, luz: 0.5, brilho: 0, baixo: 0 });
+    const fv = () => rr(c, 8, 6.4, 8, 10.8, 1);
+    fv(); c.fillStyle = 'rgba(255,248,210,.55)'; c.fill();
+    dentro(c, fv, () => {
+      aura(c, 12, 11.8, 6, '#fff8d0', 0.9);
+      cristal(c, 12, 15.4, 2.8, 7.4, 0, cor, 0.7);
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(8.8, 7, 0.8, 9.6);
+    });
+    contorno(c, fv, 1);
+    for (const x of [8.4, 15.6]) volD(c, () => rr(c, x - 0.7, 6.2, 1.4, 11.2, 0.4), metal, [x - 0.7, 6.2, 1.4, 11.2], { lin: true, lw: 0.8, brilho: 0 });
+    volume(c, () => poli(c, [[7.2, 17], [16.8, 17], [15.6, 19.6], [8.4, 19.6]]), metal, [7.2, 17, 9.6, 2.6], { lw: 1, luz: 0.5, brilho: 0, baixo: 0 });
+    estrela4(c, 4, 6.4, 1.3, '#ffffff', 0.4); estrela4(c, 20, 17.6, 1, '#fff6c0');
+  };
+  ICONE_EQUIP.amuletoEco = (c, d) => {
+    const cor = d.cor;
+    // ondas do eco em volta
+    c.lineWidth = 0.6;
+    for (const [r, a] of [[8.4, 0.55], [10.4, 0.3]]) for (const s of [-1, 1]) { c.strokeStyle = rgba(cor, a); c.beginPath(); c.arc(12, 14, r, s < 0 ? Math.PI * 0.75 : -Math.PI * 0.25, s < 0 ? Math.PI * 1.25 : Math.PI * 0.25); c.stroke(); }
+    correnteIc(c, 6.4, OURO);
+    const fc = (k) => () => { c.beginPath(); c.moveTo(12, 10.6 + k * 0.6); c.bezierCurveTo(12.6 - k * 0.2, 8 + k, 18.4 - k, 8 + k, 17.4 - k * 0.9, 13 + k * 0.2); c.quadraticCurveTo(16.2 - k * 0.6, 17 - k * 0.4, 12, 20.6 - k * 1.2); c.quadraticCurveTo(7.8 + k * 0.6, 17 - k * 0.4, 6.6 + k * 0.9, 13 + k * 0.2); c.bezierCurveTo(5.6 + k, 8 + k, 11.4 + k * 0.2, 8 + k, 12, 10.6 + k * 0.6); c.closePath(); };
+    volume(c, fc(0), OURO, [5.8, 8, 12.4, 12.6], { lw: 1.1, luz: 0.55, brilho: 0, baixo: 0 });
+    volume(c, fc(1.4), cor, [7.2, 9.4, 9.6, 9.6], { lw: 0.8, luz: 0.55, sombra: 0.4, brilho: 0, baixo: 0, textura: () => { c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(12, 11.4); c.lineTo(9, 10.4); c.lineTo(8.4, 13); c.lineTo(12, 18.4); c.closePath(); c.fill(); } });
+    reflexo(c, 9.8, 11.6, 1, 0.55, -0.6, 0.9);
+    estrela4(c, 19.6, 6.4, 1.2, '#ffffff', 0.4);
+  };
+  ICONE_EQUIP.amuletoFonte = (c, d) => {
+    const cor = d.cor;
+    aura(c, 12, 14.4, 9, cor, 0.55);
+    correnteIc(c, 6.4, OURO);
+    const fg = (k) => () => { c.beginPath(); c.moveTo(12, 7.6 + k * 1.2); c.quadraticCurveTo(17.6 - k, 13.4, 17 - k * 0.9, 16.4); c.quadraticCurveTo(16.4 - k * 0.6, 21 - k * 0.8, 12, 21 - k * 0.8); c.quadraticCurveTo(7.6 + k * 0.6, 21 - k * 0.8, 7 + k * 0.9, 16.4); c.quadraticCurveTo(6.4 + k, 13.4, 12, 7.6 + k * 1.2); c.closePath(); };
+    volume(c, fg(0), OURO, [7, 7.6, 10, 13.4], { lw: 1.1, luz: 0.55, brilho: 0, baixo: 0 });
+    volume(c, fg(1.3), cor, [8.2, 9.2, 7.6, 10.6], { lw: 0.8, luz: 0.6, sombra: 0.4, brilho: 0, baixo: 0, textura: () => {
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.45; c.beginPath(); c.arc(12, 17, 1.6, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); c.beginPath(); c.arc(12, 17.4, 2.6, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    } });
+    reflexo(c, 10.4, 13.6, 0.7, 1.4, 0.4, 0.85);
+    for (const s of [-1, 1]) folhaItem(c, 12 + s * 1.2, 8.6, 12 + s * 4.6, 7.2, 1.2, OURO, 0.7);
+    estrela4(c, 19.6, 18.6, 1.3, '#ffffff', 0.4); estrela4(c, 4.4, 13, 1, '#e8f8ff');
+  };
+
+  // Tipos sem desenho próprio (equipamentos novos): a forma do tipo com a cor do equipamento
+  ICONE_TIPO.corpo = (c, d) => roupaIc(c, { cor: d.cor || '#e4d1a2', manga: 'curta', extra: () => cintoIc(c, 14, '#7a4d28') });
+  ICONE_TIPO.escudo = (c, d) => { volume(c, () => gotaEscudo(c), sombreia(d.cor || FERRO, 0.25), [3.4, 2.4, 17.2, 19.6], { lw: 1.2, luz: 0.5, brilho: 0.6 }); volume(c, () => gotaEscudo(c, 1.5), d.cor || FERRO, [4.9, 3.9, 14.2, 16], { lw: 0.9, luz: 0.55, brilho: 0.7 }); };
+  ICONE_TIPO.capa = (c, d) => capaIc(c, { cor: d.cor || '#8a4a3a' });
+  ICONE_TIPO.pes = (c, d) => parBotasIc(c, d.cor || COURO);
+  ICONE_TIPO.acessorio = (c, d) => { correnteIc(c, 6.4, OURO); volume(c, () => circ(c, 12, 14.2, 5.4), OURO, [6.6, 8.8, 10.8, 10.8], { lw: 1.1, luz: 0.55, brilho: 0, baixo: 0 }); joia(c, 12, 14.2, 3.6, d.cor || '#d63c3c'); };
   // ---------- v0.20.3: cartas com o retrato do monstro ----------
   // Pergaminho (dourado e com coroa nos chefes), o monstro numa janela com o fundo da cor dele e, embaixo,
   // o símbolo do lugar onde a carta encaixa. O retrato sai da textura do monstro, que fica pronta antes
@@ -4108,7 +6018,7 @@
     }
   }
   G.registrarIcones = function () {
-    for (const id in G.EQUIPS) DESENHOS[id] = [24, 24, (c) => iconeEquip(c, G.EQUIPS[id])];
+    for (const id in G.EQUIPS) DESENHOS[id] = [24, 24, (c) => iconeEquip(c, G.EQUIPS[id], id)];
     for (const id in G.ITENS) if (G.ITENS[id].carta) DESENHOS[id] = [22, 24, (c) => desenhaCarta(c, id)];
     DESENHOS.pedraRefino = [22, 20, (c) => minerio(c, '#7a8aa0', '#8fd0ff', false)];
     // v0.19.4: Pedra Encantada (Transmutação): a pedra de refino com brilho lilás e estrelinhas
@@ -4216,6 +6126,20 @@
     if (texturasJogo && texturasJogo.exists(chave)) return (icones[chave] = texturasJogo.get(chave).getSourceImage().toDataURL());
     return VAZIO;
   };
+  // v0.20.4: os ícones dos equipamentos e das cartas só viram textura do jogo quando caem no chão pela primeira
+  // vez. São 144 desenhos caprichados que quase nunca aparecem no mapa: sem eles o jogo abre mais rápido e
+  // gasta menos memória. A mochila e as lojas usam G.icone, que desenha direto do DESENHOS.
+  const naHora = (chave) => !!(G.EQUIPS[chave] || (G.ITENS[chave] && G.ITENS[chave].carta));
+  G.texturaNaHora = function (scene, chave) {
+    const T = scene.textures, d = DESENHOS[chave];
+    if (!d || T.exists(chave)) return chave;
+    const [w, h, fn] = d, t = T.createCanvas(chave, Math.ceil(w * K), Math.ceil(h * K)), c = t.getContext();
+    c.save(); c.scale(K, K); c.lineJoin = 'round'; c.lineCap = 'round';
+    if (!trocada(c, chave, w, h)) fn(c, w, h);
+    c.restore(); t.refresh();
+    return chave;
+  };
+
   // Prepara os ícones aos poucos, quando o navegador está à toa: a mochila abre sem esperar
   G.prepararIcones = function (ids) {
     const fila = [...new Set(ids)].filter((id) => !icones[id] && DESENHOS[id]);
@@ -4281,6 +6205,7 @@
 
     G.registrarIcones();
     for (const chave in DESENHOS) {
+      if (naHora(chave)) continue; // equipamentos e cartas: G.texturaNaHora, quando caem no chão
       const [w, h, fn] = DESENHOS[chave];
       tela(chave, w, h, fn);
     }
@@ -4298,7 +6223,8 @@
       G.predios[chave] = { w: p.w, h: p.h, md, tiras: n };
     }
 
-    const sobras = Object.keys(G.trocas).filter((k) => !G.trocasUsadas[k]);
+    // (equipamentos e cartas só usam a troca quando caem no chão: o nome vale se o desenho existe)
+    const sobras = Object.keys(G.trocas).filter((k) => !G.trocasUsadas[k] && !(naHora(k) && DESENHOS[k]));
     if (sobras.length) {
       const msg = 'nenhum desenho com o nome ' + sobras.join(', ');
       console.warn('Troca de imagens: ' + msg);

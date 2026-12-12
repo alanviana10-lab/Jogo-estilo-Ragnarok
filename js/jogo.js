@@ -2249,7 +2249,7 @@
 
     soltarItem(id, gx, gy) {
       const x = gx + rand(-0.4, 0.4), y = gy + rand(-0.4, 0.4), p = G.iso(x, y);
-      const spr = this.add.image(p.x, p.y - 20, id).setOrigin(0.5, 0.9).setScale(0.5 * TX).setDepth(p.y);
+      const spr = this.add.image(p.x, p.y - 20, G.texturaNaHora(this, id)).setOrigin(0.5, 0.9).setScale(0.5 * TX).setDepth(p.y);
       this.tweens.add({ targets: spr, y: p.y, duration: 500, ease: 'Bounce.easeOut' });
       this.itens.push({ id, gx: x, gy: y, spr, vivo: true, expira: this.time.now + 60000 });
     }

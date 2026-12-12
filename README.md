@@ -21,6 +21,26 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.4 (arte caprichada, lote 3b de 6)
+
+- **Equipamentos (108):** cada peça ganhou o seu desenho, com luz, sombra, brilho e o material à mostra. Antes, todas
+  as espadas eram o mesmo traço na cor da peça; agora a Espada de Âmbar tem a lâmina de âmbar, o Arco de Teia tem
+  teia, a Coroa Gelatinosa pinga gosma e o Escudo do Colosso tem um bichinho preso no âmbar.
+  - **Armas (44):** facas e adagas, espadas e montantes, cajados e cetros, arcos, maças, machados, martelos, katares,
+    livros e manoplas.
+  - **Cabeça e rosto (34):** chapéus, elmos, capuzes, coroas, tiaras, orelhas e antenas, óculos, tapa-olho, bigode,
+    máscaras e lenço.
+  - **Corpo, escudos, capas, pés e acessórios (30):** roupas e armaduras, escudos, capas e mantos, botas, sandálias
+    e grevas, e os acessórios (anel, broche, brinco, amuletos, pingente, luvas e lanterna).
+  - Um equipamento novo que ainda não tenha desenho próprio usa o desenho do tipo ou do chapéu dele, na cor dele.
+- **Abre mais rápido:** os ícones dos equipamentos e das cartas só viram imagem do mapa quando caem no chão pela
+  primeira vez. No teste com um celular lento, o jogo prepara as imagens uns 15% mais rápido que na 0.20.3 e usa
+  1,2 MB a menos de memória.
+- **Pasta `assets`:** as imagens dos equipamentos foram exportadas de novo.
+- **Próximo:** os prédios que faltam e os efeitos (lote 4).
+
+Detalhes na seção 27.6 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.3 (arte caprichada, lote 3a de 6)
 
 - **Ícones nítidos na mochila:** os ícones de itens, cartas, equipamentos e bichinhos são desenhados de novo no tamanho
@@ -433,7 +453,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.3) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
