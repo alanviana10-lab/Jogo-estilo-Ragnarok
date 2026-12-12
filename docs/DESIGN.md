@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lote 1 de 6 no jogo (v0.20.1) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 e 2 de 6 no jogo (v0.20.2) |
 | depois | Som e música | Próxima |
 
 ---
@@ -928,7 +928,7 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | Lote | O que muda | Versão |
 | --- | --- | --- |
 | 1 | Monstros, chefes e companheiros, e nitidez em telas grandes | v0.20.1 ✅ |
-| 2 | Cenário, objetos e chão | v0.20.2 |
+| 2 | Cenário, objetos e chão | v0.20.2 ✅ |
 | 3 | Itens, cartas e equipamentos, com ícones mais nítidos na mochila | v0.20.3 |
 | 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.4 |
 | 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.5 |
@@ -978,4 +978,72 @@ junto com os moradores.
   Colosso de Âmbar (cristais de âmbar nas costas) e Serpe de Cristal.
 - **Companheiros:** Falcão, Coruja (disco no rosto e olhos com íris), Corvo, Carrinho do Feirante e Flor Carnívora.
 - A coroa nova também aparece no herói, quando ele usa a Coroa do Conquistador ou a Coroa Gelatinosa.
+
+### 27.4 Lote 2: chão, cenário e objetos (v0.20.2)
+
+**Chão.** O xadrez de losangos sumiu.
+- Cada tipo de chão tem uma cor só, sem variação de tom entre as casas. Os detalhes (tufos, flores, trevos, pedrinhas,
+  folhas, cogumelos, ondinhas e brilhos na água) ficam longe da borda da casa, então a grade não aparece.
+- Calçamento (`calcamento()`): pedras arredondadas em fileiras desencontradas, num padrão que se repete a cada casa. As
+  pedras que passam da borda são desenhadas também na casa vizinha, então o calçamento continua sem emenda. Na
+  variação 2, musgo nas juntas e uma rachadura.
+- Chão de pedra: lajes chatas com sombra e beirada (na variação 2, musgo). Terra: manchas, grãos e pedrinhas. Areia:
+  grãos e marcas de vento, e uma segunda variação (`chao_s1`). Caverna: calombos de rocha e um brilho de âmbar.
+- **Bordas entre tipos (`G.bordasChao`).** Cada tipo tem uma altura: água 0, calçamento 1, chão de pedra 2, terra 3,
+  areia 4, capim seco 5, grama 6 e grama de bosque 7.
+  - Onde uma casa encosta numa de tipo mais alto, o mais alto avança por cima dela com uma borda ondulada em forma de
+    lente: funda no meio do lado e zero nos cantos. Na beira vão tufos (nas gramas) ou pedrinhas (na terra).
+  - Quando dois lados vizinhos da casa são do mesmo tipo mais alto, um entalhe preenche o canto entre eles. Assim a
+    borda faz uma curva em vez de uma escada, e as estradas na diagonal ficam retas.
+  - Só terra, areia, capim seco, grama e grama de bosque avançam. Calçamento, chão de pedra e água ficam por baixo.
+  - Na água, a beira de qualquer vizinho ganha uma faixa rasa mais clara e duas linhas de espuma tracejadas.
+  - As bordas ficam numa textura só (`bordas`): uma linha por tipo, mais a da espuma, com 8 quadros por linha (4 lados e
+    4 cantos). Cada quadro tem 2 unidades de folga e é recortado num losango um pouco maior que a casa, para não
+    aparecer um fio da cor de baixo.
+- **Manchas de sombra (`G.manchasChao`).** Uma mancha grande e suave a cada 5×5 casas (às vezes nenhuma), num lugar
+  sorteado pelo mapa e pela célula, igual em todos os pedaços.
+  - O pedaço carimba as manchas com a mistura "multiplicar" (`rt.stamp`), que só escurece onde já tem chão. A parte
+    vazia do pedaço continua vazia, e a mancha não dobra onde dois pedaços se encostam.
+  - Depois das manchas o jogo volta a mistura ao normal, porque a cópia final do `endDraw` usa a mistura que estiver
+    ligada (sem isso o chão inteiro some).
+  - Só no WebGL; no modo canvas o chão fica sem manchas. A textura da mancha é só um degradê, então fica em 1/4 da
+    resolução e é ampliada ao carimbar.
+
+**Cenário (16 desenhos).** Peças novas em `texturas.js`:
+- `poliR` (polígono de cantos arredondados) e `pedregulho` (pedra com faces: topo claro, lado direito escuro, pintas,
+  rachaduras, luz de borda e musgo).
+- `caixaIso` (caixa isométrica com as faces de cima, da esquerda e da direita; devolve os cantos para enfeitar),
+  `naFace` e `faixa` (pontos e faixas dentro de uma face).
+- `musgo`, `rachadura`, `veios` (madeira), `cilindro` e `marmore` (colunas com caneluras) e `chama`.
+
+O que mudou:
+- **Campo:** pinheiro em 4 andares de galhos caídos, cada um com a sombra do de cima e agulhas claras na luz.
+  - Pedra e rochedo com faces, rachaduras e musgo. O rochedo ganhou uma pedra menor na frente e capim seco.
+  - Arbusto com bolas de folhas e frutinhas; arbusto seco com galhos, folhas secas e capim.
+- **Valdora:** canteiro (caixa de madeira, terra e flores), lampião com o vidro aceso e a chama, e barricada de tábuas
+  listradas em cavaletes.
+- **Caverna:** parede com faces, camadas da rocha e veios de âmbar que brilham; estalagmite com anéis de calcário e uma
+  menor na frente; cristais azuis numa pedra.
+- **Ruínas:**
+  - Acampamento: barraca de lona com a porta aberta, costuras, remendo, cordas e bandeirinha; fogueira com pedras em
+    volta, lenha cruzada, chamas em 4 camadas e fagulhas; caixote com moldura, travessa e pregos.
+  - Colunas de mármore com caneluras, faixa dourada, capitel e hera; coluna quebrada com o pedaço caído ao lado.
+
+**Objetos de história (9).**
+- Altar Antigo: sol entalhado, runas, tigela dourada e a luz flutuando.
+- Diário do Mineiro: caderno aberto numa pedra, preso por uma pedrinha.
+- Coração de Elúria: cristal de seis faces rachado de cima a baixo, com os três buracos das lascas, cristais menores e
+  brilho.
+- Mural de Valdora: cortiça, moldura, telhadinho e recados pregados.
+- Tábua Antiga: letras gastas, musgo e a runa rosa acesa.
+- Mirante: torre com pernas em X, corrimão e telhado de telhas.
+- Altar Quebrado: o pedaço da direita tombado e a fonte entalhada brilhando.
+- Estátua sem Rosto: vestido, escudo com a fonte, lança e o rosto raspado.
+- Mural de Pedra: a Fonte e o Titã em relevo, e a figura de capa pintada por cima.
+
+**Custo medido** (navegador sem placa de vídeo, com a tela de um celular): as texturas levam uns 60 ms a mais para
+ficar prontas (cerca de 330 ms) e ocupam 16,2 MB em vez de 14,0. Desses 2,2 MB a mais, 2,1 MB são as bordas do chão.
+
+**Pasta `assets`.** As imagens foram exportadas de novo (agora são 25 ladrilhos de chão, com `chao_s1`). As bordas, a
+espuma e as manchas são desenhadas pelo jogo, com as cores originais, e não são imagens que se trocam.
 

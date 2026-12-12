@@ -69,8 +69,8 @@
     carregar(cx, cy, k) {
       const c = this.c, m = G.mapa, P = G.PEDACO, lista = [];
       const xa = cx * P, xb = Math.min(xa + P, m.W) - 1, ya = cy * P, yb = Math.min(ya + P, m.H) - 1;
-      const x0 = G.iso(xa, yb).x - 34, x1 = G.iso(xb, ya).x + 34;
-      const y0 = G.iso(xa, ya).y - 18, y1 = G.iso(xb, yb).y + 18;
+      const x0 = G.iso(xa, yb).x - 36, x1 = G.iso(xb, ya).x + 36;
+      const y0 = G.iso(xa, ya).y - 20, y1 = G.iso(xb, yb).y + 20;
       const rt = c.add.renderTexture(x0, y0, Math.ceil((x1 - x0) * 2), Math.ceil((y1 - y0) * 2))
         .setOrigin(0, 0).setScale(0.5).setDepth(-1e5); // o chão fica sempre em 2× (G.KTEX não vale aqui)
       rt.beginDraw();
@@ -79,6 +79,26 @@
           const i = y * m.W + x, p = G.iso(x, y);
           rt.batchDrawFrame('chao', G.quadroChao(m.tipo[i], m.vari[i]), (p.x - 34 - x0) * 2, (p.y - 18 - y0) * 2);
         }
+      }
+      // v0.20.2: bordas onduladas onde um tipo de chão encosta em outro (e espuma na água)
+      for (let y = ya; y <= yb; y++) {
+        for (let x = xa; x <= xb; x++) {
+          const bs = G.bordasChao(m, x, y);
+          if (!bs) continue;
+          const p = G.iso(x, y);
+          for (const q of bs) rt.batchDrawFrame('bordas', q, (p.x - 36 - x0) * 2, (p.y - 20 - y0) * 2);
+        }
+      }
+      // manchas largas de sombra, soltas da grade. "Multiplicar" só escurece o que já tem chão, então a parte
+      // transparente do pedaço continua transparente e a mancha não dobra onde dois pedaços se encostam.
+      // (Só no WebGL: no modo canvas o "multiply" do navegador pintaria também a parte vazia.)
+      const ren = c.sys.renderer;
+      if (ren.type === Phaser.WEBGL) {
+        const [mw, mh, esc] = G.MANCHA, MULT = Phaser.BlendModes.MULTIPLY;
+        for (const b of G.manchasChao(m, x0, y0, x1, y1)) {
+          rt.stamp('mancha', undefined, (b.x - mw / 2 - x0) * 2, (b.y - mh / 2 - y0) * 2, { alpha: b.a, tint: b.cor, blendMode: MULT, originX: 0, originY: 0, scale: esc, skipBatch: true });
+        }
+        ren.setBlendMode(Phaser.BlendModes.NORMAL); // a cópia final do endDraw usa a mistura atual: tem de voltar ao normal
       }
       rt.endDraw();
       lista.push(rt);

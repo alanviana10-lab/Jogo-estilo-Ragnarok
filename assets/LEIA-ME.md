@@ -33,7 +33,7 @@ Dentro de `jogo/` e de `4x/` as imagens estão separadas assim:
 | `companheiros` | 5 | Aves do Patrulheiro, carrinho do Feirante e flor do Alquimista |
 | `cenario` | 17 | Árvores, pedras, colunas, fogueira e outros objetos do mapa |
 | `predios` | 7 | Casas, templo, muro, torre e fonte |
-| `chao` | 24 | Ladrilhos do chão (grama, terra, água, pedra, caverna...) |
+| `chao` | 25 | Ladrilhos do chão (grama, terra, água, pedra, caverna...) |
 | `efeitos` | 16 | Magias, golpes, portal, sombra |
 | `itens` | 64 | Itens da mochila |
 | `cartas` | 36 | Cartas de monstro |
@@ -100,6 +100,7 @@ No seu computador, rode com a chave na frente: `GEMINI_API_KEY=sua_chave node as
 - **Desenhos que valem para mais de uma coisa.** Trocar um monstro troca também o bichinho de estimação dele. As Guardiãs Nina e Tânia usam o mesmo desenho (`npcGuardia.png`), e os três Mirantes também (`mirante.png`).
 - **Efeitos brancos ou cinza** (`brilho`, `area`, `onda`, `nota`...) são pintados de outras cores pelo jogo. Faça-os claros, senão a cor some.
 - **Chão.** O jogo recorta cada ladrilho num losango que encosta no meio de cada lado da imagem: os cantos ficam de fora e não aparecem. Os ladrilhos ficam encostados uns nos outros, então as bordas precisam combinar com as do vizinho.
+- **Bordas do chão.** A borda ondulada entre dois tipos de chão, a espuma na beira da água e as manchas de sombra são desenhadas pelo jogo por cima dos ladrilhos, com as cores originais. Se a sua imagem mudar muito a cor de um chão, a borda dele continua com a cor antiga.
 - **Prédios.** Faça o prédio inteiro, numa imagem só. O jogo corta em tiras sozinho para o herói poder passar na frente ou atrás.
 - **Itens, cartas e equipamentos.** A mesma imagem vira o ícone dos menus e o item caído no chão.
 - **O herói não é trocado por imagem.** Ele é montado em camadas (corpo, roupa da classe, cabelo, chapéu, peça de rosto, arma e montaria), por isso não existe uma imagem só dele. As imagens em `referencia/` mostram como ele fica.

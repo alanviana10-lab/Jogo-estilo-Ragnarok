@@ -21,6 +21,24 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.2 (arte caprichada, lote 2 de 6)
+
+- **Chão novo:** acabou o xadrez de losangos.
+  - Cada tipo de chão tem uma cor só, e a divisa entre grama, terra, areia, pedra e água é ondulada, com tufos de
+    grama e pedrinhas na beira.
+  - A água tem espuma na margem, e o chão ganhou manchas largas de sombra.
+  - O calçamento de Valdora tem pedras que continuam de uma casa para a outra, e a areia ganhou uma segunda variação.
+- **Cenário (16 desenhos):** pinheiro, pedra, rochedo, arbustos, canteiro, lampião, barricada, paredes da caverna com
+  veios de âmbar, estalagmite, cristais, barraca, fogueira, caixote e colunas.
+- **Objetos de história (9):** Altar Antigo, Diário do Mineiro, Coração de Elúria, Mural de Valdora, Tábua Antiga,
+  Mirante, Altar Quebrado, Estátua sem Rosto e Mural de Pedra.
+- **Custo:** no teste, o jogo abre uns 60 ms mais devagar e usa 2 MB a mais de memória para as imagens (16 MB no
+  total), por causa das bordas do chão.
+- **Pasta `assets`:** as imagens foram exportadas de novo. As bordas e as manchas do chão são desenhadas pelo jogo e
+  não se trocam por imagem.
+
+Detalhes na seção 27.4 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.1 (arte caprichada, lote 1 de 6)
 
 Os desenhos estão ganhando luz, sombra e detalhes no próprio código, no mesmo estilo de antes. O teste com a Gosminha,
@@ -398,7 +416,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

@@ -174,7 +174,7 @@ Casas, templo, muro, torre e fonte. O jogo corta o prédio em tiras de 32 unidad
 | torre.png | Torre | 160×264 | 640×1056 | a base do prédio fica no fundo da imagem |
 | fonte.png | Fonte da praça | 416×294 | 1664×1176 | a base do prédio fica no fundo da imagem |
 
-## chao (24)
+## chao (25)
 
 Ladrilhos do chão (losangos). O jogo recorta cada um no formato de losango.
 
@@ -194,7 +194,8 @@ Ladrilhos do chão (losangos). O jogo recorta cada um no formato de losango.
 | chao_c3.png | Capim seco · variação 4 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 | chao_d0.png | Terra · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 | chao_d1.png | Terra · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
-| chao_s0.png | Areia | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_s0.png | Areia · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
+| chao_s1.png | Areia · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 | chao_a0.png | Água · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 | chao_a1.png | Água · variação 2 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
 | chao_p0.png | Calçamento · variação 1 | 136×72 | 544×288 | losango que encosta no meio de cada lado |
