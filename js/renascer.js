@@ -323,8 +323,8 @@
       c.efeitoNivel('Renascido!', '#ffd23f');
       const q = G.iso(c.h.gx, c.h.gy);
       for (let k = 0; k < 3; k++) {
-        const b = c.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe48a);
-        c.tweens.add({ targets: b, scale: 3 + k, alpha: 0, delay: k * 250, duration: 1200, onComplete: () => b.destroy() });
+        const b = c.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * G.TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe48a);
+        c.tweens.add({ targets: b, scale: (3 + k) * G.TX, alpha: 0, delay: k * 250, duration: 1200, onComplete: () => b.destroy() });
       }
       G.ui.log(`A Fonte te envolve em luz… Você renasceu! Agora é Aprendiz Renascido, com ${G.PONTOS_RENASCIDO} pontos de atributo e +25% de HP e SP para sempre.`, 'nivel');
       G.ui.log(`Faça de novo o caminho de ${G.CLASSES[base].nome}. No nível de classe ${G.NIVEL_TRANS}, a Anciã Selene leva você a ${G.CLASSES[G.TRANS[de]].nome}.`, 'nivel');
@@ -339,7 +339,7 @@
     aura(c) {
       if (c.aura) { c.aura.destroy(); c.aura = null; }
       if (!c.p.renasc || !c.h) return;
-      c.aura = c.add.image(0, 0, 'brilho').setScale(1.1, 0.5).setDepth(-4.4e4).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd86a).setAlpha(0.45);
+      c.aura = c.add.image(0, 0, 'brilho').setScale(1.1 * G.TX, 0.5 * G.TX).setDepth(-4.4e4).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd86a).setAlpha(0.45);
       c.tweens.add({ targets: c.aura, alpha: 0.2, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       const p = G.iso(c.h.gx, c.h.gy);
       c.aura.setPosition(p.x, p.y);

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 
 const RAIZ = path.resolve(__dirname, '..');
 const ASSETS = path.join(RAIZ, 'assets');
-const ESCALA_JOGO = 2; // pixels por unidade, igual às texturas do jogo
+const ESCALA_JOGO = 2; // pixels por unidade, igual às texturas do jogo no celular (em tela grande o jogo usa 3)
 const ESCALA_4X = 8; // 4 vezes maior
 
 // O que tem em cada pasta (na ordem da LISTA.md)

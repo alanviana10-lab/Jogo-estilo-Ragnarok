@@ -162,7 +162,7 @@
     flecha(c, m, aoChegar) {
       const e = c.ajE, a = G.iso(e.gx, e.gy), b = G.iso(m.gx, m.gy);
       const ay = a.y - 30, by = b.y + m.oy - m.spr.displayHeight * 0.45;
-      const img = c.add.image(a.x, ay, 'flecha').setScale(0.5).setDepth(1e6 - 2).setRotation(Math.atan2(by - ay, b.x - a.x));
+      const img = c.add.image(a.x, ay, 'flecha').setScale(0.5 * G.TX).setDepth(1e6 - 2).setRotation(Math.atan2(by - ay, b.x - a.x));
       c.tweens.add({ targets: img, x: b.x, y: by, duration: Phaser.Math.Clamp(Math.hypot(b.x - a.x, by - ay) * 1.6, 90, 420), onComplete: () => { img.destroy(); if (m.vivo && c.ajE) aoChegar(); } });
     },
 

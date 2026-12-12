@@ -254,7 +254,7 @@
       for (const o of c.m.objs) {
         if (o.tipo !== 'lanterna') continue;
         const p = G.iso(o.x, o.y);
-        const l = c.add.image(p.x, p.y - 22, 'brilhoQuente').setScale(0.9).setDepth(p.y + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.75);
+        const l = c.add.image(p.x, p.y - 22, 'brilhoQuente').setScale(0.9 * G.TX).setDepth(p.y + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.75);
         c.tweens.add({ targets: l, alpha: 0.55, duration: 900 + Math.random() * 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         c.luzes.push(l);
       }

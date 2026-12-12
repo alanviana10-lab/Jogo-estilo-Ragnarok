@@ -21,12 +21,19 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
-## Em teste: arte caprichada (v0.20)
+## O que tem na versão 0.20.1 (arte caprichada, lote 1 de 6)
 
-Os desenhos estão ganhando luz, sombra e detalhes no próprio código, no mesmo estilo de antes.
-O primeiro teste é com a Gosminha, o Lobo, a Árvore, a Poção e a Casa Vermelha. As variantes que usam o mesmo desenho
-mudam junto: Gosma Âmbar, Gosminha Dourada, Rei Gosma, Lobo da Lua, todas as poções e as outras casas.
-Se o estilo for aprovado, os outros desenhos e o herói vêm em seguida. Detalhes na seção 27 do `docs/DESIGN.md`.
+Os desenhos estão ganhando luz, sombra e detalhes no próprio código, no mesmo estilo de antes. O teste com a Gosminha,
+o Lobo, a Árvore, a Poção e a Casa Vermelha foi aprovado, e agora a arte nova chega em 6 lotes.
+
+- **Lote 1 (este):** 31 monstros, os 5 chefes e os 5 companheiros (falcão, coruja, corvo, carrinho e flor).
+  Os bichinhos de estimação mudam junto.
+- **Mais nítido em computador:** em tela grande de alta resolução, o jogo desenha as imagens com 1,5 vez mais pontos.
+  O tamanho na tela é o mesmo. No celular a nitidez e a memória ficam como estavam, e o jogo abre só uns 30 ms mais
+  devagar, por causa dos desenhos mais detalhados.
+- **Próximos lotes:** cenário e chão; itens, cartas e equipamentos; prédios e efeitos; moradores; e o herói.
+
+Detalhes na seção 27 do `docs/DESIGN.md`.
 
 ## O que tem na versão 0.19.4 (pasta de imagens)
 
@@ -391,7 +398,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

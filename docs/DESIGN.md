@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), começando por 5 desenhos** | 🧪 Em teste |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lote 1 de 6 no jogo (v0.20.1) |
 | depois | Som e música | Próxima |
 
 ---
@@ -888,7 +888,7 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 5. **Dinheiro e loja:** entram na v0.3 (o Feirante e a Pechincha precisam deles), ou ficam para a v0.4?
 6. **Monstros e mapas:** quer mudar, tirar ou acrescentar algum monstro ou campo das tabelas da seção 3?
 
-## 27. Arte caprichada no código (v0.20, em teste)
+## 27. Arte caprichada no código (v0.20)
 
 Os desenhos continuam feitos por código (Canvas 2D), no mesmo estilo: contorno marrom-escuro grosso e cores de
 desenho animado. O que muda é a luz, a sombra e os detalhes.
@@ -922,4 +922,60 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
   - janelas com moldura, cruz, venezianas da cor do telhado e floreira;
   - telhas em escamas, cumeeiras claras e chaminé de tijolos (`chamine`).
   - Vale para as outras casas. O templo e a torre ganham as telhas e as sombras.
+
+**O teste foi aprovado.** O resto vem em 6 lotes. Cada lote vai para o jogo assim que fica pronto:
+
+| Lote | O que muda | Versão |
+| --- | --- | --- |
+| 1 | Monstros, chefes e companheiros, e nitidez em telas grandes | v0.20.1 ✅ |
+| 2 | Cenário, objetos e chão | v0.20.2 |
+| 3 | Itens, cartas e equipamentos, com ícones mais nítidos na mochila | v0.20.3 |
+| 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.4 |
+| 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.5 |
+| 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.6 |
+
+### 27.1 Nitidez em telas grandes (v0.20.1)
+
+Antes, toda textura era desenhada com 2 pixels por unidade. Agora esse número (`K`) depende da tela:
+- `K = 3` quando `min(devicePixelRatio, 2) × fator` passa de 2,05. O fator é 0,8 para tela estreita (menos de 520 de
+  largura), 0,95 até 900 e 1,2 acima disso. Na prática, só computador com tela de alta resolução.
+- `K = 2` no resto, inclusive em todos os celulares.
+- O tamanho na tela não muda. `G.TX = 2 / K` multiplica a escala de toda imagem em `js/jogo.js` e também em
+  `ajudantes.js`, `noite.js` e `renascer.js`. `G.KTEX` guarda o `K`.
+- O chão continua com 2 pixels por unidade (`KC`), porque a textura dos pedaços de chão é montada nesse tamanho.
+- Custo medido no teste (navegador sem placa de vídeo): no celular o jogo abre uns 30 ms mais devagar (cerca de 10%) e
+  as texturas ocupam os mesmos 14 MB. No computador com `K = 3`, ocupam 30,5 MB.
+- As trocas da pasta `assets` continuam valendo: o jogo encaixa a imagem no tamanho dele. Para ficar nítida em tela
+  grande, a imagem da troca deve vir da pasta `4x/`.
+
+### 27.2 Ferramentas novas (v0.20.1)
+
+- `volume(c, caminho, cor, caixa, op)`: pinta a forma com gradiente redondo (luz no alto à esquerda, sombra embaixo),
+  textura recortada dentro dela (`op.textura`), luz de borda e contorno.
+- Olhos: `olhoFofo` (preto com brilho), `olhoIris` (íris colorida com pupila) e `olhoAceso` (olho que brilha, para
+  golems e fantasmas).
+- `traco` (linha grossa com contorno, para pernas, antenas e caudas), `linhaPts`, `asaVidro` (asa transparente com
+  veias), `reflexo`, `bochechas`, `estrela4`, `rgba` e `gradX`.
+- Peças prontas: `vespa`, `morcego`, `toco`, `rocha` (bloco de pedra com chanfro), `cristal` (prisma com faces) e
+  `runa`. `golemCor`, `ave` e `coroa` foram refeitos.
+- `mistura`, `clareia` e `sombreia` agora devolvem a cor em hexadecimal, então dá para usar uma dentro da outra.
+
+### 27.3 Lote 1: monstros, chefes e companheiros (v0.20.1)
+
+São 31 dos 35 monstros, os 5 chefes e os 5 companheiros. Os bichinhos de estimação mudam junto, porque usam o desenho
+do monstro. Os 4 monstros com corpo de gente (Saqueador, Mineiro, Escudeiro e Cavaleiro Caído) ficam para o lote 5,
+junto com os moradores.
+- **Campina:** Alvo de Treino (palha trançada e flecha cravada), Cogumelo Saltador (chapéu com pintas e luz),
+  Lebrinha-de-Chifre (chifre com sulcos), Besouro Rolador (casco com reflexo) e Vespinha (asas de vidro com veias).
+- **Bosque:** Toquinho e o disfarce de toco (casca, anéis e musgo), Fada Travessa, Aranha-Musgo, Cervo Ancião (galhada
+  com folhas), Tatu-Pedra (placas com chanfro) e Corvo Ladrão (com uma moeda nas garras).
+- **Noite:** Vaga-lume Gigante (lanterna que brilha), Coruja Sombria, Espantalho Assombrado (palha e saco de estopa).
+- **Colinas e Caverna:** Golem de Cascalho, Sentinela de Pedra (elmo dourado e lança), Golem Rúnico (runas acesas),
+  Morcego das Grutas, Morcego de Âmbar, Caranguejo de Cristal, Escorpião de Cristal (cauda em gomos) e Guardião Mineral.
+  Os golems são blocos de pedra com chanfro, musgo e veios, com olho e núcleo que brilham.
+- **Ruínas Celestes:** Harpia Celeste, Espectro Antigo e Quimera Alada.
+- **Chefes:** Rei Gosma, Rainha Vespa (o desenho da vespinha em dobro, com coroa), Titã da Fonte (coroa e núcleo azul),
+  Colosso de Âmbar (cristais de âmbar nas costas) e Serpe de Cristal.
+- **Companheiros:** Falcão, Coruja (disco no rosto e olhos com íris), Corvo, Carrinho do Feirante e Flor Carnívora.
+- A coroa nova também aparece no herói, quando ele usa a Coroa do Conquistador ou a Coroa Gelatinosa.
 

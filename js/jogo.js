@@ -3,6 +3,8 @@
   'use strict';
   const G = window.G;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // Escala das texturas: 1 no celular; 2/3 nas telas grandes, onde os desenhos são feitos com 3 pontos por unidade (texturas.js)
+  const TX = G.TX || 1;
   const dist = (a, b) => Math.hypot(a.gx - b.gx, a.gy - b.gy);
   const rand = (a, b) => a + Math.random() * (b - a);
   const randi = (a, b) => Math.floor(rand(a, b + 1));
@@ -70,7 +72,7 @@
       const x0 = G.iso(xa, yb).x - 34, x1 = G.iso(xb, ya).x + 34;
       const y0 = G.iso(xa, ya).y - 18, y1 = G.iso(xb, yb).y + 18;
       const rt = c.add.renderTexture(x0, y0, Math.ceil((x1 - x0) * 2), Math.ceil((y1 - y0) * 2))
-        .setOrigin(0, 0).setScale(0.5).setDepth(-1e5);
+        .setOrigin(0, 0).setScale(0.5).setDepth(-1e5); // o chão fica sempre em 2× (G.KTEX não vale aqui)
       rt.beginDraw();
       for (let y = ya; y <= yb; y++) {
         for (let x = xa; x <= xb; x++) {
@@ -134,7 +136,7 @@
       this.petE = null; this.tPet = 0; this.atualizarPet();
       this.ajE = null; G.Aj.criar(this);
 
-      this.anel = this.add.image(0, 0, 'anel').setScale(0.5).setDepth(-4e4).setVisible(false);
+      this.anel = this.add.image(0, 0, 'anel').setScale(0.5 * TX).setDepth(-4e4).setVisible(false);
       this.tweens.add({ targets: this.anel, alpha: 0.45, duration: 480, yoyo: true, repeat: -1 });
 
       const cam = this.cameras.main;
@@ -164,20 +166,20 @@
           const sx = ox + i * 32;
           const meio = Phaser.Math.Clamp(sx + 16, Lx, Rx);
           const frente = meio <= B.x ? Ly + (meio - Lx) * 0.5 : B.y - (meio - B.x) * 0.5;
-          lista.push(this.add.image(sx, oy, o.tipo, 't' + i).setOrigin(0, 0).setScale(0.5).setDepth(frente - 2));
+          lista.push(this.add.image(sx, oy, o.tipo, 't' + i).setOrigin(0, 0).setScale(0.5 * TX).setDepth(frente - 2));
         }
         return;
       }
       const conf = OBJ[o.tipo] || { ori: 0.9, sombra: 0.8 };
       const p = G.iso(o.x, o.y), esc = o.esc || 1;
-      if (conf.sombra) lista.push(this.add.image(p.x, p.y + 2, 'sombra').setScale(conf.sombra * esc).setDepth(-5e4));
+      if (conf.sombra) lista.push(this.add.image(p.x, p.y + 2, 'sombra').setScale(conf.sombra * esc * TX).setDepth(-5e4));
       lista.push(this.add.image(p.x + (o.dx || 0), p.y + (conf.dy == null ? 4 : conf.dy), o.tipo)
-        .setOrigin(0.5, conf.ori).setScale(0.5 * esc).setDepth(p.y));
+        .setOrigin(0.5, conf.ori).setScale(0.5 * esc * TX).setDepth(p.y));
     }
 
     ent(chave, gx, gy, escSombra, origemY) {
-      const sombra = this.add.image(0, 0, 'sombra').setScale(0.5 * escSombra).setDepth(-4.5e4);
-      const spr = this.add.image(0, 0, chave).setOrigin(0.5, origemY).setScale(0.5);
+      const sombra = this.add.image(0, 0, 'sombra').setScale(0.5 * escSombra * TX).setDepth(-4.5e4);
+      const spr = this.add.image(0, 0, chave).setOrigin(0.5, origemY).setScale(0.5 * TX);
       const e = { gx, gy, spr, sombra, caminho: [], vel: 2, oy: 0, lx: 0, ly: 0, lunge: 0, fase: Math.random() * 6 };
       this.sync(e);
       return e;
@@ -193,7 +195,7 @@
         align: 'center', fontFamily: FONTE, fontSize: '13px', fontStyle: '800', color: '#ffffff',
         stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
       }).setOrigin(0.5, 0).setDepth(9e5);
-      this.marca = this.add.image(0, 0, 'marca').setScale(0.5).setDepth(-4e4).setAlpha(0);
+      this.marca = this.add.image(0, 0, 'marca').setScale(0.5 * TX).setDepth(-4e4).setAlpha(0);
     }
 
     criarNpcs() {
@@ -214,7 +216,7 @@
           fontFamily: FONTE, fontSize: '12px', fontStyle: '800', color: '#fff2b8',
           stroke: '#2a1d15', strokeThickness: 3, resolution: 2,
         }).setOrigin(0.5, 0).setDepth(9e5 - 1);
-        this.tweens.add({ targets: e.spr, scaleY: 0.51, duration: 1100 + Math.random() * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.tweens.add({ targets: e.spr, scaleY: 0.51 * TX, duration: 1100 + Math.random() * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         {
           e.aviso = this.add.text(p.x, p.y - 66, '!', {
             fontFamily: FONTE, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2a1d15', strokeThickness: 5, resolution: 2,
@@ -273,7 +275,7 @@
             for (let k = 0; k < 16; k++) {
               const a = (k / 16) * Math.PI * 2, r = 50 + Math.random() * 25;
               const f = this.add.circle(c.x, y, 3.5, cor).setDepth(1e6);
-              this.tweens.add({ targets: f, x: c.x + Math.cos(a) * r, y: y + Math.sin(a) * r + 20, alpha: 0, scale: 0.4, duration: 900, ease: 'Quad.easeOut', onComplete: () => f.destroy() });
+              this.tweens.add({ targets: f, x: c.x + Math.cos(a) * r, y: y + Math.sin(a) * r + 20, alpha: 0, scale: 0.4 * TX, duration: 900, ease: 'Quad.easeOut', onComplete: () => f.destroy() });
             }
           } });
         });
@@ -289,15 +291,15 @@
       this.portais = this.m.portais;
       for (const pt of this.portais) {
         const cx = (pt.x0 + pt.x1) / 2, cy = (pt.y0 + pt.y1) / 2, p = G.iso(cx, cy);
-        const img = this.add.image(p.x, p.y, 'portal').setScale(0.5).setDepth(-4e4).setBlendMode(Phaser.BlendModes.ADD);
-        this.tweens.add({ targets: img, scale: 0.58, alpha: 0.7, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        const img = this.add.image(p.x, p.y, 'portal').setScale(0.5 * TX).setDepth(-4e4).setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: img, scale: 0.58 * TX, alpha: 0.7, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         this.add.text(p.x, p.y - 48, '→ ' + pt.rotulo, {
           fontFamily: FONTE, fontSize: '13px', fontStyle: '800', color: '#dff4ff', stroke: '#14304a', strokeThickness: 4, resolution: 2,
         }).setOrigin(0.5).setDepth(9e5);
         this.time.addEvent({
           delay: 160, loop: true, callback: () => {
             if (Math.abs(p.x - this.h.sombra.x) > 700 || Math.abs(p.y - this.h.sombra.y) > 700) return;
-            const b = this.add.image(p.x + rand(-26, 26), p.y + rand(-8, 8), 'bolha').setScale(0.5).setDepth(p.y).setBlendMode(Phaser.BlendModes.ADD);
+            const b = this.add.image(p.x + rand(-26, 26), p.y + rand(-8, 8), 'bolha').setScale(0.5 * TX).setDepth(p.y).setBlendMode(Phaser.BlendModes.ADD);
             this.tweens.add({ targets: b, y: b.y - rand(30, 60), alpha: 0, duration: 1100, onComplete: () => b.destroy() });
           },
         });
@@ -556,9 +558,9 @@
       if (marcar && h.caminho.length) {
         const [fx, fy] = h.caminho[h.caminho.length - 1];
         const p = G.iso(fx, fy);
-        this.marca.setPosition(p.x, p.y).setAlpha(1).setScale(0.7);
+        this.marca.setPosition(p.x, p.y).setAlpha(1).setScale(0.7 * TX);
         this.tweens.killTweensOf(this.marca);
-        this.tweens.add({ targets: this.marca, alpha: 0, scale: 0.45, duration: 600, ease: 'Quad.easeOut' });
+        this.tweens.add({ targets: this.marca, alpha: 0, scale: 0.45 * TX, duration: 600, ease: 'Quad.easeOut' });
       }
     }
 
@@ -827,7 +829,7 @@
         const s = Math.abs(Math.sin(m.fase));
         m.oy = -s * (andando ? 7 : 2);
         const q = Math.cos(m.fase * 2) * (andando ? 0.07 : 0.04);
-        m.spr.setScale(0.5 * (1 + q), 0.5 * (1 - q));
+        m.spr.setScale(0.5 * TX * (1 + q), 0.5 * TX * (1 - q));
       } else if (m.id === 'cogumelo' || m.id === 'lebrinha') {
         m.oy = andando ? -Math.abs(Math.sin(m.fase)) * 5 : 0;
       } else if (d.voa) {
@@ -842,7 +844,7 @@
       m.disfarcado = false;
       m.spr.setTexture(m.id);
       this.numero(m, '!', '#ffd23f', false);
-      this.tweens.add({ targets: m.spr, scaleY: 0.62, duration: 120, yoyo: true });
+      this.tweens.add({ targets: m.spr, scaleY: 0.62 * TX, duration: 120, yoyo: true });
     }
 
     corvoProcura(m, t) {
@@ -1082,7 +1084,7 @@
         }
         this.numero(m, 'Dividiu!', '#ffd27a', false);
       }
-      this.tweens.add({ targets: m.spr, alpha: 0, scaleY: 0.08, scaleX: 0.7, duration: 360, onComplete: () => m.spr.destroy() });
+      this.tweens.add({ targets: m.spr, alpha: 0, scaleY: 0.08 * TX, scaleX: 0.7 * TX, duration: 360, onComplete: () => m.spr.destroy() });
       this.tweens.add({ targets: m.sombra, alpha: 0, duration: 360, onComplete: () => m.sombra.destroy() });
       this.monstros.splice(this.monstros.indexOf(m), 1);
       if (d.chefe) this.salvar();
@@ -1146,8 +1148,8 @@
       const p = this.p;
       p.hp = this.der.hpMax; p.sp = this.der.spMax;
       const h = this.h, q = G.iso(h.gx, h.gy);
-      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb0ffd0);
-      this.tweens.add({ targets: b, scale: 1.8, alpha: 0, duration: 800, onComplete: () => b.destroy() });
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb0ffd0);
+      this.tweens.add({ targets: b, scale: 1.8 * TX, alpha: 0, duration: 800, onComplete: () => b.destroy() });
       G.ui.log('Irmã Clara curou todos os seus ferimentos.', 'info');
       G.ui.atualizar();
     }
@@ -1320,7 +1322,7 @@
     projetil(m, cor, aoChegar, textura) {
       const a = G.iso(this.h.gx, this.h.gy), b = G.iso(m.gx, m.gy);
       const ay = a.y - 30, by = b.y + m.oy - m.spr.displayHeight * 0.45;
-      const img = this.add.image(a.x, ay, textura || 'bola').setScale(0.5).setDepth(1e6 - 2);
+      const img = this.add.image(a.x, ay, textura || 'bola').setScale(0.5 * TX).setDepth(1e6 - 2);
       if (textura) img.setRotation(Math.atan2(by - ay, b.x - a.x));
       else img.setTint(cor).setBlendMode(Phaser.BlendModes.ADD);
       const dur = G.clamp(Math.hypot(b.x - a.x, by - ay) * 1.6, 90, 420);
@@ -1343,8 +1345,8 @@
 
     raio(m, aoChegar) {
       const p = G.iso(m.gx, m.gy);
-      const f = this.add.image(p.x, p.y, 'feixe').setOrigin(0.5, 1).setScale(0.5, 0).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: f, scaleY: 0.5, duration: 140, onComplete: () => {
+      const f = this.add.image(p.x, p.y, 'feixe').setOrigin(0.5, 1).setScale(0.5 * TX, 0).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: f, scaleY: 0.5 * TX, duration: 140, onComplete: () => {
         if (m.vivo) aoChegar();
         this.tweens.add({ targets: f, alpha: 0, duration: 300, onComplete: () => f.destroy() });
       } });
@@ -1352,19 +1354,19 @@
 
     efeitoArea(gx, gy, raio, cor) {
       const p = G.iso(gx, gy);
-      const o = this.add.image(p.x, p.y, 'onda').setScale(0.2).setDepth(-3e4).setTint(cor);
-      this.tweens.add({ targets: o, scale: raio * 0.55, alpha: 0, duration: 420, onComplete: () => o.destroy() });
+      const o = this.add.image(p.x, p.y, 'onda').setScale(0.2 * TX).setDepth(-3e4).setTint(cor);
+      this.tweens.add({ targets: o, scale: raio * 0.55 * TX, alpha: 0, duration: 420, onComplete: () => o.destroy() });
       this.cameras.main.shake(100, 0.003);
     }
 
     chuva(pt, raio, vezes, intervalo, cor, cada) {
       const p = G.iso(pt.gx, pt.gy);
-      const area = this.add.image(p.x, p.y, 'area').setScale(raio * 0.5).setDepth(-3e4).setTint(cor).setAlpha(0.75);
+      const area = this.add.image(p.x, p.y, 'area').setScale(raio * 0.5 * TX).setDepth(-3e4).setTint(cor).setAlpha(0.75);
       for (let k = 0; k < vezes; k++) {
         this.time.delayedCall(220 + k * intervalo, () => {
           for (let i = 0; i < 6; i++) {
             const q = G.iso(pt.gx + rand(-raio, raio) * 0.8, pt.gy + rand(-raio, raio) * 0.8);
-            const s = this.add.image(q.x, q.y - 90, vezes > 1 ? 'faisca' : 'flecha').setScale(0.5).setDepth(1e6 - 2).setTint(cor);
+            const s = this.add.image(q.x, q.y - 90, vezes > 1 ? 'faisca' : 'flecha').setScale(0.5 * TX).setDepth(1e6 - 2).setTint(cor);
             if (vezes === 1) s.setRotation(Math.PI / 2).clearTint();
             this.tweens.add({ targets: s, y: q.y, duration: 200, onComplete: () => s.destroy() });
           }
@@ -1464,8 +1466,8 @@
 
     meteoro(pt, mult) {
       const p = G.iso(pt.gx, pt.gy);
-      const area = this.add.image(p.x, p.y, 'area').setScale(1.5).setDepth(-3e4).setTint(0xff5a2a).setAlpha(0.8);
-      const b = this.add.image(p.x + 160, p.y - 360, 'brilho').setScale(1.2).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff7a3a);
+      const area = this.add.image(p.x, p.y, 'area').setScale(1.5 * TX).setDepth(-3e4).setTint(0xff5a2a).setAlpha(0.8);
+      const b = this.add.image(p.x + 160, p.y - 360, 'brilho').setScale(1.2 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff7a3a);
       this.tweens.add({
         targets: b, x: p.x, y: p.y - 10, duration: 520, ease: 'Quad.easeIn',
         onComplete: () => {
@@ -1482,7 +1484,7 @@
     porArmadilha(tipo, pt, lv) {
       if (this.armadilhas.length >= 3) this.armadilhas.shift().img.destroy();
       const p = G.iso(pt.gx, pt.gy);
-      const img = this.add.image(p.x, p.y, tipo === 'laco' ? 'laco' : 'armadilha').setScale(0.5).setDepth(-3.5e4);
+      const img = this.add.image(p.x, p.y, tipo === 'laco' ? 'laco' : 'armadilha').setScale(0.5 * TX).setDepth(-3.5e4);
       this.armadilhas.push({ tipo, gx: pt.gx, gy: pt.gy, lv, img, ate: Date.now() + 60000 });
     }
 
@@ -1510,7 +1512,7 @@
       if (!pet) return;
       const d = G.MONSTROS[pet.tipo];
       const e = (this.petE = this.ent(pet.tipo, this.h.gx + 0.8, this.h.gy + 0.8, d.sombra * 0.7, d.ori));
-      e.spr.setScale(0.36); e.vel = 3.6; e.repath = 0;
+      e.spr.setScale(0.36 * TX); e.vel = 3.6; e.repath = 0;
       e.nome = this.add.text(0, 0, pet.nome, { fontFamily: FONTE, fontSize: '11px', fontStyle: '800', color: '#ffd9f0', stroke: '#2a1d15', strokeThickness: 3, resolution: 2 }).setOrigin(0.5, 0).setDepth(9e5 - 2);
       this.sync(e);
     }
@@ -1526,7 +1528,7 @@
       } else e.caminho = [];
       e.oy = e.caminho.length ? -Math.abs(Math.sin(t / 110)) * 4 : 0;
       const p = this.sync(e);
-      e.spr.setScale(0.36);
+      e.spr.setScale(0.36 * TX);
       e.nome.setPosition(p.x, p.y + 4);
       if (e.balao) e.balao.setPosition(p.x, p.y - e.spr.displayHeight - 10);
     }
@@ -1611,7 +1613,7 @@
       if (this.tSom > 0.7) {
         this.tSom = 0;
         const q = G.iso(this.h.gx, this.h.gy);
-        const n = this.add.image(q.x + rand(-14, 14), q.y - 50, 'nota').setScale(0.5).setDepth(1e6 - 2).setTint(Phaser.Display.Color.HexStringToColor(G.HABS[ativa].cor).color);
+        const n = this.add.image(q.x + rand(-14, 14), q.y - 50, 'nota').setScale(0.5 * TX).setDepth(1e6 - 2).setTint(Phaser.Display.Color.HexStringToColor(G.HABS[ativa].cor).color);
         this.tweens.add({ targets: n, y: n.y - 34, x: n.x + rand(-12, 12), alpha: 0, duration: 1100, onComplete: () => n.destroy() });
       }
       if (this.tDrena >= 5) {
@@ -1732,8 +1734,8 @@
       const v = G.livreProximo(Math.round(m.gx + dx * lado), Math.round(m.gy + dy * lado), 2);
       if (!v) return;
       const q0 = G.iso(h.gx, h.gy);
-      const rastro = this.add.image(q0.x, q0.y - 26, 'brilho').setScale(0.6).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(atras ? 0x8a7ad0 : 0x9ad0ff);
-      this.tweens.add({ targets: rastro, alpha: 0, scale: 1.4, duration: 400, onComplete: () => rastro.destroy() });
+      const rastro = this.add.image(q0.x, q0.y - 26, 'brilho').setScale(0.6 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(atras ? 0x8a7ad0 : 0x9ad0ff);
+      this.tweens.add({ targets: rastro, alpha: 0, scale: 1.4 * TX, duration: 400, onComplete: () => rastro.destroy() });
       h.gx = v.x; h.gy = v.y; h.caminho = [];
       this.sync(h);
       this.virarPara(h, m);
@@ -1824,8 +1826,8 @@
     efeitoFab(ok) {
       const q = G.iso(this.h.gx, this.h.gy);
       this.golpe(this.h, { gx: this.h.gx + 0.5, gy: this.h.gy });
-      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(ok ? 0xffe080 : 0x8a8a8a);
-      this.tweens.add({ targets: b, scale: ok ? 1.8 : 1, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(ok ? 0xffe080 : 0x8a8a8a);
+      this.tweens.add({ targets: b, scale: (ok ? 1.8 : 1) * TX, alpha: 0, duration: 700, onComplete: () => b.destroy() });
       if (ok) this.faiscas(this.h, 6);
       else this.cameras.main.shake(150, 0.004);
     }
@@ -1835,8 +1837,8 @@
       if (this.planta) this.tirarPlanta();
       const v = G.livreProximo(Math.round(this.h.gx + 1), Math.round(this.h.gy), 2) || { x: Math.round(this.h.gx), y: Math.round(this.h.gy) };
       const e = this.ent('florCarnivora', v.x, v.y, 0.8, 0.9);
-      e.spr.setScale(0.1);
-      this.tweens.add({ targets: e.spr, scale: 0.5, duration: 400, ease: 'Back.easeOut' });
+      e.spr.setScale(0.1 * TX);
+      this.tweens.add({ targets: e.spr, scale: 0.5 * TX, duration: 400, ease: 'Back.easeOut' });
       this.planta = { e, lv, ate: Date.now() + 30000, prox: Date.now() + 800 };
       G.ui.log('Uma flor carnívora brotou do seu lado!', 'info');
     }
@@ -1850,7 +1852,7 @@
       pl.prox = agora + 1100;
       const m = alvos.sort((a, b) => dist(a, pl.e) - dist(b, pl.e))[0];
       this.virarPara(pl.e, m);
-      this.tweens.add({ targets: pl.e.spr, scaleX: 0.62, scaleY: 0.42, duration: 110, yoyo: true });
+      this.tweens.add({ targets: pl.e.spr, scaleX: 0.62 * TX, scaleY: 0.42 * TX, duration: 110, yoyo: true });
       this.acordar(m);
       this.aplicarDano(m, Math.max(1, Math.round(this.der.atk * (0.6 + pl.lv * 0.15) * rand(0.9, 1.1) - this.defMonstro(m) / 2)), '#b6f08a', false);
     }
@@ -1916,8 +1918,8 @@
       p.hp = Math.min(this.der.hpMax, p.hp + qtd);
       this.numero(this.h, '+' + qtd, '#7dff8a', false);
       const q = G.iso(this.h.gx, this.h.gy);
-      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb0ffd0);
-      this.tweens.add({ targets: b, scale: 1.3, alpha: 0, duration: 600, onComplete: () => b.destroy() });
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb0ffd0);
+      this.tweens.add({ targets: b, scale: 1.3 * TX, alpha: 0, duration: 600, onComplete: () => b.destroy() });
       G.ui.atualizar();
     }
 
@@ -1930,8 +1932,8 @@
       G.buffs[id] = Object.assign({ lv, ate: Date.now() + ms }, extra || {});
       this.recalcular();
       const q = G.iso(this.h.gx, this.h.gy);
-      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xfff0a0);
-      this.tweens.add({ targets: b, scale: 1.6, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xfff0a0);
+      this.tweens.add({ targets: b, scale: 1.6 * TX, alpha: 0, duration: 700, onComplete: () => b.destroy() });
       G.ui.atualizar();
     }
 
@@ -1951,7 +1953,7 @@
       if (h.alvo) this.mirar(null);
       h.caminho = []; h.habPendente = null;
       h.sentado = true;
-      h.spr.setScale(0.5, 0.4);
+      h.spr.setScale(0.5 * TX, 0.4 * TX);
       G.ui.log('Você se sentou. A recuperação de HP e SP fica 2× mais rápida.', 'info');
     }
 
@@ -1959,7 +1961,7 @@
       const h = this.h;
       if (!h || !h.sentado) return;
       h.sentado = false;
-      h.spr.setScale(0.5);
+      h.spr.setScale(0.5 * TX);
     }
 
     esconder(ms) {
@@ -2217,7 +2219,7 @@
     // v0.16: estrela cadente que vira Pó de Estrela no chão
     estrelaCadente(gx, gy) {
       const p = G.iso(gx, gy);
-      const s = this.add.image(p.x + 140, p.y - 260, 'poEstrela').setScale(0.7).setDepth(1e6 - 5).setBlendMode(Phaser.BlendModes.ADD);
+      const s = this.add.image(p.x + 140, p.y - 260, 'poEstrela').setScale(0.7 * TX).setDepth(1e6 - 5).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: s, x: p.x, y: p.y - 10, duration: 700, ease: 'Quad.easeIn', onComplete: () => {
         s.destroy();
         this.soltarItem('poEstrela', gx, gy);
@@ -2227,7 +2229,7 @@
 
     soltarItem(id, gx, gy) {
       const x = gx + rand(-0.4, 0.4), y = gy + rand(-0.4, 0.4), p = G.iso(x, y);
-      const spr = this.add.image(p.x, p.y - 20, id).setOrigin(0.5, 0.9).setScale(0.5).setDepth(p.y);
+      const spr = this.add.image(p.x, p.y - 20, id).setOrigin(0.5, 0.9).setScale(0.5 * TX).setDepth(p.y);
       this.tweens.add({ targets: spr, y: p.y, duration: 500, ease: 'Bounce.easeOut' });
       this.itens.push({ id, gx: x, gy: y, spr, vivo: true, expira: this.time.now + 60000 });
     }
@@ -2415,8 +2417,8 @@
       if (ok) {
         e.ref++;
         G.ui.log(`Sucesso! Agora é ${G.nomePeca(e)}.`, 'nivel');
-        const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe080);
-        this.tweens.add({ targets: b, scale: 1.8, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+        const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe080);
+        this.tweens.add({ targets: b, scale: 1.8 * TX, alpha: 0, duration: 700, onComplete: () => b.destroy() });
       } else if (encantada) {
         G.ui.log(`O refino falhou, mas a Pedra Encantada protegeu ${G.nomePeca(e)}.`, 'info');
         this.faiscas(this.h, 4);
@@ -2460,22 +2462,22 @@
       const p = G.iso(e.gx, e.gy), cy = p.y + e.oy - e.spr.displayHeight * 0.45;
       for (let i = 0; i < n; i++) {
         const a = rand(0, Math.PI * 2), r = rand(12, 22);
-        const s = this.add.image(p.x, cy, 'faisca').setScale(0.5).setDepth(1e6 - 1);
-        this.tweens.add({ targets: s, x: p.x + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.7, alpha: 0, scale: 0.15, duration: 320, onComplete: () => s.destroy() });
+        const s = this.add.image(p.x, cy, 'faisca').setScale(0.5 * TX).setDepth(1e6 - 1);
+        this.tweens.add({ targets: s, x: p.x + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.7, alpha: 0, scale: 0.15 * TX, duration: 320, onComplete: () => s.destroy() });
       }
     }
 
     onda(m) {
       const p = G.iso(m.gx, m.gy);
-      const o = this.add.image(p.x, p.y, 'onda').setScale(0.2).setDepth(-3e4);
-      this.tweens.add({ targets: o, scale: 1.2, alpha: 0, duration: 450, onComplete: () => o.destroy() });
+      const o = this.add.image(p.x, p.y, 'onda').setScale(0.2 * TX).setDepth(-3e4);
+      this.tweens.add({ targets: o, scale: 1.2 * TX, alpha: 0, duration: 450, onComplete: () => o.destroy() });
       this.cameras.main.shake(120, 0.004);
     }
 
     efeitoNivel(texto, cor) {
       const h = this.h, p = G.iso(h.gx, h.gy);
-      const b = this.add.image(p.x, p.y - 26, 'brilho').setScale(0.3).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: b, scale: 2.2, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });
+      const b = this.add.image(p.x, p.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: b, scale: 2.2 * TX, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });
       // v0.19.1: vários avisos ao mesmo tempo ficam empilhados, acima dos números de dano
       this.nivelAtivos = (this.nivelAtivos || 0) + 1;
       const k = this.nivelAtivos - 1;

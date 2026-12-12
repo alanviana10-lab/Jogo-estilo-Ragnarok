@@ -9,7 +9,7 @@ São 363 imagens que podem ser trocadas, mais 68 de referência (o herói).
 
 | Pasta ou arquivo | O que é |
 | --- | --- |
-| `jogo/` | As imagens no tamanho que o jogo usa. |
+| `jogo/` | As imagens no tamanho que o jogo usa no celular. Em computador com tela grande, o jogo desenha 1,5 vez maior para ficar nítido. |
 | `4x/` | As mesmas imagens, 4 vezes maiores. São as melhores para editar. |
 | `catalogo/` | Uma folha por pasta com todas as imagens, o nome de cada uma e o nome do arquivo. Serve para achar rápido o que você quer. |
 | `referencia/` | O herói em cada classe e com cada chapéu, peça de rosto e montaria. É só para ver: o herói não é trocado por imagem (veja abaixo). |
