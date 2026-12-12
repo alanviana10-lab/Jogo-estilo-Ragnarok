@@ -1034,8 +1034,9 @@
       c.fillStyle = radial(c, 10, 17, 10, [[0, 'rgba(255,255,240,.4)'], [1, 'rgba(255,255,240,0)']]); c.fillRect(2, 12, 22, 20);
     } });
     asa(18.8, 8.6, 7.4, 4.5, -0.32);
-    for (const [x0, x1, y1] of [[26.6, 23.8, 5.4], [31.2, 34.8, 6]]) {
-      traco(c, () => { c.beginPath(); c.moveTo(x0, 13); c.quadraticCurveTo((x0 + x1) / 2, 7.6, x1, y1); }, 0.9, k.listra);
+    // antenas: [x0, x1, y1, cx, cy] (cx e cy: curva; a Rainha abre as antenas para os lados da coroa)
+    for (const [x0, x1, y1, cx = (x0 + x1) / 2, cy = 7.6] of k.antenas || [[26.6, 23.8, 5.4], [31.2, 34.8, 6]]) {
+      traco(c, () => { c.beginPath(); c.moveTo(x0, 13); c.quadraticCurveTo(cx, cy, x1, y1); }, 0.9, k.listra);
       volume(c, () => circ(c, x1, y1, 1.35), k.listra, [x1 - 1.35, y1 - 1.35, 2.7, 2.7], { brilho: 0, lw: 1 });
     }
     volume(c, () => circ(c, 28.6, 19.4, 7.6), k.corpo, [21, 11.8, 15.2, 15.2]);
@@ -1738,7 +1739,7 @@
     }],
     rainhaVespa: [84, 78, (c) => {
       c.save(); c.translate(2, 8); c.scale(2, 2);
-      vespa(c, { corpo: '#f2a63a', listra: '#3a1830', asa: '#e0b8ff' });
+      vespa(c, { corpo: '#f2a63a', listra: '#3a1830', asa: '#e0b8ff', antenas: [[26.6, 19, 4.5, 21, 10.5], [31.2, 38.5, 5, 36.5, 10.5]] });
       c.restore();
       coroa(c, 59.2, 33.6, 1.15, '#9a5ad8');
     }],
