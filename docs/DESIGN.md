@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 a 4 de 6 no jogo (v0.20.5) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 a 5 de 6 no jogo (v0.20.6) |
 | depois | Som e música | Próxima |
 
 ---
@@ -933,7 +933,7 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | 3a | Itens e cartas, com ícones mais nítidos na mochila | v0.20.3 ✅ |
 | 3b | Equipamentos (os 108 ícones) | v0.20.4 ✅ |
 | 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 ✅ |
-| 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 |
+| 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 ✅ |
 | 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 |
 
 ### 27.1 Nitidez em telas grandes (v0.20.1)
@@ -1279,3 +1279,135 @@ brilho antigo era amarelo e puxava toda cor para o amarelo; o novo é branco no 
 **Pasta `assets`.** As imagens dos prédios e dos efeitos (`jogo` e `4x`) e as folhas de catálogo de prédios e de
 efeitos foram exportadas de novo. A lista ganhou `muroX` e `muroY`, e o `muro` agora se chama "Muro em ruínas
 (pedaço solto)".
+
+### 27.8 Lote 5: pessoas (v0.20.6)
+
+Todas as figuras feitas com `pessoa(c, o)` foram desenhadas de novo:
+- 37 moradores, mestres, guardas e ajudantes (34 em `npcs` e 3 em `ajudantes` na pasta de imagens);
+- os 4 monstros com corpo de gente (Saqueador, Mineiro Perdido, Escudeiro e Cavaleiro Caído);
+- as 31 figuras das classes.
+
+O herói do jogador (`G.texturaHeroi`) também usa `pessoa`, então já ganhou o corpo, o rosto, o cabelo e as armas
+novos. Ficam para o lote 6 os chapéus e os enfeites de rosto que só o herói usa, as montarias e os detalhes da roupa
+de cada classe.
+
+**Medidas.** Continuam as de antes, para os chapéus, as armas e as montarias do herói servirem. O canvas tem 40×60. A
+cabeça fica em (20, 17), com raio 10, e o tronco vai de x = 10 a x = 30. As mãos ficam em (8,5; 43,6) e (31,5; 43,6),
+e os pés vão até y = 57. A pessoa não usa `globalCompositeOperation`, só recorte (`dentro`), porque o herói montado é
+desenhado em cima da montaria, no mesmo canvas.
+
+**Ordem do desenho.** `pessoa` chama, nesta ordem:
+1. `pesAsas`, e `pesAljava` quando a arma é o arco;
+2. `pesCabeloAtras`, menos com capuz ou orelhas de lobo;
+3. `pesArmaAtras` e `pesCapa`;
+4. `pesPernas` e `pesTronco`;
+5. `pesArmaFrente`, e `pesMaos` menos com manoplas;
+6. `pesCabeca`, `pesChapeu` e `pesRosto`.
+
+**Peças.**
+- `pesPernas`: calça com degradê e botas de cano com dobra e sola, na cor `botas` (`#4e3424` se não tiver). Com
+  `saia`, desenha os sapatos e, por cima, uma saia comprida com pregas e barra.
+- `pesTronco`:
+  - braços com degradê e o punho da manga;
+  - tronco com degradê, a sombra da cabeça e as pregas. Com `metal`, o degradê é de metal e as pregas viram a linha
+    da placa;
+  - cinto com fivela de ouro, luz na borda e contorno;
+  - gola (`detalhe`) com sombra, lenço (`lenco`) com nó e duas pontas, e medalha (`emblema`);
+  - ombreiras (`ombreiras`, a cor do metal), que também põem uma faixa de metal nos braços.
+- `pesCabeca`: orelhas, a cabeça com degradê radial e o cabelo da frente (`pesCabelo`) ou o capuz (`pesCapuz`, com a
+  sombra de dentro e a costura). As sobrancelhas ficam inclinadas com `bravo` e grossas e claras com `velho`.
+- `pesCabelo`: franja de mechas arredondadas, mechas dos lados no cabelo comprido, fios mais escuros e um anel de
+  brilho. As tranças são uma faixa com marcas em V, ponta e laço.
+- `pesCabeloAtras`: cabelo solto comprido atrás da cabeça, rabo de cavalo ou coque.
+- `pesRosto`:
+  - bochechas, menos com barba ou olhos acesos;
+  - olhos (`pesOlhos`): oval escuro com o reflexo marrom embaixo e dois brilhos, mais apertados com `velho`;
+  - ou os olhos acesos: órbita escura, brilho, núcleo e reflexo;
+  - rugas, nariz e a cicatriz com pontos;
+  - barba (`pesBarba`, com costeletas e bigode; com `barbaLonga`, comprida e em ponta) ou a boca, que fica reta com
+    `bravo` ou com olhos acesos.
+  - Os óculos foram desenhados de novo. Os outros enfeites de rosto (óculos escuros, tapa-olho, bigode e máscara)
+    continuam os de antes, e a máscara desenha os olhos novos por cima.
+- `pesCapa`: barra ondulada, ou recortada com `capaRasgada`.
+- `pesAsas`: penas em camadas.
+- `pesAljava`: a aljava aparece por cima do ombro esquerdo, com as penas das flechas.
+
+**Opções novas no `PESSOAS`.**
+
+| Opção | O que faz | Quem usa |
+| --- | --- | --- |
+| `penteado` | `'trancas'`, `'rabo'` ou `'coque'` | tranças: Lia e Iara; rabo: Brígida, Lina e Helena; coque: Valéria |
+| `velho` | rugas, olhos mais apertados e sobrancelhas grossas e claras | Isolde, Teodoro, Abílio, Bento, Ondo, Gusmão, Florinda, Celeste e o Mineiro Perdido |
+| `barbaLonga` | barba comprida em ponta | Teodoro |
+| `bravo` | sobrancelhas inclinadas e boca reta | Saqueador e Cavaleiro Caído |
+| `cicatriz` | cicatriz com pontos no olho esquerdo | Saqueador |
+| `olhosAcesos` | a cor dos olhos que brilham | Mineiro Perdido e Cavaleiro Caído |
+| `ombreiras` | a cor do metal das ombreiras | Guarda, Torvan, Duarte, Bruto, Sir Bruno, Helena, Escudeiro e Cavaleiro Caído |
+| `metal` | peito de armadura | Guarda, Torvan, Duarte, Bruto, Sir Bruno e Cavaleiro Caído |
+| `capaRasgada` | barra da capa recortada | Cavaleiro Caído |
+| `botas` | a cor das botas | Cavaleiro Caído |
+
+**Mestra Isolde.** A entrada dela tinha `barba` (o desenho antigo dava barba para ela), mas ela é mulher. Agora tem
+cabelo comprido prateado (`cabelo: '#e8e4dc', cabeloLongo: true`) e `velho`.
+
+**Chapéus.** `pesChapeu` desenha de novo os 9 chapéus dos moradores: `tiara`, `elmo` (com protetor de nariz), `mago`
+(ponta caída, faixa dourada e estrela), `bandana`, `palha`, `pena`, `gorro` (com pompom), `cartola` e `aureola`. A
+cor vem de `corChapeu`. Os 15 chapéus que só o herói usa ficaram como estavam e são do lote 6: antenas, chifres,
+cogumelo, coroa, coruja, espantalho, estelar, estrelado, festa, flores, laço, lobo, orelhas, penas celestes e touca.
+Eles continuam servindo na cabeça nova.
+
+**Armas.**
+- Na frente do corpo (`pesArmaFrente`), o cabo passa pela mão direita, em (31,6; 43,6):
+  - espada, montante, machado, maça, martelo e picareta;
+  - faca, adagas e katar (adagas e katar nas duas mãos);
+  - livro, e as manoplas, que ficam no lugar das mãos.
+- Atrás do braço (`pesArmaAtras`), com a mão desenhada por cima do cabo: lança (com fita vermelha), cajado (com a
+  esfera acesa entre duas garras) e arco (com a aljava nas costas).
+- A `picareta` é nova e só o Mineiro Perdido usa (antes ele tinha um machado).
+- No martelo e na maça antigos, a cabeça da arma ficava atrás da cabeça da pessoa. Agora o cabo é mais curto e a
+  cabeça da arma fica no ombro.
+
+**Monstros.**
+- `mineiro`:
+  1. um brilho azul atrás e a pessoa com picareta, elmo, `velho` e olhos acesos;
+  2. os pés somem (`destination-out`), o desenho fica azulado (`tingir`) e meio transparente (`destination-in`);
+  3. névoa nos pés e o lampião aceso no capacete.
+- `cavaleiroCaido`: fumaça escura antes e depois da pessoa, e rachaduras com brilho vermelho na armadura. Os dois
+  pontos vermelhos antigos dos olhos (em y = 22) pareciam bochechas e saíram; os olhos acesos ficam no lugar dos
+  olhos.
+- `saqueador` e `escudeiro` usam `pessoa` com as opções novas.
+
+**Chapéus altos.** A cartola, o chapéu de mago, o chapéu de pena e a auréola saíam do canvas de 60 unidades.
+- Os moradores (`npc...`) com um desses chapéus agora têm canvas de 40×72, com a pessoa 12 unidades mais para baixo,
+  como o herói. São 9: Isolde, Teodoro, Abílio, Seraphel, Iara, Lírio, Mirela, Ravi e o Mercador Viajante.
+- `G.origemSprite(chave)` devolve a origem que deixa os pés no mesmo lugar: (0,94 × 60 + 12) / 72 = 0,95 nos altos e
+  0,94 nos outros. O `criarNpcs` (`js/jogo.js`) usa `def.origem || G.origemSprite(def.sprite)`.
+- O Seu Abílio já tinha o canvas alto numa entrada à parte. Agora ele sai do mesmo laço dos outros.
+- O `exportar.js` usa a mesma origem na coluna "Pés" da `LISTA.md`.
+
+**Figuras das classes só quando pedirem.** As 31 figuras `heroi...` não aparecem no jogo, porque o herói é montado em
+camadas (`G.texturaHeroi`). Agora elas entram no `naHora`, como os equipamentos e as cartas: o `G.criarTexturas` não
+as desenha mais ao abrir o jogo, e quem precisar pede com `G.texturaNaHora(cena, chave)`. A exportação usa
+`G.arte.desenhar` e não muda.
+
+**`volume()` mais rápido.** Sem `textura` e com `baixo: 0`, o recorte de dentro não desenha nada. Agora ele é pulado,
+e o resultado sai igual.
+
+**Custo medido** (iPhone 13 simulado com o processador 4 vezes mais lento):
+- As 41 pessoas que o jogo desenha ao abrir levam de 44 a 66 ms, contra 14 a 19 ms antes. Cada número é o menor
+  tempo de 7 rodadas, e foram 4 medições de cada versão.
+- As 31 figuras das classes levavam de 9 a 13 ms e saíram da abertura. Com o desenho novo, levariam de 35 a 46 ms.
+- No saldo, a abertura ficou uns 30 ms mais lenta.
+- Tempo total do `G.criarTexturas`: 1,82 s em média, contra 1,85 s na 0.20.5 (4 rodadas de cada, alternadas). A
+  diferença fica dentro da variação entre rodadas, que foi de uns 300 ms.
+- Memória das texturas na tela de um celular: 14,1 MB (280 texturas), contra 15,2 MB (311). As 31 a menos são as
+  figuras das classes.
+- O `texturas.js` passou de 531 KB para 572 KB. Compactado, foi de 136 KB para 146 KB.
+
+**Pasta `assets`.**
+- Foram exportadas de novo as imagens dos moradores, dos ajudantes e dos 4 monstros com corpo de gente (`jogo` e
+  `4x`). Também saíram de novo as cartas do Saqueador, do Mineiro e do Cavaleiro Caído, que mostram o retrato deles.
+- As folhas de catálogo e as imagens de referência do herói também saíram de novo.
+- Na lista, os 9 moradores de chapéu alto passaram de 80×120 para 80×144, com os pés a 95% da altura.
+- O `LEIA-ME.md` agora conta 366 imagens que podem ser trocadas e 9 prédios. Os dois pedaços da muralha do lote 4
+  não estavam contados.

@@ -63,16 +63,16 @@ Moradores, mestres de classe e guardas.
 
 | Arquivo | Nome | Tamanho no jogo | 4× | Pés |
 | --- | --- | --- | --- | --- |
-| npcAbilio.png | Seu Abílio, o Chapeleiro | 80×144 | 320×576 | meio, 95% da altura |
 | npcLia.png | Instrutora Lia | 80×120 | 320×480 | meio, 94% da altura |
 | npcCurandeira.png | Irmã Clara, a Curandeira | 80×120 | 320×480 | meio, 94% da altura |
 | npcGuarda.png | Guarda de Valdora | 80×120 | 320×480 | meio, 94% da altura |
 | npcEspadachim.png | Mestre Torvan | 80×120 | 320×480 | meio, 94% da altura |
-| npcMago.png | Mestra Isolde | 80×120 | 320×480 | meio, 94% da altura |
+| npcMago.png | Mestra Isolde | 80×144 | 320×576 | meio, 95% da altura |
 | npcPatrulheiro.png | Mestre Kael | 80×120 | 320×480 | meio, 94% da altura |
 | npcVidente.png | Mestra Aurora | 80×120 | 320×480 | meio, 94% da altura |
 | npcDuarte.png | Capitão Duarte | 80×120 | 320×480 | meio, 94% da altura |
-| npcMercador.png | Mercador Viajante | 80×120 | 320×480 | meio, 94% da altura |
+| npcMercador.png | Mercador Viajante | 80×144 | 320×576 | meio, 95% da altura |
+| npcAbilio.png | Seu Abílio, o Chapeleiro | 80×144 | 320×576 | meio, 95% da altura |
 | npcFlorinda.png | Dona Florinda, a Criadora | 80×120 | 320×480 | meio, 94% da altura |
 | npcGuardia.png | Guardiã Nina / Guardiã Tânia | 80×120 | 320×480 | meio, 94% da altura |
 | npcJoca.png | Fazendeiro Joca | 80×120 | 320×480 | meio, 94% da altura |
@@ -84,18 +84,18 @@ Moradores, mestres de classe e guardas.
 | npcFeirante.png | Mestre Otávio | 80×120 | 320×480 | meio, 94% da altura |
 | npcCavaleiro.png | Dama Rubra Helena | 80×120 | 320×480 | meio, 94% da altura |
 | npcGuardiao.png | Sir Bruno, o Guardião | 80×120 | 320×480 | meio, 94% da altura |
-| npcArcanjo.png | Arcanjo Seraphel | 80×120 | 320×480 | meio, 94% da altura |
-| npcSabio.png | Velho Teodoro, o Sábio | 80×120 | 320×480 | meio, 94% da altura |
-| npcCacador.png | Caçadora Iara | 80×120 | 320×480 | meio, 94% da altura |
-| npcBardo.png | Lírio, o Bardo | 80×120 | 320×480 | meio, 94% da altura |
+| npcArcanjo.png | Arcanjo Seraphel | 80×144 | 320×576 | meio, 95% da altura |
+| npcSabio.png | Velho Teodoro, o Sábio | 80×144 | 320×576 | meio, 95% da altura |
+| npcCacador.png | Caçadora Iara | 80×144 | 320×576 | meio, 95% da altura |
+| npcBardo.png | Lírio, o Bardo | 80×144 | 320×576 | meio, 95% da altura |
 | npcSacerdote.png | Madre Celeste | 80×120 | 320×480 | meio, 94% da altura |
 | npcMonge.png | Mestre Ondo | 80×120 | 320×480 | meio, 94% da altura |
 | npcLamina.png | Corvo Cinzento | 80×120 | 320×480 | meio, 94% da altura |
-| npcTrapaceiro.png | Dona Mirela, a Esperta | 80×120 | 320×480 | meio, 94% da altura |
+| npcTrapaceiro.png | Dona Mirela, a Esperta | 80×144 | 320×576 | meio, 95% da altura |
 | npcForjador.png | Velho Gusmão | 80×120 | 320×480 | meio, 94% da altura |
 | npcAlquimista.png | Dra. Valéria | 80×120 | 320×480 | meio, 94% da altura |
 | npcEstabulo.png | Tonico, o Cavalariço | 80×120 | 320×480 | meio, 94% da altura |
-| npcRavi.png | Explorador Ravi | 80×120 | 320×480 | meio, 94% da altura |
+| npcRavi.png | Explorador Ravi | 80×144 | 320×576 | meio, 95% da altura |
 | npcSelene.png | Anciã Selene, Guardiã da Fonte | 80×120 | 320×480 | meio, 94% da altura |
 
 ## ajudantes (3)

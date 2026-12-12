@@ -229,7 +229,7 @@
       for (const n of lista) {
         const def = G.NPCS[n.id];
         if (!def) continue;
-        const e = this.ent(def.sprite, n.x, n.y, 1, def.origem || 0.94);
+        const e = this.ent(def.sprite, n.x, n.y, 1, def.origem || G.origemSprite(def.sprite));
         e.npc = def; e.id = n.id;
         m.bloq[n.y * m.W + n.x] = 1;
         const p = G.iso(n.x, n.y);

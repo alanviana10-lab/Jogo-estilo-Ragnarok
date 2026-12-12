@@ -21,6 +21,60 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.6 (arte caprichada, lote 5 de 6)
+
+- **Pessoas com corpo novo:** os moradores, mestres, guardas e ajudantes foram desenhados de novo, com luz e sombra
+  (a luz vem do alto, à esquerda). Eles ganharam:
+  - orelhas e mãos, olhos com brilho, sobrancelhas, nariz, boca e bochechas coradas;
+  - cabelo com franja de mechas e brilho;
+  - roupa com pregas e a sombra da cabeça no peito, cinto com fivela de ouro, punho nas mangas e botas de cano;
+  - saias com pregas e barra, e gola, lenço e medalha com sombra e brilho.
+- **Cada um com o seu jeito:**
+  - penteados: a Instrutora Lia e a Caçadora Iara usam tranças; Brígida (a Ferreira), Lina e a Dama Rubra Helena usam
+    rabo de cavalo; a Dra. Valéria usa coque;
+  - os mais velhos têm rugas, olhos mais apertados e sobrancelhas grossas e claras. São a Mestra Isolde, o Velho
+    Teodoro, Seu Abílio, Seu Bento, Mestre Ondo, Velho Gusmão, Dona Florinda e Madre Celeste. O Velho Teodoro tem
+    barba comprida;
+  - os de armadura têm peito de metal e ombreiras: o Guarda de Valdora, Mestre Torvan, Capitão Duarte, Sir Bruno e o
+    Bruto. A Dama Rubra Helena e o Escudeiro dela também ganharam ombreiras.
+- **Chapéus dos moradores (9):**
+  - tiara, elmo com protetor de nariz e bandana;
+  - chapéu de mago com a ponta caída, faixa dourada e estrela;
+  - chapéu de palha, chapéu de pena, gorro com pompom, cartola e auréola.
+- **Armas na mão (14):**
+  - espada, montante, machado, maça, martelo, faca, adagas, katar, livro e manoplas;
+  - lança, cajado e arco, com a aljava nas costas;
+  - a picareta nova do Mineiro Perdido.
+  - A cabeça do martelo e a da maça ficavam escondidas atrás da cabeça de quem segurava. Agora elas ficam no ombro, à
+    vista.
+- **Monstros com corpo de gente (4):**
+  - o Saqueador das Colinas tem cara de bravo e uma cicatriz no olho;
+  - o Mineiro Perdido virou um fantasma de verdade, com olhos acesos, picareta, lampião no capacete e as pernas
+    sumindo na névoa;
+  - o Cavaleiro Caído tem armadura escura rachada com brilho vermelho por dentro, capa rasgada, olhos acesos e fumaça
+    nos pés. Os dois pontos vermelhos dos olhos antigos pareciam bochechas e saíram;
+  - o Escudeiro da Dama Rubra ganhou ombreiras.
+- **Mestra Isolde:** o desenho antigo dava barba para ela. Agora ela tem cabelo comprido prateado.
+- **Chapéus altos inteiros:** a cartola, o chapéu de mago, o chapéu de pena e a auréola saíam cortados em cima. Os 9
+  moradores que usam esses chapéus ganharam mais espaço na imagem, e os pés continuam no mesmo lugar.
+- **O herói:** o herói do jogador usa o mesmo corpo e as mesmas armas, então ele também já aparece com o desenho novo.
+  Ficam para o lote 6:
+  - os chapéus e os enfeites de rosto que só o herói usa (eles servem na cabeça nova);
+  - as montarias;
+  - os detalhes da roupa de cada classe.
+- **Custo:** no teste com um celular lento, o jogo leva uns 30 ms a mais para abrir (menos que a variação entre uma
+  rodada e outra) e usa 1,1 MB a menos de memória.
+  - As pessoas novas levam mais tempo para desenhar, mas o jogo deixou de desenhar as figuras das 31 classes ao abrir.
+  - Essas figuras não aparecem no jogo, porque o herói é montado em camadas. Agora elas só são desenhadas quando
+    alguém pede, como na exportação de imagens.
+- **Pasta `assets`:** as imagens das pessoas e dos monstros com corpo de gente foram exportadas de novo. Também saíram
+  de novo as cartas deles, que mostram o retrato do monstro.
+  - Os 9 moradores de chapéu alto agora têm 80×144 (antes, 80×120), com os pés a 95% da altura.
+  - Quem já fez uma imagem própria para um deles precisa refazer nessa proporção.
+- **Próximo:** o herói, com as roupas das classes, os chapéus, os rostos, as armas e as montarias (lote 6).
+
+Detalhes na seção 27.8 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.5 (arte caprichada, lote 4 de 6)
 
 - **Templo:** base de mármore em dois degraus com escada na frente, colunas com capitel, porta dupla em arco com cravos
@@ -485,7 +539,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.5) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.6) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

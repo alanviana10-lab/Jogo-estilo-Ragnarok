@@ -98,11 +98,11 @@ const CHAO = { g: 'Grama', f: 'Grama de bosque', c: 'Capim seco', d: 'Terra', s:
         pasta = pastaManual[chave]; nome = NOMES[chave] || chave;
         if (chave === 'toquinhoToco') pes = pct(G.MONSTROS.toquinho.ori || 0.9);
         else if (pasta === 'cenario') pes = pct((G.OBJ[chave] || { ori: 0.9 }).ori);
-        else if (pasta === 'objetos') { if (npcs[chave]) nome = npcs[chave].nomes.join(' / '); pes = pct((npcs[chave] && npcs[chave].ori) || 0.94); }
+        else if (pasta === 'objetos') { if (npcs[chave]) nome = npcs[chave].nomes.join(' / '); pes = pct((npcs[chave] && npcs[chave].ori) || G.origemSprite(chave)); }
         else if (pasta === 'companheiros') pes = pct(ORIGEM_FIXA[chave] || 0.9);
         else pes = chave === 'feixe' ? 'meio, embaixo' : 'centro';
       }
-      else if (npcs[chave]) { pasta = 'npcs'; nome = npcs[chave].nomes.join(' / '); pes = pct(npcs[chave].ori || 0.94); }
+      else if (npcs[chave]) { pasta = 'npcs'; nome = npcs[chave].nomes.join(' / '); pes = pct(npcs[chave].ori || G.origemSprite(chave)); }
       else { pasta = 'outros'; nome = chave; pes = '?'; }
       return { chave, w, h, pasta, nome, pes, troca };
     });

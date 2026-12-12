@@ -3,7 +3,7 @@
 Aqui estão todas as imagens do jogo em PNG, para você melhorar a arte quando quiser.
 O jogo desenha tudo por código. Se você fizer uma imagem com o mesmo nome de um desenho e colocar na lista de trocas, o jogo passa a usar a sua no lugar.
 
-São 363 imagens que podem ser trocadas, mais 68 de referência (o herói).
+São 366 imagens que podem ser trocadas, mais 68 de referência (o herói).
 
 ## O que tem em cada pasta
 
@@ -32,7 +32,7 @@ Dentro de `jogo/` e de `4x/` as imagens estão separadas assim:
 | `ajudantes` | 3 | Ajudantes do Capitão Duarte |
 | `companheiros` | 5 | Aves do Patrulheiro, carrinho do Feirante e flor do Alquimista |
 | `cenario` | 17 | Árvores, pedras, colunas, fogueira e outros objetos do mapa |
-| `predios` | 7 | Casas, templo, muro, torre e fonte |
+| `predios` | 9 | Casas, templo, os dois pedaços da muralha de Valdora, muro em ruínas, torre e fonte |
 | `chao` | 25 | Ladrilhos do chão (grama, terra, água, pedra, caverna...) |
 | `efeitos` | 16 | Magias, golpes, portal, sombra |
 | `itens` | 64 | Itens da mochila |
