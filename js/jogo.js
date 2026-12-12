@@ -175,7 +175,8 @@
 
     // ---------- montagem ----------
     criarObjeto(o, lista) {
-      const pr = G.predios[o.tipo];
+      const arte = o.arte || o.tipo; // v0.20.5: o mesmo tipo pode ter outro desenho (trechos da muralha)
+      const pr = G.predios[arte];
       if (pr) {
         // Prédio em tiras: cada tira tem a profundidade da borda da frente do prédio naquela coluna
         const md = pr.md;
@@ -186,7 +187,7 @@
           const sx = ox + i * 32;
           const meio = Phaser.Math.Clamp(sx + 16, Lx, Rx);
           const frente = meio <= B.x ? Ly + (meio - Lx) * 0.5 : B.y - (meio - B.x) * 0.5;
-          lista.push(this.add.image(sx, oy, o.tipo, 't' + i).setOrigin(0, 0).setScale(0.5 * TX).setDepth(frente - 2));
+          lista.push(this.add.image(sx, oy, arte, 't' + i).setOrigin(0, 0).setScale(0.5 * TX).setDepth(frente - 2));
         }
         return;
       }

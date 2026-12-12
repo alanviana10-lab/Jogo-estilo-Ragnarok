@@ -24,7 +24,7 @@ const PASTAS = {
   companheiros: 'Aves do Patrulheiro, carrinho do Feirante e flor do Alquimista.',
   cenario: 'Árvores, pedras e outros objetos do mapa.',
   objetos: 'Objetos de missão e de história que o herói toca para ler.',
-  predios: 'Casas, templo, muro, torre e fonte. O jogo corta o prédio em tiras de 32 unidades para desenhar na frente ou atrás do herói.',
+  predios: 'Casas, templo, trechos da muralha, muro em ruínas, torre e fonte. O jogo corta o prédio em tiras de 32 unidades para desenhar na frente ou atrás do herói.',
   chao: 'Ladrilhos do chão (losangos). O jogo recorta cada um no formato de losango.',
   efeitos: 'Efeitos de magia e de luta. Os brancos e cinzas são pintados de outras cores pelo jogo: deixe-os claros.',
   itens: 'Itens da mochila (também aparecem no chão quando caem).',
@@ -51,7 +51,8 @@ const NOMES = {
   flecha: 'Flecha', feixe: 'Feixe de luz', area: 'Área de magia (o jogo pinta)', onda: 'Onda de choque (o jogo pinta)',
   armadilha: 'Armadilha', laco: 'Laço', nota: 'Nota musical (o jogo pinta)', toquinhoToco: 'Toquinho disfarçado de toco',
   casaVermelha: 'Casa de telhado vermelho', casaAzul: 'Casa de telhado azul', casaVerde: 'Casa de telhado verde', templo: 'Templo',
-  muro: 'Muro', torre: 'Torre', fonte: 'Fonte da praça',
+  muro: 'Muro em ruínas (pedaço solto)', muroX: 'Muralha (trecho leste-oeste)', muroY: 'Muralha (trecho norte-sul)',
+  torre: 'Torre', fonte: 'Fonte da praça',
 };
 const PASTA_DE = {
   cenario: ['arvore', 'pinheiro', 'pedra', 'rochedo', 'arbusto', 'arbustoSeco', 'canteiro', 'lanterna', 'barricada', 'paredeCaverna', 'estalagmite', 'cristal', 'barraca', 'fogueira', 'caixote', 'coluna', 'colunaQuebrada'],

@@ -769,14 +769,18 @@
   // ---------- prédios em perspectiva isométrica ----------
   // Todo prédio é uma caixa w×h casas, com paredes e telhado; a textura é fatiada em
   // tiras verticais para cada tira ter sua própria profundidade (ver jogo.js).
+  // v0.20.5: "estilo" escolhe um desenho próprio (desenhaEstilo). muroX e muroY são os trechos da muralha de
+  // Valdora (o mapa escolhe com a opção arte); o muro comum é o pedaço solto das Ruínas Celestes.
   const PREDIOS = {
     casaVermelha: { w: 4, h: 3, parede: '#efe2c4', paredeS: '#d6c7a5', telhado: '#c4523d', alt: 30, altT: 26, porta: true, janelas: 2, enxaimel: true, alicerce: true, chamine: true },
     casaAzul: { w: 3, h: 4, parede: '#ede6d6', paredeS: '#d2c9b6', telhado: '#4a78b0', alt: 30, altT: 26, porta: true, janelas: 2, alicerce: true, chamine: true },
     casaVerde: { w: 5, h: 4, parede: '#e8dcc0', paredeS: '#cfc1a0', telhado: '#4f8a4a', alt: 34, altT: 30, porta: true, janelas: 3, enxaimel: true, alicerce: true, chamine: true },
-    templo: { w: 7, h: 6, parede: '#f4f1ea', paredeS: '#dad5ca', telhado: '#d6a93c', alt: 44, altT: 40, porta: true, janelas: 0, colunas: true },
-    muro: { w: 1, h: 1, parede: '#b4ada0', paredeS: '#979084', telhado: '#cfc8bb', alt: 38, altT: 0, ameias: true, pedras: true },
-    torre: { w: 1, h: 1, parede: '#aea79a', paredeS: '#908a7e', telhado: '#7d4a3a', alt: 58, altT: 26, pedras: true },
-    fonte: { w: 3, h: 3, parede: '#c9c2b4', paredeS: '#aaa395', telhado: '#5aa8de', alt: 9, altT: 0, fonte: true, pedras: false },
+    templo: { w: 7, h: 6, parede: '#f4f1ea', paredeS: '#dad5ca', telhado: '#d6a93c', alt: 54, altT: 30, estilo: 'templo' },
+    muro: { w: 1, h: 1, parede: '#b4ada0', paredeS: '#979084', telhado: '#cfc8bb', alt: 38, altT: 0, estilo: 'muro' },
+    muroX: { w: 1, h: 1, parede: '#b4ada0', paredeS: '#979084', telhado: '#cfc8bb', alt: 38, altT: 0, estilo: 'muro', lado: 'x' },
+    muroY: { w: 1, h: 1, parede: '#b4ada0', paredeS: '#979084', telhado: '#cfc8bb', alt: 38, altT: 0, estilo: 'muro', lado: 'y' },
+    torre: { w: 1, h: 1, parede: '#aea79a', paredeS: '#908a7e', telhado: '#7d4a3a', alt: 58, altT: 26, estilo: 'torre' },
+    fonte: { w: 3, h: 3, parede: '#c9c2b4', paredeS: '#aaa395', telhado: '#5aa8de', alt: 9, altT: 0, fonte: true, estilo: 'fonte' },
   };
 
   function medidasPredio(p) {
@@ -796,6 +800,7 @@
   // v0.20: paredes com sombra do beiral e do chão, alicerce de pedra, enxaimel com mãos-francesas,
   // porta de tábuas com degrau, janelas com moldura, venezianas e floreira, telhas, cumeeiras e chaminé
   function desenhaPredio(c, p, md) {
+    if (p.estilo) { desenhaEstilo(c, p, md); return; } // v0.20.5: templo, muro, torre e fonte
     const { T, R, B, L } = md;
     const up = (q, a) => [q[0], q[1] - a];
     const a = p.alt;
@@ -814,10 +819,6 @@
       const face = () => faixa(P, Q, 0, a);
       face(); c.fillStyle = cor; c.fill();
       dentro(c, face, () => {
-        if (p.pedras) {
-          c.strokeStyle = 'rgba(60,50,40,.35)'; c.lineWidth = 1;
-          for (let hh = 9; hh < a; hh += 9) linhaFace(P, Q, 0, hh, 1, hh);
-        }
         const hb = Math.min(8, a * 0.3);
         for (let i = 0; i < 4; i++) { faixa(P, Q, (hb * i) / 4, (hb * (i + 1)) / 4); c.fillStyle = `rgba(40,25,20,${0.16 - i * 0.04})`; c.fill(); }
         if (p.altT) { faixa(P, Q, a - 7, a); c.fillStyle = 'rgba(70,40,25,.2)'; c.fill(); faixa(P, Q, a - 3.5, a); c.fill(); }
@@ -848,20 +849,12 @@
         }
       }
     }
-    if (p.colunas) {
-      for (const [P, Q, cor] of [[L, B, '#ffffff'], [B, R, '#e6e1d6']]) {
-        for (let t = 0.1; t < 0.95; t += 0.2) {
-          const b0 = naFace(P, Q, t, 0);
-          rr(c, b0[0] - 2.5, b0[1] - a + 4, 5, a - 4, 2); pinta(c, cor, 1.2);
-        }
-      }
-    }
     if (porta) {
       const [t1, t2] = porta, ph = Math.min(22, a * 0.7);
       const q = (t, h) => naFace(L, B, t, h);
-      poli(c, [q(t1 - 0.025, 0), q(t2 + 0.025, 0), q(t2 + 0.025, ph + 2.2), q(t1 - 0.025, ph + 2.2)]); pinta(c, p.colunas ? '#6e5230' : '#56371f', 1.4);
+      poli(c, [q(t1 - 0.025, 0), q(t2 + 0.025, 0), q(t2 + 0.025, ph + 2.2), q(t1 - 0.025, ph + 2.2)]); pinta(c, '#56371f', 1.4);
       const folha = () => poli(c, [q(t1, 0), q(t2, 0), q(t2, ph), q(t1, ph)]);
-      folha(); c.fillStyle = p.colunas ? '#8a6a3a' : '#84552f'; c.fill();
+      folha(); c.fillStyle = '#84552f'; c.fill();
       dentro(c, folha, () => {
         c.strokeStyle = 'rgba(40,20,10,.5)'; c.lineWidth = 1;
         for (const f of [1 / 3, 2 / 3]) { const t = t1 + (t2 - t1) * f; c.beginPath(); c.moveTo(...q(t, 0)); c.lineTo(...q(t, ph)); c.stroke(); }
@@ -908,33 +901,12 @@
       poli(c, [mais(up(d0, s), o), mais(up(d1, s), o), mais(d1, o), mais(d0, o)]); pinta(c, '#988f82', 1.1);
       poli(c, [up(d0, s), up(d1, s), mais(up(d1, s), o), mais(up(d0, s), o)]); pinta(c, '#c2b9aa', 1.1);
     }
-    // topo
-    const Tu = up(T, a), Ru = up(R, a), Bu = up(B, a), Lu = up(L, a);
-    if (p.fonte) {
-      poli(c, [Tu, Ru, Bu, Lu]); pinta(c, p.parede);
-      const ins = (P, Q, k) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k];
-      const cx = (Tu[0] + Bu[0]) / 2, cy = (Tu[1] + Bu[1]) / 2;
-      const k = 0.18;
-      poli(c, [ins(Tu, [cx, cy], k * 1.6), ins(Ru, [cx, cy], k), ins(Bu, [cx, cy], k * 1.6), ins(Lu, [cx, cy], k)]);
-      pinta(c, grad(c, Tu[1], Bu[1], '#7cc2ec', '#3d8fcb'), 1.5);
-      rr(c, cx - 5, cy - 26, 10, 26, 3); pinta(c, '#d8d2c6', 1.8);
-      ell(c, cx, cy - 26, 10, 4); pinta(c, '#cfc8bb', 1.6);
-      c.strokeStyle = 'rgba(200,235,255,.9)'; c.lineWidth = 2;
-      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(cx, cy - 30); c.quadraticCurveTo(cx + s * 16, cy - 40, cx + s * 22, cy - 6); c.stroke(); }
-      c.fillStyle = 'rgba(255,255,255,.6)'; ell(c, cx - 14, cy - 2, 5, 1.6); c.fill(); ell(c, cx + 12, cy + 4, 4, 1.4); c.fill();
-      return;
-    }
-    if (!p.altT) {
-      poli(c, [Tu, Ru, Bu, Lu]); pinta(c, p.telhado);
-      if (p.ameias) {
-        const blocos = [[Lu, Bu], [Bu, Ru]];
-        for (const [P, Q] of blocos) for (const t of [0.12, 0.62]) {
-          const b0 = naFace(P, Q, t, 0), b1 = naFace(P, Q, t + 0.26, 0);
-          poli(c, [b0, b1, [b1[0], b1[1] - 7], [b0[0], b0[1] - 7]]); pinta(c, p.parede, 1.4);
-        }
-      }
-      return;
-    }
+    telhadoQuatroAguas(c, p, up(T, a), up(R, a), up(B, a), up(L, a));
+    if (p.chamine) chamine(c, p, md);
+  }
+
+  // Telhado de quatro águas com telhas, cumeeiras claras e beiral (o das casas). Devolve o ápice e os cantos.
+  function telhadoQuatroAguas(c, p, Tu, Ru, Bu, Lu) {
     const e = 6;
     const Tr = [Tu[0], Tu[1] - e * 0.5], Rr = [Ru[0] + e, Ru[1]], Br = [Bu[0], Bu[1] + e * 0.5], Lr = [Lu[0] - e, Lu[1]];
     const ap = [(Tu[0] + Bu[0]) / 2, (Tu[1] + Bu[1]) / 2 - p.altT];
@@ -951,10 +923,28 @@
       c.strokeStyle = clareia(p.telhado, 0.45); c.lineWidth = 1.6; c.globalAlpha = 0.65;
       for (const P of [Tr, Lr, Br, Rr]) { c.beginPath(); c.moveTo(P[0] - 0.5, P[1] - 1.4); c.lineTo(ap[0] - 0.5, ap[1] - 1.4); c.stroke(); }
     });
-    if (p.colunas) { circ(c, ap[0], ap[1] - 3, 4); pinta(c, '#f2d36a', 1.5); }
-    if (p.chamine) chamine(c, p, md);
+    return { ap, Tr, Rr, Br, Lr };
   }
-
+  // Telhas numa água retangular: o beiral vai de P a Q e a cumeeira de P2 a Q2 (as fileiras ficam paralelas a eles)
+  function telhasRetas(c, P, Q, P2, Q2) {
+    const lerp = (U, V, f) => [U[0] + (V[0] - U[0]) * f, U[1] + (V[1] - U[1]) * f];
+    const ex = Q[0] - P[0], ey = Q[1] - P[1];
+    const n = Math.max(3, Math.round(Math.abs(ex * (P2[1] - P[1]) - ey * (P2[0] - P[0])) / Math.hypot(ex, ey) / 5.5));
+    const passo = [(P[0] - P2[0]) / n, (P[1] - P2[1]) / n];
+    c.lineWidth = 1;
+    for (let k = 0; k < n; k++) {
+      const a0 = lerp(P, P2, k / n), b0 = lerp(Q, Q2, k / n), fol = k % 2 ? 0.5 : 0;
+      const m = Math.max(2, Math.round(Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) / 7));
+      c.beginPath();
+      for (let j = -1; j <= m; j++) {
+        const s0 = (j + fol) / m, s1 = (j + 1 + fol) / m, u = lerp(a0, b0, s0), v = lerp(a0, b0, s1), md = lerp(a0, b0, (s0 + s1) / 2);
+        if (j === -1) c.moveTo(...u);
+        c.quadraticCurveTo(md[0] + passo[0] * 0.55, md[1] + passo[1] * 0.55, v[0], v[1]);
+      }
+      c.strokeStyle = 'rgba(40,10,0,.3)'; c.stroke();
+      c.save(); c.translate(-passo[0] * 0.18, -passo[1] * 0.18); c.strokeStyle = 'rgba(255,235,215,.16)'; c.stroke(); c.restore();
+    }
+  }
   // Telhas numa água do telhado (triângulo com o beiral P→Q e o ápice A): fileiras paralelas ao beiral,
   // cada telha com a ponta arredondada para baixo, desencontradas de uma fileira para a outra
   function telhas(c, P, Q, A) {
@@ -2245,50 +2235,18 @@
     canteiro: [44, 32, desenhaCanteiro],
     lanterna: [16, 56, desenhaLanterna],
     barricada: [64, 40, desenhaBarricada],
-    sombra: [40, 16, (c) => { c.fillStyle = 'rgba(0,0,0,.26)'; ell(c, 20, 8, 19, 7); c.fill(); }],
-    marca: [34, 18, (c) => { c.strokeStyle = '#fffbe8'; c.lineWidth = 2.2; ell(c, 17, 9, 14, 6.5); c.stroke(); }],
-    anel: [48, 24, (c) => {
-      c.strokeStyle = '#ff5544'; c.lineWidth = 2.6; ell(c, 24, 12, 20, 8.5); c.stroke();
-      c.strokeStyle = 'rgba(255,90,70,.4)'; c.lineWidth = 1.2; ell(c, 24, 12, 15, 6); c.stroke();
-    }],
-    brilho: [64, 64, (c) => {
-      const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
-      g.addColorStop(0, 'rgba(255,248,200,1)'); g.addColorStop(0.4, 'rgba(255,214,90,.7)'); g.addColorStop(1, 'rgba(255,190,40,0)');
-      c.fillStyle = g; circ(c, 32, 32, 31); c.fill();
-    }],
-    faisca: [14, 14, (c) => {
-      poli(c, [[7, 0], [8.6, 5.4], [14, 7], [8.6, 8.6], [7, 14], [5.4, 8.6], [0, 7], [5.4, 5.4]]);
-      c.fillStyle = '#fff6c8'; c.fill();
-    }],
-    portal: [120, 60, (c) => {
-      const g = c.createRadialGradient(60, 30, 4, 60, 30, 58);
-      g.addColorStop(0, 'rgba(230,250,255,.95)'); g.addColorStop(0.35, 'rgba(120,210,255,.65)'); g.addColorStop(1, 'rgba(60,140,255,0)');
-      c.save(); c.scale(1, 0.5); c.fillStyle = g; circ(c, 60, 60, 58); c.fill(); c.restore();
-      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5;
-      for (let k = 0; k < 3; k++) { ell(c, 60, 30, 22 + k * 12, 11 + k * 6); c.globalAlpha = 0.8 - k * 0.22; c.stroke(); }
-      c.globalAlpha = 1;
-    }],
-    bolha: [10, 10, (c) => { circ(c, 5, 5, 4); c.fillStyle = 'rgba(200,240,255,.9)'; c.fill(); }],
-    bola: [20, 20, (c) => {
-      const g = c.createRadialGradient(10, 10, 0, 10, 10, 10);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = g; circ(c, 10, 10, 10); c.fill();
-    }],
-    flecha: [28, 8, (c) => {
-      c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.moveTo(2, 4); c.lineTo(22, 4); c.stroke();
-      c.strokeStyle = '#a8784a'; c.lineWidth = 1.4; c.stroke();
-      poli(c, [[27, 4], [20, 0.8], [21, 4], [20, 7.2]]); pinta(c, '#dfe4ea', 1.2);
-      poli(c, [[1, 1], [6, 4], [1, 7], [3, 4]]); pinta(c, '#e8e0d0', 1);
-    }],
-    feixe: [26, 130, (c) => {
-      const g = c.createLinearGradient(0, 0, 26, 0);
-      g.addColorStop(0, 'rgba(255,250,200,0)'); g.addColorStop(0.5, 'rgba(255,250,220,1)'); g.addColorStop(1, 'rgba(255,250,200,0)');
-      c.fillStyle = g; c.fillRect(0, 0, 26, 130);
-    }],
-    area: [80, 40, (c) => {
-      c.fillStyle = 'rgba(255,255,255,.35)'; ell(c, 40, 20, 38, 18); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.4; c.stroke();
-    }],
+    // v0.20.5: os efeitos ficam nas funções efeito* (Lote 4)
+    sombra: [40, 16, efeitoSombra],
+    marca: [34, 18, efeitoMarca],
+    anel: [48, 24, efeitoAnel],
+    brilho: [64, 64, efeitoBrilho],
+    faisca: [14, 14, efeitoFaisca],
+    portal: [120, 60, efeitoPortal],
+    bolha: [10, 10, efeitoBolha],
+    bola: [20, 20, efeitoBola],
+    flecha: [28, 8, efeitoFlecha],
+    feixe: [26, 130, efeitoFeixe],
+    area: [80, 40, efeitoArea],
     carrinho: [46, 40, (c) => {
       traco(c, linhaPts(c, [[37.6, 22.4], [45, 14.6]]), 1.8, '#9a6a3c', 'rgba(255,230,190,.45)');
       volume(c, () => { c.beginPath(); c.moveTo(16, 14.6); c.quadraticCurveTo(15.4, 7.6, 20.6, 6.6); c.quadraticCurveTo(25.6, 7.6, 25, 14.6); c.closePath(); }, '#d8b880', [15.4, 6.6, 10.2, 8], { lw: 1.4, textura: () => { c.strokeStyle = 'rgba(120,85,40,.4)'; c.lineWidth = 0.5; for (let x = 16; x < 26; x += 1.4) { c.beginPath(); c.moveTo(x, 7); c.lineTo(x, 15); c.stroke(); } } });
@@ -2345,7 +2303,7 @@
       poli(c, [[26, 6.6], [26.4, 2.8], [28.2, 4.6]]); pinta(c, '#f4ecd8', 0.9);
       poli(c, [[26.2, 6.8], [30, 6.4], [28, 4.6]]); pinta(c, '#d63c3c', 0.9);
     }],
-    onda: [80, 40, (c) => { c.strokeStyle = 'rgba(255,230,180,.9)'; c.lineWidth = 3; ell(c, 40, 20, 37, 17); c.stroke(); }],
+    onda: [80, 40, efeitoOnda],
 
     // ----- monstros -----
     gosminha: [36, 32, (c) => gosma(c, '#a6e870', '#58a83e', '#3f8f3a')],
@@ -2722,7 +2680,7 @@
       c.fillStyle = '#ffffff'; for (const [x, y, r] of [[6, 8, 1.6], [30, 6, 1.3], [32, 22, 1.1]]) { poli(c, [[x, y - r * 2], [x + r * 0.6, y - r * 0.6], [x + r * 2, y], [x + r * 0.6, y + r * 0.6], [x, y + r * 2], [x - r * 0.6, y + r * 0.6], [x - r * 2, y], [x - r * 0.6, y - r * 0.6]]); c.fill(); }
     }],
     // v0.19.3: luz quente das lanternas (antes tinha o mesmo nome do brilho branco e apagava ele)
-    brilhoQuente: [64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,140,.9)'); g.addColorStop(0.35, 'rgba(255,190,90,.45)'); g.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }],
+    brilhoQuente: [64, 64, efeitoBrilhoQuente],
 
     // ----- caverna (v0.5) -----
     morcego: [50, 34, (c) => morcego(c, { asa: '#5a4a6a', corpo: '#6e5c80', olho: '#ff5a4a' })],
@@ -2865,20 +2823,9 @@
     mirante: [48, 64, desenhaMirante],
     pocaoBranca: [20, 24, (c) => frasco(c, '#f4f4f0')],
     elixirAmbar: [20, 24, itemElixir],
-    armadilha: [32, 20, (c) => {
-      poli(c, [[16, 2], [30, 10], [16, 18], [2, 10]]); pinta(c, '#6a6058', 1.6);
-      c.fillStyle = '#c8ccd2'; for (const [x, y] of [[10, 10], [16, 7], [22, 10], [16, 13]]) { poli(c, [[x - 2, y + 1.5], [x, y - 4], [x + 2, y + 1.5]]); c.fill(); }
-      c.fillStyle = '#d0402a'; circ(c, 16, 10, 1.8); c.fill();
-    }],
-    laco: [32, 20, (c) => {
-      c.strokeStyle = OUT; c.lineWidth = 3.2; ell(c, 16, 10, 12, 6); c.stroke();
-      c.strokeStyle = '#c8a46a'; c.lineWidth = 1.8; ell(c, 16, 10, 12, 6); c.stroke();
-      c.strokeStyle = '#a07a46'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(27, 12); c.quadraticCurveTo(31, 16, 30, 19); c.stroke();
-    }],
-    nota: [14, 18, (c) => {
-      c.fillStyle = '#ffffff'; ell(c, 4.5, 14, 3.6, 2.6); c.fill(); c.fillRect(7, 2, 1.8, 12);
-      c.beginPath(); c.moveTo(8.8, 2); c.quadraticCurveTo(13, 4, 12, 9); c.quadraticCurveTo(11, 6, 8.8, 6); c.closePath(); c.fill();
-    }],
+    armadilha: [32, 20, efeitoArmadilha],
+    laco: [32, 20, efeitoLaco],
+    nota: [14, 18, efeitoNota],
     aveFalcao: [32, 26, (c) => ave(c, '#8a6a3a', '#f0e2c4', '#e8b23a')],
     aveCoruja: [32, 26, (c) => {
       ave(c, '#9a7a5a', '#e8dcc0', '#e8b23a', '#ffd84a');
@@ -4007,6 +3954,944 @@
     tufoPelo(c, [[2.6, 7.6], [6.2, 2.6], [10.6, 1.2], [15, 2.2], [19.4, 4.8]], 12.8, '#c4cee8', 'rgba(255,255,255,.85)');
     estrela4(c, 18.8, 11.6, 1.2, '#ffffff', 0.4); estrela4(c, 3.6, 2.4, 0.9, '#ffffff');
   }
+  // ---------- v0.20.5: prédios do Lote 4 (templo, muro, torre e fonte) ----------
+  // Cada um tem o seu desenho, escolhido por PREDIOS[...].estilo; as casas continuam no desenhaPredio.
+  // P3(x, y, z): x vai de 0 a w (desce para a direita), y de 0 a h (desce para a esquerda) e z é a altura.
+  // As faces que aparecem são a da esquerda (y = h, na luz) e a da direita (x = w, na sombra).
+  function desenhaEstilo(c, p, md) {
+    ({ templo: desenhaTemplo, muro: desenhaMuro, torre: desenhaTorre, fonte: desenhaFonte })[p.estilo](c, p, md);
+  }
+  const isoP3 = (md) => (x, y, z = 0) => [md.T[0] + (x - y) * 32, md.T[1] + (x + y) * 16 - z];
+  // Ponto numa parede que vai de A a B no chão: s de 0 a 1 ao longo dela, z para cima
+  const naParede = (A, B, s, z) => [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s - z];
+  const pedaco = (c, A, B, s0, s1, z0, z1) => poli(c, [naParede(A, B, s0, z1), naParede(A, B, s1, z1), naParede(A, B, s1, z0), naParede(A, B, s0, z0)]);
+  const linhaParede = (c, A, B, s0, z0, s1, z1) => { c.beginPath(); c.moveTo(...naParede(A, B, s0, z0)); c.lineTo(...naParede(A, B, s1, z1)); c.stroke(); };
+  // Degradê de cima para baixo numa parede inclinada: as linhas de mesma cor seguem a parede, não a horizontal
+  function gradParede(c, A, B, s, zt, zb, corTopo, corBase) {
+    const dx = B[0] - A[0], dy = B[1] - A[1], k = ((zt - zb) * dx) / (dx * dx + dy * dy), [x0, y0] = naParede(A, B, s, zt);
+    const g = c.createLinearGradient(x0, y0, x0 - dy * k, y0 + dx * k);
+    g.addColorStop(0, corTopo); g.addColorStop(1, corBase);
+    return g;
+  }
+  function sombraPredio(c, md) {
+    const { T, R, B, L } = md;
+    c.fillStyle = 'rgba(0,0,0,.18)'; poli(c, [[T[0], T[1] + 3], [R[0] + 5, R[1] + 3], [B[0], B[1] + 6], [L[0] - 5, L[1] + 3]]); c.fill();
+  }
+  // Escuro perto do chão (o canto entre a parede e o chão recebe menos luz)
+  function rodape(c, A, B, z) {
+    for (let i = 0; i < 4; i++) { pedaco(c, A, B, 0, 1, (z * i) / 4, (z * (i + 1)) / 4); c.fillStyle = `rgba(40,25,20,${0.16 - i * 0.04})`; c.fill(); }
+  }
+  // Caixa em perspectiva no espaço do prédio: faces da esquerda (y = y1), da direita (x = x1) e de cima
+  function blocoIso(c, P3, [x0, x1], [y0, y1], [z0, z1], cores, lw = 1.2, enfeite) {
+    const Lb = P3(x0, y1), Bb = P3(x1, y1), Rb = P3(x1, y0);
+    const esq = () => pedaco(c, Lb, Bb, 0, 1, z0, z1);
+    const dir = () => pedaco(c, Bb, Rb, 0, 1, z0, z1);
+    const topo = () => poli(c, [P3(x0, y0, z1), P3(x1, y0, z1), P3(x1, y1, z1), P3(x0, y1, z1)]);
+    esq(); c.fillStyle = gradParede(c, Lb, Bb, 0, z1, z0, cores[0], sombreia(cores[0], 0.12)); c.fill();
+    dir(); c.fillStyle = gradParede(c, Bb, Rb, 0, z1, z0, cores[1], sombreia(cores[1], 0.16)); c.fill();
+    topo(); c.fillStyle = cores[2]; c.fill();
+    if (enfeite) enfeite({ esq, dir, topo });
+    if (z1 - z0 > 2) {
+      c.strokeStyle = 'rgba(255,252,238,.45)'; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(...P3(x0, y1, z1 - 0.9)); c.lineTo(...P3(x1, y1, z1 - 0.9)); c.lineTo(...P3(x1, y0, z1 - 0.9)); c.stroke();
+    }
+    if (lw) for (const f of [esq, dir, topo]) contorno(c, f, lw);
+  }
+  // Blocos de pedra numa parede (A→B no chão, de z0 a z1): fiadas desencontradas, cada bloco com o seu tom, luz
+  // no alto e sombra embaixo. o.n: blocos por fiada; o.hf: altura da fiada. O padrão se repete igual em cada
+  // parede, e as duas metades do bloco cortado na ponta têm o mesmo tom e o mesmo degradê: muros lado a lado
+  // continuam sem emenda.
+  function blocosPedra(c, A, B, z0, z1, cor, o = {}) {
+    const n = o.n ?? 3, rnd = G.rng(o.semente ?? 7), tons = [];
+    for (let i = 0; i < 97; i++) tons.push(rnd() - 0.5);
+    const fiadas = Math.max(1, Math.round((z1 - z0) / (o.hf ?? 6.4))), hf = (z1 - z0) / fiadas;
+    const js = 0.42 / Math.hypot(B[0] - A[0], B[1] - A[1]), jz = 0.42, vr = o.variacao ?? 0.09;
+    pedaco(c, A, B, 0, 1, z0, z1); c.fillStyle = o.junta || sombreia(cor, 0.34); c.fill();
+    for (let f = 0; f < fiadas; f++) {
+      const za = z0 + f * hf, zb = za + hf, des = (f % 2) * 0.5;
+      for (let i = -1; i < n; i++) {
+        const v0 = (i + des) / n, s0 = Math.max(0, v0), s1 = Math.min(1, (i + 1 + des) / n);
+        if (s1 - s0 < 0.01) continue;
+        const t = tons[(f * 13 + ((i + n) % n) * 5) % 97];
+        const base = t < 0 ? sombreia(cor, -t * vr * 2) : clareia(cor, t * vr * 2);
+        const e0 = s0 > 0 ? js : 0, e1 = s1 < 1 ? js : 0; // só há junta onde o bloco termina de verdade
+        pedaco(c, A, B, s0 + e0, s1 - e1, za + jz, zb - jz);
+        c.fillStyle = gradParede(c, A, B, v0, zb, za, clareia(base, 0.1), sombreia(base, 0.07)); c.fill();
+        c.lineWidth = 0.7;
+        c.strokeStyle = 'rgba(255,250,235,.38)'; linhaParede(c, A, B, s0 + e0 * 1.5, zb - jz - 0.35, s1 - e1 * 1.5, zb - jz - 0.35);
+        c.strokeStyle = 'rgba(31,24,56,.22)'; linhaParede(c, A, B, s0 + e0 * 1.5, za + jz + 0.3, s1 - e1 * 1.5, za + jz + 0.3);
+      }
+    }
+  }
+  // Ouro com luz no alto à esquerda (enfeites do templo e da torre)
+  const DOURADO = '#e8c04a';
+  function dourar(c, caminho, caixa, lw = 1) { volume(c, caminho, DOURADO, caixa, { lw, luz: 0.5, sombra: 0.42, brilho: 0, baixo: 0 }); }
+  // Sol de raios pontudos; com duas cores, os raios alternam de cor e de tamanho
+  function solRaios(c, x, y, r0, r1, n, cores, lw) {
+    const ab = (Math.PI / n) * 0.62;
+    for (let i = 0; i < n; i++) {
+      const an = (i / n) * TAU - Math.PI / 2, alt2 = i % 2 && cores[1], rp = alt2 ? r1 * 0.78 : r1;
+      poli(c, [[x + Math.cos(an - ab) * r0, y + Math.sin(an - ab) * r0], [x + Math.cos(an) * rp, y + Math.sin(an) * rp], [x + Math.cos(an + ab) * r0, y + Math.sin(an + ab) * r0]]);
+      c.fillStyle = alt2 ? cores[1] : cores[0]; c.fill();
+      if (lw) { c.strokeStyle = OUT; c.lineWidth = lw; c.stroke(); }
+    }
+  }
+
+  // Muro (1×1). PREDIOS.muro é o pedaço solto das Ruínas Celestes: pedra gasta, rachaduras, um bloco caído,
+  // musgo, trepadeira e ameias quebradas, com contorno em volta. muroX e muroY são os trechos da muralha de
+  // Valdora ao longo de x e de y: a face comprida e o passadiço não têm contorno nas pontas e as ameias ficam
+  // inteiras dentro da casa, então os pedaços enfileirados viram uma muralha só, sem emenda. A ponta curta é
+  // contornada por dentro: some atrás do pedaço seguinte e só aparece no fim da fileira.
+  function desenhaMuro(c, p, md) {
+    const P3 = isoP3(md), a = p.alt, za = a - 2.6, lado = p.lado, ruina = !lado;
+    sombraPredio(c, md);
+    const L = P3(0, 1), B = P3(1, 1), R = P3(1, 0);
+    const Tu = P3(0, 0, a), Ru = P3(1, 0, a), Bu = P3(1, 1, a), Lu = P3(0, 1, a);
+    for (const [A, Q, cor, sem, comprida] of [[L, B, p.parede, 3, lado !== 'y'], [B, R, p.paredeS, 5, lado !== 'x']]) {
+      const face = () => pedaco(c, A, Q, 0, 1, 0, a);
+      dentro(c, face, () => {
+        blocosPedra(c, A, Q, 0, za, ruina ? sombreia(cor, 0.05) : cor, { n: 3, hf: 5.9, semente: sem, variacao: ruina ? 0.17 : 0.09 });
+        pedaco(c, A, Q, 0, 1, za, a); c.fillStyle = clareia(cor, 0.16); c.fill();
+        c.strokeStyle = 'rgba(31,24,56,.35)'; c.lineWidth = 0.8; linhaParede(c, A, Q, 0, za, 1, za);
+        c.strokeStyle = 'rgba(255,250,235,.5)'; linhaParede(c, A, Q, 0, a - 0.6, 1, a - 0.6);
+        if (ruina) estragos(c, A, Q, cor, A === L);
+        rodape(c, A, Q, 7);
+        if (lado && !comprida) contorno(c, face, 3.2);
+      });
+      if (ruina) contorno(c, face, 2);
+    }
+    // passadiço de lajes; nos trechos da muralha, sem degradê de uma ponta à outra (a emenda ia aparecer)
+    const topo = () => poli(c, [Tu, Ru, Bu, Lu]);
+    topo(); c.fillStyle = ruina ? grad(c, Tu[1], Bu[1], clareia(p.telhado, 0.04), sombreia(p.telhado, 0.12)) : p.telhado; c.fill();
+    dentro(c, topo, () => {
+      const P = (u, v) => (lado === 'y' ? P3(v, u, a) : P3(u, v, a)); // u corre ao longo do trecho
+      const rnd = G.rng(17);
+      for (let fila = 0; fila < 3; fila++) {
+        for (const [u0, u1] of fila % 2 ? [[0, 0.5], [0.5, 1]] : [[0, 0.25], [0.25, 0.75], [0.75, 1]]) {
+          poli(c, [P(u0, fila / 3), P(u1, fila / 3), P(u1, (fila + 1) / 3), P(u0, (fila + 1) / 3)]);
+          c.fillStyle = `rgba(${rnd() < 0.5 ? '255,250,235' : '60,50,40'},${(0.05 + rnd() * 0.07).toFixed(3)})`; c.fill();
+        }
+      }
+      c.strokeStyle = 'rgba(60,50,40,.32)'; c.lineWidth = 0.8;
+      for (const v of [1 / 3, 2 / 3]) { c.beginPath(); c.moveTo(...P(0, v)); c.lineTo(...P(1, v)); c.stroke(); }
+      for (let fila = 0; fila < 3; fila++) {
+        for (const u of fila % 2 ? [0.5, 1] : [0.25, 0.75]) { c.lineWidth = u === 1 ? 1.6 : 0.8; c.beginPath(); c.moveTo(...P(u, fila / 3)); c.lineTo(...P(u, (fila + 1) / 3)); c.stroke(); }
+      }
+      if (ruina) {
+        rachadura(c, [P(0.2, 0.3), P(0.38, 0.42), P(0.46, 0.66), P(0.62, 0.74)], sombreia(p.telhado, 0.55), 0.9);
+        for (const [u, v] of [[0.7, 0.35], [0.3, 0.72]]) {
+          const q = P(u, v);
+          pedregulho(c, { cor: '#a9a294', pts: [[q[0] - 2.6, q[1]], [q[0] - 1, q[1] - 1.8], [q[0] + 2, q[1] - 1.2], [q[0] + 2.6, q[1] + 0.8], [q[0], q[1] + 1.6]], r: 0.8, lw: 1, pintas: 1 });
+        }
+      }
+    });
+    if (ruina) contorno(c, topo, 1.6);
+    else {
+      // só as beiradas compridas: a de baixo e a de cima da face comprida e a de trás do passadiço
+      const [A, Q] = lado === 'x' ? [L, B] : [B, R];
+      c.strokeStyle = OUT; c.lineWidth = 2;
+      linhaParede(c, A, Q, 0, 0, 1, 0); linhaParede(c, A, Q, 0, a, 1, a);
+      c.beginPath(); c.moveTo(...Tu); c.lineTo(...(lado === 'x' ? Ru : Lu)); c.stroke();
+    }
+    // ameias, de trás para a frente
+    const d = 0.22, ha = 7, cores = [clareia(p.parede, 0.06), p.paredeS, clareia(p.telhado, 0.14)];
+    const ameias = [];
+    if (lado) {
+      for (const t of [0.1, 0.6]) {
+        for (const v of [0, 1 - d]) ameias.push(lado === 'x' ? [[t, t + 0.3], [v, v + d], ha] : [[v, v + d], [t, t + 0.3], ha]);
+      }
+    } else ameias.push([[0.12, 0.38], [1 - d, 1], ha], [[0.62, 0.88], [1 - d, 1], 3.2], [[1 - d, 1], [0.12, 0.38], 2.2]);
+    ameias.sort((u, v) => u[0][0] + u[1][0] - (v[0][0] + v[1][0]));
+    for (const [xs, ys, hh] of ameias) {
+      blocoIso(c, P3, xs, ys, [a, a + hh], ruina ? cores.map((k) => sombreia(k, 0.05)) : cores, 1.3, ({ esq, dir }) => {
+        if (hh < ha) return;
+        c.strokeStyle = 'rgba(31,24,56,.3)'; c.lineWidth = 0.7;
+        for (const f of [esq, dir]) dentro(c, f, () => { c.beginPath(); c.moveTo(...P3(xs[0], ys[1], a + 3.4)); c.lineTo(...P3(xs[1], ys[1], a + 3.4)); c.lineTo(...P3(xs[1], ys[0], a + 3.4)); c.stroke(); });
+      });
+      if (ruina && hh < ha) { // topo quebrado: uma lasca mais escura
+        const q = P3((xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2, a + hh);
+        c.fillStyle = 'rgba(31,24,56,.25)'; poli(c, [[q[0] - 3, q[1] + 0.4], [q[0] - 0.6, q[1] - 0.8], [q[0] + 2.2, q[1] + 0.6], [q[0] + 0.2, q[1] + 1.6]]); c.fill();
+      }
+    }
+    if (!ruina) return;
+    musgo(c, ...P3(0.25, 0.89, a + 7.2), 2.2, 1.1);
+    musgo(c, ...P3(0.5, 0.55, a), 2.8, 1.3);
+    // tufos de grama em cima e no pé
+    for (const [x, y, z] of [[0.82, 0.3, a], [0.15, 0.45, a], [0.08, 1.04, 0], [1.03, 0.12, 0]]) {
+      const [gx, gy] = P3(x, y, z);
+      c.strokeStyle = '#4f8a3a'; c.lineWidth = 0.9;
+      for (const [dx, dy] of [[-1.6, -2.6], [0, -3.4], [1.4, -2.4], [2.6, -1.6]]) { c.beginPath(); c.moveTo(gx, gy); c.quadraticCurveTo(gx + dx * 0.4, gy + dy * 0.6, gx + dx, gy + dy); c.stroke(); }
+    }
+    // pedras que caíram, no pé do muro
+    for (const [x, y, r] of [[0.55, 1.12, 2.4], [0.78, 1.1, 1.6], [1.12, 0.32, 2]]) {
+      const [gx, gy] = P3(x, y);
+      pedregulho(c, { cor: '#aaa396', pts: [[gx - r * 1.3, gy], [gx - r * 0.5, gy - r], [gx + r, gy - r * 0.8], [gx + r * 1.3, gy + r * 0.2], [gx + r * 0.2, gy + r * 0.7]], r: 0.9, lw: 1.1, pintas: 1 });
+    }
+  }
+  // Estragos do muro das ruínas numa face: um bloco que caiu, manchas de umidade, rachadura e trepadeira
+  function estragos(c, A, Q, cor, esquerda) {
+    const len = Math.hypot(Q[0] - A[0], Q[1] - A[1]), sb = esquerda ? 0.36 : 0.52, zb = esquerda ? 17.7 : 11.8, ds = 11.9 / len / 2;
+    // buraco do bloco que caiu: fundo escuro; a beirada de baixo pega luz e a de cima faz sombra
+    pedaco(c, A, Q, sb - ds, sb + ds, zb, zb + 5.9); c.fillStyle = sombreia(cor, 0.62); c.fill();
+    pedaco(c, A, Q, sb - ds, sb + ds, zb, zb + 1.2); c.fillStyle = sombreia(cor, 0.12); c.fill();
+    pedaco(c, A, Q, sb - ds, sb + ds, zb + 4.2, zb + 5.9); c.fillStyle = 'rgba(20,14,30,.5)'; c.fill();
+    c.strokeStyle = 'rgba(31,24,56,.6)'; c.lineWidth = 0.8; pedaco(c, A, Q, sb - ds, sb + ds, zb, zb + 5.9); c.stroke();
+    // manchas de umidade escorrendo do alto
+    for (const [s, w2] of esquerda ? [[0.18, 0.07], [0.74, 0.05]] : [[0.3, 0.06]]) {
+      c.fillStyle = gradParede(c, A, Q, s, 36, 14, 'rgba(60,70,50,.28)', 'rgba(60,70,50,0)');
+      pedaco(c, A, Q, s - w2, s + w2, 14, 36); c.fill();
+    }
+    const pt = (s, z) => naParede(A, Q, s, z);
+    if (esquerda) rachadura(c, [pt(0.62, 35), pt(0.66, 29), pt(0.6, 24), pt(0.68, 17), pt(0.64, 11)], sombreia(cor, 0.62), 1);
+    else rachadura(c, [pt(0.22, 35), pt(0.18, 27), pt(0.26, 21), pt(0.2, 14)], sombreia(cor, 0.62), 1);
+    if (!esquerda) return;
+    // trepadeira pendurada da beirada de cima (só na face da luz)
+    for (const [s, comp] of [[0.12, 20], [0.84, 13]]) {
+      const pts = [];
+      for (let z = 37; z > 37 - comp; z -= 2.4) pts.push(pt(s + Math.sin(z * 0.55) * 0.025, z));
+      c.strokeStyle = '#3f6e2e'; c.lineWidth = 1; linhaPts(c, pts)(); c.stroke();
+      pts.forEach(([x, y], i) => {
+        c.fillStyle = i % 3 ? '#5f9a44' : '#7cb85a'; ell(c, x + (i % 2 ? 1.6 : -1.6), y, 1.5, 1); c.fill();
+        c.strokeStyle = 'rgba(30,50,20,.6)'; c.lineWidth = 0.5; c.stroke();
+      });
+    }
+  }
+
+  // Torre da muralha (1×1): blocos de pedra nas mesmas fiadas do muro, cantoneiras claras nas quinas, seteira
+  // em cruz acima do passadiço, faixa de pedra e mísulas embaixo do beiral, telhado de telhas e uma bandeirola
+  // azul de Valdora no alto.
+  function desenhaTorre(c, p, md) {
+    const P3 = isoP3(md), a = p.alt, zf = 47.2; // 8 fiadas de 5,9 (as mesmas do muro)
+    sombraPredio(c, md);
+    const L = P3(0, 1), B = P3(1, 1), R = P3(1, 0);
+    for (const [A, Q, cor, sem] of [[L, B, p.parede, 9], [B, R, p.paredeS, 13]]) {
+      const face = () => pedaco(c, A, Q, 0, 1, 0, a);
+      const len = Math.hypot(Q[0] - A[0], Q[1] - A[1]);
+      dentro(c, face, () => {
+        blocosPedra(c, A, Q, 0, zf, cor, { n: 3, hf: 5.9, semente: sem });
+        // cantoneiras: blocos claros, um comprido e um curto, alternando nas duas quinas
+        for (let f = 0; f < 8; f++) {
+          const z0 = f * 5.9, comp = (f % 2 ? 6.5 : 10.5) / len;
+          for (const [s0, s1] of [[0, comp], [1 - comp, 1]]) {
+            pedaco(c, A, Q, s0, s1, z0 + 0.42, z0 + 5.48); c.fillStyle = gradParede(c, A, Q, s0, z0 + 5.48, z0 + 0.42, clareia(cor, 0.26), clareia(cor, 0.12)); c.fill();
+            c.strokeStyle = 'rgba(31,24,56,.35)'; c.lineWidth = 0.7; c.stroke();
+            c.strokeStyle = 'rgba(255,250,235,.55)'; linhaParede(c, A, Q, s0 + 0.01, z0 + 5.1, s1 - 0.01, z0 + 5.1);
+          }
+        }
+        // faixa de pedra e mísulas embaixo do beiral
+        pedaco(c, A, Q, 0, 1, zf, zf + 2.2); c.fillStyle = clareia(cor, 0.24); c.fill();
+        c.strokeStyle = 'rgba(31,24,56,.42)'; c.lineWidth = 0.8; linhaParede(c, A, Q, 0, zf, 1, zf);
+        c.strokeStyle = 'rgba(255,250,235,.55)'; linhaParede(c, A, Q, 0, zf + 1.8, 1, zf + 1.8);
+        pedaco(c, A, Q, 0, 1, zf + 2.2, a); c.fillStyle = sombreia(cor, 0.3); c.fill();
+        for (let k = 0; k < 4; k++) {
+          const s = (k + 0.5) / 4, dm = 2.4 / len;
+          pedaco(c, A, Q, s - dm, s + dm, zf + 2.2, a - 0.6); c.fillStyle = gradParede(c, A, Q, s - dm, a - 0.6, zf + 2.2, clareia(cor, 0.18), sombreia(cor, 0.08)); c.fill();
+          c.strokeStyle = 'rgba(31,24,56,.5)'; c.lineWidth = 0.7; c.stroke();
+          pedaco(c, A, Q, s - dm, s + dm, zf + 2.2, zf + 3.6); c.fillStyle = 'rgba(31,24,56,.25)'; c.fill();
+        }
+        // seteira em cruz, acima do passadiço do muro, com moldura de pedra clara
+        const dv = 1.1 / len, dh = 3.2 / len, mol = 1 / len;
+        const vaos = [[0.5 - dv, 0.5 + dv, 37.6, 45.8], [0.5 - dh, 0.5 + dh, 41.2, 42.6]];
+        for (const [s0, s1, z0, z1] of vaos) {
+          pedaco(c, A, Q, s0 - mol, s1 + mol, z0 - 1, z1 + 1); c.fillStyle = clareia(cor, 0.26); c.fill();
+          c.strokeStyle = 'rgba(31,24,56,.42)'; c.lineWidth = 0.7; c.stroke();
+        }
+        for (const [s0, s1, z0, z1] of vaos) { pedaco(c, A, Q, s0, s1, z0, z1); c.fillStyle = '#1e1622'; c.fill(); }
+        rodape(c, A, Q, 8);
+      });
+      contorno(c, face, 2);
+    }
+    const Tu = P3(0, 0, a), Ru = P3(1, 0, a), Bu = P3(1, 1, a), Lu = P3(0, 1, a);
+    const { ap } = telhadoQuatroAguas(c, p, Tu, Ru, Bu, Lu);
+    // mastro com a bandeirola azul de Valdora (borda dourada) e a bola de ouro na ponta
+    const [mx, my] = ap, tm = my - 16;
+    traco(c, linhaPts(c, [[mx, my - 1], [mx, tm]]), 1.2, '#5a4636', 'rgba(255,240,220,.4)');
+    const bandeira = () => { c.beginPath(); c.moveTo(mx + 0.6, tm + 1.2); c.bezierCurveTo(mx + 5, tm - 0.4, mx + 9, tm + 3.4, mx + 14.6, tm + 2.6); c.bezierCurveTo(mx + 10.6, tm + 5, mx + 6, tm + 4.2, mx + 0.6, tm + 7.4); c.closePath(); };
+    volume(c, bandeira, '#3f6ab0', [mx, tm, 14.6, 7.4], { lw: 1.1, luz: 0.35, baixo: 0, brilho: 0.8, textura: () => {
+      c.strokeStyle = DOURADO; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(mx + 1.2, tm + 6.4); c.bezierCurveTo(mx + 6, tm + 3.4, mx + 10.4, tm + 4.2, mx + 13.4, tm + 3); c.stroke();
+      c.strokeStyle = 'rgba(20,30,70,.35)'; c.beginPath(); c.moveTo(mx + 6.4, tm + 1.4); c.quadraticCurveTo(mx + 7.6, tm + 3.4, mx + 7, tm + 5.4); c.stroke();
+    } });
+    dourar(c, () => circ(c, mx, tm - 0.6, 1.5), [mx - 1.5, tm - 2.1, 3, 3], 0.9);
+  }
+
+  // Templo (7×6): base de mármore em dois degraus com escada na frente, colunata em volta, a parede de dentro
+  // na sombra do pórtico com a porta dupla e vitrais, estandartes azuis, entablamento com friso dourado e
+  // rosetas, frontão com o sol entre ramos de louro e telhado de ouro de duas águas com acrotérios.
+  function desenhaTemplo(c, p, md) {
+    const P3 = isoP3(md), a = p.alt, w = p.w, h = p.h;
+    // base, entablamento, recuo das colunas e da parede de dentro, raio da coluna
+    const ZB = 6, ZA = 44, IC = 0.12, IN = 0.42, RC = 3.7;
+    const M = p.parede, MS = p.paredeS;
+    const passoE = (w - 2 * IC) / 7, passoD = (h - 2 * IC) / 6;
+    sombraPredio(c, md);
+    const lajes = (x0, x1, y0, y1, z) => ({ esq, dir }) => {
+      c.strokeStyle = 'rgba(90,80,64,.3)'; c.lineWidth = 0.7;
+      dentro(c, esq, () => { for (let x = x0 + 0.5; x < x1; x += 0.5) { c.beginPath(); c.moveTo(...P3(x, y1, z)); c.lineTo(...P3(x, y1, 0)); c.stroke(); } });
+      dentro(c, dir, () => { for (let y = y0 + 0.5; y < y1; y += 0.5) { c.beginPath(); c.moveTo(...P3(x1, y, z)); c.lineTo(...P3(x1, y, 0)); c.stroke(); } });
+    };
+    blocoIso(c, P3, [0, w], [0, h], [0, 3], [clareia(M, 0.04), sombreia(MS, 0.06), M], 1.6, lajes(0, w, 0, h, 3));
+    blocoIso(c, P3, [0.05, w - 0.05], [0.05, h - 0.05], [3, ZB], [M, MS, clareia(M, 0.04)], 1.4, lajes(0.05, w - 0.05, 0.05, h - 0.05, ZB));
+    // chão do pórtico: na sombra do telhado, mais escuro junto da parede de dentro, com lajes
+    const chao = () => poli(c, [P3(0.05, 0.05, ZB), P3(w - 0.05, 0.05, ZB), P3(w - 0.05, h - 0.05, ZB), P3(0.05, h - 0.05, ZB)]);
+    dentro(c, chao, () => {
+      c.fillStyle = 'rgba(70,60,90,.2)'; chao(); c.fill();
+      c.fillStyle = 'rgba(50,40,70,.14)';
+      poli(c, [P3(0, h - IN, ZB), P3(w - IN, h - IN, ZB), P3(w - IN, 0, ZB), P3(w - IN + 0.16, 0, ZB), P3(w - IN + 0.16, h - IN + 0.16, ZB), P3(0, h - IN + 0.16, ZB)]); c.fill();
+      c.strokeStyle = 'rgba(90,80,64,.28)'; c.lineWidth = 0.6;
+      c.beginPath(); c.moveTo(...P3(0, h - 0.27, ZB)); c.lineTo(...P3(w - 0.27, h - 0.27, ZB)); c.lineTo(...P3(w - 0.27, 0, ZB)); c.stroke();
+      for (let x = 0.5; x < w - 0.3; x += 0.5) { c.beginPath(); c.moveTo(...P3(x, h - IN, ZB)); c.lineTo(...P3(x, h, ZB)); c.stroke(); }
+      for (let y = 0.5; y < h - 0.3; y += 0.5) { c.beginPath(); c.moveTo(...P3(w - IN, y, ZB)); c.lineTo(...P3(w, y, ZB)); c.stroke(); }
+    });
+    // escada da frente, no vão do meio da colunata
+    const xe = IC + 3.5 * passoE;
+    for (const [z0, z1, fr] of [[0, 2, 0.36], [2, 4, 0.24], [4, ZB, 0.12]]) {
+      blocoIso(c, P3, [xe - 0.44, xe + 0.44], [h - 0.05, h + fr], [z0, z1], [clareia(M, 0.06), MS, clareia(M, 0.1)], 1.1);
+    }
+    // parede de dentro (a cela), na sombra do pórtico; só uns 25 de altura aparecem embaixo do entablamento
+    const Lc = P3(IN, h - IN), Bc = P3(w - IN, h - IN), Rc = P3(w - IN, IN);
+    for (const [A, Q, cor, sem] of [[Lc, Bc, M, 21], [Bc, Rc, MS, 23]]) {
+      const face = () => pedaco(c, A, Q, 0, 1, ZB, ZA);
+      dentro(c, face, () => {
+        blocosPedra(c, A, Q, ZB, ZA, cor, { n: Math.round(Math.hypot(Q[0] - A[0], Q[1] - A[1]) / 16), hf: 5.2, semente: sem, variacao: 0.05, junta: sombreia(cor, 0.16) });
+        c.fillStyle = gradParede(c, A, Q, 0, 31, ZB, 'rgba(40,30,60,.52)', 'rgba(40,30,60,.1)');
+        pedaco(c, A, Q, 0, 1, ZB, ZA); c.fill();
+      });
+      contorno(c, face, 1.4);
+    }
+    // arco numa parede: retângulo de s0 a s1 até zc e meia elipse de altura ra em cima
+    const arcoParede = (A, Q, s0, s1, z0, zc, ra) => {
+      c.beginPath(); c.moveTo(...naParede(A, Q, s0, z0));
+      for (let i = 0; i <= 12; i++) { const an = Math.PI * (1 - i / 12); c.lineTo(...naParede(A, Q, (s0 + s1) / 2 + (Math.cos(an) * (s1 - s0)) / 2, zc + Math.sin(an) * ra)); }
+      c.lineTo(...naParede(A, Q, s1, z0)); c.closePath();
+    };
+    // vitrais em arco na parede da direita, um em cada vão entre as colunas
+    {
+      const len = Math.hypot(Rc[0] - Bc[0], Rc[1] - Bc[1]), ds = 3.9 / len, mol = 1.1 / len, z0 = ZB + 3.5, zc = ZB + 12.5, ra = 4;
+      for (let k = 1; k < 6; k++) {
+        const s = (h - IN - (IC + (k + 0.5) * passoD - (IN - IC))) / (h - 2 * IN);
+        arcoParede(Bc, Rc, s - ds - mol, s + ds + mol, z0 - 1, zc, ra + 1.1); c.fillStyle = clareia(MS, 0.06); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+        const jan = () => arcoParede(Bc, Rc, s - ds, s + ds, z0, zc, ra);
+        jan(); c.fillStyle = gradParede(c, Bc, Rc, s, zc + ra, z0, '#33509c', '#6a8ad8'); c.fill();
+        dentro(c, jan, () => {
+          const vid = ['#e8c04a', '#d0607a', '#5fb0e0', '#9a70d0'];
+          for (let i = 0; i < 6; i++) {
+            const zz = z0 + 1.6 + (i % 3) * 3.4, ss = s + (i < 3 ? -ds * 0.5 : ds * 0.5), dd = ds * 0.42;
+            c.fillStyle = rgba(vid[(i + k) % 4], 0.9);
+            poli(c, [naParede(Bc, Rc, ss, zz + 1.2), naParede(Bc, Rc, ss + dd, zz), naParede(Bc, Rc, ss, zz - 1.2), naParede(Bc, Rc, ss - dd, zz)]); c.fill();
+          }
+          const q = naParede(Bc, Rc, s, zc + 1.4);
+          c.fillStyle = rgba(DOURADO, 0.9); circ(c, q[0], q[1], 1.1); c.fill();
+          c.strokeStyle = 'rgba(40,36,48,.75)'; c.lineWidth = 0.55;
+          linhaParede(c, Bc, Rc, s, z0, s, zc);
+          for (const zz of [z0 + 3.2, z0 + 6.4]) linhaParede(c, Bc, Rc, s - ds, zz, s + ds, zz);
+          c.fillStyle = 'rgba(255,255,255,.3)'; pedaco(c, Bc, Rc, s - ds, s - ds * 0.45, z0 + 0.8, zc); c.fill();
+        });
+        contorno(c, jan, 0.9);
+      }
+    }
+    // porta dupla em arco, com moldura de mármore, cravos e argolas de ouro e a pedra-chave
+    {
+      const len = Math.hypot(Bc[0] - Lc[0], Bc[1] - Lc[1]), xp = xe - (IN - IC), sp = (xp - IN) / (w - 2 * IN);
+      const ds = 7.6 / len, mol = 1.8 / len, zc = ZB + 12, ra = 6;
+      arcoParede(Lc, Bc, sp - ds - mol, sp + ds + mol, ZB, zc, ra + 1.6); c.fillStyle = clareia(M, 0.12); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke();
+      const folha = () => arcoParede(Lc, Bc, sp - ds, sp + ds, ZB, zc, ra);
+      folha(); c.fillStyle = gradParede(c, Lc, Bc, sp, zc + ra, ZB, '#7a5530', '#4a2e16'); c.fill();
+      dentro(c, folha, () => {
+        c.strokeStyle = 'rgba(30,15,5,.6)'; c.lineWidth = 0.9; linhaParede(c, Lc, Bc, sp, ZB, sp, zc + ra);
+        c.strokeStyle = 'rgba(30,15,5,.3)'; c.lineWidth = 0.6;
+        for (const f of [-0.5, 0.5]) linhaParede(c, Lc, Bc, sp + ds * f, ZB, sp + ds * f, zc + ra);
+        c.fillStyle = DOURADO;
+        for (const f of [-0.75, -0.25, 0.25, 0.75]) for (const zz of [ZB + 2.6, ZB + 8.4, ZB + 14.2]) { const q = naParede(Lc, Bc, sp + ds * f, zz); circ(c, q[0], q[1], 0.5); c.fill(); }
+        c.fillStyle = 'rgba(30,15,5,.4)'; pedaco(c, Lc, Bc, sp - ds, sp + ds, ZB, ZB + 1.4); c.fill();
+      });
+      contorno(c, folha, 1.2);
+      for (const f of [-0.2, 0.2]) { const q = naParede(Lc, Bc, sp + ds * f, ZB + 7.6); c.strokeStyle = OUT; c.lineWidth = 1.5; circ(c, q[0], q[1], 1.2); c.stroke(); c.strokeStyle = DOURADO; c.lineWidth = 0.8; c.stroke(); }
+      const k0 = naParede(Lc, Bc, sp, zc + ra + 1.6);
+      dourar(c, () => poli(c, [[k0[0] - 1.6, k0[1] - 1.6], [k0[0] + 1.6, k0[1] - 0.8], [k0[0] + 1.2, k0[1] + 1.6], [k0[0] - 1.2, k0[1] + 0.8]]), [k0[0] - 1.6, k0[1] - 1.6, 3.2, 3.2], 0.8);
+    }
+    // estandartes azuis com o sol, entre as colunas dos dois lados da escada
+    for (const k of [2, 4]) {
+      const xm = IC + (k + 0.5) * passoE, yb = h - IC - 0.02, hw = 0.16, z0 = ZA, z1 = ZB + 13;
+      const pano = () => poli(c, [P3(xm - hw, yb, z0), P3(xm + hw, yb, z0), P3(xm + hw, yb, z1 + 2.4), P3(xm, yb, z1), P3(xm - hw, yb, z1 + 2.4)]);
+      const q0 = P3(xm - hw, yb, z0), q1 = P3(xm + hw, yb, z1);
+      volume(c, pano, '#3f6ab0', [q0[0], q0[1], q1[0] - q0[0], q1[1] - q0[1]], { lw: 1.1, luz: 0.3, baixo: 0.15, brilho: 0, textura: () => {
+        c.strokeStyle = DOURADO; c.lineWidth = 0.8;
+        for (const dx of [-hw + 0.035, hw - 0.035]) { c.beginPath(); c.moveTo(...P3(xm + dx, yb, z0)); c.lineTo(...P3(xm + dx, yb, z1 + 2.5)); c.stroke(); }
+        const sm = P3(xm, yb, ZB + 24);
+        solRaios(c, sm[0], sm[1], 2.1, 3.9, 8, [DOURADO], 0);
+        c.fillStyle = DOURADO; circ(c, sm[0], sm[1], 2.1); c.fill();
+        c.fillStyle = 'rgba(160,110,20,.6)'; circ(c, sm[0] + 0.3, sm[1] + 0.3, 1); c.fill();
+      } });
+    }
+    // colunas, de trás para a frente; as da frente fazem sombra no chão do pórtico
+    const cols = [];
+    for (let k = 0; k <= 7; k++) cols.push([IC + k * passoE, h - IC]);
+    for (let k = 0; k < 6; k++) cols.push([w - IC, IC + k * passoD]);
+    cols.sort((u, v) => u[0] + u[1] - (v[0] + v[1]));
+    for (const [x, y] of cols) {
+      if (y < h - 0.5 || x > w - 0.5) continue;
+      const b0 = P3(x, y, ZB); c.fillStyle = 'rgba(40,30,60,.2)';
+      poli(c, [[b0[0] + 2, b0[1] - 1.6], [b0[0] + 13, b0[1] + 3.6], [b0[0] + 11, b0[1] + 5.6], [b0[0] - 1, b0[1] + 1.6]]); c.fill();
+    }
+    const desce = 2 * IC * 16; // o entablamento fica na beirada: o capitel desce para aparecer inteiro embaixo dele
+    for (const [x, y] of cols) {
+      const [cx, yb] = P3(x, y, ZB), yt = P3(x, y, ZA)[1] + desce, cor = y > h - 0.5 ? M : MS;
+      for (const [y0, rd, hh] of [[yb, RC + 1.5, 1.5], [yb - 1.5, RC + 0.8, 1.2]]) {
+        const disco = () => { c.beginPath(); c.ellipse(cx, y0 - hh, rd, rd * 0.42, 0, Math.PI, 0); c.lineTo(cx + rd, y0); c.ellipse(cx, y0, rd, rd * 0.42, 0, 0, Math.PI); c.closePath(); };
+        disco(); c.fillStyle = gradX(c, cx - rd, cx + rd, [[0, sombreia(cor, 0.06)], [0.3, clareia(cor, 0.5)], [1, sombreia(cor, 0.32)]]); c.fill(); contorno(c, disco, 1.1);
+      }
+      const fuste = () => cilindro(c, cx, yt + 4.4, yb - 2.7, RC);
+      dentro(c, fuste, () => marmore(c, cx, yt + 4.4, yb - 2.7, RC, cor, true));
+      contorno(c, fuste, 1.2);
+      const equino = () => { c.beginPath(); c.moveTo(cx - RC, yt + 4.6); c.quadraticCurveTo(cx - RC - 2.2, yt + 2.6, cx - RC - 2.4, yt + 1.6); c.lineTo(cx + RC + 2.4, yt + 1.6); c.quadraticCurveTo(cx + RC + 2.2, yt + 2.6, cx + RC, yt + 4.6); c.closePath(); };
+      equino(); c.fillStyle = gradX(c, cx - RC - 2.4, cx + RC + 2.4, [[0, sombreia(cor, 0.05)], [0.3, clareia(cor, 0.5)], [1, sombreia(cor, 0.3)]]); c.fill(); contorno(c, equino, 1);
+      c.strokeStyle = DOURADO; c.lineWidth = 0.9; c.beginPath(); c.moveTo(cx - RC + 0.4, yt + 4.2); c.lineTo(cx + RC - 0.4, yt + 4.2); c.stroke();
+      const abaco = () => rr(c, cx - RC - 2.8, yt - 0.2, RC * 2 + 5.6, 2, 0.5);
+      abaco(); c.fillStyle = clareia(cor, 0.25); c.fill(); contorno(c, abaco, 1);
+    }
+    // entablamento: arquitrave em duas faixas, filete de ouro e friso com uma roseta em cima de cada coluna
+    const L = P3(0, h), B = P3(w, h), R = P3(w, 0);
+    const rosetasE = [1, 2, 3, 4, 5, 6].map((k) => (2 * IC + k * passoE) / w), rosetasD = [0, 1, 2, 3, 4, 5].map((k) => (h - 2 * IC - k * passoD) / h);
+    for (const [A, Q, cor, ss] of [[L, B, M, rosetasE], [B, R, MS, rosetasD]]) {
+      const face = () => pedaco(c, A, Q, 0, 1, ZA, a);
+      dentro(c, face, () => {
+        pedaco(c, A, Q, 0, 1, ZA, a); c.fillStyle = gradParede(c, A, Q, 0, a, ZA, clareia(cor, 0.06), sombreia(cor, 0.04)); c.fill();
+        pedaco(c, A, Q, 0, 1, ZA, ZA + 3.6); c.fillStyle = clareia(cor, 0.1); c.fill();
+        c.strokeStyle = 'rgba(90,80,64,.35)'; c.lineWidth = 0.6; linhaParede(c, A, Q, 0, ZA + 1.8, 1, ZA + 1.8);
+        pedaco(c, A, Q, 0, 1, ZA + 3.6, ZA + 4.7); c.fillStyle = DOURADO; c.fill();
+        c.strokeStyle = 'rgba(120,80,20,.6)'; c.lineWidth = 0.5; linhaParede(c, A, Q, 0, ZA + 3.6, 1, ZA + 3.6);
+        c.strokeStyle = 'rgba(255,245,200,.7)'; linhaParede(c, A, Q, 0, ZA + 4.5, 1, ZA + 4.5);
+        for (const s of ss) {
+          if (s < 0.02 || s > 0.98) continue;
+          const q = naParede(A, Q, s, ZA + 6.6);
+          dourar(c, () => circ(c, q[0], q[1], 1.6), [q[0] - 1.6, q[1] - 1.6, 3.2, 3.2], 0.7);
+          c.fillStyle = '#a07a20'; circ(c, q[0] + 0.2, q[1] + 0.2, 0.5); c.fill();
+        }
+        c.fillStyle = 'rgba(31,24,56,.18)'; pedaco(c, A, Q, 0, 1, ZA, ZA + 0.9); c.fill();
+      });
+      contorno(c, face, 1.6);
+    }
+    // frontão em cima da escada e telhado de ouro de duas águas, com a cumeeira de trás para a frente
+    const zr = a + p.altT, e1 = 0.1, e2 = 0.12, cai = (p.altT * e1) / (w / 2);
+    const cT = P3(w / 2, -e2, zr), cF = P3(w / 2, h + e2, zr);
+    const tE = P3(-e1, -e2, a - cai), fE = P3(-e1, h + e2, a - cai), tD = P3(w + e1, -e2, a - cai), fD = P3(w + e1, h + e2, a - cai);
+    // tímpano: triângulo de mármore com a cornija embaixo, a sombra da cornija de cima e o sol entre ramos de louro
+    const tA = P3(0, h, a), tB = P3(w, h, a), tC = P3(w / 2, h, zr);
+    const timpano = () => poli(c, [tA, tB, tC]);
+    timpano(); c.fillStyle = gradParede(c, L, B, 0.5, zr, a, sombreia(M, 0.12), clareia(M, 0.02)); c.fill();
+    dentro(c, timpano, () => {
+      const meio = [(tA[0] + tB[0] + tC[0]) / 3, (tA[1] + tB[1] + tC[1]) / 3], dentroT = (q, k) => [q[0] + (meio[0] - q[0]) * k, q[1] + (meio[1] - q[1]) * k];
+      c.fillStyle = 'rgba(40,30,60,.2)'; poli(c, [tA, tC, tB, dentroT(tB, 0.1), dentroT(tC, 0.18), dentroT(tA, 0.1)]); c.fill();
+      pedaco(c, L, B, 0, 1, a, a + 2); c.fillStyle = clareia(M, 0.1); c.fill();
+      c.strokeStyle = 'rgba(90,80,64,.45)'; c.lineWidth = 0.7; linhaParede(c, L, B, 0, a + 2, 1, a + 2);
+      c.strokeStyle = 'rgba(255,252,240,.7)'; linhaParede(c, L, B, 0, a + 0.6, 1, a + 0.6);
+      // ramos de louro dos dois lados do sol
+      const sz = a + 10.5;
+      for (const lado of [-1, 1]) {
+        const pts = [];
+        for (let i = 0; i <= 9; i++) pts.push(naParede(L, B, 0.5 + lado * (0.04 + i * 0.026), sz - 2 - i * 0.45 + Math.sin(i * 0.6) * 1.1));
+        c.strokeStyle = '#b8902e'; c.lineWidth = 0.8; linhaPts(c, pts)(); c.stroke();
+        for (let i = 1; i < pts.length; i++) {
+          const [x, y] = pts[i], ang = Math.atan2(y - pts[i - 1][1], x - pts[i - 1][0]);
+          for (const sg of [-1, 1]) { // folhas em pares, apontando para a frente do ramo
+            c.save(); c.translate(x, y); c.rotate(ang + sg * 0.9);
+            ell(c, 1.6, 0, 1.7, 0.75); c.fillStyle = (i + sg) % 2 ? DOURADO : '#d8a830'; c.fill();
+            c.strokeStyle = 'rgba(110,70,10,.55)'; c.lineWidth = 0.4; c.stroke(); c.restore();
+          }
+        }
+      }
+      const sol = naParede(L, B, 0.5, sz);
+      solRaios(c, sol[0], sol[1], 5, 10, 16, [DOURADO, '#d8a830'], 0.7);
+      dourar(c, () => circ(c, sol[0], sol[1], 5.4), [sol[0] - 5.4, sol[1] - 5.4, 10.8, 10.8], 1);
+      c.strokeStyle = 'rgba(150,100,20,.55)'; c.lineWidth = 0.7; circ(c, sol[0] + 0.3, sol[1] + 0.3, 3.2); c.stroke();
+    });
+    contorno(c, timpano, 1.4);
+    // cornijas: a de frente, inclinada, por cima do tímpano, e a do lado direito, embaixo do beiral
+    for (const [P, Q, cor] of [[tD, fD, clareia(MS, 0.06)], [fE, cF, clareia(M, 0.06)], [cF, fD, clareia(M, 0.02)]]) {
+      poli(c, [P, Q, [Q[0], Q[1] + 2.6], [P[0], P[1] + 2.6]]); pinta(c, cor, 1.2);
+    }
+    // as duas águas: a da esquerda vira para a luz; o telhado é baixo, então a da direita escurece pouco
+    const tomK = (k) => {
+      const n = parseInt(p.telhado.slice(1), 16), f = (v) => Math.min(255, Math.round(v * k));
+      return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+    };
+    for (const [P, Q, k] of [[tE, fE, 1.14], [tD, fD, 0.86]]) {
+      const agua = () => poli(c, [P, cT, cF, Q]);
+      agua(); c.fillStyle = tomK(k); c.fill();
+      dentro(c, agua, () => telhasRetas(c, P, Q, cT, cF));
+      contorno(c, agua, 2);
+    }
+    traco(c, linhaPts(c, [cT, cF]), 1.8, clareia(p.telhado, 0.35), 'rgba(255,250,220,.7)');
+    // antefixas: palmetinhas de ouro em fila nos dois beirais compridos
+    for (const [P, Q] of [[tE, fE], [tD, fD]]) {
+      for (let i = 1; i < 12; i++) {
+        const q = [P[0] + ((Q[0] - P[0]) * i) / 12, P[1] + ((Q[1] - P[1]) * i) / 12];
+        poli(c, [[q[0] - 1.3, q[1] + 0.3], [q[0], q[1] - 2.6], [q[0] + 1.3, q[1] + 0.3]]); c.fillStyle = DOURADO; c.fill();
+        c.strokeStyle = 'rgba(110,70,10,.8)'; c.lineWidth = 0.5; c.stroke();
+      }
+    }
+    // acrotérios: gotas de ouro nas pontas do beiral e uma palmeta em cima do frontão
+    for (const q of [tE, fE, fD, tD]) {
+      const gota = () => { c.beginPath(); c.moveTo(q[0], q[1] - 6); c.quadraticCurveTo(q[0] + 2.5, q[1] - 2.4, q[0] + 1.9, q[1] - 0.8); c.quadraticCurveTo(q[0], q[1] + 0.8, q[0] - 1.9, q[1] - 0.8); c.quadraticCurveTo(q[0] - 2.5, q[1] - 2.4, q[0], q[1] - 6); c.closePath(); };
+      dourar(c, gota, [q[0] - 2.5, q[1] - 6, 5, 6.8], 1);
+    }
+    const [sx, sy] = cF;
+    for (const i of [-2, 2, -1, 1, 0]) {
+      c.save(); c.translate(sx, sy - 1.6); c.rotate(i * 0.44);
+      const ft = 9.5 - Math.abs(i) * 1.5, folha = () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-2.6, -ft * 0.5, 0, -ft); c.quadraticCurveTo(2.6, -ft * 0.5, 0, 0); c.closePath(); };
+      dourar(c, folha, [-2.6, -ft, 5.2, ft], 0.8);
+      c.restore();
+    }
+    dourar(c, () => circ(c, sx, sy - 1.4, 2), [sx - 2, sy - 3.4, 4, 4], 0.8);
+    estrela4(c, sx - 6, sy - 9, 2, 'rgba(255,250,215,.95)');
+  }
+
+  // Fonte da praça (3×3): bacia de pedra com o símbolo da Fonte entalhado, água com reflexos, ondinhas e moedas,
+  // e um chafariz de duas bacias: o jato cai na de cima, ela transborda na de baixo, e a de baixo no tanque.
+  function desenhaFonte(c, p, md) {
+    const P3 = isoP3(md), a = p.alt, w = p.w, h = p.h, ZW = a - 3.4, BR = 0.34;
+    const cor = p.parede, corS = p.paredeS;
+    sombraPredio(c, md);
+    const L = P3(0, h), B = P3(w, h), R = P3(w, 0);
+    // paredes de fora: rodapé, uma fiada de blocos, arremate e um painel com a Fonte entalhada no meio
+    for (const [A, Q, cr, sem] of [[L, B, cor, 31], [B, R, corS, 37]]) {
+      const face = () => pedaco(c, A, Q, 0, 1, 0, a);
+      const len = Math.hypot(Q[0] - A[0], Q[1] - A[1]);
+      dentro(c, face, () => {
+        blocosPedra(c, A, Q, 1.6, a - 1.6, cr, { n: 9, hf: 5.8, semente: sem });
+        pedaco(c, A, Q, 0, 1, 0, 1.6); c.fillStyle = sombreia(cr, 0.2); c.fill();
+        pedaco(c, A, Q, 0, 1, a - 1.6, a); c.fillStyle = clareia(cr, 0.18); c.fill();
+        c.strokeStyle = 'rgba(31,24,56,.35)'; c.lineWidth = 0.7; linhaParede(c, A, Q, 0, a - 1.6, 1, a - 1.6); linhaParede(c, A, Q, 0, 1.6, 1, 1.6);
+        c.strokeStyle = 'rgba(255,250,235,.5)'; linhaParede(c, A, Q, 0, a - 0.5, 1, a - 0.5);
+        const ds = 16 / len, painel = () => pedaco(c, A, Q, 0.5 - ds, 0.5 + ds, 2.2, a - 2.2);
+        painel(); c.fillStyle = gradParede(c, A, Q, 0.5 - ds, a - 2.2, 2.2, sombreia(cr, 0.16), sombreia(cr, 0.04)); c.fill();
+        c.strokeStyle = 'rgba(255,250,235,.45)'; c.lineWidth = 0.7; linhaParede(c, A, Q, 0.5 - ds, 2.3, 0.5 + ds, 2.3);
+        c.strokeStyle = 'rgba(31,24,56,.5)'; painel(); c.stroke();
+        // o símbolo da Fonte: a bacia em meio círculo e o jato, em azul claro, com um brilho em volta
+        const em = (u, v) => naParede(A, Q, 0.5 + u / len, 4.2 + v);
+        const m0 = em(0, 0.4);
+        c.fillStyle = radial(c, m0[0], m0[1], 6, [[0, 'rgba(143,200,232,.4)'], [1, 'rgba(143,200,232,0)']]); circ(c, m0[0], m0[1], 6); c.fill();
+        c.strokeStyle = '#a8d2ea'; c.lineWidth = 0.9;
+        c.beginPath(); for (let i = 0; i <= 10; i++) { const an = Math.PI * (i / 10); c.lineTo(...em(Math.cos(an) * 3.4, -Math.sin(an) * 1.6)); } c.stroke();
+        c.beginPath(); c.moveTo(...em(0, -0.6)); c.lineTo(...em(0, 2.4)); c.stroke();
+        for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(...em(0, 2.4)); c.quadraticCurveTo(...em(sg * 1.8, 2.8), ...em(sg * 2.4, 0.6)); c.stroke(); }
+        rodape(c, A, Q, 3);
+      });
+      contorno(c, face, 1.8);
+    }
+    // paredes de dentro da borda de trás (aparecem por cima da água) e a água
+    const ladoE = () => poli(c, [P3(BR, BR, a), P3(w - BR, BR, a), P3(w - BR, BR, ZW), P3(BR, BR, ZW)]);
+    const ladoD = () => poli(c, [P3(BR, BR, a), P3(BR, h - BR, a), P3(BR, h - BR, ZW), P3(BR, BR, ZW)]);
+    ladoE(); c.fillStyle = gradParede(c, P3(BR, BR), P3(w - BR, BR), 0, a, ZW, sombreia(cor, 0.1), sombreia(cor, 0.32)); c.fill();
+    ladoD(); c.fillStyle = gradParede(c, P3(BR, h - BR), P3(BR, BR), 0, a, ZW, sombreia(corS, 0.2), sombreia(corS, 0.42)); c.fill();
+    const agua = () => poli(c, [P3(BR, BR, ZW), P3(w - BR, BR, ZW), P3(w - BR, h - BR, ZW), P3(BR, h - BR, ZW)]);
+    const [cx, cy] = P3(w / 2, h / 2, ZW);
+    agua(); c.fillStyle = grad(c, P3(BR, BR, ZW)[1], P3(w - BR, h - BR, ZW)[1], '#3580c4', '#6cc4ee'); c.fill();
+    dentro(c, agua, () => {
+      // sombra da borda de trás na água
+      c.fillStyle = 'rgba(20,40,90,.28)';
+      poli(c, [P3(BR, BR, ZW), P3(BR, h - BR, ZW), P3(BR + 0.3, h - BR, ZW), P3(BR + 0.3, BR + 0.16, ZW), P3(w - BR, BR + 0.16, ZW), P3(w - BR, BR, ZW)]); c.fill();
+      // moedas no fundo
+      const rnd = G.rng(4242);
+      for (let i = 0; i < 9; i++) {
+        const q = P3(BR + 0.25 + rnd() * (w - 2 * BR - 0.5), BR + 0.25 + rnd() * (h - 2 * BR - 0.5), ZW);
+        if (Math.hypot(q[0] - cx, (q[1] - cy) * 2) < 26) continue;
+        c.fillStyle = '#c8a848'; ell(c, q[0], q[1], 1.3, 0.75); c.fill();
+        c.fillStyle = 'rgba(255,250,210,.8)'; ell(c, q[0] - 0.35, q[1] - 0.2, 0.5, 0.25); c.fill();
+      }
+      // reflexos do céu e a luz ondulando
+      c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 0.8;
+      for (const [x, y, rx] of [[-30, 16, 9], [26, 18, 7], [-8, 30, 10], [36, 2, 6], [-40, -2, 6], [12, 34, 6], [-18, -8, 5]]) {
+        c.beginPath(); c.moveTo(cx + x - rx, cy + y); c.quadraticCurveTo(cx + x - rx / 2, cy + y - 1.1, cx + x, cy + y); c.quadraticCurveTo(cx + x + rx / 2, cy + y + 1.1, cx + x + rx, cy + y); c.stroke();
+      }
+      // ondinhas em volta do chafariz
+      for (const [r, al] of [[15, 0.55], [22, 0.35], [30, 0.2], [39, 0.1]]) { ell(c, cx, cy, r, r * 0.5); c.strokeStyle = `rgba(230,248,255,${al})`; c.lineWidth = 0.9; c.stroke(); }
+      for (const [x, y] of [[-24, 8], [20, 12], [-4, 22], [30, -4], [-34, 4]]) estrela4(c, cx + x, cy + y, 1.6, 'rgba(255,255,255,.75)');
+    });
+    contorno(c, agua, 0.9);
+    // borda de cima: um anel de lajes
+    const anel = () => {
+      c.beginPath();
+      for (const vs of [[[0, 0], [w, 0], [w, h], [0, h]], [[BR, BR], [BR, h - BR], [w - BR, h - BR], [w - BR, BR]]]) {
+        vs.forEach(([x, y], i) => (i ? c.lineTo(...P3(x, y, a)) : c.moveTo(...P3(x, y, a))));
+        c.closePath();
+      }
+    };
+    anel(); c.fillStyle = grad(c, P3(0, 0, a)[1], P3(w, h, a)[1], clareia(cor, 0.24), clareia(cor, 0.06)); c.fill('evenodd');
+    c.save(); anel(); c.clip('evenodd');
+    c.strokeStyle = 'rgba(70,60,50,.35)'; c.lineWidth = 0.7;
+    for (let t = 0.5; t < 3; t += 0.5) {
+      for (const [P, Q] of [[P3(t, 0, a), P3(t, BR, a)], [P3(t, h - BR, a), P3(t, h, a)], [P3(0, t, a), P3(BR, t, a)], [P3(w - BR, t, a), P3(w, t, a)]]) { c.beginPath(); c.moveTo(...P); c.lineTo(...Q); c.stroke(); }
+    }
+    c.strokeStyle = 'rgba(255,252,240,.55)'; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(...P3(0.06, h - 0.06, a)); c.lineTo(...P3(w - 0.06, h - 0.06, a)); c.lineTo(...P3(w - 0.06, 0.06, a)); c.stroke();
+    c.restore();
+    anel(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
+
+    // chafariz: tambor na água, coluna, bacia de baixo, coluna fina, bacia de cima e a pinha do jato
+    const pedra = '#d8d2c6';
+    const tambor = (y0, y1, r, cr) => {
+      const f = () => { c.beginPath(); c.moveTo(cx - r, y0); c.lineTo(cx - r, y1); c.ellipse(cx, y1, r, r * 0.5, 0, Math.PI, 0, true); c.lineTo(cx + r, y0); c.ellipse(cx, y0, r, r * 0.5, 0, 0, Math.PI, true); c.closePath(); };
+      f(); c.fillStyle = gradX(c, cx - r, cx + r, [[0, sombreia(cr, 0.06)], [0.28, clareia(cr, 0.45)], [0.62, cr], [1, sombreia(cr, 0.34)]]); c.fill();
+      dentro(c, f, () => { c.fillStyle = 'rgba(40,60,90,.25)'; c.fillRect(cx - r, y1 - 2.4, r * 2, 6); });
+      contorno(c, f, 1.2);
+      ell(c, cx, y0, r, r * 0.5); c.fillStyle = clareia(cr, 0.3); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+    };
+    const bacia = (yb, r, prof, cr) => {
+      const corpo = () => { c.beginPath(); c.moveTo(cx - r, yb); c.bezierCurveTo(cx - r * 0.9, yb + prof * 0.9, cx - r * 0.35, yb + prof, cx - r * 0.22, yb + prof + 1); c.lineTo(cx + r * 0.22, yb + prof + 1); c.bezierCurveTo(cx + r * 0.35, yb + prof, cx + r * 0.9, yb + prof * 0.9, cx + r, yb); c.ellipse(cx, yb, r, r * 0.5, 0, 0, Math.PI); c.closePath(); };
+      corpo(); c.fillStyle = gradX(c, cx - r, cx + r, [[0, sombreia(cr, 0.04)], [0.3, clareia(cr, 0.42)], [0.65, cr], [1, sombreia(cr, 0.36)]]); c.fill(); contorno(c, corpo, 1.2);
+      ell(c, cx, yb, r, r * 0.5); c.fillStyle = clareia(cr, 0.32); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
+      const dentroB = () => ell(c, cx, yb + 0.4, r - 1.5, (r - 1.5) * 0.5);
+      dentroB(); c.fillStyle = grad(c, yb - r * 0.4, yb + r * 0.5, '#4a96d4', '#86d2f4'); c.fill();
+      dentro(c, dentroB, () => { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.7; ell(c, cx, yb + 0.6, (r - 1.5) * 0.55, (r - 1.5) * 0.26); c.stroke(); });
+      c.strokeStyle = 'rgba(31,24,56,.5)'; c.lineWidth = 0.7; dentroB(); c.stroke();
+    };
+    // fio de água com brilho no meio e o respingo onde cai
+    const fio = (pts, lw, x1, y1) => {
+      const cam = linhaPts(c, pts);
+      cam(); c.strokeStyle = 'rgba(200,236,255,.6)'; c.lineWidth = lw; c.stroke();
+      cam(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.6; c.stroke();
+      c.strokeStyle = 'rgba(240,252,255,.85)'; c.lineWidth = 0.7; ell(c, x1, y1 + 0.4, 2.4, 1); c.stroke();
+    };
+    const curva = (x0, y0, x1, y1, alto) => {
+      const pts = [];
+      for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t * t - alto * Math.sin(Math.PI * t) * (1 - t)]); }
+      return pts;
+    };
+    tambor(cy - 6, cy, 10, pedra);
+    c.strokeStyle = 'rgba(235,250,255,.75)'; c.lineWidth = 0.9; c.beginPath(); c.ellipse(cx, cy, 11.4, 5.7, 0, 0.15, Math.PI - 0.15); c.stroke();
+    const yb1 = cy - 21.5, r1 = 13.5, yb2 = yb1 - 10.4, r2 = 6.6;
+    const col1 = () => cilindro(c, cx, yb1 + 4, cy - 6, 3.2);
+    dentro(c, col1, () => marmore(c, cx, yb1 + 4, cy - 6, 3.2, pedra, true)); contorno(c, col1, 1.1);
+    bacia(yb1, r1, 4.6, pedra);
+    // a bacia de baixo transborda em quatro fios até o tanque
+    for (const dx of [-11.6, -5.4, 5.4, 11.6]) {
+      const x0 = cx + dx, y0 = yb1 + Math.sqrt(Math.max(0, 1 - (dx / r1) ** 2)) * r1 * 0.5 + 0.6, x1 = cx + dx * 1.42, y1 = cy + 2.4 + Math.abs(dx) * 0.12;
+      fio(curva(x0, y0, x1, y1, 1.4), 1.8, x1, y1);
+    }
+    const col2 = () => cilindro(c, cx, yb2 + 2, yb1 - 0.4, 2.1);
+    dentro(c, col2, () => marmore(c, cx, yb2 + 2, yb1 - 0.4, 2.1, pedra, false)); contorno(c, col2, 1);
+    bacia(yb2, r2, 2.8, pedra);
+    // a de cima transborda em fios curtos na de baixo
+    for (const dx of [-5.2, 5.2]) fio(curva(cx + dx, yb2 + 2, cx + dx * 1.5, yb1 + 1.6, 0.8), 1.4, cx + dx * 1.5, yb1 + 1.6);
+    const pinha = () => { c.beginPath(); c.moveTo(cx - 1.8, yb2 + 0.4); c.quadraticCurveTo(cx - 2.4, yb2 - 2.6, cx, yb2 - 4.6); c.quadraticCurveTo(cx + 2.4, yb2 - 2.6, cx + 1.8, yb2 + 0.4); c.closePath(); };
+    volume(c, pinha, pedra, [cx - 2.4, yb2 - 4.6, 4.8, 5], { lw: 1, luz: 0.45, baixo: 0.2, brilho: 0 });
+    // o jato sobe da pinha e cai em guarda-chuva na bacia de cima
+    const tj = yb2 - 15;
+    for (const [lw, cr] of [[2.4, 'rgba(190,232,255,.5)'], [0.8, 'rgba(255,255,255,.95)']]) {
+      c.strokeStyle = cr; c.lineWidth = lw;
+      c.beginPath(); c.moveTo(cx, yb2 - 4.4); c.lineTo(cx, tj); c.stroke();
+      for (const dx of [-4.6, -2.4, 2.4, 4.6]) { c.beginPath(); c.moveTo(cx, tj); c.quadraticCurveTo(cx + dx * 1.1, tj - 3, cx + dx, yb2 - 0.6); c.stroke(); }
+    }
+    c.fillStyle = 'rgba(235,250,255,.9)';
+    for (const [x, y] of [[-3, -2], [3.4, -1], [-1.2, -4.2], [2, 2.4], [-5.6, 4]]) { circ(c, cx + x, tj + y, 0.55); c.fill(); }
+    estrela4(c, cx + 5.4, tj + 1, 1.8, 'rgba(255,255,255,.9)');
+  }
+
+  // ---------- v0.20.5: efeitos (Lote 4) ----------
+  // Os efeitos que o jogo pinta com a cor da habilidade (brilho, área, onda, nota, bola e faísca na chuva) ficam
+  // brancos ou bem claros, senão a cor some. Os que ficam no chão são desenhados num círculo deitado:
+  // noChao(cx, cy, s) leva o ponto (u, v) do chão para (cx + u, cy + v·s) na tela.
+  const noChao = (cx, cy, s) => (u, v) => [cx + u, cy + v * s];
+  const polar = (P, r, ang) => P(Math.cos(ang) * r, Math.sin(ang) * r);
+  // Círculo do chão pintado com um degradê redondo (fica oval na tela)
+  function discoChao(c, cx, cy, s, r, paradas) {
+    c.save(); c.translate(cx, cy); c.scale(1, s);
+    c.fillStyle = radial(c, 0, 0, r, paradas); circ(c, 0, 0, r); c.fill();
+    c.restore();
+  }
+  // Linha que segue o círculo do chão, de a0 a a1 (ângulos no chão)
+  function arcoChao(c, P, r, a0, a1, n = 12) {
+    c.beginPath();
+    for (let i = 0; i <= n; i++) { const [x, y] = polar(P, r, a0 + ((a1 - a0) * i) / n); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+  }
+
+  // Sombra macia embaixo dos bichos e das pessoas
+  function efeitoSombra(c) {
+    discoChao(c, 20, 8, 7.6 / 19.6, 19.6, [[0, 'rgba(24,16,40,.46)'], [0.5, 'rgba(24,16,40,.42)'], [0.74, 'rgba(24,16,40,.3)'], [0.9, 'rgba(24,16,40,.12)'], [1, 'rgba(24,16,40,0)']]);
+  }
+
+  // Marca do toque (para onde o herói vai andar): anel creme com contorno, aberto em 4 lugares, com setas para o meio
+  function efeitoMarca(c) {
+    const s = 0.46, P = noChao(17, 9, s), CREME = '#fffbe8', R = 12.4, V = 0.36;
+    discoChao(c, 17, 9, s, R, [[0, 'rgba(255,251,232,.5)'], [0.35, 'rgba(255,251,232,.2)'], [1, 'rgba(255,251,232,.1)']]);
+    c.lineCap = 'round';
+    for (const [cor, lw] of [[OUT, 3.8], [CREME, 2]]) {
+      for (let k = 0; k < 4; k++) { const a0 = (k * TAU) / 4; arcoChao(c, P, R, a0 + V, a0 + TAU / 4 - V, 10); c.strokeStyle = cor; c.lineWidth = lw; c.stroke(); }
+    }
+    c.lineCap = 'butt';
+    for (let k = 0; k < 4; k++) {
+      const ca = Math.cos((k * TAU) / 4), sa = Math.sin((k * TAU) / 4);
+      const pt = (r, l) => P(ca * r - sa * l, sa * r + ca * l);
+      poli(c, [pt(9.2, 0), pt(14.8, -3.1), pt(14.8, 3.1)]); pinta(c, CREME, 1.2);
+    }
+    ell(c, 17, 9, 1.9, 1.9 * s + 0.3); pinta(c, CREME, 1);
+  }
+
+  // Mira no monstro escolhido: anel vermelho com luz em cima, um anel fraco por dentro e cantoneiras nas diagonais
+  function efeitoAnel(c) {
+    const s = 0.43, P = noChao(24, 12, s), VERM = '#ff4a3a';
+    discoChao(c, 24, 12, s, 18.6, [[0, 'rgba(255,74,58,0)'], [0.6, 'rgba(255,74,58,.07)'], [1, 'rgba(255,74,58,.28)']]);
+    ell(c, 24, 12, 13.4, 13.4 * s); c.strokeStyle = 'rgba(255,96,76,.55)'; c.lineWidth = 1.1; c.stroke();
+    ell(c, 24, 12, 18.6, 18.6 * s); c.strokeStyle = OUT; c.lineWidth = 4.4; c.stroke();
+    c.strokeStyle = VERM; c.lineWidth = 2.6; c.stroke();
+    c.beginPath(); c.ellipse(24, 12, 18.6, 18.6 * s, 0, Math.PI * 1.02, Math.PI * 1.72);
+    c.strokeStyle = 'rgba(255,208,192,.9)'; c.lineWidth = 0.9; c.stroke();
+    c.lineCap = 'round';
+    for (let k = 0; k < 4; k++) {
+      const a0 = Math.PI / 4 + (k * Math.PI) / 2;
+      arcoChao(c, P, 22, a0 - 0.4, a0 + 0.4, 8); c.strokeStyle = OUT; c.lineWidth = 3.4; c.stroke();
+      c.strokeStyle = VERM; c.lineWidth = 1.6; c.stroke();
+    }
+    c.lineCap = 'butt';
+  }
+
+  // Brilho: núcleo branco, luz que vai sumindo devagar e uma cruz de luz bem fraca (o jogo pinta com a cor)
+  function efeitoBrilho(c) {
+    c.fillStyle = radial(c, 32, 32, 31.5, [[0, 'rgba(255,255,250,1)'], [0.12, 'rgba(255,253,242,.95)'], [0.26, 'rgba(255,244,214,.74)'],
+      [0.42, 'rgba(255,230,175,.45)'], [0.6, 'rgba(255,216,140,.22)'], [0.8, 'rgba(255,205,120,.07)'], [1, 'rgba(255,200,110,0)']]);
+    c.fillRect(0, 0, 64, 64);
+    for (const [ang, comp, lg, a] of [[0, 30, 2.4, 0.5], [Math.PI / 2, 30, 2.4, 0.5], [Math.PI / 4, 16, 1.6, 0.28], [-Math.PI / 4, 16, 1.6, 0.28]]) {
+      c.save(); c.translate(32, 32); c.rotate(ang);
+      c.fillStyle = gradX(c, -comp, comp, [[0, 'rgba(255,250,230,0)'], [0.5, `rgba(255,253,244,${a})`], [1, 'rgba(255,250,230,0)']]);
+      c.beginPath(); c.moveTo(-comp, 0); c.quadraticCurveTo(0, -lg, comp, 0); c.quadraticCurveTo(0, lg, -comp, 0); c.fill();
+      c.restore();
+    }
+  }
+
+  // Luz quente das lanternas à noite: some devagar, sem borda
+  function efeitoBrilhoQuente(c) {
+    c.fillStyle = radial(c, 32, 32, 32, [[0, 'rgba(255,236,180,.92)'], [0.15, 'rgba(255,222,150,.8)'], [0.32, 'rgba(255,204,116,.58)'],
+      [0.5, 'rgba(255,188,92,.36)'], [0.68, 'rgba(255,176,74,.18)'], [0.84, 'rgba(255,168,64,.06)'], [1, 'rgba(255,165,60,0)']]);
+    c.fillRect(0, 0, 64, 64);
+  }
+
+  // Faísca do golpe: estrela de 8 pontas com o meio branco e um brilho em volta (clara, para aceitar cor)
+  function efeitoFaisca(c) {
+    c.fillStyle = radial(c, 7, 7, 7, [[0, 'rgba(255,250,225,.75)'], [0.45, 'rgba(255,236,170,.28)'], [1, 'rgba(255,225,140,0)']]);
+    c.fillRect(0, 0, 14, 14);
+    estrelaN(c, 7, 7, 4.6, 1.1, 4, Math.PI / 4); c.fillStyle = '#ffe9a6'; c.fill();
+    estrelaN(c, 7, 7, 6.9, 1.5, 4); c.fillStyle = radial(c, 7, 7, 6.9, [[0, '#ffffff'], [0.35, '#fffbe6'], [1, '#ffd77a']]); c.fill();
+    c.fillStyle = '#ffffff'; circ(c, 7, 7, 1.5); c.fill();
+  }
+
+  // Portal (somado à cena): luz azul, redemoinho de 5 braços, anel de runas, brilhinhos e o centro aceso
+  function efeitoPortal(c) {
+    const s = 0.5, P = noChao(60, 30, s);
+    discoChao(c, 60, 30, s, 58, [[0, 'rgba(225,250,255,.95)'], [0.2, 'rgba(160,230,255,.72)'], [0.5, 'rgba(90,180,255,.38)'], [0.8, 'rgba(60,130,255,.13)'], [1, 'rgba(50,110,255,0)']]);
+    c.lineCap = 'round';
+    for (let b = 0; b < 5; b++) {
+      const a0 = (b / 5) * TAU;
+      let ant = polar(P, 7, a0);
+      for (let i = 1; i <= 26; i++) {
+        const t = i / 26, pt = polar(P, 7 + t * 45, a0 + t * 2.1);
+        c.strokeStyle = `rgba(230,250,255,${(0.8 * (1 - t * 0.75)).toFixed(3)})`; c.lineWidth = 3.4 * (1 - t) + 0.5;
+        c.beginPath(); c.moveTo(ant[0], ant[1]); c.lineTo(pt[0], pt[1]); c.stroke();
+        ant = pt;
+      }
+    }
+    ell(c, 60, 30, 47, 47 * s); c.strokeStyle = 'rgba(235,250,255,.85)'; c.lineWidth = 1.6; c.stroke();
+    ell(c, 60, 30, 53.4, 53.4 * s); c.strokeStyle = 'rgba(200,238,255,.55)'; c.lineWidth = 1; c.stroke();
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * TAU, [x0, y0] = polar(P, 48.6, ang), [x1, y1] = polar(P, 51.8, ang);
+      c.strokeStyle = 'rgba(240,252,255,.8)'; c.lineWidth = i % 3 ? 1 : 1.8;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    }
+    c.lineCap = 'butt';
+    ell(c, 60, 30, 20, 20 * s); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.stroke();
+    discoChao(c, 60, 30, s, 16, [[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(235,252,255,.6)'], [1, 'rgba(200,240,255,0)']]);
+    for (const [u, v, r] of [[-30, -14, 3], [34, -10, 2.4], [-14, 22, 2.2], [24, 18, 2.8], [-44, 4, 2], [42, 8, 2]]) {
+      const [x, y] = P(u, v); estrela4(c, x, y, r, 'rgba(255,255,255,.95)');
+    }
+  }
+
+  // Bolha que sobe do portal: borda clara, quase transparente por dentro, com reflexo
+  function efeitoBolha(c) {
+    circ(c, 5, 5, 4); c.fillStyle = radial(c, 5, 5, 4, [[0, 'rgba(170,225,255,.15)'], [0.7, 'rgba(185,232,255,.35)'], [1, 'rgba(215,245,255,.7)']]); c.fill();
+    c.strokeStyle = 'rgba(225,248,255,.95)'; c.lineWidth = 1; c.stroke();
+    reflexo(c, 3.6, 3.4, 1.3, 0.85, -0.6, 0.95);
+    c.fillStyle = 'rgba(255,255,255,.6)'; circ(c, 6.6, 6.7, 0.6); c.fill();
+  }
+
+  // Bola de magia (o jogo pinta com a cor da magia e soma à cena): núcleo, halo, anel de energia e faíscas
+  function efeitoBola(c) {
+    c.fillStyle = radial(c, 10, 10, 10, [[0, 'rgba(255,255,255,1)'], [0.22, 'rgba(255,255,255,.95)'], [0.42, 'rgba(255,255,255,.6)'], [0.68, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']]);
+    c.fillRect(0, 0, 20, 20);
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 0.9;
+    c.beginPath(); c.arc(10, 10, 6.3, -0.4, 2.2); c.stroke();
+    c.beginPath(); c.arc(10, 10, 6.3, 2.74, 5.34); c.stroke();
+    c.fillStyle = '#ffffff'; circ(c, 10, 10, 3.4); c.fill();
+    for (const [x, y, r] of [[3.4, 5, 1.8], [16.4, 6.4, 1.5], [15, 16, 1.7], [4.8, 15.2, 1.3]]) estrela4(c, x, y, r, 'rgba(255,255,255,.9)');
+  }
+
+  // Flecha (aponta para a direita; o jogo gira): penas vermelhas, haste de madeira, amarração e ponta de aço
+  function efeitoFlecha(c) {
+    const pena = (lado) => () => {
+      c.beginPath(); c.moveTo(1.6, 4 - 0.8 * lado); c.lineTo(2.3, 4 - 3 * lado);
+      c.quadraticCurveTo(6.4, 4 - 3.6 * lado, 10.2, 4 - 0.8 * lado); c.closePath();
+    };
+    for (const [lado, cor] of [[-1, '#a8302a'], [1, '#e04a3c']]) {
+      const f = pena(lado);
+      f(); c.fillStyle = cor; c.fill();
+      dentro(c, f, () => { c.fillStyle = 'rgba(255,240,225,.8)'; c.fillRect(5.2, 0, 1.1, 8); });
+      contorno(c, f, 0.9);
+    }
+    traco(c, linhaPts(c, [[1.4, 4], [21.4, 4]]), 1.3, '#b8834e', 'rgba(255,226,180,.85)');
+    c.fillStyle = '#7a2a22'; c.fillRect(11, 3.35, 1.2, 1.3);
+    rr(c, 0.5, 2.9, 1.9, 2.2, 0.6); pinta(c, '#3a2a1e', 0.8);
+    c.fillStyle = '#5a3a22'; c.fillRect(19.3, 2.9, 1.7, 2.2);
+    const ponta = () => poli(c, [[27.4, 4], [20.4, 0.8], [21.9, 4], [20.4, 7.2]]);
+    poli(c, [[27.4, 4], [20.4, 0.8], [21.9, 4]]); c.fillStyle = '#f2f5f8'; c.fill();
+    poli(c, [[27.4, 4], [21.9, 4], [20.4, 7.2]]); c.fillStyle = '#8e98a6'; c.fill();
+    contorno(c, ponta, 1);
+  }
+
+  // Raio de luz sagrada (somado à cena; cresce de baixo para cima): luz macia, núcleo branco, anéis, brilhinhos,
+  // clarão no chão e o alto sumindo, como se descesse do céu
+  function efeitoFeixe(c) {
+    c.fillStyle = gradX(c, 0, 26, [[0, 'rgba(255,240,170,0)'], [0.22, 'rgba(255,240,170,.22)'], [0.4, 'rgba(255,246,200,.62)'], [0.5, 'rgba(255,252,232,.9)'],
+      [0.6, 'rgba(255,246,200,.62)'], [0.78, 'rgba(255,240,170,.22)'], [1, 'rgba(255,240,170,0)']]);
+    c.fillRect(0, 0, 26, 130);
+    c.fillStyle = 'rgba(255,250,225,.22)'; c.fillRect(6.8, 0, 0.8, 130); c.fillRect(18.4, 0, 0.8, 130);
+    c.fillStyle = gradX(c, 9.5, 16.5, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,1)'], [1, 'rgba(255,255,255,0)']]);
+    c.fillRect(9.5, 0, 7, 130);
+    for (const [y, rx, a] of [[30, 8, 0.35], [54, 9, 0.45], [76, 9.6, 0.5], [96, 10.2, 0.55], [112, 10.8, 0.6]]) {
+      ell(c, 13, y, rx, rx * 0.26); c.strokeStyle = `rgba(255,250,220,${a})`; c.lineWidth = 1.1; c.stroke();
+    }
+    for (const [x, y, r] of [[5.4, 40, 1.8], [20.6, 58, 1.6], [6.4, 84, 2], [19.8, 102, 1.8], [8.2, 118, 1.4], [18.4, 24, 1.3]]) estrela4(c, x, y, r, 'rgba(255,255,255,.9)');
+    discoChao(c, 13, 125, 0.34, 13, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,248,210,.6)'], [1, 'rgba(255,240,170,0)']]);
+    c.save(); c.globalCompositeOperation = 'destination-in';
+    c.fillStyle = grad(c, 0, 40, 'rgba(0,0,0,0)', 'rgba(0,0,0,1)'); c.fillRect(0, 0, 26, 130);
+    c.restore();
+  }
+
+  // Círculo mágico das magias de área (o jogo pinta com a cor da magia): dois anéis, runas, hexagrama e o meio aceso
+  function efeitoArea(c) {
+    const s = 0.474, P = noChao(40, 20, s);
+    discoChao(c, 40, 20, s, 38, [[0, 'rgba(255,255,255,.14)'], [0.55, 'rgba(255,255,255,.2)'], [0.85, 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,.5)']]);
+    const aro = (r, lw, a) => { ell(c, 40, 20, r, r * s); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = lw; c.stroke(); };
+    aro(37.4, 2.2, 0.95); aro(32.4, 1.2, 0.85); aro(15.6, 1.1, 0.7);
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.9;
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * TAU, [x0, y0] = polar(P, 33.8, ang), [x1, y1] = polar(P, 36, ang);
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+      if (i % 2) arcoChao(c, P, 35, ang + 0.06, ang + 0.16, 2);
+      else { const [x2, y2] = polar(P, 34.9, ang + 0.12); c.moveTo(x2 + 0.6, y2); c.arc(x2, y2, 0.6, 0, TAU); }
+      c.stroke();
+    }
+    for (let k = 0; k < 2; k++) {
+      c.beginPath();
+      for (let i = 0; i < 3; i++) { const [x, y] = polar(P, 30.4, -Math.PI / 2 + k * Math.PI + (i * TAU) / 3); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+      c.closePath(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.2; c.stroke();
+    }
+    discoChao(c, 40, 20, s, 10, [[0, 'rgba(255,255,255,.7)'], [1, 'rgba(255,255,255,0)']]);
+  }
+
+  // Onda de choque (cresce e some): frente bem clara, degradê para dentro, um eco e poeira levantada
+  function efeitoOnda(c) {
+    const s = 0.46, P = noChao(40, 20, s);
+    discoChao(c, 40, 20, s, 38, [[0, 'rgba(255,240,210,0)'], [0.55, 'rgba(255,240,210,0)'], [0.86, 'rgba(255,240,210,.3)'], [0.95, 'rgba(255,245,225,.7)'], [1, 'rgba(255,245,225,0)']]);
+    ell(c, 40, 20, 35.6, 35.6 * s); c.strokeStyle = 'rgba(255,238,200,.92)'; c.lineWidth = 3; c.stroke();
+    ell(c, 40, 20, 36.9, 36.9 * s); c.strokeStyle = 'rgba(255,255,250,1)'; c.lineWidth = 1.1; c.stroke();
+    ell(c, 40, 20, 29.5, 29.5 * s); c.strokeStyle = 'rgba(255,236,200,.35)'; c.lineWidth = 1.4; c.stroke();
+    for (let i = 0; i < 16; i++) {
+      const [x, y] = polar(P, 33 + Math.sin(i * 3.7) * 2.6, (i / 16) * TAU + Math.sin(i * 7.3) * 0.18);
+      c.fillStyle = `rgba(255,246,225,${(0.55 + 0.3 * Math.abs(Math.sin(i * 1.9))).toFixed(2)})`;
+      circ(c, x, y, 0.8 + Math.abs(Math.sin(i * 2.3)) * 0.8); c.fill();
+    }
+  }
+
+  // Armadilha explosiva: mina de ferro com espetos na borda, placa de latão e o gatilho vermelho aceso
+  function efeitoArmadilha(c) {
+    const s = 0.44, cx = 16, cy = 9.6, R = 10, H = 3, P = noChao(cx, cy, s);
+    discoChao(c, 16.8, 13.4, 0.42, 13.4, [[0, 'rgba(24,16,40,.38)'], [0.7, 'rgba(24,16,40,.24)'], [1, 'rgba(24,16,40,0)']]);
+    discoChao(c, cx, cy + H, s, 15, [[0, 'rgba(255,70,40,.25)'], [0.6, 'rgba(255,70,40,.12)'], [1, 'rgba(255,70,40,0)']]);
+    const espeto = (ang) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang), pt = (r, l, z) => { const [x, y] = P(ca * r - sa * l, sa * r + ca * l); return [x, y - z]; };
+      poli(c, [pt(R - 0.6, -1.5, 0), pt(R + 3.2, 0, 2.4), pt(R - 0.6, 1.5, 0)]); pinta(c, '#cfd5dc', 0.9);
+      poli(c, [pt(R - 0.6, 0, 0), pt(R + 3.2, 0, 2.4), pt(R - 0.6, 1.5, 0)]); c.fillStyle = 'rgba(40,36,60,.35)'; c.fill();
+    };
+    const angs = [0, 1, 2, 3, 4, 5].map((i) => (i * TAU) / 6 + TAU / 12);
+    for (const a of angs) if (Math.sin(a) < 0) espeto(a);
+    const lado = () => {
+      c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx - R, cy + H);
+      c.ellipse(cx, cy + H, R, R * s, 0, Math.PI, 0, true); c.lineTo(cx + R, cy); c.ellipse(cx, cy, R, R * s, 0, 0, Math.PI); c.closePath();
+    };
+    lado(); c.fillStyle = gradX(c, cx - R, cx + R, [[0, '#706a78'], [0.45, '#55505e'], [1, '#34303c']]); c.fill();
+    for (let i = 1; i <= 5; i++) {
+      const [x, y] = polar(P, R - 0.2, (i * Math.PI) / 6);
+      c.fillStyle = '#b4aeb8'; circ(c, x, y + H * 0.55, 0.6); c.fill();
+    }
+    contorno(c, lado, 1.2);
+    const topo = () => ell(c, cx, cy, R, R * s);
+    topo(); c.fillStyle = radial(c, cx - 3.6, cy - 2.2, 12, [[0, '#9a94a2'], [0.55, '#6e6878'], [1, '#4a4654']]); c.fill();
+    contorno(c, topo, 1.2);
+    ell(c, cx, cy, R - 1.5, (R - 1.5) * s); c.strokeStyle = 'rgba(30,24,40,.55)'; c.lineWidth = 0.7; c.stroke();
+    const placa = () => ell(c, cx, cy - 0.3, 5.6, 2.5);
+    placa(); c.fillStyle = radial(c, cx - 2, cy - 1.4, 7, [[0, '#f4d878'], [0.5, '#d6aa3e'], [1, '#9a7426']]); c.fill();
+    dentro(c, placa, () => {
+      c.strokeStyle = 'rgba(100,66,20,.6)'; c.lineWidth = 0.55;
+      c.beginPath(); c.moveTo(cx - 5.6, cy - 0.3); c.lineTo(cx + 5.6, cy - 0.3); c.moveTo(cx, cy - 2.8); c.lineTo(cx, cy + 2.2); c.stroke();
+    });
+    contorno(c, placa, 0.9);
+    c.fillStyle = radial(c, cx, cy - 0.8, 4.6, [[0, 'rgba(255,110,70,.65)'], [1, 'rgba(255,80,50,0)']]); circ(c, cx, cy - 0.8, 4.6); c.fill();
+    const gatilho = () => ell(c, cx, cy - 0.8, 2.1, 1.25);
+    gatilho(); c.fillStyle = radial(c, cx - 0.6, cy - 1.3, 2.6, [[0, '#ffa088'], [0.5, '#e8402c'], [1, '#a8241a']]); c.fill();
+    contorno(c, gatilho, 0.8);
+    c.fillStyle = '#ffffff'; ell(c, cx - 0.7, cy - 1.3, 0.6, 0.35); c.fill();
+    for (const a of angs) if (Math.sin(a) >= 0) espeto(a);
+  }
+
+  // Armadilha de laço: corda torcida em volta, nó corrediço, a ponta amarrada numa estaca e folhas por cima
+  function efeitoLaco(c) {
+    const cx = 15.6, cy = 10, rx = 11.2, ry = 5.4;
+    ell(c, cx + 0.7, cy + 1, rx, ry); c.strokeStyle = 'rgba(24,16,40,.28)'; c.lineWidth = 3; c.stroke();
+    const volta = () => ell(c, cx, cy, rx, ry);
+    traco(c, linhaPts(c, [[27.4, 10.6], [29.4, 11.6], [30, 13.6]]), 1.4, '#b8915a');
+    volta(); c.strokeStyle = OUT; c.lineWidth = 3.4; c.stroke();
+    c.strokeStyle = '#c9a46a'; c.lineWidth = 2.1; c.stroke();
+    c.strokeStyle = 'rgba(118,84,44,.8)'; c.lineWidth = 0.55;
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * TAU, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+      const tx = -Math.sin(a) * rx, ty = Math.cos(a) * ry, n = Math.hypot(tx, ty), ux = tx / n, uy = ty / n;
+      c.beginPath(); c.moveTo(x - ux * 0.5 - uy * 0.9, y - uy * 0.5 + ux * 0.9); c.lineTo(x + ux * 0.5 + uy * 0.9, y + uy * 0.5 - ux * 0.9); c.stroke();
+    }
+    c.beginPath(); c.ellipse(cx, cy - 0.45, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.62); c.strokeStyle = 'rgba(255,240,205,.7)'; c.lineWidth = 0.6; c.stroke();
+    const no = () => ell(c, 27, 10.4, 2.1, 1.7);
+    no(); c.fillStyle = radial(c, 26.3, 9.7, 2.8, [[0, '#e0c088'], [0.6, '#b8915a'], [1, '#8a6a3a']]); c.fill();
+    dentro(c, no, () => { c.strokeStyle = 'rgba(100,70,36,.8)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(26.1, 8.6); c.lineTo(26.5, 12.2); c.moveTo(27.5, 8.6); c.lineTo(27.9, 12.2); c.stroke(); });
+    contorno(c, no, 1);
+    const estaca = () => rr(c, 28.7, 13, 2.4, 5.6, 0.7);
+    estaca(); c.fillStyle = gradX(c, 28.7, 31.1, [[0, '#a8743e'], [1, '#6a4422']]); c.fill(); contorno(c, estaca, 1);
+    ell(c, 29.9, 13.3, 1.15, 0.55); pinta(c, '#d8a868', 0.6);
+    c.strokeStyle = '#8a6a3a'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(28.8, 14.8); c.lineTo(31, 15.3); c.stroke();
+    for (const [x, y, ang, cor] of [[8.6, 14.4, 0.5, '#7a8a3a'], [11.4, 15.1, -0.4, '#a07a3a'], [19.6, 5, 0.9, '#8a9a44']]) {
+      c.save(); c.translate(x, y); c.rotate(ang);
+      c.beginPath(); c.moveTo(-2.2, 0); c.quadraticCurveTo(0, -1.5, 2.2, 0); c.quadraticCurveTo(0, 1.5, -2.2, 0);
+      c.fillStyle = cor; c.fill(); c.lineWidth = 0.7; c.strokeStyle = OUT; c.stroke();
+      c.strokeStyle = 'rgba(40,50,20,.5)'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(-1.8, 0); c.lineTo(1.8, 0); c.stroke();
+      c.restore();
+    }
+  }
+
+  // Nota musical da canção (o jogo pinta com a cor da canção): contorno escuro, branca, sombra cinza embaixo
+  function efeitoNota(c) {
+    const cabeca = () => { c.beginPath(); c.ellipse(4.7, 13.7, 3.4, 2.45, -0.36, 0, TAU); };
+    const haste = () => rr(c, 7, 2.3, 1.7, 11.4, 0.5);
+    const bandeira = () => { c.beginPath(); c.moveTo(8.3, 2.3); c.quadraticCurveTo(13.4, 4, 12.2, 9.8); c.quadraticCurveTo(11.4, 6.6, 8.3, 6.6); c.closePath(); };
+    c.lineJoin = 'round';
+    for (const f of [cabeca, haste, bandeira]) { f(); c.strokeStyle = OUT; c.lineWidth = 2.6; c.stroke(); }
+    c.lineJoin = 'miter';
+    for (const f of [bandeira, haste, cabeca]) { f(); c.fillStyle = '#ffffff'; c.fill(); }
+    dentro(c, cabeca, () => {
+      c.fillStyle = '#c9cad8'; c.beginPath(); c.ellipse(5.7, 14.9, 3.4, 2.3, -0.36, 0, TAU); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(4.2, 13.1, 2.7, 1.6, -0.36, 0, TAU); c.fill();
+    });
+    dentro(c, haste, () => { c.fillStyle = '#c9cad8'; c.fillRect(8, 2, 1, 12); });
+    dentro(c, bandeira, () => { c.fillStyle = '#c9cad8'; c.beginPath(); c.moveTo(8, 5.4); c.quadraticCurveTo(11.8, 6, 12.8, 10.4); c.lineTo(8, 10.4); c.closePath(); c.fill(); });
+  }
+
   // ---------- v0.20.4: ícones de equipamentos (Lote 3b) ----------
   // Cada equipamento tem o seu desenho em ICONE_EQUIP. Um equipamento novo, sem desenho próprio, usa o do tipo
   // (ICONE_TIPO) com a cor dele. Tudo cabe em 24×24.

@@ -21,6 +21,38 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.5 (arte caprichada, lote 4 de 6)
+
+- **Templo:** base de mármore em dois degraus com escada na frente, colunas com capitel, porta dupla em arco com cravos
+  de ouro, vitrais, estandartes azuis com o sol, friso dourado com rosetas e telhado de ouro de duas águas. No frontão,
+  o sol aparece entre ramos de louro.
+- **Muralha de Valdora:** blocos de pedra desencontrados, passadiço de lajes e ameias. Os pedaços agora se emendam
+  sem costura e formam uma muralha só. As torres têm seteira em cruz, mísulas embaixo do beiral, telhado de telhas e
+  uma bandeirola azul de Valdora.
+- **Muros das Ruínas Celestes:** pedra gasta, rachaduras, um bloco caído, manchas de umidade, musgo, trepadeira,
+  ameias quebradas e pedras caídas no pé.
+- **Fonte da praça:** bacia com o símbolo da Fonte entalhado, água com reflexos, ondinhas e moedas, e um chafariz de
+  duas bacias que transbordam uma na outra.
+- **Efeitos (16):**
+  - a sombra dos bichos e das pessoas ficou macia nas bordas;
+  - a marca do toque virou um anel com setas para o meio, e a mira no monstro ganhou cantoneiras;
+  - o círculo das magias de área tem runas e uma estrela de seis pontas, e a onda de choque levanta poeira;
+  - o raio de luz sagrada desce do céu com anéis de luz e brilhinhos, e o portal virou um redemoinho com anel de runas;
+  - a flecha tem penas vermelhas e ponta de aço;
+  - a armadilha explosiva virou uma mina de ferro com espetos e o gatilho aceso, e a de laço tem corda torcida, nó e
+    estaca;
+  - as notas da canção ganharam contorno;
+  - o brilho, as faíscas, a bola de magia, as bolhas do portal e a luz das lanternas ficaram mais suaves.
+  - Os efeitos que o jogo pinta com a cor da habilidade continuam claros, para a cor aparecer certa. O brilho ficou
+    branco no meio, então a cor da habilidade aparece mais fiel (antes, tudo puxava para o amarelo).
+- **Custo:** no teste com um celular lento, os desenhos novos levam uns 60 ms a mais para ficar prontos ao abrir o
+  jogo e usam 0,2 MB a mais de memória (os dois tipos de pedaço da muralha são imagens novas).
+- **Pasta `assets`:** as imagens dos prédios e dos efeitos foram exportadas de novo, com os dois pedaços novos da
+  muralha (`muroX` e `muroY`).
+- **Próximo:** moradores, mestres, guardas, ajudantes e os monstros com corpo de gente (lote 5).
+
+Detalhes na seção 27.7 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.4 (arte caprichada, lote 3b de 6)
 
 - **Equipamentos (108):** cada peça ganhou o seu desenho, com luz, sombra, brilho e o material à mostra. Antes, todas
@@ -453,7 +485,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.4) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.5) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

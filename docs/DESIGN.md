@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1, 2, 3a e 3b de 6 no jogo (v0.20.4) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 a 4 de 6 no jogo (v0.20.5) |
 | depois | Som e música | Próxima |
 
 ---
@@ -932,7 +932,7 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | 2 | Cenário, objetos e chão | v0.20.2 ✅ |
 | 3a | Itens e cartas, com ícones mais nítidos na mochila | v0.20.3 ✅ |
 | 3b | Equipamentos (os 108 ícones) | v0.20.4 ✅ |
-| 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 |
+| 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 ✅ |
 | 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 |
 | 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 |
 
@@ -1186,3 +1186,96 @@ lento).
 
 **Pasta `assets`.** As imagens dos 108 equipamentos (`jogo` e `4x`) e a folha de catálogo de equipamentos foram
 exportadas de novo. A lista de desenhos não mudou.
+
+### 27.7 Lote 4: prédios e efeitos (v0.20.5)
+
+Os 4 prédios que ainda usavam a caixa das casas (templo, muro, torre e fonte) e os 16 efeitos foram desenhados de
+novo.
+
+**Como o prédio escolhe o desenho.** Com `PREDIOS[tipo].estilo` (`templo`, `muro`, `torre` ou `fonte`), o
+`desenhaPredio` chama `desenhaEstilo`, que chama `desenhaTemplo`, `desenhaMuro`, `desenhaTorre` ou `desenhaFonte`.
+As casas continuam no `desenhaPredio`, e o telhado delas foi para `telhadoQuatroAguas` (o desenho das casas saiu
+igual, pixel por pixel). As opções antigas `colunas`, `pedras` e `ameias` saíram. O tamanho de cada textura e o lugar
+que o prédio ocupa não mudaram: o templo passou de `alt: 44, altT: 40` para `alt: 54, altT: 30`, a mesma altura total.
+
+**Peças.** No espaço do prédio, `isoP3(md)` dá `P3(x, y, z)`: x vai de 0 a w, y de 0 a h, e z é a altura. As faces
+que aparecem são a da esquerda (y = h, na luz) e a da direita (x = w, na sombra).
+- `naParede`, `pedaco` e `linhaParede`: pontos, pedaços e linhas numa parede que vai de A a B no chão.
+- `gradParede`: degradê de cima para baixo que acompanha a parede inclinada. Com um degradê vertical da tela, uma
+  ponta do bloco ficava mais escura que a outra.
+- `blocosPedra`: fiadas de blocos desencontrados, cada bloco com o seu tom, luz em cima e sombra embaixo. O padrão se
+  repete igual em cada parede, e as duas metades do bloco cortado na ponta têm o mesmo tom e o mesmo degradê.
+- `blocoIso` (caixa com as 3 faces), `sombraPredio`, `rodape` (escuro junto do chão), `telhasRetas` (telhas numa água
+  retangular), `dourar` (ouro com luz, na cor `DOURADO`) e `solRaios`.
+
+**Muralha sem emenda.** Um desenho só não emenda nas duas direções: a ponta curta de cada pedaço aparecia no meio da
+muralha. Por isso há 3 desenhos de muro:
+- `muroX` e `muroY`: os pedaços da muralha de Valdora que correm em x (norte e sul) e em y (leste e oeste). A face
+  comprida e o passadiço não têm contorno nas pontas, o passadiço não tem degradê de uma ponta à outra, e as ameias
+  ficam inteiras dentro da casa. A ponta curta tem contorno por dentro: fica escondida atrás do pedaço seguinte e só
+  aparece no fim da fileira, que sempre termina numa torre.
+- `muro`: o pedaço solto das Ruínas Celestes, com contorno em volta. Tem pedra mais escura e variada, um bloco caído,
+  manchas de umidade, rachadura e trepadeira na face da luz (`estragos`), musgo, tufos de grama, ameias quebradas e
+  pedras caídas no pé.
+- O mapa escolhe o desenho com a opção `arte` (`F.por(m, x, y, 'muro', { arte: 'muroX' })`), e `criarObjeto`
+  (`js/jogo.js`) usa `o.arte || o.tipo` como textura. O tipo continua `muro`, então o mini-mapa e o resto do jogo não
+  mudam.
+
+**Torre.** As fiadas têm a mesma altura das do muro, então as linhas continuam de um no outro. Tem cantoneiras claras
+nas quinas, seteira em cruz acima do passadiço, faixa de pedra com 4 mísulas por face embaixo do beiral, telhado de
+quatro águas com telhas e um mastro com a bandeirola azul de Valdora (borda dourada) e uma bola de ouro na ponta.
+
+**Templo.**
+- Base de mármore em dois degraus, com lajes e a escada da frente no vão do meio da colunata. O chão do pórtico fica
+  na sombra.
+- A parede de dentro (a cela) tem vitrais em arco na face da direita e a porta dupla em arco na face da esquerda, com
+  moldura, cravos e argolas de ouro e pedra-chave. Estandartes azuis com o sol ficam dos dois lados da escada.
+- Colunas com base e capitel, que fazem sombra no chão do pórtico, e entablamento com filete de ouro e uma roseta em
+  cima de cada coluna.
+- Telhado de ouro de duas águas, com a cumeeira de trás para a frente: frontão com o sol entre ramos de louro no
+  tímpano, cornijas, telhas nas duas águas, antefixas de ouro nos beirais, gotas de ouro nas pontas e uma palmeta de
+  ouro em cima do frontão.
+
+**Fonte.** Paredes de fora com uma fiada de blocos, arremate e um painel com o símbolo da Fonte entalhado. A água tem
+a sombra da borda, moedas, reflexos, ondinhas e brilhos, e a borda é um anel de lajes. O chafariz tem tambor, colunas,
+duas bacias e uma pinha: o jato sobe da pinha e cai em guarda-chuva na bacia de cima, que transborda na de baixo, que
+transborda no tanque.
+
+**Efeitos (16).** As funções `efeito*` ficam logo depois dos prédios, e cada entrada do `DESENHOS` aponta para a sua,
+com o mesmo tamanho de antes. Os efeitos do chão são desenhados num círculo deitado (`noChao`, `polar`, `discoChao` e
+`arcoChao`), e as linhas são riscadas já na tela, com a mesma espessura em volta toda.
+
+| Efeito | Onde aparece | Desenho novo |
+| --- | --- | --- |
+| `sombra` | embaixo dos bichos, das pessoas e dos objetos | degradê macio nas bordas |
+| `marca` | onde o jogador tocou para andar | anel creme com contorno escuro, aberto em 4 lugares, com setas para o meio e um ponto no meio |
+| `anel` | mira no monstro escolhido (pisca) | anel vermelho com contorno e luz no alto, um anel fraco por dentro e 4 cantoneiras |
+| `brilho` | cura, subir de nível, teletransporte e meteoro (com cor, somado à cena) | núcleo branco, luz que some devagar e uma cruz de luz fraca |
+| `brilhoQuente` | lanternas de Valdora à noite | degradê mais suave |
+| `faisca` | golpes (sem cor) e chuvas de magia, como a Chuva de Faíscas (com cor) | estrela de 8 pontas com o meio branco e um brilho em volta |
+| `portal` | saídas dos mapas (somado) | luz azul, redemoinho de 5 braços, anel de runas, brilhinhos e o centro aceso |
+| `bolha` | sobem do portal (somadas) | borda clara, quase transparente por dentro, com reflexo |
+| `bola` | dardos de magia, Pedrada e outros tiros (com cor, somada) | núcleo, halo, anel de energia e faíscas |
+| `flecha` | flechas do jogador e da arqueira, e Chuva de Flechas | penas vermelhas, haste com luz, anel, encaixe da corda, amarração e ponta de aço em dois tons |
+| `feixe` | raio de luz sagrada (somado) | luz macia, núcleo branco, anéis de luz, brilhinhos, clarão no chão e o alto sumindo |
+| `area` | magias de área (com cor) | círculo mágico: dois anéis, runas, estrela de seis pontas e mais claro perto da borda |
+| `onda` | golpes em área e habilidades em volta do herói (com cor ou sem) | frente clara, degradê para dentro, um eco e poeira levantada |
+| `armadilha` | Armadilha Explosiva | mina de ferro com espetos, rebites, placa de latão e o gatilho vermelho aceso |
+| `laco` | Armadilha de Laço | corda torcida, nó corrediço, estaca e folhas por cima |
+| `nota` | canções do Bardo (com a cor da canção) | colcheia com contorno escuro, branca, com sombra cinza |
+
+Os efeitos que o jogo pinta (`setTint` multiplica a cor) continuam brancos ou bem claros, com as sombras em cinza. O
+brilho antigo era amarelo e puxava toda cor para o amarelo; o novo é branco no meio.
+
+**Custo medido** (iPhone 13 simulado com o processador 4 vezes mais lento):
+- Templo 119 ms (antes, 110), torre 20 ms (13), fonte 17 ms (7), muro das ruínas 13 ms (4) e os dois pedaços novos
+  da muralha 10 e 11 ms. Os 16 efeitos somam uns 19 ms (antes, 12). No total, são uns 60 ms a mais ao abrir o jogo.
+  O tempo total do `G.criarTexturas` variou demais entre as rodadas deste teste (de 1,5 s a 2,2 s nas duas versões)
+  para mostrar essa diferença.
+- Memória das texturas na tela de um celular: 15,2 MB (311 texturas), contra 15,0 MB (309). As duas a mais são
+  `muroX` e `muroY`.
+- O `texturas.js` passou de 468 KB para 531 KB. Compactado, foi de 119 KB para 136 KB.
+
+**Pasta `assets`.** As imagens dos prédios e dos efeitos (`jogo` e `4x`) e as folhas de catálogo de prédios e de
+efeitos foram exportadas de novo. A lista ganhou `muroX` e `muroY`, e o `muro` agora se chama "Muro em ruínas
+(pedaço solto)".

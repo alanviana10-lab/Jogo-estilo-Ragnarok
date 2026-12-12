@@ -160,9 +160,9 @@ Objetos de missão e de história que o herói toca para ler.
 | estatuaSemRosto.png | Estátua sem Rosto | 88×184 | 352×736 | meio, 94% da altura |
 | muralPedra.png | Mural de Pedra | 128×124 | 512×496 | meio, 94% da altura |
 
-## predios (7)
+## predios (9)
 
-Casas, templo, muro, torre e fonte. O jogo corta o prédio em tiras de 32 unidades para desenhar na frente ou atrás do herói.
+Casas, templo, trechos da muralha, muro em ruínas, torre e fonte. O jogo corta o prédio em tiras de 32 unidades para desenhar na frente ou atrás do herói.
 
 | Arquivo | Nome | Tamanho no jogo | 4× | Pés |
 | --- | --- | --- | --- | --- |
@@ -170,7 +170,9 @@ Casas, templo, muro, torre e fonte. O jogo corta o prédio em tiras de 32 unidad
 | casaAzul.png | Casa de telhado azul | 480×368 | 1920×1472 | a base do prédio fica no fundo da imagem |
 | casaVerde.png | Casa de telhado verde | 608×448 | 2432×1792 | a base do prédio fica no fundo da imagem |
 | templo.png | Templo | 864×616 | 3456×2464 | a base do prédio fica no fundo da imagem |
-| muro.png | Muro | 160×172 | 640×688 | a base do prédio fica no fundo da imagem |
+| muro.png | Muro em ruínas (pedaço solto) | 160×172 | 640×688 | a base do prédio fica no fundo da imagem |
+| muroX.png | Muralha (trecho leste-oeste) | 160×172 | 640×688 | a base do prédio fica no fundo da imagem |
+| muroY.png | Muralha (trecho norte-sul) | 160×172 | 640×688 | a base do prédio fica no fundo da imagem |
 | torre.png | Torre | 160×264 | 640×1056 | a base do prédio fica no fundo da imagem |
 | fonte.png | Fonte da praça | 416×294 | 1664×1176 | a base do prédio fica no fundo da imagem |
 

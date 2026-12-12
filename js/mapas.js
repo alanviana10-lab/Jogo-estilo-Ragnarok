@@ -131,7 +131,8 @@
           if (portao) continue;
           const flanco = x === 67 || x === 72 || y === 67 || y === 72;
           const canto = Math.abs(x - C) === MU && Math.abs(y - C) === MU;
-          F.por(m, x, y, flanco || canto ? 'torre' : 'muro', { forcar: true });
+          if (flanco || canto) F.por(m, x, y, 'torre', { forcar: true });
+          else F.por(m, x, y, 'muro', { forcar: true, arte: Math.abs(y - C) === MU ? 'muroX' : 'muroY' }); // norte e sul correm em x
         }
 
         // Casas nos quarteirões
