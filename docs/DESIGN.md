@@ -1182,6 +1182,7 @@ lento).
 - Os ícones da mochila têm `KI = 5` no iPhone: cada equipamento leva uns 8 ms no celular lento (antes, 2 ms). Os do
   que o jogador carrega são desenhados aos poucos, com o navegador à toa (`G.prepararIcones`). Na loja, só aparecem
   as peças da classe do jogador.
+- O `texturas.js` passou de 327 KB para 468 KB. Compactado, como o navegador costuma baixar, foi de 86 KB para 119 KB.
 
 **Pasta `assets`.** As imagens dos 108 equipamentos (`jogo` e `4x`) e a folha de catálogo de equipamentos foram
 exportadas de novo. A lista de desenhos não mudou.
