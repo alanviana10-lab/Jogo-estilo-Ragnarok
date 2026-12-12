@@ -21,6 +21,13 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## Em teste: arte caprichada (v0.20)
+
+Os desenhos estão ganhando luz, sombra e detalhes no próprio código, no mesmo estilo de antes.
+O primeiro teste é com a Gosminha, o Lobo, a Árvore, a Poção e a Casa Vermelha. As variantes que usam o mesmo desenho
+mudam junto: Gosma Âmbar, Gosminha Dourada, Rei Gosma, Lobo da Lua, todas as poções e as outras casas.
+Se o estilo for aprovado, os outros desenhos e o herói vêm em seguida. Detalhes na seção 27 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.19.4 (pasta de imagens)
 
 - **Pasta `assets/` com todas as imagens do jogo em PNG:** 363 que podem ser trocadas, mais 68 do herói para referência
@@ -384,7 +391,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.19.4) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

@@ -45,6 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), começando por 5 desenhos** | 🧪 Em teste |
 | depois | Som e música | Próxima |
 
 ---
@@ -886,3 +887,39 @@ Save v9: `p.conq = { feitas, cont, premios, novas }`; o título continua em `p.t
 4. **Teste para mudar de classe:** os testes curtos da seção 4.3, ou mudança direta só falando com o mestre?
 5. **Dinheiro e loja:** entram na v0.3 (o Feirante e a Pechincha precisam deles), ou ficam para a v0.4?
 6. **Monstros e mapas:** quer mudar, tirar ou acrescentar algum monstro ou campo das tabelas da seção 3?
+
+## 27. Arte caprichada no código (v0.20, em teste)
+
+Os desenhos continuam feitos por código (Canvas 2D), no mesmo estilo: contorno marrom-escuro grosso e cores de
+desenho animado. O que muda é a luz, a sombra e os detalhes.
+
+**Regras para todos os desenhos.**
+- A luz vem do alto, à esquerda: o lado de cima e o da esquerda ficam mais claros, o de baixo e o da direita, mais escuros.
+- Mesmo tamanho, mesma silhueta e pés no mesmo lugar. Só a aparência muda; as trocas da pasta `assets` continuam valendo.
+- Detalhe com pelo menos 1 unidade. No celular, 1 unidade é quase 1 ponto da tela, e detalhe menor some.
+- A sombra no chão continua sendo a do jogo (a mancha embaixo de monstros e objetos). Só os prédios têm sombra própria.
+
+**Ferramentas novas em `js/texturas.js`.**
+- `mistura(a, b, t)`, `clareia(cor, t)` (puxa para um branco quente) e `sombreia(cor, t)` (puxa para um roxo escuro).
+- `radial(c, x, y, r, paradas)`: gradiente redondo.
+- `dentro(c, caminho, fn)`: pinta só dentro da forma (luz, sombra e textura recortadas nela).
+- `contorno(c, caminho, lw)`: o contorno vai por último, por cima da luz e da sombra.
+- `borda(c, caminho, dx, dy, cor, lw)`: luz de borda (a forma deslocada, riscada por dentro dela).
+- `nuvem(c, x, y, r, n, fase)`: círculo com bolinhas na borda, para folhagem.
+
+**Primeiro teste: 5 desenhos**, mais as variantes que usam o mesmo código.
+- Gosminha (`gosma()`): brilho, bolhas, sombra embaixo, luz de borda, bochechas e boca aberta com língua.
+  Vale também para a Gosma Âmbar, a Gosminha Dourada e o Rei Gosma.
+- Lobo (`desenhaLobo()`): costas escuras e barriga clara com borda de pelo em pontas, juba no peito, tufos no flanco,
+  cauda cheia com a ponta clara, patas com dedos, olho com brilho e presa. Vale para o Lobo da Lua.
+- Árvore (`arvoreFolhosa()`): copa com bolinhas na borda, três camadas de luz, folhinhas claras na luz e escuras na
+  sombra, tronco com raízes, casca e um nó.
+- Poção (`frasco()`): vidro com o líquido até a metade, superfície, bolhas, reflexos, barbante e rolha.
+  Vale para todas as poções e frascos.
+- Casa Vermelha (`desenhaPredio()`, `telhas()`, `chamine()`):
+  - paredes com sombra do beiral e perto do chão, alicerce de pedra (`alicerce`) e enxaimel com mãos-francesas;
+  - porta de tábuas com dobradiças e degrau;
+  - janelas com moldura, cruz, venezianas da cor do telhado e floreira;
+  - telhas em escamas, cumeeiras claras e chaminé de tijolos (`chamine`).
+  - Vale para as outras casas. O templo e a torre ganham as telhas e as sombras.
+
