@@ -46,7 +46,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
-| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lotes 1 e 2 de 4 no jogo (v0.21.2) |
+| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lotes 1 a 3 de 4 no jogo (v0.21.3) |
 
 ---
 
@@ -1546,7 +1546,7 @@ Vem em 4 lotes:
 | --- | --- | --- |
 | 1 | Motor de som, volumes separados e sons da interface | v0.21.1 ✅ |
 | 2 | Luta: golpes por arma, acerto crítico, dano, magias por elemento, passos e montaria | v0.21.2 ✅ |
-| 3 | Mundo: vozes dos monstros, ambiente (dia, noite, água, vento, caverna), refino, forja e teleporte | v0.21.3 |
+| 3 | Mundo: vozes dos monstros, ambiente (dia, noite, água, vento, caverna), refino, forja e teleporte | v0.21.3 ✅ |
 | 4 | Música: temas da cidade, campos, caverna, Ruínas, noite e chefe, e músicas curtas de vitória e nível | v0.21.4 |
 
 ### 28.1 Lote 1: motor de som e interface (v0.21.1)
@@ -1640,3 +1640,76 @@ com eco). Com a montaria, `trote` (duas batidas de madeira).
 - magias de 0,08 (especial) a 0,53 (meteoro, a mais forte, com o limitador segurando).
 - A `espera` de cada som (70 a 300 ms) segura as rajadas: Punho Triplo, Chuva de Flechas e magias em área não
   empilham dezenas de sons.
+
+### 28.3 Lote 3: vozes, ambiente, ofícios e viagem (v0.21.3)
+
+**Vozes dos monstros.** `G.som.voz(id, momento, chefe)` toca a fala da família do monstro. Os momentos são:
+- `alerta`: quando o monstro agressivo vê o herói (o "!" em `atualizarMonstro`);
+- `ataque`: 35% das vezes que um golpe do monstro acerta, em `monstroAtaca`;
+- `morte`: em `matar`, menos o Alvo de Treino.
+
+Cada monstro tem uma família e um tom (`VOZ`, em `js/som.js`). Os chefes tocam com tom × 0,7. Cada vez varia ±6%.
+
+| Família | Monstros | Como é |
+| --- | --- | --- |
+| `gosma` | gosminhas, Gosma de Âmbar, Rei Gosma | senos que sobem rápido ("blub") |
+| `bicho` | lebrinha, tatu, morcegos | guincho |
+| `planta` | cogumelo, toquinho, espantalho | madeira e folhas |
+| `inseto` | besouro, vespas, aranha, vaga-lume, escorpião | zumbido (serra com tremolo) |
+| `fera` / `uivo` | lobo, cervo, quimera / Lobo da Lua | rosnado; o Lobo da Lua uiva no alerta |
+| `ave` / `coruja` | corvo, harpia / Coruja Sombria | grasnado com filtro de vogal / pio "huu-huu" |
+| `fada` | fada | sininhos descendo |
+| `pedra` | golems, sentinela, Colosso, Guardião Mineral, Titã | baque grave e ronco de pedra; desmorona na morte |
+| `cristal` | Caranguejo de Cristal, Serpe | tilintar; estilhaço na morte |
+| `gente` / `cavaleiro` | saqueador, mineiro / escudeiro, Cavaleiro Caído | voz ("ah", "uh") com dois filtros de vogal; armadura |
+| `fantasma` | espectro | gemido com vibrato lento |
+
+Cada família e momento tem uma `espera` (alerta 350 ms, ataque 450 ms, morte 120 ms), então um bando não grita junto.
+
+**Ambiente.** O jogo chama `G.som.ambiente(mapa, G.faseDia(), aguaPerto, escuro)` a cada 0,5 s.
+- Há quatro camadas contínuas: ruído de 4 s em laço, diferente em cada lado, passando por um filtro:
+  - `vento`: passa-baixa em 520 Hz; nas Ruínas, passa-faixa em 900 Hz;
+  - `folhas`: passa-faixa em 2.600 Hz;
+  - `agua`: passa-faixa em 850 Hz;
+  - `ronco`: passa-baixa em 140 Hz.
+- A cada chamada, o volume e o filtro de cada camada vão devagar até um novo valor sorteado. Por isso o vento sobe
+  e desce.
+- Há eventos soltos, cada um vindo de um lado (`StereoPanner`): passarinhos (dia), grilos (entardecer e noite),
+  coruja (bosque à noite), gotas e morcegos (caverna), sinos ao longe (Valdora e Ruínas), falcão (colinas).
+- Cada mapa tem um `PERFIL`, com o nível das camadas e o intervalo de cada evento. Um mapa sem perfil usa vento leve,
+  ou a caverna se for escuro.
+- `aguaPerto()` conta as casas de água num quadrado de 9 × 9 em volta do herói (14 casas = volume cheio).
+- Com mais de 9 vozes tocando, os eventos do ambiente esperam. Isso deixa espaço para a luta.
+- O ambiente passa pelo bus de efeitos, então a barra de Efeitos controla ele também.
+
+**Ofícios e viagem:**
+
+| Momento | Som |
+| --- | --- |
+| `refinar` | `refinoOk`, `refinoSalvo` (Pedra Encantada) ou `refinoQuebra`: duas marteladas e o resultado |
+| `efeitoFab(ok, forja)`: forja e o teste do Forjador | `forja` / `forjaFalha` |
+| `efeitoFab(ok, false)`: poções, o teste do Alquimista e a Transmutação | `pocao` / `pocaoFalha` |
+| teleporte das Guardiãs e Pena de Retorno | `teleporte` |
+| portal entre mapas | `portal` |
+| `morrer` / `reviver` | `desmaio` / `reviver` |
+
+**Peças novas:**
+- `bigorna`: parciais de metal em 1.180 Hz, um baque e um raspão;
+- `estilhaco`: ruído agudo e sinos soltos;
+- `bolhas`: senos curtos que sobem;
+- `rosnado`: serra num passa-baixa, com o tom tremendo a 23 Hz;
+- `zumbido`: serra com tremolo de 38 Hz;
+- `gemido`: seno com vibrato largo;
+- `grito`: serra com dois filtros de vogal.
+
+**Ajustes:**
+- O aviso de erro do registro (`ui.log` do tipo `perigo`) não toca logo depois de um som que já conta a falha:
+  refino quebrado ou salvo, forja ou poção falhando, ou o herói caindo (`G.som.contouAgora()`).
+- `MAX_VOZES` passou de 16 para 28. Cada nota de sino conta uma voz, e um refino com moedas e conquista juntos
+  passava de 16.
+
+**Medidas** (com os volumes de fábrica):
+- vozes: pico de 0,05 a 0,25 (desmoronar do golem);
+- refino e forja: 0,25 a 0,33;
+- teleporte 0,26;
+- ambiente: 0,03 a 0,05, bem por baixo do resto.

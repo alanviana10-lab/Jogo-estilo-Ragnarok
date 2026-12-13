@@ -21,6 +21,36 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.21.3 (som, lote 3 de 4)
+
+- **Os monstros têm voz.** Cada um fala quando vê o herói, às vezes quando ataca, e quando cai:
+  - gosmas fazem "blub"; lebrinhas, tatus e morcegos dão guinchos;
+  - cogumelos, toquinhos e espantalhos rangem como madeira;
+  - besouros, vespas, aranhas, vaga-lumes e escorpiões zumbem;
+  - lobos, cervos e a quimera rosnam, e o Lobo da Lua uiva;
+  - corvos e harpias grasnam, e a Coruja Sombria pia;
+  - a fada ri com sininhos;
+  - golems e sentinelas roncam como pedra, e os bichos de cristal tilintam e se estilhaçam;
+  - saqueadores e mineiros gritam, cavaleiros falam com armadura, e o espectro geme;
+  - os chefes falam mais grave e mais forte.
+- **Cada lugar tem o seu ambiente**, baixinho, por baixo de tudo:
+  - Valdora: brisa, passarinhos e, de vez em quando, um sino ao longe;
+  - Campina: vento e passarinhos;
+  - Bosque Sussurrante: folhas mexendo e mais passarinhos;
+  - Colinas de Âmbar: vento mais forte e um falcão lá no alto;
+  - Caverna: um ronco grave, gotas pingando com eco e morcegos;
+  - Ruínas Celestes: vento alto e sinos soltos no ar.
+  - De noite, grilos no lugar dos passarinhos, e no bosque uma coruja.
+  - Perto de rio e lago, o barulho da água.
+- **Refino:** duas marteladas na bigorna e depois o resultado: sinos subindo (sucesso), um toque abafado (a Pedra
+  Encantada salvou a peça) ou metal se partindo (a peça quebrou).
+- **Forja e poções:** marteladas e brilho na forja, ou metal rachando quando falha. Bolhas no caldeirão para poções e
+  Transmutação, ou uma baforada de fumaça quando o preparo falha.
+- **Viagem:** o teleporte das Guardiãs e a Pena de Retorno sobem num brilho de sinos; passar de um mapa para outro
+  faz um sopro suave.
+- **Herói:** uma harpa triste quando cai e uma melodia que sobe quando volta à vida.
+- Tudo isso segue a barra de **Efeitos** das Opções.
+
 ## O que tem na versão 0.21.2 (som, lote 2 de 4)
 
 - **A luta agora tem som**, no mesmo estilo suave do lote 1 e também gerado por código.
@@ -648,7 +678,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.2) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.3) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

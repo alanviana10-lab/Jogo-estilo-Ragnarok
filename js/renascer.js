@@ -666,7 +666,7 @@
           p.inv[k] -= 10; if (p.inv[k] <= 0) delete p.inv[k];
           const n = Math.random() * 100 < lv * 6 ? 2 : 1;
           c.ganharItem('pedraEncantada', n);
-          c.efeitoFab(true);
+          c.efeitoFab(true, false);
           G.ui.log(`Transmutação: 10 ${G.nomeItem(k)} viraram ${n > 1 ? '2 Pedras Encantadas' : '1 Pedra Encantada'}!`, 'nivel');
           G.ui.atualizar(); c.salvar();
           G.Renasc.abrirTransmutar(c, lv);

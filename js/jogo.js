@@ -630,6 +630,8 @@
       this.pedacos.atualizar(false);
       this.tMini += dt;
       if (this.tMini > 0.25) { this.tMini = 0; G.ui.miniAtualizar(this); }
+      this.tAmb = (this.tAmb || 0) + dt;
+      if (this.tAmb > 0.5) { this.tAmb = 0; G.som.ambiente(this.m.id, G.faseDia(), this.aguaPerto(), !!this.m.escuro); } // v0.21.3
       if (!this.jogando || this.morto || this.trocando) return;
 
       this.verificarPortais();
@@ -741,6 +743,7 @@
             h.caminho = G.caminho(h.gx, h.gy, x, pt.y0 > 70 ? pt.y0 - 3 : pt.y1 + 3);
             return;
           }
+          G.som.tocar('portal');
           this.trocarMapa(pt.para, pt.chegada[0], pt.chegada[1]);
           return;
         }
@@ -798,6 +801,7 @@
       if (!m.alvo && !m.voltando && !m.fugindo && d.agressivo && ativo && dh <= d.visao && !G.buffs.mestreDisfarces) {
         m.alvo = h;
         this.numero(m, '!', '#ffd23f', false);
+        G.som.voz(m.id, 'alerta', d.chefe);
         if (d.chamaAjuda) this.chamarAjuda(m);
       }
       if (d.foge && m.alvo && !m.fugindo && m.hp < d.hp * 0.4) {
@@ -915,6 +919,16 @@
       const x = Math.round(h.gx), y = Math.round(h.gy);
       const letra = mapa && mapa.tipo ? G.TIPOS[mapa.tipo[y * mapa.W + x]] : 'g';
       G.som.passo(letra, montado);
+    }
+
+    // v0.21.3: quanta água há perto do herói (0 a 1), para o som da água
+    aguaPerto() {
+      const mapa = G.mapa, h = this.h;
+      if (!mapa || !mapa.tipo) return 0;
+      const A = G.TIPOS.indexOf('a'), x0 = Math.round(h.gx), y0 = Math.round(h.gy);
+      let n = 0;
+      for (let y = y0 - 4; y <= y0 + 4; y++) for (let x = x0 - 4; x <= x0 + 4; x++) if (x >= 0 && y >= 0 && x < mapa.W && mapa.tipo[y * mapa.W + x] === A) n++;
+      return Math.min(1, n / 14);
     }
 
     // v0.21.2: tipo da arma equipada (null: mãos vazias)
@@ -1054,6 +1068,7 @@
       }
       p.hp = Math.max(0, p.hp - dano);
       G.som.tocar('dor');
+      if (Math.random() < 0.35) G.som.voz(m.id, 'ataque', d.chefe);
       this.piscar(h.spr, 0xff7060);
       this.numero(h, dano, '#ff6b5b', false);
       if (this.conj) this.cancelarConj('Interrompido!');
@@ -1082,6 +1097,7 @@
       m.barra.destroy();
       if (this.h.alvo === m) this.mirar(null);
       const d = m.d, p = this.p;
+      if (!d.treino) G.som.voz(m.id, 'morte', d.chefe);
       if (d.treino) {
         this.tweens.add({ targets: [m.spr, m.sombra], alpha: 0, duration: 300, onComplete: () => { m.spr.destroy(); m.sombra.destroy(); } });
         this.monstros.splice(this.monstros.indexOf(m), 1);
@@ -1139,6 +1155,7 @@
     morrer(m) {
       if (this.graca() || G.Renasc.milagre(this)) return;
       this.morto = true;
+      G.som.tocar('desmaio');
       G.Conq.evento(this, 'queda');
       const h = this.h;
       h.caminho = []; this.mirar(null);
@@ -1177,6 +1194,7 @@
       h.spr.clearTint().setAngle(0);
       G.ui.morte(false);
       const r = G.pontoRetorno(p);
+      G.som.tocar('reviver');
       G.ui.log(`Você voltou à vida: ${G.nomeRetorno(p)}.`, 'info');
       G.ui.atualizar();
       if (this.m.id !== r.mapa) {
@@ -1849,7 +1867,7 @@
       if (elem) gasto[G.ELEMENTOS[elem].mat] = (gasto[G.ELEMENTOS[elem].mat] || 0) + 1;
       for (const k in gasto) { p.inv[k] -= gasto[k]; if (p.inv[k] <= 0) delete p.inv[k]; }
       const ok = Math.random() * 100 < G.chanceFab(tipo, p, this.der);
-      this.efeitoFab(ok);
+      this.efeitoFab(ok, tipo === 'forja');
       if (!ok) {
         G.ui.log(tipo === 'forja' ? 'A forja falhou! O metal rachou e os materiais se perderam.' : 'O preparo falhou! A mistura virou fumaça e os materiais se perderam.', 'perigo');
       } else if (tipo === 'forja') {
@@ -1870,7 +1888,8 @@
       return ok;
     }
 
-    efeitoFab(ok) {
+    efeitoFab(ok, forja = true) {
+      G.som.tocar(forja ? (ok ? 'forja' : 'forjaFalha') : ok ? 'pocao' : 'pocaoFalha'); // v0.21.3
       const q = G.iso(this.h.gx, this.h.gy);
       this.golpe(this.h, { gx: this.h.gx + 0.5, gy: this.h.gy });
       const b = this.add.image(q.x, q.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD).setTint(ok ? 0xffe080 : 0x8a8a8a);
@@ -2131,7 +2150,7 @@
         }
         if (t.tipo === 'frascos') {
           this.ganharItem('pocaoLaranja', 2); this.ganharItem('pocaoAzul', 1);
-          this.efeitoFab(true);
+          this.efeitoFab(true, false);
           G.ui.log('Vocês prepararam 2 Poções Laranja e 1 Poção Azul. São suas!', 'nivel');
         }
         return;
@@ -2313,6 +2332,7 @@
         if (this.m.id === r.mapa && dist(this.h, { gx: r.x, gy: r.y }) < 4) { G.ui.log('Você já está no seu ponto de retorno.', 'info'); return; }
         p.inv[id]--;
         if (p.inv[id] <= 0) delete p.inv[id];
+        G.som.tocar('teleporte');
         G.ui.log(`A pena brilha e leva você ao seu ponto de retorno: ${G.nomeRetorno(p)}.`, 'info');
         this.trocarMapa(r.mapa, r.x, r.y);
         G.ui.atualizar();
@@ -2463,6 +2483,7 @@
       if (p.inv[pedra] <= 0) delete p.inv[pedra];
       p.dinheiro -= custo;
       const ok = Math.random() * 100 < G.chanceRefino(e.ref, proprio ? this.nivelHab('maosFirmes') * 3 : 0);
+      G.som.tocar(ok ? 'refinoOk' : encantada ? 'refinoSalvo' : 'refinoQuebra'); // v0.21.3
       const q = G.iso(this.h.gx, this.h.gy);
       if (ok) {
         e.ref++;

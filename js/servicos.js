@@ -91,6 +91,7 @@
         if (p.dinheiro < t.preco) { G.ui.log(`O teleporte para ${t.nome} custa ${t.preco} moedas.`, 'perigo'); return; }
         p.dinheiro -= t.preco;
         G.ui.log(`${nome} abre um portal de luz. Destino: ${t.nome}.`, 'info');
+        G.som.tocar('teleporte');
         c.trocarMapa(t.id, t.x, t.y);
         G.Conq.evento(c, 'teleporte');
       },

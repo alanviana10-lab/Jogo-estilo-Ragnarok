@@ -973,7 +973,7 @@
   };
 
   ui.log = function (texto, tipo) {
-    if (tipo === 'perigo') G.som.tocar('erro'); // v0.21.1
+    if (tipo === 'perigo' && !G.som.contouAgora()) G.som.tocar('erro'); // v0.21.1 (v0.21.3: não toca por cima de uma falha de refino ou forja)
     const el = document.createElement('div');
     el.className = tipo || 'info';
     el.textContent = texto;
