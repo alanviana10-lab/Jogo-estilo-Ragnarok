@@ -21,6 +21,28 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.21.2 (som, lote 2 de 4)
+
+- **A luta agora tem som**, no mesmo estilo suave do lote 1 e também gerado por código.
+- **Golpes pelo tipo de arma:**
+  - espada, montante e lança cortam o ar com um brilho de metal;
+  - faca, adagas e katar fazem um corte rápido e fino;
+  - machado, maça e martelo fazem um golpe pesado, que termina num baque;
+  - cajado e livro fazem um golpe com um sininho mágico;
+  - manoplas e mãos vazias, um soco;
+  - o arco faz a corda vibrar e a flecha assobiar.
+- **O resultado do golpe:** acerto, acerto crítico (mais forte e com sinos), errou, monstro derrotado (harpa descendo).
+- **Quando o herói apanha:** um baque surdo. Esquivou e bloqueou (escudos, Fé e Barreira) têm sons próprios.
+- **Magias e habilidades:** começar a conjurar faz um brilho. Cada habilidade tem um som pelo jeito dela:
+  - fogo, gelo, raio, terra, meteoro;
+  - luz sagrada, sombra, cura, veneno e ácido;
+  - gritos de guerra, canções do Bardo, magia arcana;
+  - armadilhas, furto, falcão e montaria;
+  - as que dão força ao herói tocam um brilho que sobe.
+- **Passos baixinhos que mudam com o chão:** grama, terra e areia, calçamento e pedra, e caverna (com eco).
+  Montado, o som vira o trote da montaria.
+- A barra de **Efeitos** nas Opções controla todos esses sons.
+
 ## O que tem na versão 0.21.1 (som, lote 1 de 4)
 
 - **O jogo agora tem som.** Todos os sons são gerados por código, como a arte: o jogo não baixa nenhum arquivo e não
@@ -626,7 +648,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

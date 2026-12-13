@@ -46,7 +46,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
-| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lote 1 de 4 no jogo (v0.21.1) |
+| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lotes 1 e 2 de 4 no jogo (v0.21.2) |
 
 ---
 
@@ -1545,7 +1545,7 @@ Vem em 4 lotes:
 | Lote | O que muda | Versão |
 | --- | --- | --- |
 | 1 | Motor de som, volumes separados e sons da interface | v0.21.1 ✅ |
-| 2 | Luta: golpes por arma, acerto crítico, dano, magias por elemento, passos e montaria | v0.21.2 |
+| 2 | Luta: golpes por arma, acerto crítico, dano, magias por elemento, passos e montaria | v0.21.2 ✅ |
 | 3 | Mundo: vozes dos monstros, ambiente (dia, noite, água, vento, caverna), refino, forja e teleporte | v0.21.3 |
 | 4 | Música: temas da cidade, campos, caverna, Ruínas, noite e chefe, e músicas curtas de vitória e nível | v0.21.4 |
 
@@ -1601,3 +1601,42 @@ barras "Efeitos" e "Música" abaixo do volume geral.
 - `js/som.js` tem 12 KB. Nada é criado antes do primeiro toque, então a abertura do jogo não muda.
 
 **Conserto.** `G.VERSAO` ficou em 0.20.6 na versão 0.20.7. Agora é 0.21.1.
+
+### 28.2 Lote 2: luta, magias e passos (v0.21.2)
+
+**Instrumentos novos** (sem eco, para a luta não embolar):
+- `vento(t, f0, f1, v, dur, q)`: ruído num passa-faixa que corre de f0 a f1 (o "vush" dos golpes e das esquivas);
+- `baque(t, f0, f1, v, dur)`: seno que despenca de tom (pancada, dor, terra, passos em pedra);
+- `silvo(t, f0, f1, v, dur, tipo)`: oscilador que desliza de tom (raio, falcão, flecha);
+- `escuro(t, f, v, dur)`: dois tons graves meio desafinados (sombra).
+
+**Onde o jogo toca** (`js/jogo.js`):
+
+| Momento | Som |
+| --- | --- |
+| `heroiAtaca`, corpo a corpo | `G.som.golpe(this.tipoArma())`: `golpeCorte`, `golpeLeve`, `golpePesado`, `golpeMagico` ou `soco` |
+| `heroiAtaca`, com arco | `arco` |
+| `danoFisico` errou | `errou` |
+| `aplicarDano` (menos dano sem faísca: veneno, sangramento, revide, encantamento) | `acerto`, ou `critico` quando o número é grande |
+| `monstroAtaca` / `sofrer` | `esquiva`, `bloqueio` (Escudo de Gelo, Fé, Barreira) ou `dor` |
+| `matar` | `derrota` |
+| `iniciarConj` com conjuração | `conjurar` |
+| `finalizarHab`, depois do efeito | `G.som.hab(id, tipo)` |
+| `atualizarHeroi` andando | `somPasso`: um passo a cada 0,9 quadrado (0,75 montado) |
+
+**Habilidades.** A tabela `HAB_SOM` em `js/som.js` cobre 98 das 109 habilidades ativas: 94 com um som, por grupo (fogo,
+meteoro, gelo, raio, terra, luz, cura, grito, arcano, sombra, veneno, arco, especial, canção, furto, moedas,
+armadilha, ave, montaria). As 11 que faltam são de reforço (Guarda Firme, Bênção, Corpo de Ferro...) e tocam `buff`.
+Sentar, forjar, preparar poções e transmutar ficam quietas (`nenhum`): o lote 3 dá som à forja.
+
+**Passos.** A letra do chão vem de `G.TIPOS[G.mapa.tipo[y * W + x]]`: grama, bosque e capim → `passoGrama`;
+terra, areia e água → `passoTerra`; calçamento e pedra → `passoPedra`; caverna e rocha → `passoCaverna` (o único
+com eco). Com a montaria, `trote` (duas batidas de madeira).
+
+**Medidas** (com os volumes de fábrica, num `OfflineAudioContext`):
+- passos: pico de 0,02 a 0,03, bem abaixo do resto;
+- golpes, errou e esquiva: 0,05 a 0,12;
+- acerto 0,11; crítico 0,21; dor 0,16;
+- magias de 0,08 (especial) a 0,53 (meteoro, a mais forte, com o limitador segurando).
+- A `espera` de cada som (70 a 300 ms) segura as rajadas: Punho Triplo, Chuva de Flechas e magias em área não
+  empilham dezenas de sons.

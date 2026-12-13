@@ -451,18 +451,19 @@
         const abs = Math.min(eg.escudo, dano);
         eg.escudo -= abs; dano -= abs;
         if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); }
-        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); G.ui.atualizar(); return; }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); G.som.tocar('bloqueio'); G.ui.atualizar(); return; }
       }
       dano = this.absorverFe(dano);
-      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); G.ui.atualizar(); return; }
+      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); G.som.tocar('bloqueio'); G.ui.atualizar(); return; }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
         ba.escudo -= abs; dano -= abs;
         if (ba.escudo <= 0) { delete G.buffs.barreira; G.ui.log('A Barreira Arcana quebrou.', 'info'); }
-        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); G.ui.atualizar(); return; }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); G.som.tocar('bloqueio'); G.ui.atualizar(); return; }
       }
       p.hp = Math.max(0, p.hp - dano);
+      G.som.tocar('dor');
       this.piscar(h.spr, 0xff7060);
       this.numero(h, dano, '#ff6b5b', true);
       if (this.conj) this.cancelarConj('Interrompido!');
@@ -714,6 +715,7 @@
       if (t < h.rapidoAte) mult = 4;
       const andando = !this.morto && !this.trocando && !this.conj && this.mover(h, dt, mult);
       h.oy = andando ? -Math.abs(Math.sin(t / 70)) * 3 : h.sentado ? 4 : 0;
+      if (andando) this.somPasso(h, dt); else h.passoAcum = 0.5;
       const p = this.sync(h);
       this.nomeTxt.setPosition(p.x, p.y + 6);
       // v0.19.1: o nome do NPC some quando o herói está bem perto (para não cobrir o nome do herói)
@@ -904,6 +906,23 @@
       }
     }
 
+    // v0.21.2: um passo a cada ~0,9 quadrado (trote a cada ~0,75, montado)
+    somPasso(h, dt) {
+      const montado = !!(G.buffs && G.buffs.montaria), mapa = G.mapa;
+      h.passoAcum = (h.passoAcum || 0) + h.vel * dt;
+      if (h.passoAcum < (montado ? 0.75 : 0.9)) return;
+      h.passoAcum = 0;
+      const x = Math.round(h.gx), y = Math.round(h.gy);
+      const letra = mapa && mapa.tipo ? G.TIPOS[mapa.tipo[y * mapa.W + x]] : 'g';
+      G.som.passo(letra, montado);
+    }
+
+    // v0.21.2: tipo da arma equipada (null: mãos vazias)
+    tipoArma() {
+      const a = G.equipado(this.p, 'arma');
+      return a && G.EQUIPS[a.id] ? G.EQUIPS[a.id].arma : null;
+    }
+
     // ---------- combate ----------
     heroiAtaca(m, t) {
       const deSombra = this.h.escondido;
@@ -913,10 +932,12 @@
       const fa = this.nivelHab('falcao');
       if (fa && this.ave && !this.ave.ocupada && Math.random() * 100 < fa * 3) this.ataqueAve(m, 0.6 + fa * 0.05);
       if (this.der.arco) {
+        G.som.tocar('arco');
         this.flecha(m, () => this.danoFisico(m, 1));
         return;
       }
       this.golpe(this.h, m);
+      G.som.golpe(this.tipoArma());
       const feito = deSombra && em ? this.danoFisico(m, 2 + em * 0.1, { sempre: true, cor: '#d0a0ff' }) : this.danoFisico(m, 1);
       if (deSombra && em && feito) this.numero(m, 'Emboscada!', '#d0a0ff', true);
       const ae = G.buffs.armaEnvenenada;
@@ -949,7 +970,7 @@
       this.acordar(m);
       const crit = Math.random() * 100 < der.crit + (o.crit || 0);
       const acerta = crit || o.sempre || Math.random() * 100 < G.chanceAcerto(der, d) + (o.acerto || 0);
-      if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); return 0; }
+      if (!acerta) { this.numero(m, 'Errou', '#e8e8e8', false); G.som.tocar('errou'); return 0; }
       let dano = der.atk * rand(0.9, 1.1) * mult * (der.elem === 'fogo' ? 1.1 : 1);
       dano = crit ? dano * 1.4 : dano - this.defMonstro(m) * (1 - (o.ignoraDef || 0));
       const feito = this.aplicarDano(m, Math.max(1, Math.round(dano)), crit ? '#ffd23f' : o.cor || (der.elem ? G.ELEMENTOS[der.elem].cor : '#ffffff'), crit);
@@ -985,6 +1006,7 @@
       this.piscar(m.spr, 0xffffff, m);
       if (!semFaisca) this.faiscas(m, grande ? 6 : 3);
       this.numero(m, grande ? dano + '!' : dano, cor, grande);
+      if (!semFaisca) G.som.tocar(grande ? 'critico' : 'acerto');
       this.desenharBarra(m);
       if (this.h.alvo === m) G.ui.alvo(m);
       if (m.hp <= 0) this.matar(m);
@@ -1003,7 +1025,7 @@
       this.golpe(m, h);
       if (!h.alvo && !h.caminho.length && !h.alvoItem && !h.alvoNpc && !h.habPendente) this.mirar(m);
       if (d.area) this.onda(m);
-      if (Math.random() * 100 >= G.chanceSofrer(der, d)) { this.numero(h, 'Esquivou', '#9fd8ff', false); return; }
+      if (Math.random() * 100 >= G.chanceSofrer(der, d)) { this.numero(h, 'Esquivou', '#9fd8ff', false); G.som.tocar('esquiva'); return; }
       if (m.cegoAte > Date.now() && Math.random() < 0.75) { this.numero(m, 'Errou', '#e8e8e8', false); return; }
       let dano = Math.max(1, randi(d.atk[0], d.atk[1]) - der.def);
       if (m.desarmadoAte > Date.now()) dano = Math.max(1, Math.round(dano * (1 - m.desarme)));
@@ -1019,18 +1041,19 @@
         eg.escudo -= abs; dano -= abs;
         if (Math.random() < 0.3) this.congelar(m, 2000);
         if (eg.escudo <= 0) { delete G.buffs.escudoGelo; G.ui.log('O Escudo de Gelo quebrou.', 'info'); G.ui.atualizar(); }
-        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); return; }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#bfefff', false); G.som.tocar('bloqueio'); return; }
       }
       dano = this.absorverFe(dano);
-      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); return; }
+      if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8e0ff', false); G.som.tocar('bloqueio'); return; }
       const ba = G.buffs.barreira;
       if (ba) {
         const abs = Math.min(ba.escudo, dano);
         ba.escudo -= abs; dano -= abs;
         if (ba.escudo <= 0) { delete G.buffs.barreira; G.ui.log('A Barreira Arcana quebrou.', 'info'); G.ui.atualizar(); }
-        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); return; }
+        if (dano <= 0) { this.numero(h, 'Bloqueou', '#c8b8ff', false); G.som.tocar('bloqueio'); return; }
       }
       p.hp = Math.max(0, p.hp - dano);
+      G.som.tocar('dor');
       this.piscar(h.spr, 0xff7060);
       this.numero(h, dano, '#ff6b5b', false);
       if (this.conj) this.cancelarConj('Interrompido!');
@@ -1055,6 +1078,7 @@
 
     matar(m) {
       m.vivo = false;
+      G.som.tocar('derrota');
       m.barra.destroy();
       if (this.h.alvo === m) this.mirar(null);
       const d = m.d, p = this.p;
@@ -1286,6 +1310,7 @@
       const ms = Math.round(hab.conj(lv) * this.der.conj);
       if (ms > 0) {
         this.conj = Object.assign({ lv, ini: Date.now(), fim: Date.now() + ms }, hp);
+        G.som.tocar('conjurar');
         this.numero(this.h, hab.nome, '#e8dcff', false);
         return;
       }
@@ -1324,6 +1349,7 @@
       const amp = G.buffs.amplificar;
       if (amp && c.id !== 'amplificar') { this.ampMult = 1 + amp.lv * 0.1; this.ampAte = agora + 4000; delete G.buffs.amplificar; }
       hab.efeito(this, c.lv, c.alvo, c.pt);
+      G.som.hab(c.id, hab.tipo);
       const df = G.buffs.duploFeitico;
       if (df && c.alvo && G.DARDOS.includes(c.id) && Math.random() * 100 < df.lv * 10) {
         this.time.delayedCall(380, () => { if (c.alvo.vivo) { this.numero(this.h, 'Duplo Feitiço!', '#d8b0ff', false); hab.efeito(this, c.lv, c.alvo, c.pt); } });
