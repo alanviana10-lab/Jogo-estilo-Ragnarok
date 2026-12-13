@@ -1,16 +1,17 @@
-// Som do jogo, todo gerado por código (Web Audio), sem arquivos (v0.21.1; luta na v0.21.2; mundo na v0.21.3).
+// Som do jogo, todo gerado por código (Web Audio), sem arquivos (v0.21.1; luta na v0.21.2; mundo na v0.21.3; música na v0.21.4).
 // Estilo "fantasia suave": harpa, sinos, flauta e um toque de madeira, com um pouco de eco.
 //
 // Caminho do som: cada som -> efeitos (G.opcoes.efeitos) ─┐
 //                                   └-> eco ──────────────┤-> geral (G.volume()) -> limitador -> alto-falante
-//                 música (G.opcoes.musica, a partir da v0.21.4) ┘
+//                 música (G.opcoes.musica, v0.21.4) ─────┘ (a música tem o próprio envio para o eco)
 // No celular o navegador só deixa tocar depois de um toque na tela: o som liga no primeiro toque.
 // Quando o jogo fica escondido (outra aba, tela apagada), o som para e não gasta bateria.
 (function () {
   'use strict';
   const G = window.G;
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  let ctx = null, geral = null, efeitos = null, musica = null, eco = null, ruido = null, liberado = false;
+  let ctx = null, geral = null, efeitos = null, musica = null, eco = null, ecoMus = null, ruido = null, liberado = false;
+  let destinoMus = null; // v0.21.4: enquanto a música agenda notas, as vozes vão para a faixa dela
   let vozes = 0, ultimo = 0; // vozes tocando agora; quando o último som começou
   const ultimoDe = {}; // quando cada som tocou pela última vez
   const MAX_VOZES = 28; // v0.21.3: era 16 (cada nota conta uma voz; refino e conquista juntos passavam de 16)
@@ -41,6 +42,7 @@
       musica = ctx.createGain(); musica.connect(geral);
       const conv = ctx.createConvolver(); conv.buffer = respostaEco();
       eco = ctx.createGain(); eco.gain.value = 0.22; eco.connect(conv); conv.connect(geral);
+      ecoMus = ctx.createGain(); ecoMus.gain.value = 0.3; ecoMus.connect(conv);
       const n = ctx.sampleRate; ruido = ctx.createBuffer(1, n, n);
       const d = ruido.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -56,6 +58,7 @@
     efeitos.gain.setTargetAtTime(faixa(G.opcoes.efeitos, 0.8), t, 0.02);
     musica.gain.setTargetAtTime(faixa(G.opcoes.musica, 0.5), t, 0.02);
     eco.gain.setTargetAtTime(0.22 * faixa(G.opcoes.efeitos, 0.8), t, 0.02);
+    ecoMus.gain.setTargetAtTime(0.3 * faixa(G.opcoes.musica, 0.5), t, 0.02);
   }
 
   // Primeiro toque: cria o som e destrava (o iPhone também pede um som mudo dentro do toque)
@@ -77,6 +80,11 @@
   // ---------- instrumentos ----------
   // Todos recebem o tempo de início (t), a frequência (f) e o volume (v). "seco" tira o eco.
   function voz(fim, seco) {
+    if (destinoMus) { // nota da música: não conta no limite de vozes dos efeitos
+      const sm = ctx.createGain(); sm.gain.value = 2; sm.connect(destinoMus);
+      setTimeout(() => { try { sm.disconnect(); } catch (e) { /* já foi */ } }, (fim - ctx.currentTime) * 1000 + 150);
+      return sm;
+    }
     vozes++;
     const saidaVoz = ctx.createGain();
     saidaVoz.gain.value = 2; // os volumes de cada som foram acertados com este ganho
@@ -563,6 +571,151 @@
     }
   }
 
+  // ---------- v0.21.4: música ----------
+  // Cada tema: andamento (bpm), tempos por compasso, acordes (um por compasso) e a melodia ("nota:tempos", R = pausa).
+  // A música dá voltas: 1ª com a melodia, 2ª com a melodia em outro instrumento, 3ª só o acompanhamento (respiro).
+  function cordas(t, fs, v, dur) { // fundo macio: duas serras quase iguais num passa-baixa, entrada lenta
+    const fim = t + dur + 0.8, sv = voz(fim, false), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    fl.type = 'lowpass'; fl.frequency.value = 1300; fl.Q.value = 0.5;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.6, dur * 0.4));
+    g.gain.setValueAtTime(v, t + dur); g.gain.exponentialRampToValueAtTime(0.0001, fim);
+    g.connect(fl).connect(sv);
+    fs.forEach((f) => { osc('sawtooth', f * 0.998, t, fim, g, 0.5); osc('sawtooth', f * 1.003, t, fim, g, 0.5); });
+  }
+  function baixo(t, f, v, dur) { // corda grave e curta
+    const fim = t + dur, sv = voz(fim, true), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 6, t); fl.frequency.exponentialRampToValueAtTime(f * 1.5, t + dur);
+    env(g, t, v, 0.005, dur); g.connect(fl).connect(sv);
+    osc('triangle', f, t, fim, g); osc('sine', f / 2, t, fim, g, 0.5);
+  }
+  function tambor(t, v, agudo) { // tambor de mão
+    baque(t, agudo ? 190 : 120, agudo ? 110 : 60, v, agudo ? 0.12 : 0.22);
+    sopro(t, agudo ? 1800 : 700, v * 0.35, 0.06, null, 'bandpass', 1);
+  }
+  const ACORDE = (nome, oit) => { // 'Am' -> [lá, dó, mi] na oitava pedida
+    const m = /^([A-G])([#b]?)(m?)$/.exec(nome), nomes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    let i = nomes.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    i = (i + 12) % 12;
+    const raiz = 440 * Math.pow(2, (i - 9) / 12 + (oit - 4));
+    return [0, m[3] ? 3 : 4, 7].map((st) => raiz * Math.pow(2, st / 12));
+  };
+  const TEMAS = {
+    // Valdora: valsa em dó maior, flauta e harpa
+    cidade: { bpm: 100, tempos: 3, vol: 1,
+      acordes: 'C G Am Em F C Dm G C Em F C Am Dm G C',
+      melodia: 'E5:2 G5:1 D5:2 B4:1 C5:1 E5:1 A5:1 G5:3 A5:2 F5:1 E5:1 G5:1 C6:1 D5:1 F5:1 A5:1 G5:2 R:1 C6:2 B5:1 G5:2 E5:1 F5:1 A5:1 C6:1 E5:3 A5:2 G5:1 F5:1 E5:1 D5:1 B4:1 D5:1 G5:1 C5:3',
+      inst: ['flauta', 'sino'], acomp: 'valsa' },
+    // campos: aventura em sol maior, harpa em colcheias e tambor leve
+    campos: { bpm: 112, tempos: 4, vol: 0.9,
+      acordes: 'G D Em C G D C D Em C G D Em C Am D',
+      melodia: 'B4:1 D5:1 G5:1.5 F#5:0.5 A5:2 F#5:1 D5:1 E5:1 G5:1 B5:1.5 A5:0.5 G5:3 R:1 B5:1 A5:1 G5:1 D5:1 F#5:1.5 E5:0.5 D5:2 E5:1 G5:1 C6:1 B5:1 A5:3 R:1 B5:2 G5:1 E5:1 C6:2 G5:1 E5:1 D6:1.5 B5:0.5 G5:2 A5:2 F#5:2 G5:1 A5:1 B5:1 E6:1 D6:1 C6:1 B5:1 G5:1 A5:1 C6:1 E5:1 A5:1 F#5:2 D5:1 R:1',
+      inst: ['flauta', 'harpa'], acomp: 'colcheias', tambor: true },
+    // noite: lá menor, devagar, sinos e cordas
+    noite: { bpm: 70, tempos: 4, vol: 0.9,
+      acordes: 'Am F C G Am Dm Em Am',
+      melodia: 'E5:2 A5:2 C6:3 R:1 G5:2 E5:2 D5:3 R:1 A5:2 B5:1 C6:1 D6:2 A5:2 B5:2 G5:1 E5:1 A5:3 R:1',
+      inst: ['sino', 'flauta'], acomp: 'subida', cordas: true },
+    // caverna: ré menor, quase parada, cordas graves e uma flauta perdida
+    caverna: { bpm: 60, tempos: 4, vol: 0.85,
+      acordes: 'Dm Dm Bb A Dm Gm Bb A',
+      melodia: 'R:2 A4:2 F4:3 R:1 R:1 D5:2 C5:1 C#5:3 R:1 R:2 D5:1 E5:1 F5:2 D5:2 R:1 F4:1 G4:1 A4:1 A4:2 R:2',
+      inst: ['flauta', 'sino'], acomp: 'lento', cordas: true },
+    // Ruínas Celestes: mi maior com o quarto grau elevado (lídio), sinos no alto
+    ruinas: { bpm: 80, tempos: 4, vol: 0.85,
+      acordes: 'E F# E F# C#m A B B',
+      melodia: 'B5:1 G#5:1 E5:2 A#5:2 C#6:2 B5:1 D#6:1 E6:2 C#6:3 R:1 G#5:2 E5:1 C#5:1 E5:1 A5:1 C#6:2 D#6:2 C#6:1 B5:1 F#5:3 R:1',
+      inst: ['sino', 'flauta'], acomp: 'subida', cordas: true },
+    // chefe: mi menor, rápido, baixo em colcheias e tambor em todo tempo
+    chefe: { bpm: 132, tempos: 4, vol: 0.85,
+      acordes: 'Em Em C D Em Em C B',
+      melodia: 'E5:0.5 E5:0.5 G5:1 B5:1 A5:1 G5:1 F#5:1 E5:2 E5:0.5 G5:0.5 C6:1 B5:1 G5:1 A5:2 F#5:2 B5:0.5 B5:0.5 D6:1 B5:1 G5:1 A5:1 G5:1 F#5:1 E5:1 C6:1 B5:1 A5:1 G5:1 F#5:1 D#5:1 B4:2',
+      inst: ['flauta', 'harpa'], acomp: 'batalha', tambor: true },
+  };
+  // prepara a melodia de cada tema: [{ ini (tempos), f, dur }]
+  for (const k in TEMAS) {
+    const tm = TEMAS[k];
+    tm.acordes = tm.acordes.split(' ');
+    let ini = 0;
+    tm.notas = tm.melodia.split(' ').map((x) => { const [n, d] = x.split(':'), o = { ini, f: n === 'R' ? 0 : N(n), dur: Number(d) }; ini += o.dur; return o; }).filter((o) => o.f);
+    tm.total = tm.acordes.length * tm.tempos;
+    if (Math.abs(ini - tm.total) > 0.01) console.warn('tema', k, 'melodia com', ini, 'tempos; acordes pedem', tm.total);
+  }
+  const NIVEL_TEMA = 0.7; // o tema fica um pouco abaixo dos efeitos e das vinhetas
+  let tema = null; // { nome, def, g, prox (tempo do próximo passo), passo, volta }
+  let timerMus = null;
+  let saindo = []; // temas que estão sumindo (continuam tocando até o fim do esmaecer)
+  const musLigada = () => faixa(G.opcoes.musica, 0.5) > 0 && G.volume() > 0;
+  function tocarNotaMel(inst, t, f, dur, seg, v) {
+    if (inst === 'flauta') flauta(t, f, 0.05 * v, Math.max(0.15, dur * seg * 0.85));
+    else if (inst === 'sino') sino(t, f, 0.035 * v, Math.max(0.8, dur * seg * 1.5));
+    else harpa(t, f, 0.06 * v, Math.max(0.6, dur * seg * 1.3));
+  }
+  function passoTema(tm, t) {
+    const d = tm.def, seg = 60 / d.bpm, p = tm.passo, tempo = p / 2; // passos de meio tempo (colcheias)
+    const naVolta = tempo % d.total, comp = Math.floor(naVolta / d.tempos), noComp = naVolta % d.tempos;
+    const ac = d.acordes[comp], grave = ACORDE(ac, 2), medio = ACORDE(ac, 4), v = d.vol;
+    destinoMus = tm.g;
+    try {
+      // acompanhamento
+      if (noComp === 0) {
+        baixo(t, grave[0], 0.11 * v, seg * d.tempos * 0.9);
+        if (d.cordas) cordas(t, ACORDE(ac, 3), 0.012 * v, seg * d.tempos);
+      }
+      const a = d.acomp, meio = noComp % 1 !== 0;
+      if (a === 'valsa' && !meio && noComp > 0) { harpa(t, medio[1], 0.04 * v, 0.6); harpa(t, medio[2], 0.035 * v, 0.6); }
+      if (a === 'colcheias') harpa(t, [medio[0], medio[1], medio[2], medio[1], medio[0] * 2, medio[2], medio[1], medio[2]][Math.round(noComp * 2) % 8], 0.03 * v, 0.5);
+      if (a === 'subida' && !meio) harpa(t, [medio[0], medio[1], medio[2], medio[0] * 2][noComp % 4], 0.03 * v, 1.2);
+      if (a === 'lento' && noComp === 2) harpa(t, ACORDE(ac, 3)[2], 0.035 * v, 1.6);
+      if (a === 'batalha') { baixo(t, grave[0] * (meio ? 2 : 1), 0.07 * v, seg * 0.45); if (!meio) harpa(t, medio[noComp % 3], 0.025 * v, 0.3); }
+      if (d.tambor && !meio) tambor(t, (a === 'batalha' ? 0.07 : 0.04) * v * (noComp === 0 ? 1.3 : 0.8), a === 'batalha' && noComp % 2 === 1);
+      // melodia: 1ª volta no instrumento principal, 2ª no outro (uma oitava acima se for sino), 3ª descansa
+      const volta = Math.floor(tempo / d.total) % 3;
+      if (volta < 2) {
+        for (const n of d.notas) if (Math.abs(n.ini - naVolta) < 0.01) {
+          const inst = d.inst[volta];
+          tocarNotaMel(inst, t, n.f * (volta === 1 && inst === 'sino' && n.f < 900 ? 2 : 1), n.dur, seg, v);
+        }
+      }
+    } finally { destinoMus = null; }
+  }
+  function agendarMus() {
+    if (!ctx || ctx.state !== 'running') return;
+    const agora = ctx.currentTime;
+    for (const tm of [tema].concat(saindo)) {
+      if (!tm) continue;
+      if (tm.prox < agora - 0.3) tm.prox = agora + 0.05; // o navegador segurou o relógio: não toca tudo de uma vez
+      while (tm.prox < agora + 0.3) { passoTema(tm, tm.prox); tm.prox += 30 / tm.def.bpm; tm.passo++; }
+    }
+    saindo = saindo.filter((tm) => tm.ate > agora);
+  }
+  function trocarTema(nome) {
+    if (tema && tema.nome === nome) return;
+    const t = ctx.currentTime;
+    if (tema) { tema.g.gain.setTargetAtTime(0.0001, t, 0.6); tema.ate = t + 3; saindo.push(tema); setTimeout(((g) => () => { try { g.disconnect(); } catch (e) { /* já foi */ } })(tema.g), 3500); }
+    tema = null;
+    if (!nome || !TEMAS[nome]) return;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(NIVEL_TEMA, t + 0.4, 0.5);
+    g.connect(musica); g.connect(ecoMus);
+    tema = { nome, def: TEMAS[nome], g, prox: t + 0.5, passo: 0 };
+    if (!timerMus) timerMus = setInterval(agendarMus, 100);
+  }
+  // vinhetas: músicas curtas por cima, abaixando o tema
+  const VINHETAS = {
+    nivel: { dur: 2.4, f: (t) => {
+      [N('C5'), N('E5'), N('G5')].forEach((f, i) => harpa(t + i * 0.12, f, 0.08, 1));
+      flauta(t + 0.36, N('C6'), 0.06, 0.5); harpa(t + 0.36, N('C4'), 0.09, 1.8);
+      [N('E6'), N('G6'), N('C7')].forEach((f, i) => sino(t + 0.36 + i * 0.05, f, 0.035, 1.8));
+      cordas(t + 0.36, [N('C4'), N('E4'), N('G4')], 0.02, 1.2);
+    } },
+    vitoria: { dur: 3.6, f: (t) => {
+      [[N('G5'), 0, 0.2], [N('G5'), 0.25, 0.2], [N('G5'), 0.5, 0.2], [N('D#6'), 0.75, 0.6], [N('F6'), 1.4, 0.3], [N('G6'), 1.75, 1.2]].forEach(([f, d, du]) => flauta(t + d, f, 0.055, du));
+      [N('C4'), N('G#3'), N('A#3'), N('C4')].forEach((f, i) => baixo(t + [0, 0.75, 1.4, 1.75][i], f, 0.12, 0.7));
+      cordas(t + 1.75, [N('C4'), N('E4'), N('G4')], 0.022, 1.2);
+      [N('C6'), N('E6'), N('G6'), N('C7')].forEach((f, i) => sino(t + 1.75 + i * 0.06, f, 0.04, 2));
+      tambor(t + 1.75, 0.09, false);
+    } },
+  };
+
   // Sons que já contam uma falha: o aviso de erro do registro não toca por cima deles
   const CONTA = ['refinoSalvo', 'refinoQuebra', 'forjaFalha', 'pocaoFalha', 'desmaio'];
   let ultimaFalha = -1e9;
@@ -623,6 +776,32 @@
     },
     // toca um evento do ambiente (pássaros, grilos...) daqui a "daqui" segundos: para os testes e as amostras
     amostraAmb(nome, daqui = 0) { if (criar() && liberado) { if (!amb) criarAmbiente(); eventoAmb(nome, ctx.currentTime + 0.02 + daqui); } },
+    // v0.21.4: tema da música (cidade, campos, noite, caverna, ruinas, chefe; null para parar). Pode chamar sempre.
+    musica(nome) {
+      if (!criar() || !liberado || ctx.state !== 'running') return;
+      trocarTema(musLigada() ? nome : null);
+    },
+    temaAtual: () => (tema ? tema.nome : null),
+    // agenda "seg" segundos de um tema de uma vez (amostras e testes; o jogo usa musica())
+    amostraTema(nome, seg) {
+      if (!criar() || !liberado || !TEMAS[nome]) return 0;
+      const g = ctx.createGain(); g.gain.value = NIVEL_TEMA; g.connect(musica); g.connect(ecoMus);
+      const tm = { nome, def: TEMAS[nome], g, prox: ctx.currentTime + 0.05, passo: 0 }, fim = tm.prox + (seg || tm.def.total * 60 / tm.def.bpm);
+      while (tm.prox < fim) { passoTema(tm, tm.prox); tm.prox += 30 / tm.def.bpm; tm.passo++; }
+      return tm.def.total * 60 / tm.def.bpm;
+    },
+    temas: () => Object.keys(TEMAS),
+    // v0.21.4: vinheta (nivel, vitoria). Devolve false com a música desligada (aí o jogo toca o efeito).
+    vinheta(nome) {
+      const vi = VINHETAS[nome];
+      if (!vi || !criar() || !liberado || ctx.state !== 'running' || !musLigada()) return false;
+      const t = ctx.currentTime + 0.02;
+      if (tema) { tema.g.gain.setTargetAtTime(0.15, t, 0.1); tema.g.gain.setTargetAtTime(NIVEL_TEMA, t + vi.dur, 0.6); }
+      destinoMus = musica;
+      try { vi.f(t); } catch (e) { /* sem som */ } finally { destinoMus = null; }
+      ultimo = performance.now();
+      return true;
+    },
     // nível de cada camada do ambiente agora (para os testes)
     camadas: () => (amb ? Object.fromEntries(Object.entries(amb.camadas).map(([k, v]) => [k, +v.g.gain.value.toFixed(4)])) : null),
     // Nota de harpa (frequência em Hz): o mini-jogo do Bardo usa

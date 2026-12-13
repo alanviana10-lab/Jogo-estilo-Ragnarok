@@ -46,7 +46,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
-| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lotes 1 a 3 de 4 no jogo (v0.21.3) |
+| **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 
 ---
 
@@ -1547,7 +1547,7 @@ Vem em 4 lotes:
 | 1 | Motor de som, volumes separados e sons da interface | v0.21.1 ✅ |
 | 2 | Luta: golpes por arma, acerto crítico, dano, magias por elemento, passos e montaria | v0.21.2 ✅ |
 | 3 | Mundo: vozes dos monstros, ambiente (dia, noite, água, vento, caverna), refino, forja e teleporte | v0.21.3 ✅ |
-| 4 | Música: temas da cidade, campos, caverna, Ruínas, noite e chefe, e músicas curtas de vitória e nível | v0.21.4 |
+| 4 | Música: temas da cidade, campos, caverna, Ruínas, noite e chefe, e músicas curtas de vitória e nível | v0.21.4 ✅ |
 
 ### 28.1 Lote 1: motor de som e interface (v0.21.1)
 
@@ -1713,3 +1713,56 @@ Cada família e momento tem uma `espera` (alerta 350 ms, ataque 450 ms, morte 12
 - refino e forja: 0,25 a 0,33;
 - teleporte 0,26;
 - ambiente: 0,03 a 0,05, bem por baixo do resto.
+
+### 28.4 Lote 4: música (v0.21.4)
+
+**Como os temas são escritos.** Cada tema em `TEMAS` (`js/som.js`) tem:
+- andamento (`bpm`) e tempos por compasso;
+- um acorde por compasso (`'C G Am Em ...'`);
+- a melodia em texto, como `'E5:2 G5:1 R:1'` (nota e duração em tempos; `R` é pausa).
+
+Ao carregar, o jogo confere que a melodia tem o mesmo número de tempos que os acordes.
+
+**Tocador.** Um `setInterval` de 100 ms agenda as notas dos próximos 0,3 s, em passos de meio tempo:
+- baixo no primeiro tempo e cordas (quando o tema tem) segurando o compasso;
+- o acompanhamento de cada tema (`valsa`, `colcheias`, `subida`, `lento`, `batalha`) e o tambor;
+- a melodia. Na 1ª volta ela vai no primeiro instrumento; na 2ª, no segundo (sino uma oitava acima); a 3ª volta é
+  só acompanhamento.
+
+Mais detalhes:
+- Se o navegador segurar o relógio (aba em segundo plano), o tocador não despeja as notas atrasadas: recomeça do
+  agora.
+- As notas da música não contam no limite de vozes dos efeitos (`destinoMus` desvia a saída das vozes para a faixa
+  do tema).
+- A música tem o próprio envio para o eco (`ecoMus`, 30% do volume da música), então soa com eco mesmo com os
+  efeitos no zero.
+
+| Tema | Onde | Tom e andamento | Instrumentos |
+| --- | --- | --- | --- |
+| `cidade` | Valdora, de dia | dó maior, 3/4, 100 bpm, 16 compassos | flauta (2ª volta: sinos), harpa em valsa |
+| `campos` | Campina, Bosque, Colinas, de dia | sol maior, 4/4, 112 bpm, 16 compassos | flauta (2ª: harpa), harpa em colcheias, tambor |
+| `noite` | cidade e campos, das 18h às 6h (`G.ehNoite()`) | lá menor, 70 bpm, 8 compassos | sinos (2ª: flauta), cordas, harpa subindo |
+| `caverna` | os dois andares da caverna | ré menor, 60 bpm, 8 compassos | flauta grave, cordas, harpa espaçada |
+| `ruinas` | Ruínas Celestes | mi lídio, 80 bpm, 8 compassos | sinos (2ª: flauta), cordas |
+| `chefe` | um chefe com o herói como alvo, e mais 4 s | mi menor, 132 bpm, 8 compassos | flauta, baixo em colcheias, tambor em todo tempo |
+
+**Troca de tema.** O jogo chama `G.som.musica(this.temaMusica())` junto com o ambiente, a cada 0,5 s.
+- O tema novo entra em cerca de 1 s.
+- O velho some em cerca de 2 s e continua tocando enquanto some.
+- Com a música no zero (ou o som todo no mudo), `musica()` para o tema e o tocador fica parado.
+
+**Vinhetas.** `G.som.vinheta(nome)` toca na faixa da música e abaixa o tema para 15% enquanto dura.
+- `nivel` (2,4 s): arpejo de harpa, flauta e sinos em dó maior.
+- `vitoria` (3,6 s): fanfarra de flauta (sol, sol, sol, ré#, fá, sol) sobre baixo e tambor, terminando num acorde
+  de dó maior.
+- `efeitoNivel` toca `nivel` para "Nível...", e `vitoria` para Chefe derrotado, Invasão contida, Teste completo e
+  Renascido.
+- Com a música desligada, `vinheta()` devolve false e o jogo toca o efeito de antes (`nivel` ou `brilho`).
+
+**Opções.** O aviso "As músicas chegam numa próxima versão" saiu da janela de Opções.
+
+**Medidas:**
+- com a música em 0,5 (o padrão), os temas ficam com pico de 0,13 a 0,19 e RMS de 0,016 a 0,029, abaixo dos efeitos
+  (o tema toca a 70% da faixa da música);
+- vinhetas: 0,19 (nível) e 0,31 (vitória);
+- no teste com o celular simulado, os quadros por segundo foram os mesmos com e sem som (32 e 31).

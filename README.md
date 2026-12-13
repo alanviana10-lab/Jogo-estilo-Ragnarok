@@ -21,6 +21,26 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.21.4 (som, lote 4 de 4: música)
+
+- **O jogo agora tem música**, composta para o jogo e tocada pelo próprio código, no mesmo estilo suave (harpa,
+  flauta, sinos e cordas macias). Nenhum arquivo de música é baixado.
+- **Seis temas, que trocam sozinhos conforme o lugar e a hora:**
+  - **Valdora:** uma valsa calma em dó maior, com flauta e harpa;
+  - **campos** (Campina, Bosque e Colinas): um tema de aventura, com harpa ligeira e tambor leve;
+  - **noite** (cidade e campos, das 18h às 6h): lenta, com sinos e cordas;
+  - **caverna:** quase parada, grave e misteriosa;
+  - **Ruínas Celestes:** sinos no alto, com um ar de céu;
+  - **luta contra chefe:** rápida, com baixo marcado e tambor. Começa quando um chefe vem atrás do herói e volta
+    para a música do lugar alguns segundos depois que a luta acaba.
+- Cada tema dá voltas: na primeira a melodia vem num instrumento, na segunda em outro, e na terceira só o
+  acompanhamento, para descansar o ouvido.
+- Uma música entra devagar enquanto a outra some, sem cortes.
+- **Músicas curtas:** subir de nível tem uma fanfarra de harpa e sinos; derrotar um chefe, conter uma invasão,
+  completar um teste de classe e renascer têm uma vinheta de vitória. A música do lugar abaixa enquanto elas tocam.
+- A barra de **Música** nas Opções controla tudo. No zero, a música para de vez (não gasta bateria), e subir de
+  nível volta a tocar o som de antes.
+
 ## O que tem na versão 0.21.3 (som, lote 3 de 4)
 
 - **Os monstros têm voz.** Cada um fala quando vê o herói, às vezes quando ataca, e quando cai:
@@ -678,7 +698,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.3) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

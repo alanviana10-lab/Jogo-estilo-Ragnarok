@@ -631,7 +631,7 @@
       this.tMini += dt;
       if (this.tMini > 0.25) { this.tMini = 0; G.ui.miniAtualizar(this); }
       this.tAmb = (this.tAmb || 0) + dt;
-      if (this.tAmb > 0.5) { this.tAmb = 0; G.som.ambiente(this.m.id, G.faseDia(), this.aguaPerto(), !!this.m.escuro); } // v0.21.3
+      if (this.tAmb > 0.5) { this.tAmb = 0; G.som.ambiente(this.m.id, G.faseDia(), this.aguaPerto(), !!this.m.escuro); G.som.musica(this.temaMusica()); } // v0.21.3 e v0.21.4
       if (!this.jogando || this.morto || this.trocando) return;
 
       this.verificarPortais();
@@ -919,6 +919,17 @@
       const x = Math.round(h.gx), y = Math.round(h.gy);
       const letra = mapa && mapa.tipo ? G.TIPOS[mapa.tipo[y * mapa.W + x]] : 'g';
       G.som.passo(letra, montado);
+    }
+
+    // v0.21.4: qual música toca agora. Um chefe atrás do herói muda para a luta, e ela fica mais 4 s depois.
+    temaMusica() {
+      const agora = Date.now(), id = this.m.id;
+      if (!this.morto && this.monstros.some((m) => m.vivo && m.d.chefe && m.alvo === this.h)) this.lutaChefeAte = agora + 4000;
+      if (agora < (this.lutaChefeAte || 0)) return 'chefe';
+      if (this.m.escuro || id.startsWith('caverna')) return 'caverna';
+      if (id === 'ruinas') return 'ruinas';
+      if (G.ehNoite()) return 'noite';
+      return id === 'valdora' ? 'cidade' : 'campos';
     }
 
     // v0.21.3: quanta água há perto do herói (0 a 1), para o som da água
@@ -2547,7 +2558,11 @@
 
     efeitoNivel(texto, cor) {
       // v0.21.1: subir de nível e missão têm som próprio; as outras comemorações, um brilho de sinos
-      G.som.tocar(texto.startsWith('Nível') ? 'nivel' : texto === 'Missão concluída!' ? 'missao' : 'brilho');
+      // v0.21.4: com a música ligada, nível e as grandes vitórias tocam uma vinheta
+      const vitoria = ['Chefe derrotado!', 'Invasão contida!', 'Teste completo!', 'Renascido!'].includes(texto);
+      if (texto.startsWith('Nível')) { if (!G.som.vinheta('nivel')) G.som.tocar('nivel'); }
+      else if (vitoria) { if (!G.som.vinheta('vitoria')) G.som.tocar('brilho'); }
+      else G.som.tocar(texto === 'Missão concluída!' ? 'missao' : 'brilho');
       const h = this.h, p = G.iso(h.gx, h.gy);
       const b = this.add.image(p.x, p.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: b, scale: 2.2 * TX, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });
