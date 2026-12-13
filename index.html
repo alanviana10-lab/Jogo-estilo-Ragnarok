@@ -331,6 +331,8 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 .opcVol button[aria-pressed=true]{background:var(--hp)}
 .opcVol input{width:100%;height:32px;accent-color:var(--verde)}
 .opcVol b{text-align:right}
+.opcVol.sub{grid-template-columns:72px 1fr 52px;margin-bottom:6px}
+.opcVol.sub span{font-weight:700}
 .abas.tresIg{grid-template-columns:1fr 1fr 1fr;margin-bottom:12px}
 .opcInfo{margin:0 0 8px;font-size:calc(13.5px * var(--f));line-height:1.35}
 .opcBotoes{display:grid;gap:8px;margin-bottom:8px}
@@ -500,7 +502,10 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
   <header><span>Opções</span> <button class="fechar" aria-label="Fechar">×</button></header>
   <div class="corpo">
     <h3 class="opcT">Volume</h3>
-    <div class="opcVol"><button id="opcMudo" aria-pressed="false" aria-label="Tirar o som">🔊</button><input id="opcVol" type="range" min="0" max="100" step="5" aria-label="Volume"><b id="opcVolN"></b></div>
+    <div class="opcVol"><button id="opcMudo" aria-pressed="false" aria-label="Tirar o som">🔊</button><input id="opcVol" type="range" min="0" max="100" step="5" aria-label="Volume geral"><b id="opcVolN"></b></div>
+    <div class="opcVol sub"><span>Efeitos</span><input id="opcEfe" type="range" min="0" max="100" step="5" aria-label="Volume dos efeitos"><b id="opcEfeN"></b></div>
+    <div class="opcVol sub"><span>Música</span><input id="opcMus" type="range" min="0" max="100" step="5" aria-label="Volume da música"><b id="opcMusN"></b></div>
+    <p class="opcInfo" id="opcMusInfo">As músicas chegam numa próxima versão.</p>
     <h3 class="opcT">Tamanho da letra</h3>
     <div class="abas tresIg" id="opcLetra"><button data-l="pequena" style="font-size:calc(13px * var(--f))">Pequena</button><button data-l="normal">Normal</button><button data-l="grande" style="font-size:calc(18px * var(--f))">Grande</button></div>
     <h3 class="opcT">Guardar personagem</h3>
@@ -542,6 +547,7 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 
 <script src="lib/phaser.min.js"></script>
 <script src="js/dados.js"></script>
+<script src="js/som.js"></script>
 <script src="js/classes.js"></script>
 <script src="js/equipamentos.js"></script>
 <script src="js/chefes.js"></script>

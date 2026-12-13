@@ -2260,6 +2260,7 @@
       it.vivo = false;
       this.tweens.add({ targets: it.spr, y: it.spr.y - 26, alpha: 0, duration: 300, onComplete: () => it.spr.destroy() });
       this.ganharItem(it.id, 1);
+      G.som.tocar('item');
       if (it.id === 'poEstrela' && G.evento && G.evento.tipo === 'estrelas') G.Eventos.participar(this);
       G.ui.log(`Você pegou: ${G.nomeItem(it.id)}.`, 'item');
       G.ui.atualizar();
@@ -2375,6 +2376,7 @@
       p.equipado[slot] = uid;
       if (d.duasMaos && p.equipado.escudo) { p.equipado.escudo = null; G.ui.log('Você guardou o escudo: essa arma usa as duas mãos.', 'info'); }
       G.ui.log(`Você equipou: ${G.nomePeca(e)}.`, 'item');
+      G.som.tocar('equipar');
       this.mudouEquipamento();
     }
 
@@ -2383,6 +2385,7 @@
       const e = G.equipado(this.p, slot);
       this.p.equipado[slot] = null;
       G.ui.log(`Você tirou: ${G.nomePeca(e)}.`, 'item');
+      G.som.tocar('tirar');
       this.mudouEquipamento();
     }
 
@@ -2496,6 +2499,8 @@
     }
 
     efeitoNivel(texto, cor) {
+      // v0.21.1: subir de nível e missão têm som próprio; as outras comemorações, um brilho de sinos
+      G.som.tocar(texto.startsWith('Nível') ? 'nivel' : texto === 'Missão concluída!' ? 'missao' : 'brilho');
       const h = this.h, p = G.iso(h.gx, h.gy);
       const b = this.add.image(p.x, p.y - 26, 'brilho').setScale(0.3 * TX).setDepth(1e6 - 2).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: b, scale: 2.2 * TX, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });

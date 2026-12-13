@@ -46,7 +46,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
-| depois | Som e música | Próxima |
+| **v0.21** | **Som e música gerados por código, em 4 lotes** | 🚧 Lote 1 de 4 no jogo (v0.21.1) |
 
 ---
 
@@ -1535,3 +1535,69 @@ chamadas (`G.texturaHeroi` e `G.arte.boneco`) passam ele.
 - O `texturas.js` passou de 572 KB para 628 KB. Compactado, foi de 146 KB para 160 KB.
 
 Com este lote, a v0.20 está completa: toda a arte do jogo foi desenhada de novo com luz e sombra.
+
+## 28. Som e música (v0.21)
+
+Todo o som é gerado por código com a Web Audio API (`js/som.js`), como a arte: nenhum arquivo é baixado e o jogo
+funciona sem internet. O estilo escolhido é **fantasia suave**: harpa, sinos, flauta e madeira, com um eco curto.
+Vem em 4 lotes:
+
+| Lote | O que muda | Versão |
+| --- | --- | --- |
+| 1 | Motor de som, volumes separados e sons da interface | v0.21.1 ✅ |
+| 2 | Luta: golpes por arma, acerto crítico, dano, magias por elemento, passos e montaria | v0.21.2 |
+| 3 | Mundo: vozes dos monstros, ambiente (dia, noite, água, vento, caverna), refino, forja e teleporte | v0.21.3 |
+| 4 | Música: temas da cidade, campos, caverna, Ruínas, noite e chefe, e músicas curtas de vitória e nível | v0.21.4 |
+
+### 28.1 Lote 1: motor de som e interface (v0.21.1)
+
+**Caminho do som.** Cada som passa por um ganho próprio (×2, a base dos volumes de cada som) e vai para:
+- `efeitos` (`G.opcoes.efeitos`) e, menos nos sons "secos", para o `eco` (convolução com 1,6 s de ruído que some
+  aos poucos, 22% do volume dos efeitos);
+- `musica` (`G.opcoes.musica`) fica pronta para o lote 4;
+- os dois vão para o `geral` (`G.volume()`, que já respeitava o mudo) e um limitador (`DynamicsCompressor`, a partir
+  de −10 dB) antes do alto-falante.
+
+**Celular.**
+- O `AudioContext` só é criado no primeiro toque (`pointerdown`, `touchend`, `keydown` ou `click`). No mesmo toque o
+  jogo toca um som mudo, porque o iPhone pede.
+- `visibilitychange`: com o jogo escondido, o contexto é suspenso; ao voltar, continua.
+- No máximo 16 vozes ao mesmo tempo. Cada som tem um intervalo mínimo para repetir (`espera`, de 40 a 700 ms).
+
+**Instrumentos** (todos recebem o tempo de início, a frequência e o volume):
+- `harpa`: triângulo com dois harmônicos e um filtro passa-baixa que vai fechando, como corda dedilhada;
+- `sino`: parciais em 1; 2,76; 5,4 e 0,5 × f, que dão o brilho de metal (celesta);
+- `flauta`: entrada macia, sopro de ruído no começo e vibrato de 5,2 Hz;
+- `madeira`: um "toc" curto que desce de tom (os botões);
+- `sopro`: ruído filtrado curto (brilho das moedas, raspão de metal ao equipar).
+
+**Sons** (`G.som.tocar(nome)`):
+
+| Nome | Quando toca | Como é |
+| --- | --- | --- |
+| `clique` | qualquer botão da interface, se o botão não tocou outro som | madeira baixinha |
+| `abrir` / `fechar` | `ui.abrir` e `ui.fechar`, só quando a janela muda de estado | duas notas de harpa, subindo ou descendo |
+| `fala` | `ui.dialogo` abre | duas notas de harpa |
+| `item` | pegar um item do chão; amostra quando mexe no volume | harpa G5 e D6 |
+| `moedas` | o dinheiro mudou desde a última `ui.atualizar` (comprar, vender, prêmios) | três sinos agudos e brilho |
+| `equipar` / `tirar` | `equipar` e `desequipar` | raspão de metal, sino e harpa |
+| `erro` | `ui.log` do tipo `perigo` (falta dinheiro ou SP, teste falhou, refino quebrou...) | duas notas graves de harpa, sem eco |
+| `nivel` | `efeitoNivel` com texto que começa com "Nível" | arpejo de harpa e acorde de sinos |
+| `missao` | `efeitoNivel('Missão concluída!')` | flauta subindo, harpa e sino |
+| `brilho` | as outras comemorações do `efeitoNivel` | três sinos |
+| `conquista` | aviso de conquista | sinos e harpa |
+
+- `G.som.nota(f)`: nota de harpa, usada no teste do Bardo. `G.som.melodia(lista)`: a melodia da festa do fim.
+- O som antigo (osciladores triangulares soltos em `ui.js`) saiu. Com ele saíram 5 erros do ESLint em `ui.js`
+  (variável usada antes de ser declarada).
+- `G.som.aplicarVolumes()` é chamado quando a janela de Opções muda um volume.
+
+**Opções.** `G.opcoes` ganhou `efeitos` (0,8) e `musica` (0,5), guardados com as outras opções. A janela tem as
+barras "Efeitos" e "Música" abaixo do volume geral.
+
+**Medidas** (gravando cada som num `OfflineAudioContext`, com os volumes de fábrica):
+- pico de 0,07 (clique) a 0,38 (missão), sem estourar;
+- duração de 0,05 s (clique) a 1,7 s (nível);
+- `js/som.js` tem 12 KB. Nada é criado antes do primeiro toque, então a abertura do jogo não muda.
+
+**Conserto.** `G.VERSAO` ficou em 0.20.6 na versão 0.20.7. Agora é 0.21.1.

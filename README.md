@@ -21,6 +21,29 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.21.1 (som, lote 1 de 4)
+
+- **O jogo agora tem som.** Todos os sons são gerados por código, como a arte: o jogo não baixa nenhum arquivo e não
+  ficou mais pesado. O estilo é fantasia suave, com harpa, sinos, flauta e um toque de madeira, e um pouco de eco.
+- **Sons da interface:**
+  - um "toc" baixinho nos botões;
+  - abrir e fechar janela, e o começo de uma conversa;
+  - pegar item, moedas (comprar, vender e ganhar prêmio), equipar e tirar peças;
+  - um aviso suave quando algo não dá certo, como dinheiro ou SP insuficiente;
+  - subir de nível (harpa e sinos), missão concluída (flauta e sinos) e conquista;
+  - as outras comemorações (chefe derrotado, carta, peça bem-feita e as outras) tocam um brilho de sinos.
+  - As notas do teste do Bardo e a melodia da festa do fim da história agora são de harpa.
+- **Volumes separados:** a janela de Opções tem o volume geral (com o botão de tirar o som), o volume dos **Efeitos**
+  e o da **Música**. A música chega no lote 4; até lá, a barra da música só guarda a sua escolha.
+- **Celular:**
+  - o navegador só deixa tocar som depois de um toque na tela, então o som liga no primeiro toque;
+  - quando o jogo fica escondido (outra aba ou tela apagada), o som para e não gasta bateria;
+  - muitos sons ao mesmo tempo não estouram: há um limite de sons juntos e um intervalo mínimo para repetir o mesmo.
+- **Conserto:** a janela de Opções da versão 0.20.7 mostrava "versão 0.20.6". Agora mostra a versão certa.
+- **Próximo:** sons de luta (lote 2).
+
+Detalhes na seção 28 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.7 (arte caprichada, lote 6 de 6)
 
 - **O herói por inteiro:** com este lote, toda a arte do jogo está redesenhada com luz e sombra. Faltava o herói:
@@ -594,6 +617,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/bichinhos.js` | Bichinhos de estimação (v0.12): domar, ovos, fome, intimidade, Dona Florinda |
 | `js/servicos.js` | Guardiãs (v0.11): baú, teleporte e ponto de retorno |
 | `js/missoes.js` | Missões (v0.9): história, moradores, Mural, Diário, lugares para explorar |
+| `js/som.js` | Sons gerados por código (Web Audio): harpa, sinos, flauta, volumes e limites |
 | `js/texturas.js` | Arte provisória desenhada por código e troca pelas imagens de `assets/trocas.js` |
 | `js/jogo.js` | Cena principal: movimento, combate, monstros, portais e progressão |
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
@@ -602,7 +626,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.7) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

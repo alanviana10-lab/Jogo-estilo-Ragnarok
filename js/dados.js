@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.20.6';
+  G.VERSAO = '0.21.1';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -319,7 +319,7 @@
   };
   // ---------- v0.19.2: opções (volume e letra), guardadas fora do personagem ----------
   const CHAVE_OPC = 'eluria-opcoes';
-  G.opcoes = { volume: 0.8, mudo: false, letra: 'normal' };
+  G.opcoes = { volume: 0.8, mudo: false, letra: 'normal', efeitos: 0.8, musica: 0.5 };
   try { Object.assign(G.opcoes, JSON.parse(localStorage.getItem(CHAVE_OPC)) || {}); } catch (e) { /* padrão */ }
   G.aplicarLetra = function () {
     const r = document.documentElement;

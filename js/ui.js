@@ -16,6 +16,7 @@
   const COR_CHAO = ['#6cae4a', '#3f7d3a', '#bfae5e', '#c49a63', '#e2cf96', '#4a9edb', '#bab3a6', '#a09477', '#5a5064', '#0d0b12'];
   const COR_OBJ = { arvore: '#2e5f2c', pinheiro: '#24502e', pedra: '#7d828a', rochedo: '#7a6c52', arbusto: '#3a7a36', arbustoSeco: '#9a7a46', muro: '#6e6a64', torre: '#5e5a54', fonte: '#5aa8de', templo: '#d6a93c', barricada: '#c9a13a', paredeCaverna: '#2e2836', estalagmite: '#6a5e74', cristal: '#9fe0ff', coluna: '#e8e4d8', colunaQuebrada: '#cfc8b8', barraca: '#c8a060', fogueira: '#e87a2a', caixote: '#9a6a3a' };
   const COR_PREDIO = '#9a5a3c';
+  const moedas = { p: null, v: 0 }; // v0.21.1: o dinheiro da última atualização (som de moedas)
 
   // ---------- ligação com a cena (a cada mapa novo) ----------
   ui.vincular = function (c) {
@@ -412,6 +413,9 @@
   ui.atualizar = function () {
     if (!cena) return;
     const p = cena.p, d = cena.der;
+    // v0.21.1: som de moedas quando o dinheiro muda (comprar, vender, prêmio), menos ao abrir o jogo
+    if (moedas.p === p && moedas.v !== p.dinheiro) G.som.tocar('moedas');
+    moedas.p = p; moedas.v = p.dinheiro;
     if ($('hNome').textContent !== p.nome) { $('hNome').textContent = p.nome; ajustarNome(); }
     $('hTitulo').hidden = !p.titulo;
     $('hTitulo').textContent = p.titulo || '';
@@ -760,17 +764,7 @@
     setTimeout(() => { box.classList.remove('entra'); box.classList.add('sai'); }, 2600);
     setTimeout(() => { box.hidden = true; ui.layout(); mostrarAviso(); }, 3100);
   }
-  function somConquista() {
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      [659, 784, 1047].forEach((f, i) => {
-        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
-        o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        o.connect(g).connect(saida()); o.start(t); o.stop(t + 0.37);
-      });
-    } catch (e) { /* sem som */ }
-  }
+  function somConquista() { G.som.tocar('conquista'); }
 
   // ---------- dia e noite, eventos (v0.16) ----------
   ui.fase = function (f) {
@@ -887,6 +881,11 @@
     const o = G.opcoes, v = Math.round((+o.volume || 0) * 100);
     $('opcVol').value = v;
     $('opcVolN').textContent = o.mudo ? 'mudo' : v + '%';
+    // v0.21.1: volumes dos efeitos e da música (por cima do volume geral)
+    for (const [id, k] of [['opcEfe', 'efeitos'], ['opcMus', 'musica']]) {
+      const n = Math.round((+o[k] || 0) * 100);
+      $(id).value = n; $(id + 'N').textContent = n + '%';
+    }
     $('opcMudo').setAttribute('aria-pressed', o.mudo ? 'true' : 'false');
     $('opcMudo').textContent = o.mudo ? '🔇' : '🔊';
     $('opcMudo').setAttribute('aria-label', o.mudo ? 'Ligar o som' : 'Tirar o som');
@@ -898,10 +897,14 @@
     $('opcVol').oninput = () => {
       G.opcoes.volume = $('opcVol').value / 100;
       if (G.opcoes.volume > 0) G.opcoes.mudo = false;
-      G.salvarOpcoes(); mostrarOpcoes();
+      G.salvarOpcoes(); G.som.aplicarVolumes(); mostrarOpcoes();
     };
-    $('opcVol').onchange = () => somConquista(); // amostra do volume escolhido
-    $('opcMudo').onclick = () => { G.opcoes.mudo = !G.opcoes.mudo; G.salvarOpcoes(); mostrarOpcoes(); };
+    $('opcVol').onchange = () => G.som.tocar('item'); // amostra do volume escolhido
+    $('opcMudo').onclick = () => { G.opcoes.mudo = !G.opcoes.mudo; G.salvarOpcoes(); G.som.aplicarVolumes(); mostrarOpcoes(); };
+    for (const [id, k] of [['opcEfe', 'efeitos'], ['opcMus', 'musica']]) {
+      $(id).oninput = () => { G.opcoes[k] = $(id).value / 100; G.salvarOpcoes(); G.som.aplicarVolumes(); mostrarOpcoes(); };
+    }
+    $('opcEfe').onchange = () => G.som.tocar('item');
     $('opcLetra').onclick = (ev) => {
       const b = ev.target.closest('button[data-l]');
       if (!b) return;
@@ -956,16 +959,21 @@
   ui.alternar = function (id) { if (aberta(id)) ui.fechar(id); else ui.abrir(id); };
   ui.abrir = function (id) {
     // no celular só cabe uma janela por vez
-    if (window.innerWidth < 900) JANELAS.forEach((j) => { if (j !== id) ui.fechar(j); });
+    if (window.innerWidth < 900) JANELAS.forEach((j) => { if (j !== id) $(j).hidden = true; });
+    if ($(id).hidden) G.som.tocar('abrir');
     $(id).hidden = false;
     setTimeout(() => ui.layout(), 0);
     if (id === 'janOpcoes') mostrarOpcoes();
     if (id === 'janBag') { selBag = null; $('bagBarra').hidden = true; $('descBag').textContent = 'Toque num item para ver o que ele faz.'; }
     ui.atualizar();
   };
-  ui.fechar = function (id) { $(id).hidden = true; };
+  ui.fechar = function (id) {
+    if (!$(id).hidden) G.som.tocar('fechar');
+    $(id).hidden = true;
+  };
 
   ui.log = function (texto, tipo) {
+    if (tipo === 'perigo') G.som.tocar('erro'); // v0.21.1
     const el = document.createElement('div');
     el.className = tipo || 'info';
     el.textContent = texto;
@@ -1006,6 +1014,7 @@
       b.onclick = () => { ui.fecharDialogo(); if (op.acao) op.acao(); };
       box.appendChild(b);
     }
+    if ($('dialogo').hidden) G.som.tocar('fala');
     $('dialogo').hidden = false; ui.layout();
   };
   ui.fecharDialogo = function () { $('dialogo').hidden = true; ui.layout(); };
@@ -1013,36 +1022,13 @@
   // ---------- mini-jogo de música (teste do Bardo) ----------
   // O mestre toca uma sequência de notas; o jogador repete. Cada rodada tem uma nota a mais.
   const NOTAS = [['Dó', '#e0603a', 262], ['Ré', '#e0b03a', 294], ['Mi', '#3aa0d0', 330], ['Sol', '#60b080', 392]];
-  let audio = null, mestre = null;
-  // v0.19.2: todos os sons passam por um volume geral (janela de Opções)
-  function saida() {
-    if (!mestre) { mestre = audio.createGain(); mestre.connect(audio.destination); }
-    mestre.gain.value = G.volume();
-    return mestre;
-  }
   function tocarNota(i) {
     const b = document.querySelector(`#notas button[data-n="${i}"]`);
     if (b) { b.classList.add('acesa'); setTimeout(() => b.classList.remove('acesa'), 320); }
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'triangle'; o.frequency.value = NOTAS[i][2];
-      g.gain.setValueAtTime(0.18, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
-      o.connect(g).connect(saida()); o.start(); o.stop(audio.currentTime + 0.42);
-    } catch (e) { /* sem som */ }
+    G.som.nota(NOTAS[i][2]); // v0.21.1: harpa (js/som.js)
   }
   // Melodia curta da festa (fim da história)
-  ui.melodia = function () {
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      [262, 330, 392, 523, 392, 523, 659, 784].forEach((f, i) => {
-        const t = audio.currentTime + i * 0.18, o = audio.createOscillator(), g = audio.createGain();
-        o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        o.connect(g).connect(saida()); o.start(t); o.stop(t + 0.37);
-      });
-    } catch (e) { /* sem som */ }
-  };
+  ui.melodia = function () { G.som.melodia([262, 330, 392, 523, 392, 523, 659, 784]); };
   ui.abrirMusica = function (rodadas, fim) {
     const box = $('janMusica'), st = $('musStatus');
     $('notas').innerHTML = NOTAS.map(([n, cor], i) => `<button data-n="${i}" style="--cor:${cor}" disabled>${n}</button>`).join('');
