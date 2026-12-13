@@ -21,6 +21,69 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador.
 
+## O que tem na versão 0.20.7 (arte caprichada, lote 6 de 6)
+
+- **O herói por inteiro:** com este lote, toda a arte do jogo está redesenhada com luz e sombra. Faltava o herói:
+  os chapéus e enfeites de rosto que só ele usa, as armas, os detalhes da roupa de cada classe e as montarias.
+- **Chapéus que só o herói usa (15):** desenhados de novo, com os detalhes que aparecem no ícone da mochila:
+  - Capuz de Lobo com a cara do lobo no alto (focinho, olhos bravos e presas em volta do rosto), orelhas em pé e
+    pelo. Capuz da Coruja com a cara da coruja (olhos amarelos e bico), tufos de penas e penas em escamas;
+  - Coroa Gelatinosa pingando gosma e Coroa do Conquistador com veludo roxo, pérolas e pedras;
+  - Chapéu do Espantalho com palha saindo da aba e um remendo costurado, Chapéu de Cogumelo com pintas e as lâminas
+    embaixo da aba, e Touca de Gosminha com carinha;
+  - Orelhas de Lebre (uma em pé e outra dobrada) e Antenas de Vespa listradas, presas numa tiara;
+  - Coroa de Flores, Elmo de Chifres (chifres de osso com anéis), Chapéu Estrelado (ponta caída com estrela), Laço
+    Grande, Chapéu de Festa (listras, pompom e confete), Tiara Estelar e Coroa de Penas Celestes, as duas com brilho.
+  - O Capuz Sombrio ganhou uma barra vermelha em volta do rosto.
+- **Três chapéus com desenho próprio:** eles usavam o desenho de um chapéu dos moradores e agora têm o seu:
+  - Elmo Celeste: asas, crista de ouro e uma pedra azul na testa;
+  - Bandana do Guarda: um escudo dourado com estrela no lugar das bolinhas;
+  - Chapéu do Explorador: aba amassada, faixa escura com fivela de ouro e a pena do outro lado.
+- **Enfeites de rosto (5):**
+  - Óculos Escuros com reflexo nas lentes, e Tapa-olho com tira e uma caveirinha;
+  - Bigode Falso de pontas enroladas;
+  - Máscara de Baile em forma de gato, com borda dourada, pena e pedrinhas. Os olhos aparecem pelos furos;
+  - Lenço de Bandido de bolinhas, com dobras e barra.
+  - Os Óculos Redondos continuam como estavam.
+- **Armas com a cor do item (44):** antes, todas as armas do mesmo tipo ficavam iguais na mão do herói. Agora cada uma
+  usa a cor da sua: a lâmina das espadas, adagas e katares, a madeira do arco, a lâmina do machado, a cabeça da maça e
+  do martelo, a capa do livro e as manoplas. A Espada de Âmbar é dourada, o Montante Rubro é vermelho, o Arco Melódico
+  é rosa e o Tomo Arcano é roxo, por exemplo.
+- **Cajados (5):** cada um tem a ponta do seu ícone:
+  - Cajado de Carvalho: um galho torto com a ponta enrolada e duas folhas;
+  - Cajado de Cristal: cristal azul;
+  - Cajado de Cristal Puro: cabo claro, um cristal grande entre dois menores e um anel de luz;
+  - Cetro Arcano: cabo de ouro com punho roxo e um anel de três pontas com pedra roxa;
+  - Cetro Celeste: asas e uma estrela.
+- **Roupa de cada classe:**
+  - barra bordada na túnica: Mago, Vidente, Arcanjo, Sábio, Sacerdote, Arquimago Celeste, Erudito Arcano e Sumo
+    Sacerdote;
+  - ombreiras: Espadachim, Cavaleiro Rubro, Guardião, Lorde Rubro e Baluarte Sagrado. O Espadachim e o Guardião
+    ganharam peito de metal;
+  - colar de contas no Monge e no Mestre Asceta;
+  - avental de couro com bolso, costuras e marcas de fogo no Forjador e no Mestre Forjador;
+  - frascos no cinto do Alquimista (2) e do Grão-Alquimista (3);
+  - bolsa de moedas no cinto do Feirante.
+- **Montarias (3):** o cavalo, o cervo e o lobo foram desenhados de novo, de lado e virados para a direita. As pernas
+  do outro lado ficam mais escuras, e a cabeça tem orelhas e olho com brilho:
+  - o cavalo tem crina, topete e uma mancha branca da testa ao focinho;
+  - o cervo tem pintas, barriga e rabo brancos e os chifres vermelhos com galhos;
+  - o lobo tem focinho e barriga claros, um dente à mostra, rabo peludo com a ponta clara e olho amarelo.
+  - Os três têm arreio, manta vermelha com borda de ouro, sela, estribo e rédeas que vão até a mão do herói.
+  - A perna do herói aparece no estribo, com a cor da calça e da bota da classe. Nas classes de túnica, a túnica cai
+    sobre o flanco.
+- **Pasta `assets`:** as imagens de referência do herói saíram de novo, e há uma pasta nova, `referencia/armas`, com
+  cada uma das 44 armas na mão do herói. São 112 imagens de referência no total. As imagens que podem ser trocadas
+  continuam as mesmas 366.
+- **Custo:** o herói só é desenhado quando muda de classe, de equipamento, de cor da roupa ou quando monta.
+  - No teste com um celular lento, cada desenho leva uns 2 ms a pé e 3 ms montado (antes, 0,7 ms e 1 ms).
+  - O jogo abre no mesmo tempo (a diferença ficou menor que a variação entre uma rodada e outra) e usa a mesma
+    memória: 280 texturas, 14,1 MB.
+  - O `texturas.js` passou de 572 KB para 628 KB (de 146 KB para 160 KB compactado, como o navegador baixa).
+- **Próximo:** som e música.
+
+Detalhes na seção 27.9 do `docs/DESIGN.md`.
+
 ## O que tem na versão 0.20.6 (arte caprichada, lote 5 de 6)
 
 - **Pessoas com corpo novo:** os moradores, mestres, guardas e ajudantes foram desenhados de novo, com luz e sombra
@@ -539,7 +602,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.6) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.20.7) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

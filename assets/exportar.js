@@ -35,6 +35,7 @@ const REFERENCIA = {
   herois: 'Como o herói fica em cada classe.',
   chapeus: 'Cada chapéu na cabeça do herói.',
   rostos: 'Cada peça de rosto no herói.',
+  armas: 'Cada arma na mão do herói, com a cor do item.',
   montarias: 'As montarias com o herói.',
 };
 
@@ -108,13 +109,14 @@ const CHAO = { g: 'Grama', f: 'Grama de bosque', c: 'Capim seco', d: 'Terra', s:
     });
   }, { NOMES, PASTA_DE, ORIGEM_FIXA, CHAO });
 
-  // 2) imagens de referência: chapéus, rostos e montarias no herói (não são trocadas)
+  // 2) imagens de referência: chapéus, rostos, armas e montarias no herói (não são trocadas)
   const refs = await pg.evaluate(() => {
     const r = [];
     for (const id in G.EQUIPS) {
       const d = G.EQUIPS[id];
-      if (d.tipo === 'cabeca' && d.visual) r.push({ chave: 'chapeu-' + id, pasta: 'chapeus', nome: d.nome, o: { chapeu: d.visual, corChapeu: d.cor, corPena: d.corPena } });
+      if (d.tipo === 'cabeca' && d.visual) r.push({ chave: 'chapeu-' + id, pasta: 'chapeus', nome: d.nome, o: { chapeu: d.visual, corChapeu: d.cor, corPena: d.corPena, chapeuId: id } });
       if (d.tipo === 'rosto' && d.visual) r.push({ chave: 'rosto-' + id, pasta: 'rostos', nome: d.nome, o: { rosto: d.visual, corRosto: d.cor } });
+      if (d.tipo === 'arma' && d.arma) r.push({ chave: 'arma-' + id, pasta: 'armas', nome: d.nome, o: { arma: d.arma, corArma: d.cor, armaId: id } });
     }
     for (const id in G.MONTARIAS) r.push({ chave: 'montaria-' + id, pasta: 'montarias', nome: G.MONTARIAS[id], montaria: id, o: {} });
     return r;

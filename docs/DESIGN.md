@@ -45,7 +45,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.2** | **Janela de Opções: volume, tamanho da letra, salvar em arquivo** | ✅ Pronta |
 | **v0.19.3** | **Auditoria completa: erros consertados e saves protegidos** | ✅ Pronta |
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
-| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | 🚧 Lotes 1 a 5 de 6 no jogo (v0.20.6) |
+| **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | depois | Som e música | Próxima |
 
 ---
@@ -934,7 +934,7 @@ desenho animado. O que muda é a luz, a sombra e os detalhes.
 | 3b | Equipamentos (os 108 ícones) | v0.20.4 ✅ |
 | 4 | Prédios que faltam (templo, muro, torre e fonte) e efeitos | v0.20.5 ✅ |
 | 5 | Moradores, mestres, guardas, ajudantes e os monstros com corpo de gente | v0.20.6 ✅ |
-| 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 |
+| 6 | Herói: classes, chapéus, rostos, armas e montarias | v0.20.7 ✅ |
 
 ### 27.1 Nitidez em telas grandes (v0.20.1)
 
@@ -1411,3 +1411,127 @@ e o resultado sai igual.
 - Na lista, os 9 moradores de chapéu alto passaram de 80×120 para 80×144, com os pés a 95% da altura.
 - O `LEIA-ME.md` agora conta 366 imagens que podem ser trocadas e 9 prédios. Os dois pedaços da muralha do lote 4
   não estavam contados.
+
+### 27.9 Lote 6: o herói (v0.20.7)
+
+O herói do jogador (`G.texturaHeroi`) é montado em camadas com `pessoa(c, o)`. A base é a figura da classe
+(`PESSOAS.heroi...`), e por cima entram o chapéu, o enfeite de rosto e a arma equipados, mais a montaria quando ele
+monta. Neste lote:
+- os 15 chapéus que só o herói usa foram desenhados de novo, e mais 4 chapéus ganharam desenho próprio;
+- 5 enfeites de rosto foram desenhados de novo;
+- as armas ganharam a cor do item, e os 5 cajados têm cada um a sua ponta;
+- 20 classes ganharam detalhes na roupa;
+- as 3 montarias foram desenhadas de novo.
+
+Os moradores não mudam. Na exportação, as imagens deles (`jogo` e `4x`) saíram iguais às da 0.20.6, byte a byte.
+
+**Qual peça o herói usa.** `G.texturaHeroi` passa para `pessoa` três campos novos:
+- `chapeuId`: o id do chapéu (por exemplo, `coroaGosma`). Assim, chapéus que usam o mesmo desenho (`visual`) podem ter
+  detalhes próprios;
+- `corArma` e `armaId`: a cor e o id da arma equipada.
+- A chave da textura agora usa o id da arma (`arma.id`) no lugar do tipo (`o.arma`). Antes, a Espada Curta e a Espada
+  de Âmbar davam a mesma chave e a mesma imagem.
+
+**Chapéus.** `pesChapeu` lê `id = o.chapeuId` logo no começo.
+- Os 15 que só o herói usa (`antenas`, `chifres`, `cogumelo`, `coroa`, `coruja`, `espantalho`, `estelar`,
+  `estrelado`, `festa`, `flores`, `laco`, `lobo`, `orelhas`, `penasCelestes` e `touca`) seguem os ícones da mochila
+  do lote 3b. Todos têm volume, contorno e brilho.
+- `coroa`: a beirada de trás aparece por dentro. A frente tem três pontas (a do meio mais alta), o aro e as pedras.
+  Com `coroaConquistador`, entra uma capa de veludo roxo com dobras e uma bola de ouro em cima. Com `coroaGosma`, duas
+  gotas de gosma escorrem pela frente.
+- `orelhas` e `antenas` ficam presas numa tiara em arco, de orelha a orelha. Uma orelha de lebre fica em pé e a outra
+  dobra no meio.
+- `coruja` e `lobo` são capuzes (veja abaixo). Por cima vem a cara do bicho no alto do capuz:
+  - coruja: discos claros, olhos amarelos e o bico;
+  - lobo: focinho claro, nariz, olhos bravos e as presas emoldurando o rosto.
+- `espantalho`: palha saindo por baixo da aba e um remendo roxo costurado. `chifres`: chifres de osso com anéis,
+  saindo dos lados do elmo.
+- Quatro chapéus que usam o desenho de um chapéu dos moradores mudam pelo `chapeuId`:
+  - `elmoCeleste` (`elmo`): asas (`asinhaIc`), crista de ouro, aro dourado e uma pedra azul na testa, sem o protetor
+    de nariz e sem os rebites;
+  - `bandanaGuarda` (`bandana`): sem as bolinhas e com um escudo dourado com estrela na testa;
+  - `chapeuExplorador` (`pena`): aba com amassados e vinco, faixa escura com fivela de ouro, e a pena espelhada para
+    o lado esquerdo;
+  - `capuzSombrio` (`capuz`): barra vermelha (`#7a2f3a`) na beirada do capuz.
+
+**Capuz.** `pesCapuz(c, cor, tipo, barra)`:
+- `tipo` é o chapéu (`'capuz'`, `'lobo'` ou `'coruja'`). O de lobo tem traços de pelo dos lados, o de coruja tem penas
+  em escamas, e os dois não têm a costura do alto;
+- `barra` pinta a beirada da abertura de outra cor;
+- sem `barra`, o capuz comum sai igual ao de antes, então os moradores de capuz não mudam;
+- `pesCabeca` desenha as orelhas do capuz de lobo e os tufos do de coruja antes do capuz, que esconde a base delas;
+- `pessoa` trata `coruja` como capuz: o cabelo de trás não é desenhado.
+
+**Enfeites de rosto.** `pesRosto` desenha de novo:
+- `escuros`: lentes com reflexo e uma barra em cima;
+- `tapa`: tira em volta da cabeça e um tapa com uma caveirinha;
+- `bigode`: bigode de pontas enroladas, feito com `tira`;
+- `mascara`: máscara de gato com borda dourada fina, uma pena e pedrinhas. Os furos mostram a pele e os olhos
+  (`pesOlhos`);
+- `lencoRosto`: lenço de bolinhas com dobras e barra. A beirada de cima fica abaixo dos olhos.
+- `oculos` continua o da 0.20.6.
+
+**Armas.** `pesArmaAtras(c, arma, k, id)` e `pesArmaFrente(c, arma, k)`. `k` é a cor do item (`corArma`); sem `k`,
+a arma sai com a cor de sempre, como nos moradores.
+- Com `k`: o degradê de metal (`aco`) das espadas, adagas, katares e da faca, a madeira do arco, a lâmina do machado,
+  a cabeça e os cravos da maça, a cabeça do martelo, a capa do livro, as manoplas e os cravos delas.
+- O cajado depende do `id`:
+  - `cajado`: galho torto com a ponta enrolada e duas folhas (`ramos` e `folhaItem`);
+  - `cajadoCristal`: cristal azul entre duas garras;
+  - `cajadoCristalPuro`: cabo claro com anéis de ouro, um cristal grande entre dois menores e um anel de luz;
+  - `cetroArcano`: cabo de ouro com punho roxo (`cabo`), anel com três pontas e uma pedra roxa;
+  - `cetroCeleste`: cabo claro, duas asas e uma estrela;
+  - sem `id` (os moradores), a esfera azul de antes.
+- O laço dos cravos da maça trocou a variável `k` por `i`, para não esconder o `k` novo (regra `no-shadow`).
+
+**Roupa das classes.** Opções novas no `PESSOAS`:
+
+| Opção | O que desenha | Classes |
+| --- | --- | --- |
+| `barra` | faixa bordada na beirada da túnica, com losangos (só com `saia`) | Mago, Vidente, Arcanjo, Sábio, Sacerdote, Arquimago, Erudito e Sumo Sacerdote |
+| `avental` | avental de couro com alças, costura, bolso, marcas de fogo e rebites | Forjador e Mestre Forjador |
+| `contas` | colar de contas com uma conta maior e uma borla vermelha | Monge e Mestre Asceta |
+| `frascos` | um frasco no cinto para cada cor da lista | Alquimista (2) e Grão-Alquimista (3) |
+| `bolsa` | bolsa de moedas no cinto, com cordão e moeda de ouro | Feirante |
+
+Algumas classes também passaram a usar opções da 0.20.6: `ombreiras` no Espadachim, Cavaleiro Rubro, Guardião, Lorde
+Rubro e Baluarte Sagrado, e `metal` no Espadachim e no Guardião. A `barra` fica dentro do recorte da saia, em
+`pesPernas`. Os frascos, a bolsa e o avental vêm depois da fivela, em `pesTronco`, e as contas vêm depois da gola,
+antes do lenço.
+
+**Montarias.** `montaria(c, tipo, desenharCavaleiro, o)` foi escrita de novo. O `o` é o mesmo do herói, e as duas
+chamadas (`G.texturaHeroi` e `G.arte.boneco`) passam ele.
+- O bicho fica de lado, virado para a direita, com a luz do alto à esquerda.
+- Ordem do desenho:
+  1. cauda;
+  2. pernas de longe (mais escuras), pernas de perto e o cavaleiro (`desenharCavaleiro()`, em (16, 6)). O corpo cobre
+     o alto das pernas e as pernas do herói;
+  3. corpo e pescoço numa forma só, com a anca, a paleta e a barriga;
+  4. crina (só o cavalo), orelha ou chifre de longe, cabeça com o arreio, orelha de perto e olho;
+  5. manta vermelha com borda de ouro, sela, a perna do herói no estribo e o estribo;
+  6. rédeas do freio até a mão direita do herói, em (47,5; 49,6) no canvas montado.
+- Cavalo (`#8a5a32`): crina e topete escuros, mancha branca da testa ao focinho, narina e boca.
+- Cervo (`#b07c50`): pintas claras, barriga e rabo brancos, focinho claro com nariz escuro e os chifres vermelhos
+  (`ramos`).
+- Lobo (`#8f929c`): barriga e focinho claros, pelo em zigue-zague na barriga, rabo peludo com a ponta clara, um dente
+  e olho amarelo. O corpo fica 0,8 mais baixo.
+- A perna do herói usa `calca` e `botas`. Com `saia`, a túnica (e a `barra`, se tiver) cai sobre o flanco.
+- Os cascos e as patas acabam em y = 75,6, onde o `G.origemHeroi` põe o chão. O canvas continua 74 × (80 + 12).
+
+**Exportação.**
+- `exportar.js` passa `chapeuId` nas imagens de referência dos chapéus.
+- Há uma pasta nova, `referencia/armas`, com cada uma das 44 armas na mão do herói (`corArma` e `armaId`), e a folha
+  `catalogo/ref-armas.png`.
+- O `LEIA-ME.md` agora conta 112 imagens de referência (eram 68).
+
+**Custo medido** (iPhone 13 simulado com o processador 4 vezes mais lento; o menor tempo de 7 rodadas):
+- O herói só é desenhado quando muda a classe, uma peça visível, a cor da roupa ou a montaria. Nas 31 classes, cada
+  uma com chapéu, enfeite de rosto e arma:
+  - a pé, 1,8 ms por herói (antes, 0,7 ms);
+  - montado, 2,9 ms por herói (antes, 1,1 ms).
+- As 41 pessoas e as 31 figuras das classes (`G.arte.desenhar`): 46 e 36 ms, contra 44 e 37 ms na 0.20.6.
+- `G.criarTexturas`: de 1,21 a 1,42 s, contra 1,23 a 1,45 s na 0.20.6 (3 rodadas de cada, alternadas). Não mudou.
+- Memória das texturas na tela de um celular: 14,1 MB (280 texturas), igual.
+- O `texturas.js` passou de 572 KB para 628 KB. Compactado, foi de 146 KB para 160 KB.
+
+Com este lote, a v0.20 está completa: toda a arte do jogo foi desenhada de novo com luz e sombra.

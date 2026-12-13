@@ -3,7 +3,7 @@
 Aqui estão todas as imagens do jogo em PNG, para você melhorar a arte quando quiser.
 O jogo desenha tudo por código. Se você fizer uma imagem com o mesmo nome de um desenho e colocar na lista de trocas, o jogo passa a usar a sua no lugar.
 
-São 366 imagens que podem ser trocadas, mais 68 de referência (o herói).
+São 366 imagens que podem ser trocadas, mais 112 de referência (o herói).
 
 ## O que tem em cada pasta
 
@@ -12,7 +12,7 @@ São 366 imagens que podem ser trocadas, mais 68 de referência (o herói).
 | `jogo/` | As imagens no tamanho que o jogo usa no celular. Em computador com tela grande, o jogo desenha 1,5 vez maior para ficar nítido. |
 | `4x/` | As mesmas imagens, 4 vezes maiores. São as melhores para editar. |
 | `catalogo/` | Uma folha por pasta com todas as imagens, o nome de cada uma e o nome do arquivo. Serve para achar rápido o que você quer. |
-| `referencia/` | O herói em cada classe e com cada chapéu, peça de rosto e montaria. É só para ver: o herói não é trocado por imagem (veja abaixo). |
+| `referencia/` | O herói em cada classe e com cada chapéu, peça de rosto, arma e montaria. É só para ver: o herói não é trocado por imagem (veja abaixo). |
 | `novas/` | Onde ficam as suas imagens prontas para o jogo. |
 | `entrada/` | Onde você põe imagens melhoradas de qualquer jeito (de uma IA, por exemplo) para o `preparar.js` encaixar. |
 | `trocas.js` | A lista das suas imagens que o jogo deve usar. |
