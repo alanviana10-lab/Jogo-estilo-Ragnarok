@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.21.4';
+  G.VERSAO = '0.22.1';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -168,11 +168,44 @@
     montaria: 'cavalo', companheiro: 'falcao', // escolhidos no Estábulo
   });
 
-  const CHAVE = 'eluria-save-v1';
-  // texto: um personagem vindo de arquivo (v0.19.3); sem ele, lê o guardado no aparelho
+  // v0.22.1: 3 espaços de personagem. O espaço 1 usa a chave de sempre (o save de antes vira o espaço 1).
+  G.ESPACOS = 3;
+  G.chaveEspaco = (n) => (n === 1 ? 'eluria-save-v1' : 'eluria-save-v1-' + n);
+  const CHAVE_ESP = 'eluria-espaco', CHAVE_QUANDO = 'eluria-espacos';
+  const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const quandoEspacos = () => { try { return JSON.parse(ler(CHAVE_QUANDO)) || {}; } catch (e) { return {}; } };
+  G.espacoTemSave = (n) => !!ler(G.chaveEspaco(n));
+  // o espaço em uso: o último jogado; se ele estiver vazio, o espaço com save jogado há menos tempo
+  G.espaco = (() => {
+    const n = Number(ler(CHAVE_ESP));
+    if (n >= 1 && n <= G.ESPACOS && G.espacoTemSave(n)) return n;
+    const q = quandoEspacos();
+    let melhor = 0;
+    for (let i = 1; i <= G.ESPACOS; i++) if (G.espacoTemSave(i) && (!melhor || (q[i] || 0) > (q[melhor] || 0))) melhor = i;
+    return melhor || (n >= 1 && n <= G.ESPACOS ? n : 1);
+  })();
+  G.usarEspaco = function (n) {
+    G.espaco = n;
+    try { localStorage.setItem(CHAVE_ESP, String(n)); } catch (e) { /* sem armazenamento */ }
+  };
+  // Resumo dos espaços para a tela inicial: [{ n, p (personagem ou null), quando (ms) }]
+  G.resumoEspacos = function () {
+    const q = quandoEspacos(), lista = [];
+    for (let n = 1; n <= G.ESPACOS; n++) {
+      const t = ler(G.chaveEspaco(n));
+      lista.push({ n, p: t ? G.carregar(t) : null, quando: q[n] || 0, quebrado: !!t && !G.carregar(t) });
+    }
+    return lista;
+  };
+  G.espacoLivre = function () {
+    if (!G.espacoTemSave(G.espaco)) return G.espaco;
+    for (let n = 1; n <= G.ESPACOS; n++) if (!G.espacoTemSave(n)) return n;
+    return 0;
+  };
+  // texto: um personagem vindo de arquivo (v0.19.3); sem ele, lê o do espaço em uso
   G.carregar = function (texto) {
     try {
-      const s = JSON.parse(texto != null ? texto : localStorage.getItem(CHAVE));
+      const s = JSON.parse(texto != null ? texto : ler(G.chaveEspaco(G.espaco)));
       if (!s || !s.atr || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(s.v)) return null;
       const base = G.novoEstado(s.nome);
       const p = Object.assign(base, s, {
@@ -312,10 +345,16 @@
   };
   G.salvar = function (p) {
     if (G.importando) return; // v0.19.2: um personagem vindo de arquivo está entrando no lugar
-    try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch (e) { /* sem armazenamento */ }
+    try {
+      localStorage.setItem(G.chaveEspaco(G.espaco), JSON.stringify(p));
+      const q = quandoEspacos(); q[G.espaco] = Date.now(); localStorage.setItem(CHAVE_QUANDO, JSON.stringify(q));
+    } catch (e) { /* sem armazenamento */ }
   };
-  G.apagar = function () {
-    try { localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ }
+  G.apagar = function (n = G.espaco) {
+    try {
+      localStorage.removeItem(G.chaveEspaco(n));
+      const q = quandoEspacos(); delete q[n]; localStorage.setItem(CHAVE_QUANDO, JSON.stringify(q));
+    } catch (e) { /* sem armazenamento */ }
   };
   // ---------- v0.19.2: opções (volume e letra), guardadas fora do personagem ----------
   const CHAVE_OPC = 'eluria-opcoes';
@@ -344,10 +383,16 @@
       return s;
     } catch (e) { return null; }
   };
-  // Troca o personagem guardado pelo do arquivo (o jogo recarrega depois)
-  G.importarSave = function (s) {
+  // Guarda o personagem do arquivo no espaço n (o espaço em uso, se não disser) e passa a usar esse espaço.
+  // O jogo recarrega depois.
+  G.importarSave = function (s, n = G.espaco) {
     G.importando = true;
-    try { localStorage.setItem(CHAVE, JSON.stringify(s)); return true; } catch (e) { G.importando = false; return false; }
+    try {
+      localStorage.setItem(G.chaveEspaco(n), JSON.stringify(s));
+      const q = quandoEspacos(); q[n] = Date.now(); localStorage.setItem(CHAVE_QUANDO, JSON.stringify(q));
+      G.usarEspaco(n);
+      return true;
+    } catch (e) { G.importando = false; return false; }
   };
   G.nomeArquivoSave = function (p, d) {
     d = d || new Date();

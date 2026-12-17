@@ -332,34 +332,283 @@
     }).join('');
   };
 
-  // ---------- tela de início ----------
+  // ---------- tela de início (v0.22.1: título desenhado, menu e 3 espaços de personagem) ----------
+  // Fundo da tela de título: céu de fim de tarde, montanhas, o castelo de Valdora no morro, pinheiros,
+  // nuvens andando e vaga-lumes subindo. Desenhado no código, como o resto do jogo.
+  const fundoTitulo = (() => {
+    let raf = 0, base = null, nuvens = [], luzes = [], w = 0, h = 0, dpr = 1, ultimo = 0;
+    const cv = () => $('tituloFundo');
+    let semente = 7;
+    const rnd = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+    function serra(c, y0, amp, passos, cor, seed) {
+      semente = seed;
+      c.beginPath(); c.moveTo(0, h);
+      for (let i = 0; i <= passos; i++) { const x = (i / passos) * w; c.lineTo(x, y0 - rnd() * amp - (i % 2 ? amp * 0.25 : 0)); }
+      c.lineTo(w, h); c.closePath(); c.fillStyle = cor; c.fill();
+    }
+    function castelo(c, cx, by, u) {
+      c.fillStyle = '#2b3550';
+      c.beginPath(); c.ellipse(cx, by + u * 1.6, u * 9, u * 2.6, 0, Math.PI, 0); c.fill(); // morro
+      const torre = (x, tw, th, teto) => {
+        c.fillStyle = '#2b3550'; c.fillRect(x - tw / 2, by - th, tw, th);
+        c.beginPath(); c.moveTo(x - tw / 2 - u * 0.25, by - th); c.lineTo(x, by - th - teto); c.lineTo(x + tw / 2 + u * 0.25, by - th); c.closePath(); c.fill();
+        c.strokeStyle = '#2b3550'; c.lineWidth = Math.max(1, u * 0.12);
+        c.beginPath(); c.moveTo(x, by - th - teto); c.lineTo(x, by - th - teto - u * 1.1); c.stroke();
+        c.fillStyle = '#c2453b'; c.beginPath(); c.moveTo(x, by - th - teto - u * 1.1); c.lineTo(x + u * 0.9, by - th - teto - u * 0.85); c.lineTo(x, by - th - teto - u * 0.6); c.fill();
+      };
+      c.fillStyle = '#2b3550'; c.fillRect(cx - u * 4.2, by - u * 2.4, u * 8.4, u * 2.4); // muralha
+      for (let i = -4; i <= 3; i++) c.fillRect(cx + i * u + u * 0.15, by - u * 2.9, u * 0.6, u * 0.6); // ameias
+      torre(cx - u * 3.6, u * 1.3, u * 4.2, u * 1.8);
+      torre(cx + u * 3.6, u * 1.3, u * 4.0, u * 1.7);
+      torre(cx - u * 1.2, u * 1.5, u * 5.8, u * 2.3);
+      torre(cx + u * 1.3, u * 1.7, u * 7.0, u * 2.6);
+      // janelas acesas
+      c.fillStyle = '#ffd77a';
+      [[-3.6, 3.2], [3.6, 3], [-1.2, 4.6], [1.3, 5.8], [1.3, 4.6], [-1.2, 3.4], [0.1, 1.3], [-2.4, 1.3], [2.5, 1.3]].forEach(([dx, dy]) => c.fillRect(cx + dx * u - u * 0.18, by - dy * u, u * 0.36, u * 0.6));
+    }
+    function pinheiro(c, x, by, a, cor) {
+      c.fillStyle = cor; c.beginPath();
+      for (let k = 0; k < 3; k++) { const yy = by - a * (0.25 + k * 0.28), lg = a * (0.32 - k * 0.07); c.moveTo(x - lg, yy + a * 0.18); c.lineTo(x, yy - a * 0.22); c.lineTo(x + lg, yy + a * 0.18); }
+      c.fill(); c.fillRect(x - a * 0.04, by - a * 0.12, a * 0.08, a * 0.14);
+    }
+    function preparar() {
+      const el = cv(); dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth; h = window.innerHeight;
+      el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+      base = document.createElement('canvas'); base.width = el.width; base.height = el.height;
+      const c = base.getContext('2d'); c.scale(dpr, dpr);
+      const hz = h * (h > w ? 0.47 : 0.6), u = Math.max(5, Math.min(w, h) * 0.024);
+      const ceu = c.createLinearGradient(0, 0, 0, hz);
+      ceu.addColorStop(0, '#24345e'); ceu.addColorStop(0.45, '#6a5a8a'); ceu.addColorStop(0.78, '#e59a6a'); ceu.addColorStop(1, '#f7d79a');
+      c.fillStyle = ceu; c.fillRect(0, 0, w, h);
+      // estrelas no alto
+      semente = 3;
+      for (let i = 0; i < 70; i++) { const y = rnd() * hz * 0.4; c.fillStyle = `rgba(255,250,230,${0.25 + rnd() * 0.6 * (1 - y / (hz * 0.4))})`; c.fillRect(rnd() * w, y, 1.3, 1.3); }
+      // sol se pondo
+      const sx = w * 0.7, sy = hz * 0.93, sr = Math.min(w, h) * 0.09;
+      const brilho = c.createRadialGradient(sx, sy, 0, sx, sy, sr * 5);
+      brilho.addColorStop(0, 'rgba(255,236,180,.9)'); brilho.addColorStop(0.18, 'rgba(255,214,140,.55)'); brilho.addColorStop(1, 'rgba(255,190,120,0)');
+      c.fillStyle = brilho; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#fff1c4'; c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+      // montanhas
+      serra(c, hz * 0.86, h * 0.16, 9, '#8a7aa6', 11);
+      serra(c, hz * 0.96, h * 0.12, 12, '#5f5f8a', 23);
+      castelo(c, w * 0.3, hz + u * 0.6, u);
+      serra(c, hz * 1.12, h * 0.06, 16, '#3a4766', 37);
+      // campos em baixo, com névoa
+      const chao = c.createLinearGradient(0, hz * 1.05, 0, h);
+      chao.addColorStop(0, '#34485a'); chao.addColorStop(1, '#1b2436');
+      c.fillStyle = chao; c.fillRect(0, hz * 1.1, w, h);
+      const nevoa = c.createLinearGradient(0, hz * 0.95, 0, hz * 1.25);
+      nevoa.addColorStop(0, 'rgba(247,215,154,0)'); nevoa.addColorStop(0.5, 'rgba(247,215,154,.18)'); nevoa.addColorStop(1, 'rgba(247,215,154,0)');
+      c.fillStyle = nevoa; c.fillRect(0, hz * 0.95, w, hz * 0.3);
+      // pinheiros na frente, dos dois lados
+      semente = 51;
+      for (let i = 0; i < 26; i++) {
+        const lado = i % 2 ? 1 : 0, x = lado ? w - rnd() * w * 0.3 : rnd() * w * 0.3, by = h * (0.86 + rnd() * 0.16), a = h * (0.12 + rnd() * 0.12);
+        pinheiro(c, x, by, a, i < 13 ? '#1f2b3e' : '#152032');
+      }
+      // nuvens (cada uma desenhada uma vez)
+      semente = 77;
+      nuvens = [];
+      for (let i = 0; i < 6; i++) {
+        const nw = Math.min(w, h) * (0.25 + rnd() * 0.25), nh = nw * 0.35, nc = document.createElement('canvas');
+        nc.width = Math.round(nw * dpr); nc.height = Math.round(nh * dpr);
+        const x = nc.getContext('2d'); x.scale(dpr, dpr);
+        for (let k = 0; k < 7; k++) {
+          const px = nw * (0.15 + rnd() * 0.7), py = nh * (0.45 + rnd() * 0.25), r = nh * (0.22 + rnd() * 0.2);
+          const g = x.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, 'rgba(255,226,200,.55)'); g.addColorStop(1, 'rgba(255,226,200,0)');
+          x.fillStyle = g; x.fillRect(0, 0, nw, nh);
+        }
+        nuvens.push({ c: nc, w: nw, h: nh, x: rnd() * (w + nw) - nw, y: hz * (0.1 + rnd() * 0.5), v: 4 + rnd() * 8 });
+      }
+      luzes = [];
+      for (let i = 0; i < 22; i++) luzes.push({ x: rnd() * w, y: h * (0.7 + rnd() * 0.3), v: 6 + rnd() * 12, f: rnd() * 6.28, r: 1 + rnd() * 1.6 });
+    }
+    function quadro(t) {
+      raf = requestAnimationFrame(quadro);
+      if (t - ultimo < 33) return; // uns 30 quadros por segundo bastam
+      const dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+      const c = cv().getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(base, 0, 0);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const n of nuvens) {
+        n.x += n.v * dt; if (n.x > w) n.x = -n.w;
+        c.drawImage(n.c, n.x, n.y, n.w, n.h);
+      }
+      for (const l of luzes) {
+        l.y -= l.v * dt; l.f += dt * 2; if (l.y < h * 0.55) { l.y = h * (0.95 + Math.random() * 0.1); l.x = Math.random() * w; }
+        const a = 0.35 + Math.sin(l.f) * 0.3;
+        c.fillStyle = `rgba(255,236,150,${Math.max(0, a)})`;
+        c.beginPath(); c.arc(l.x + Math.sin(l.f * 0.7) * 6, l.y, l.r, 0, Math.PI * 2); c.fill();
+      }
+    }
+    const aoMudar = () => { if (raf) preparar(); };
+    return {
+      iniciar() { preparar(); if (!raf) { ultimo = 0; raf = requestAnimationFrame(quadro); } window.addEventListener('resize', aoMudar); },
+      parar() { cancelAnimationFrame(raf); raf = 0; window.removeEventListener('resize', aoMudar); },
+    };
+  })();
+
+  const PAINEIS_INI = ['menuInicio', 'painelPers', 'formInicio', 'painelSobre', 'confIni'];
+  let espacoNovo = 1, voltarSobre = 'menuInicio', inicioLigado = false;
+  const escIni = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const naTela = () => !$('inicio').hidden;
+  function mostrarIni(id) { PAINEIS_INI.forEach((k) => { $(k).hidden = k !== id; }); $('inicio').scrollTop = 0; }
+  const algumSave = () => G.resumoEspacos().some((e) => e.p);
+  // o espaço com personagem jogado há menos tempo (0 se não houver)
+  function espacoRecente() {
+    let m = null;
+    for (const e of G.resumoEspacos()) if (e.p && (!m || e.quando > m.quando)) m = e;
+    return m ? m.n : 0;
+  }
+  function tempoAtras(ms) {
+    if (!ms) return '';
+    const min = Math.floor((Date.now() - ms) / 60000);
+    if (min < 2) return 'agora há pouco';
+    if (min < 60) return `há ${min} min`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `há ${h} h`;
+    const d = Math.floor(h / 24);
+    if (d === 1) return 'ontem';
+    if (d < 30) return `há ${d} dias`;
+    const dt = new Date(ms);
+    return `em ${dt.getDate()}/${dt.getMonth() + 1}/${dt.getFullYear()}`;
+  }
+  const resumoPers = (p) => `${G.nomeClasse(p)} · Nv. ${p.nivel}${p.classe !== 'aprendiz' || p.nivelClasse > 1 ? ` / ${p.nivelClasse}` : ''}`;
+  // desenha o herói do personagem p num canvas pequeno
+  function desenharRetrato(cv, p) {
+    cv.width = 112; cv.height = 128;
+    try {
+      const k = G.texturaHeroi(cena, p), img = cena.textures.get(k).getSourceImage(), c = cv.getContext('2d');
+      const e = Math.min(cv.width / img.width, cv.height / img.height) * 1.15;
+      const w = img.width * e, h = img.height * e;
+      c.drawImage(img, (cv.width - w) / 2, cv.height - h + 4, w, h);
+    } catch (err) { /* sem retrato */ }
+  }
+
   ui.telaInicio = function () {
-    const p = cena.p;
-    $('inNome').value = p.nome;
     $('carregando').hidden = true;
-    $('formInicio').hidden = false;
-    const jogar = $('btJogar'), novo = $('btNovo');
-    jogar.textContent = G.temSave ? `Continuar · Nv. ${p.nivel}` : 'Jogar';
-    novo.hidden = !G.temSave;
-    let confirmar = false;
-    novo.onclick = () => {
-      if (!confirmar) { confirmar = true; novo.textContent = 'Toque de novo para apagar o progresso'; return; }
+    $('iniVersao').textContent = 'Versão ' + G.VERSAO;
+    $('sobreVer').textContent = `Reinos de Elúria · versão ${G.VERSAO}. Feito com Phaser. A arte, os sons e as músicas são desenhados e tocados pelo próprio código do jogo.`;
+    document.body.classList.add('naTela');
+    fundoTitulo.iniciar();
+    ligarInicio();
+    if (algumSave()) mostrarMenu(); else abrirNovo(G.espacoLivre() || 1, false);
+  };
+  function mostrarMenu() {
+    const e = G.resumoEspacos().find((x) => x.n === G.espaco && x.p);
+    if (!e) { const r = espacoRecente(); if (r) { G.usarEspaco(r); mostrarMenu(); } else abrirNovo(G.espacoLivre() || 1, false); return; }
+    $('contInfo').textContent = `${e.p.nome} · ${resumoPers(e.p)}`;
+    mostrarIni('menuInicio');
+  }
+  function mostrarPers(aviso) {
+    const lista = G.resumoEspacos();
+    $('persAviso').hidden = !aviso; $('persAviso').textContent = aviso || '';
+    $('listaPers').innerHTML = lista.map((e) => {
+      if (!e.p) {
+        return `<div class="espaco vazio" data-n="${e.n}"><canvas aria-hidden="true"></canvas><div class="info"><b>Espaço ${e.n} vazio</b><span>${e.quebrado ? 'O personagem guardado aqui não abre.' : 'Nenhum personagem aqui ainda.'}</span></div>`
+          + `<div class="acoes"><button data-a="novo">Criar personagem</button>${e.quebrado ? '<button class="apagar" data-a="apagar">Apagar</button>' : ''}</div></div>`;
+      }
+      const mapa = G.MAPAS[e.p.mapa] ? G.MAPAS[e.p.mapa].nome : '';
+      const onde = [mapa, tempoAtras(e.quando)].filter(Boolean).join(' · ');
+      return `<div class="espaco${e.n === G.espaco ? ' atual' : ''}" data-n="${e.n}"><canvas aria-hidden="true"></canvas><div class="info"><b>${escIni(e.p.nome)}</b><span>${escIni(resumoPers(e.p))}</span><span>${escIni(onde)}</span></div>`
+        + `<div class="acoes"><button class="jogar" data-a="jogar">Jogar</button><button class="apagar" data-a="apagar" aria-label="Apagar ${escIni(e.p.nome)}">Apagar</button></div></div>`;
+    }).join('');
+    lista.forEach((e) => { if (e.p) desenharRetrato($('listaPers').querySelector(`.espaco[data-n="${e.n}"] canvas`), e.p); });
+    mostrarIni('painelPers');
+  }
+  function abrirNovo(n, comVoltar) {
+    espacoNovo = n;
+    $('formTitulo').textContent = G.ESPACOS > 1 ? `Novo personagem · espaço ${n}` : 'Novo personagem';
+    $('inNome').value = '';
+    $('inNome').placeholder = 'Aventureiro';
+    $('btFormVoltar').hidden = !comVoltar;
+    voltarSobre = 'formInicio';
+    mostrarIni('formInicio');
+  }
+  function confirmarIni(texto, rotulo, perigo, acao, voltar) {
+    $('confTexto').textContent = texto;
+    $('confSim').textContent = rotulo;
+    $('confSim').className = 'primario' + (perigo ? ' perigo' : '');
+    $('confSim').onclick = acao;
+    $('confNao').hidden = !voltar;
+    $('confNao').onclick = voltar;
+    mostrarIni('confIni');
+  }
+  const avisoIni = (texto) => confirmarIni(texto, 'Ok', false, () => (algumSave() ? mostrarMenu() : abrirNovo(G.espacoLivre() || 1, false)), null);
+  // entra no personagem do espaço n
+  function entrarEspaco(n) {
+    if (n === G.espacoCarregado && G.temSave) {
+      G.usarEspaco(n);
       fecharInicio();
-      boasVindas(nomeDigitado(), true);
-      cena.novoJogo(nomeDigitado());
+      cena.comecar(cena.p.nome);
+      boasVindas(cena.p.nome, false);
+      return;
+    }
+    const nome = (G.resumoEspacos().find((e) => e.n === n) || {}).p;
+    if (!nome || !cena.abrirEspaco(n)) { mostrarPers('Esse personagem não abriu. Os outros espaços continuam iguais.'); return; }
+    fecharInicio();
+    boasVindas(nome.nome, false);
+  }
+  function apagarEspaco(n) {
+    G.apagar(n);
+    G.som.tocar('tirar');
+    if (n === G.espacoCarregado) { G.espacoCarregado = 0; G.temSave = false; }
+    if (n === G.espaco) { const r = espacoRecente(); if (r) G.usarEspaco(r); }
+    if (algumSave()) mostrarPers(); else abrirNovo(G.espacoLivre() || 1, false);
+  }
+  function ligarInicio() {
+    if (inicioLigado) return;
+    inicioLigado = true;
+    $('btContinuar').onclick = () => entrarEspaco(G.espaco);
+    $('btNovoJogo').onclick = () => {
+      const n = G.espacoLivre();
+      if (n) abrirNovo(n, true);
+      else mostrarPers('Os 3 espaços estão ocupados. Apague um personagem para criar outro.');
+    };
+    $('btPersonagens').onclick = () => mostrarPers();
+    $('btPersVoltar').onclick = () => (algumSave() ? mostrarMenu() : abrirNovo(G.espacoLivre() || 1, false));
+    $('btFormVoltar').onclick = () => (algumSave() ? mostrarMenu() : null);
+    const abrirSobre = (de) => { voltarSobre = de; mostrarIni('painelSobre'); };
+    $('btSobre').onclick = () => abrirSobre('menuInicio');
+    $('btFormSobre').onclick = () => abrirSobre('formInicio');
+    $('btSobreVoltar').onclick = () => mostrarIni(voltarSobre);
+    $('btIniOpc').onclick = () => ui.abrir('janOpcoes');
+    $('btFormOpc').onclick = () => ui.abrir('janOpcoes');
+    $('listaPers').onclick = (ev) => {
+      const b = ev.target.closest('button[data-a]'), el = b && b.closest('.espaco');
+      if (!el) return;
+      const n = Number(el.dataset.n), e = G.resumoEspacos().find((x) => x.n === n);
+      if (b.dataset.a === 'jogar') entrarEspaco(n);
+      else if (b.dataset.a === 'novo') abrirNovo(n, true);
+      else if (b.dataset.a === 'apagar') {
+        const quem = e && e.p ? `${e.p.nome} (${resumoPers(e.p)})` : `o que está no espaço ${n}`;
+        confirmarIni(`Apagar ${quem} para sempre? Não tem como desfazer.`, 'Apagar', true, () => apagarEspaco(n), () => mostrarPers());
+      }
     };
     $('formInicio').onsubmit = (ev) => {
       ev.preventDefault();
+      const nome = nomeDigitado(), n = espacoNovo;
+      G.usarEspaco(n);
       fecharInicio();
-      cena.comecar(nomeDigitado());
-      boasVindas(cena.p.nome, !G.temSave);
+      if (G.espacoCarregado === n && !G.temSave) cena.comecar(nome); // a cena já tem um personagem novo deste espaço
+      else cena.novoJogo(nome);
+      boasVindas(nome, true);
     };
-  };
+  }
 
   function nomeDigitado() {
     return $('inNome').value.trim().replace(/\s+/g, ' ').slice(0, 16) || 'Aventureiro';
   }
-  function fecharInicio() { $('inicio').hidden = true; $('hud').hidden = false; }
+  function fecharInicio() {
+    $('inicio').hidden = true; $('hud').hidden = false;
+    document.body.classList.remove('naTela');
+    fundoTitulo.parar();
+    ui.fechar('janOpcoes');
+  }
+
   function boasVindas(nome, novo) {
     ui.log(`Bem-vindo a ${G.NOME}, ${nome}!`, 'info');
     if (novo) ui.log('Fale com a Instrutora Lia, na praça: toque nela.', 'nivel');
@@ -912,6 +1161,7 @@
       setTimeout(() => { ajustarNome(); ui.layout(); }, 0);
     };
     $('opcExp').onclick = () => ui.exportarSave();
+    $('opcSair').onclick = () => { if (cena) cena.salvar(); location.reload(); }; // v0.22.1
     $('opcImp').onclick = () => { $('opcArq').value = ''; $('opcArq').click(); };
     $('opcArq').onchange = () => {
       const arq = $('opcArq').files && $('opcArq').files[0];
@@ -942,6 +1192,7 @@
   ui.importarTexto = function (texto) {
     const s = G.lerArquivoSave(texto);
     ui.fechar('janOpcoes');
+    if (naTela()) { importarNaTela(s); return; } // v0.22.1: na tela inicial, o arquivo vai para um espaço vazio
     if (!s) {
       ui.dialogo('Opções', 'Esse arquivo não é um personagem de Reinos de Elúria. Nada foi mudado.', [{ texto: 'Ok' }]);
       return;
@@ -955,6 +1206,18 @@
         else ui.dialogo('Opções', 'Não foi possível guardar o personagem neste aparelho.', [{ texto: 'Ok' }]);
       } }, { texto: 'Cancelar' }]);
   };
+
+  function importarNaTela(s) {
+    if (!s) { avisoIni('Esse arquivo não é um personagem de Reinos de Elúria. Nada foi mudado.'); return; }
+    let n = 0;
+    for (let i = 1; i <= G.ESPACOS && !n; i++) if (!G.espacoTemSave(i)) n = i;
+    if (!n) { avisoIni('Os 3 espaços estão ocupados. Apague um personagem em "Personagens" para abrir este arquivo.'); return; }
+    const classe = G.CLASSES[s.classe] ? ' · ' + G.nomeClasse(s) : '';
+    confirmarIni(`Guardar ${s.nome}, nível ${s.nivel}${classe}, no espaço ${n}?`, 'Guardar', false, () => {
+      if (G.importarSave(s, n)) location.reload();
+      else avisoIni('Não foi possível guardar o personagem neste aparelho.');
+    }, () => (algumSave() ? mostrarMenu() : abrirNovo(G.espacoLivre() || 1, false)));
+  }
 
   ui.alternar = function (id) { if (aberta(id)) ui.fechar(id); else ui.abrir(id); };
   ui.abrir = function (id) {

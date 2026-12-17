@@ -625,6 +625,11 @@
       acordes: 'E F# E F# C#m A B B',
       melodia: 'B5:1 G#5:1 E5:2 A#5:2 C#6:2 B5:1 D#6:1 E6:2 C#6:3 R:1 G#5:2 E5:1 C#5:1 E5:1 A5:1 C#6:2 D#6:2 C#6:1 B5:1 F#5:3 R:1',
       inst: ['sino', 'flauta'], acomp: 'subida', cordas: true },
+    // v0.22.1: tela inicial: fá maior, calma e larga, flauta sobre cordas e harpa subindo
+    titulo: { bpm: 76, tempos: 4, vol: 0.9,
+      acordes: 'F C Dm Bb F C Bb C',
+      melodia: 'C5:1 F5:1 A5:2 G5:1.5 E5:0.5 C5:2 D5:1 F5:1 A5:1 D6:1 C6:2 A#5:1 A5:1 A5:1 C6:1 F6:2 E6:1.5 D6:0.5 C6:2 D6:1 C6:1 A#5:1 A5:1 G5:3 R:1',
+      inst: ['flauta', 'sino'], acomp: 'subida', cordas: true },
     // chefe: mi menor, rápido, baixo em colcheias e tambor em todo tempo
     chefe: { bpm: 132, tempos: 4, vol: 0.85,
       acordes: 'Em Em C D Em Em C B',

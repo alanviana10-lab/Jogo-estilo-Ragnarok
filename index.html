@@ -213,7 +213,44 @@ button{font:inherit;color:inherit}
 
 .tela{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:20px}
 #morte{background:rgba(30,18,14,.5)}
-#inicio{background:radial-gradient(ellipse at 50% 40%,rgba(255,240,190,.18),rgba(20,40,28,.62))}
+#inicio{display:flex;flex-direction:column;align-items:center;background:#2a3c5a;overflow-y:auto;overscroll-behavior:contain}
+/* v0.22.1: tela inicial */
+#tituloFundo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#caixaInicio{position:relative;margin:auto 0 calc(14px + var(--sb, 0px));padding:18px 18px 16px;background:rgba(251,243,223,.95);box-shadow:0 10px 40px rgba(10,14,30,.55)}
+#logoIni{position:relative;text-align:center;margin:calc(26px + var(--st, 0px)) 0 18px;padding:0 10px}
+#logoIni h1{margin:0;font:700 clamp(38px,11.5vw,64px)/1.02 Cinzel,Georgia,serif;color:#fbe3a0;text-wrap:balance;text-shadow:0 2px 0 #5b3a1a,0 0 2px #5b3a1a,0 6px 18px rgba(10,10,30,.6)}
+#logoIni .orn{margin-top:10px}
+#iniVersao{margin:6px 0 0;font-size:calc(13px * var(--f));font-weight:800;color:rgba(255,242,214,.9);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+body.naTela #janOpcoes{background:#fbf5e6}
+.menuIni{display:grid;gap:10px;text-align:left}
+.menuIni[hidden]{display:none}
+#btContinuar{display:flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:58px;padding:6px 12px;line-height:1.15}
+#btContinuar small{font-size:calc(13px * var(--f));font-weight:700;opacity:.92}
+.botaoIni{min-height:46px;border-radius:12px;border:2px solid var(--couro);background:#fffaf0;font:900 calc(16px * var(--f)) Nunito,sans-serif;color:var(--tinta);cursor:pointer}
+.botaoIni:active{transform:translateY(2px)}
+.linhaIni{display:flex;gap:8px}
+.linhaIni .botaoIni{flex:1;min-height:42px;font-size:calc(14px * var(--f))}
+.iniT{margin:2px 0 0;font:700 calc(19px * var(--f)) Cinzel,Georgia,serif;color:var(--verde);text-align:center}
+.iniAviso{margin:0;padding:8px 10px;border-radius:10px;background:#fff1d0;border:2px solid #e2a72a;font-size:calc(13.5px * var(--f));font-weight:700}
+#listaPers{display:grid;gap:8px}
+.espaco{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border:2px solid rgba(91,70,54,.35);border-radius:12px;background:#fffaf0}
+.espaco.atual{border-color:var(--verde);background:#eef7ee}
+.espaco canvas{grid-row:span 2;width:56px;height:64px;border-radius:8px;background:radial-gradient(circle at 50% 70%,#e9dcb8,#cdbd92)}
+.espaco .info b{display:block;font-size:calc(16px * var(--f));font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.espaco .info span{display:block;font-size:calc(12.5px * var(--f));color:#5a4a3c;line-height:1.3}
+.espaco .acoes{display:flex;gap:6px}
+.espaco .acoes button{flex:1;min-height:38px;border-radius:10px;border:2px solid var(--couro);font:900 calc(14px * var(--f)) Nunito,sans-serif;cursor:pointer;background:#fffaf0;color:var(--tinta)}
+.espaco .acoes .jogar{background:var(--verde);color:var(--perg)}
+.espaco .acoes .apagar{flex:0 0 auto;padding:0 10px;color:#a3322a}
+.espaco.vazio canvas{opacity:.35}
+.sobreTxt{font-size:calc(14px * var(--f));line-height:1.4}
+.sobreTxt p{margin:0 0 8px}.sobreTxt ul{margin:0 0 8px;padding-left:20px}
+.sobreVer{color:#6b5a4a;font-size:calc(12.5px * var(--f))}
+#confTexto{margin:0;font-size:calc(15px * var(--f));font-weight:700;text-align:center;line-height:1.4}
+#confSim.perigo{background:#a3322a}
+body.naTela #janOpcoes{z-index:30}
+body.naTela #opcGuardar,body.naTela #opcGuardarInfo,body.naTela #opcExp,body.naTela #opcSair{display:none}
+.opcSair{width:100%;margin-top:6px}
 .caixa{width:min(400px,100%);padding:24px 22px 22px;text-align:center}
 .caixa h1{font:700 clamp(32px,9vw,48px)/1.05 Cinzel,Georgia,serif;color:var(--verde);margin:0;text-wrap:balance}
 .caixa h2{font:700 calc(26px * var(--f))/1.1 Cinzel,Georgia,serif;color:var(--hp);margin:0 0 6px}
@@ -507,10 +544,11 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <div class="opcVol sub"><span>Música</span><input id="opcMus" type="range" min="0" max="100" step="5" aria-label="Volume da música"><b id="opcMusN"></b></div>
     <h3 class="opcT">Tamanho da letra</h3>
     <div class="abas tresIg" id="opcLetra"><button data-l="pequena" style="font-size:calc(13px * var(--f))">Pequena</button><button data-l="normal">Normal</button><button data-l="grande" style="font-size:calc(18px * var(--f))">Grande</button></div>
-    <h3 class="opcT">Guardar personagem</h3>
-    <p class="opcInfo">Salve uma cópia do personagem num arquivo. Serve para não perder o progresso se limpar o celular, ou para jogar em outro aparelho.</p>
+    <h3 class="opcT" id="opcGuardar">Guardar personagem</h3>
+    <p class="opcInfo" id="opcGuardarInfo">Salve uma cópia do personagem num arquivo. Serve para não perder o progresso se limpar o celular, ou para jogar em outro aparelho.</p>
     <div class="opcBotoes"><button id="opcExp" class="primario">Salvar em arquivo</button><button id="opcImp" class="secundario">Abrir arquivo</button></div>
     <input id="opcArq" type="file" accept=".json,application/json" hidden>
+    <button id="opcSair" class="secundario opcSair">Voltar à tela inicial</button>
     <p class="opcInfo opcVer" id="opcVersao"></p>
   </div>
 </div>
@@ -530,17 +568,59 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 </div>
 
 <div id="inicio" class="tela">
-  <div class="caixa painel">
+  <canvas id="tituloFundo" aria-hidden="true"></canvas>
+  <header id="logoIni">
     <h1>Reinos de Elúria</h1>
-    <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#5b4636" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b4636" stroke-width="1.5"/></svg>
-    <p class="sub">Protótipo jogável · versão 0.19.4</p>
+    <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#f3d48a" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b3a1a" stroke-width="1.5"/></svg>
+    <p id="iniVersao">Carregando…</p>
+  </header>
+  <div class="caixa painel" id="caixaInicio">
     <p id="carregando">Carregando o mundo…</p>
+    <!-- v0.22.1: menu principal -->
+    <div id="menuInicio" class="menuIni" hidden>
+      <button id="btContinuar" class="primario"><span>Continuar</span><small id="contInfo"></small></button>
+      <button id="btNovoJogo" class="botaoIni">Novo jogo</button>
+      <button id="btPersonagens" class="botaoIni">Personagens</button>
+      <div class="linhaIni"><button id="btIniOpc" class="botaoIni">Opções</button><button id="btSobre" class="botaoIni">Sobre</button></div>
+    </div>
+    <!-- lista dos 3 espaços -->
+    <div id="painelPers" class="menuIni" hidden>
+      <h3 class="iniT">Personagens</h3>
+      <p class="iniAviso" id="persAviso" hidden></p>
+      <div id="listaPers"></div>
+      <button id="btPersVoltar" class="secundario">Voltar</button>
+    </div>
+    <!-- novo personagem -->
     <form id="formInicio" hidden>
+      <p class="iniT" id="formTitulo">Novo personagem</p>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
-      <button id="btJogar" class="primario" type="submit">Jogar</button>
-      <button id="btNovo" class="secundario" type="button" hidden>Começar de novo</button>
+      <button id="btJogar" class="primario" type="submit">Começar a aventura</button>
+      <div class="linhaIni" id="formLinks"><button type="button" id="btFormVoltar" class="botaoIni">Voltar</button><button type="button" id="btFormOpc" class="botaoIni">Opções</button><button type="button" id="btFormSobre" class="botaoIni">Sobre</button></div>
       <p class="dica">Toque no chão para andar e num monstro para atacar.</p>
     </form>
+    <!-- sobre o jogo -->
+    <div id="painelSobre" class="menuIni" hidden>
+      <h3 class="iniT">Sobre o jogo</h3>
+      <div class="sobreTxt">
+        <p>Um RPG de aventura no reino de Elúria: suba de nível, escolha uma classe, junte equipamentos e cartas, e siga a história com a Instrutora Lia.</p>
+        <ul>
+          <li><b>Andar:</b> toque no chão.</li>
+          <li><b>Atacar:</b> toque num monstro.</li>
+          <li><b>Falar:</b> toque numa pessoa.</li>
+          <li><b>Habilidades:</b> toque nos botões da barra de baixo.</li>
+          <li><b>Mapa grande:</b> toque no mini-mapa.</li>
+        </ul>
+        <p>O jogo salva sozinho. Cada um dos 3 espaços guarda um personagem.</p>
+        <p class="sobreVer" id="sobreVer"></p>
+      </div>
+      <button id="btSobreVoltar" class="secundario">Voltar</button>
+    </div>
+    <!-- confirmação (apagar, abrir arquivo) -->
+    <div id="confIni" class="menuIni" hidden role="alertdialog" aria-labelledby="confTexto">
+      <p id="confTexto"></p>
+      <button id="confSim" class="primario"></button>
+      <button id="confNao" class="secundario">Cancelar</button>
+    </div>
   </div>
 </div>
 

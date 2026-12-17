@@ -47,6 +47,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
+| **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes** | 🚧 Lote 1 de 2 no jogo (v0.22.1) |
 
 ---
 
@@ -1766,3 +1767,54 @@ Mais detalhes:
   (o tema toca a 70% da faixa da música);
 - vinhetas: 0,19 (nível) e 0,31 (vitória);
 - no teste com o celular simulado, os quadros por segundo foram os mesmos com e sem som (32 e 31).
+
+## 29. Tela inicial (v0.22)
+
+| Lote | O quê | Versão |
+| --- | --- | --- |
+| 1 | Tela de título desenhada, música de abertura, menu, 3 espaços de personagem | v0.22.1 ✅ |
+| 2 | Criação do boneco (pele, penteado, cor do cabelo, barba) e cabelo no Seu Abílio | v0.22.2 |
+
+### 29.1 Lote 1: título, menu e espaços (v0.22.1)
+
+**Espaços** (`js/dados.js`):
+- `G.ESPACOS = 3`.
+- `G.chaveEspaco(n)` dá a chave do espaço: o espaço 1 usa `eluria-save-v1`, a chave de sempre (o save de antes vira o
+  espaço 1 sem migração); os outros usam `eluria-save-v1-2` e `eluria-save-v1-3`.
+- `eluria-espaco` guarda o espaço em uso (o último jogado).
+- `eluria-espacos` guarda quando cada espaço foi salvo (`{ n: Date.now() }`). Isso fica fora do personagem, então
+  salvar duas vezes seguidas grava o mesmo personagem.
+- Ao abrir o jogo, `G.espaco` é o espaço em uso. Se ele estiver vazio, vira o espaço com personagem jogado há menos
+  tempo.
+- `G.carregar()`, `G.salvar(p)` e `G.apagar(n)` usam o espaço em uso.
+- `G.importarSave(s, n)` guarda no espaço n e passa a usar ele.
+- `G.resumoEspacos()` devolve `[{ n, p, quando, quebrado }]` para a lista.
+- `G.espacoLivre()` dá o espaço em uso se ele estiver vazio, senão o primeiro vazio, senão 0.
+
+**Cena** (`js/jogo.js`):
+- `G.espacoCarregado`: de qual espaço é o personagem que a cena tem. Ele é marcado ao abrir o jogo e zerado quando
+  esse personagem é apagado na tela inicial.
+- `abrirEspaco(n)` carrega o espaço n e reinicia a cena no mapa dele, do mesmo jeito que `novoJogo`.
+- Continuar com o espaço que a cena já tem chama `comecar()`, como antes. Isso é instantâneo.
+- Enquanto a tela inicial está aberta (`!this.jogando`), o ambiente fica mudo e toca o tema `titulo`.
+
+**Tela** (`index.html`, `js/ui.js`):
+- `#tituloFundo` é um canvas desenhado uma vez a cada tamanho de tela. Tem:
+  - céu em degradê, 70 estrelas, sol com brilho;
+  - três camadas de montanha, com um gerador de números fixo para o desenho ser sempre o mesmo;
+  - o castelo (morro, muralha com ameias, 4 torres com telhado, bandeiras e janelas acesas);
+  - campo com névoa e 26 pinheiros.
+- Por cima, a cerca de 30 quadros por segundo: 6 nuvens desenhadas uma vez e andando, e 22 vaga-lumes. A animação
+  para quando a tela inicial fecha.
+- No celular em pé, o horizonte fica em 47% da altura. Assim o castelo aparece entre o nome do jogo e o painel, que
+  fica embaixo.
+- Painéis: `menuInicio`, `painelPers`, `formInicio`, `painelSobre` e `confIni` (confirmação). Só um aparece por vez.
+- `formInicio`, `inNome` e `btJogar` continuam com os mesmos nomes; sem nenhum personagem, o jogo abre direto neles.
+- O retrato de cada espaço usa `G.texturaHeroi(cena, p)` desenhado num canvas de 112 × 128.
+- As Opções abrem por cima da tela inicial (`body.naTela`). Nela, "Salvar em arquivo" some, porque ainda não há
+  personagem em uso. "Abrir arquivo" guarda o personagem no primeiro espaço vazio e recarrega a página.
+- O botão "Voltar à tela inicial", nas Opções do jogo, salva e recarrega a página.
+
+**Música de abertura** (`TEMAS.titulo`, `js/som.js`): fá maior, 76 bpm, 8 compassos (F C Dm B♭ F C B♭ C), com
+flauta (na 2ª volta, sinos), cordas e harpa subindo.
+

@@ -117,6 +117,7 @@
         const s = G.carregar();
         G.temSave = !!s;
         G.estado = s || G.novoEstado();
+        G.espacoCarregado = G.espaco; // v0.22.1: de qual espaço é o personagem que a cena tem
       }
       const p = (this.p = G.estado);
       const idMapa = this.dados.mapa || p.mapa || G.INICIO.mapa;
@@ -631,7 +632,10 @@
       this.tMini += dt;
       if (this.tMini > 0.25) { this.tMini = 0; G.ui.miniAtualizar(this); }
       this.tAmb = (this.tAmb || 0) + dt;
-      if (this.tAmb > 0.5) { this.tAmb = 0; G.som.ambiente(this.m.id, G.faseDia(), this.aguaPerto(), !!this.m.escuro); G.som.musica(this.temaMusica()); } // v0.21.3 e v0.21.4
+      if (this.tAmb > 0.5) { // v0.21.3 e v0.21.4; na tela inicial (v0.22.1), só a música de abertura
+        this.tAmb = 0;
+        if (this.jogando) { G.som.ambiente(this.m.id, G.faseDia(), this.aguaPerto(), !!this.m.escuro); G.som.musica(this.temaMusica()); } else { G.som.ambiente(null); G.som.musica('titulo'); }
+      }
       if (!this.jogando || this.morto || this.trocando) return;
 
       this.verificarPortais();
@@ -2586,6 +2590,7 @@
 
     // ---------- estado ----------
     comecar(nome) {
+      G.usarEspaco(G.espaco);
       this.p.nome = nome;
       this.nomeTxt.setText(nome);
       this.jogando = G.jogando = true;
@@ -2594,7 +2599,21 @@
       this.salvar();
     }
 
+    // v0.22.1: entra no personagem guardado no espaço n
+    abrirEspaco(n) {
+      G.usarEspaco(n);
+      const s = G.carregar();
+      if (!s) return false;
+      G.buffs = {}; G.recargas = {};
+      G.estado = s; G.temSave = true; G.espacoCarregado = n;
+      G.jogando = true;
+      this.trocando = true;
+      this.scene.restart({ mapa: s.mapa, x: s.x, y: s.y });
+      return true;
+    }
+
     novoJogo(nome) {
+      G.espacoCarregado = G.espaco;
       G.apagar();
       G.buffs = {}; G.recargas = {};
       G.estado = G.novoEstado(nome);

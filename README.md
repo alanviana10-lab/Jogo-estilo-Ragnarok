@@ -19,7 +19,33 @@ Roda direto no navegador, no computador ou no celular.
   aparece embaixo do mini-mapa; toque nela para abrir o Diário.
 - **Mapa grande:** toque no mini-mapa (tecla `M`).
 
-O progresso é salvo automaticamente no navegador.
+O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
+
+## O que tem na versão 0.22.1 (tela inicial, parte 1 de 2)
+
+- **Tela de título nova:**
+  - um fundo desenhado no código: céu de fim de tarde com estrelas, o sol se pondo atrás das montanhas, o castelo
+    de Valdora no morro com as janelas acesas, pinheiros, nuvens andando e vaga-lumes subindo;
+  - o nome do jogo grande sobre o céu, e a versão certa (antes a tela mostrava "0.19.4");
+  - uma música própria da tela inicial, calma, em fá maior. Ela começa no primeiro toque, porque o celular só deixa
+    tocar som depois de um toque.
+- **Menu:**
+  - **Continuar** entra no último personagem jogado e mostra o nome, a classe e o nível dele;
+  - **Novo jogo** cria um personagem num espaço vazio, sem apagar os outros;
+  - **Personagens** mostra a lista dos espaços;
+  - **Opções** é a mesma janela do jogo;
+  - **Sobre** traz um resumo de como jogar e a versão.
+- **3 espaços de personagem:**
+  - cada espaço mostra o boneco do personagem, o nome, a classe, o nível de base e de classe, o mapa onde ele parou e
+    quando foi jogado;
+  - dá para entrar em qualquer um, criar um personagem num espaço vazio e apagar um personagem. Para apagar, o jogo
+    pede confirmação mostrando o nome;
+  - com os 3 espaços ocupados, Novo jogo pede para apagar um antes.
+- **O seu personagem de antes continua igual:** ele vira o espaço 1 sozinho.
+- **Na primeira vez** (sem nenhum personagem), o jogo abre direto em "Novo personagem".
+- **Voltar à tela inicial:** botão novo nas Opções, dentro do jogo. O jogo salva antes de sair.
+- **Abrir arquivo na tela inicial:** o personagem do arquivo vai para um espaço vazio, sem substituir ninguém. Dentro
+  do jogo, abrir arquivo continua substituindo o personagem em uso, como antes.
 
 ## O que tem na versão 0.21.4 (som, lote 4 de 4: música)
 
@@ -698,7 +724,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.21.4) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
