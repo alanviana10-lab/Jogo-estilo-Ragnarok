@@ -1074,11 +1074,24 @@
   // Cabelo da frente: franja de mechas arredondadas, mechas mais escuras e um anel de brilho
   function pesCabelo(c, o, cab) {
     const claro = clareia(cab, 0.4), esc = sombreia(cab, 0.38), longo = o.cabeloLongo && !o.penteado;
+    const espetado = o.penteado === 'espetado';
     const forma = () => {
       c.beginPath();
       c.moveTo(9.3, 19.2);
-      c.quadraticCurveTo(7.6, 5.2, 20, 4.9);
-      c.quadraticCurveTo(32.4, 5.2, 30.7, 19.2);
+      if (espetado) {
+        // v0.22.2: pontas para cima e para os lados
+        c.quadraticCurveTo(8.2, 13.4, 8.7, 10.6);
+        c.lineTo(5.6, 7.6); c.quadraticCurveTo(8.4, 7, 10.4, 6.8);
+        c.lineTo(10, 1.6); c.quadraticCurveTo(12.8, 3, 14.8, 4.4);
+        c.lineTo(17.4, -0.8); c.quadraticCurveTo(19, 1.8, 20.4, 3.8);
+        c.lineTo(24.2, 0); c.quadraticCurveTo(25, 2.6, 25.4, 4.9);
+        c.lineTo(30.4, 2.6); c.quadraticCurveTo(29.8, 5.4, 29.6, 7.4);
+        c.lineTo(34, 8.6); c.quadraticCurveTo(32.2, 10, 31.2, 11.4);
+        c.quadraticCurveTo(31.6, 15, 30.7, 19.2);
+      } else {
+        c.quadraticCurveTo(7.6, 5.2, 20, 4.9);
+        c.quadraticCurveTo(32.4, 5.2, 30.7, 19.2);
+      }
       if (longo) { c.quadraticCurveTo(31.8, 24.5, 31.6, 30.2); c.quadraticCurveTo(30.4, 31.4, 29, 30.6); c.quadraticCurveTo(27.8, 22, 28.2, 14.8); }
       else c.quadraticCurveTo(29.6, 16, 28.4, 13.6);
       c.quadraticCurveTo(27.2, 15.2, 25.2, 15.1);
@@ -1092,6 +1105,10 @@
     };
     forma(); c.fillStyle = radial(c, 15, 7.5, 17, [[0, clareia(cab, 0.2)], [0.45, cab], [1, esc]]); c.fill();
     dentro(c, forma, () => {
+      if (espetado) {
+        c.strokeStyle = rgba(esc, 0.6); c.lineWidth = 0.7;
+        for (const [x0, y0, x1, y1] of [[12, 9, 10.4, 3], [16.4, 8, 17.4, 0.6], [22.4, 7.4, 24, 1.2], [27.4, 8.4, 30, 3.4]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+      }
       c.strokeStyle = rgba(esc, 0.6); c.lineWidth = 0.7;
       for (const [x0, y0, cx, cy, x1, y1] of [[20, 5.5, 18, 9, 18.8, 14], [15, 6.5, 13.4, 9.6, 12.4, 14.4], [25, 6.5, 26.4, 9.6, 25.2, 14.6], [22.6, 6, 23.4, 9, 22.6, 11.4]]) {
         c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
@@ -8147,31 +8164,57 @@
   // v0.14: espaço acima da cabeça para chapéus altos; a origem compensa para os pés ficarem no lugar
   G.TOPO_HEROI = 12;
   G.origemHeroi = (montado) => { const h = montado ? 80 : 60; return (0.94 * h + G.TOPO_HEROI) / (h + G.TOPO_HEROI); };
-  // Herói desenhado com a roupa da classe, a arma e o chapéu que está usando
-  G.texturaHeroi = function (scene, p) {
-    const o = Object.assign({}, PESSOAS[G.CLASSES[p.classe].sprite]);
-    const arma = G.equipado(p, 'arma'), chapeu = p.semChapeu ? null : G.equipado(p, 'cabeca'), rosto = G.equipado(p, 'rosto');
-    o.arma = arma ? G.EQUIPS[arma.id].arma : null;
+  // Herói desenhado com a roupa da classe, a arma e o chapéu que está usando.
+  // v0.22.2: e com a aparência escolhida (p.visual: pele, cabelo, penteado e barba). G.provaVisual e G.provaTinta
+  // valem só enquanto o Seu Abílio mostra como fica. op.classe e op.armaDaClasse: a prévia da tela de criação
+  // (roupa de outra classe, com a arma de mostruário dela, sem os equipamentos).
+  function montarHeroi(p, op = {}) {
+    const classe = op.classe || p.classe;
+    const o = Object.assign({}, PESSOAS[G.CLASSES[classe].sprite]);
+    const eq = (slot) => (op.armaDaClasse || !p.equipado ? null : G.equipado(p, slot));
+    const arma = eq('arma'), chapeu = p.semChapeu ? null : eq('cabeca'), rosto = eq('rosto');
+    if (!op.armaDaClasse) o.arma = arma ? G.EQUIPS[arma.id].arma : null;
     if (arma) { o.corArma = G.EQUIPS[arma.id].cor; o.armaId = arma.id; }
     if (chapeu) { const d = G.EQUIPS[chapeu.id]; o.chapeu = d.visual; o.corChapeu = d.cor; o.chapeuId = chapeu.id; if (d.corPena) o.corPena = d.corPena; }
     if (rosto) { const d = G.EQUIPS[rosto.id]; o.rosto = d.visual; o.corRosto = d.cor; }
-    const tinta = G.provaTinta || p.tinta || null;
+    const tinta = op.armaDaClasse ? null : G.provaTinta || p.tinta || null;
     if (tinta) {
       if (o.manga === o.roupa) o.manga = tinta;
       o.roupa = tinta; o.sombraRoupa = escurece(tinta, 0.82);
     }
-    const montado = !!(G.buffs && G.buffs.montaria);
-    const chave = `h_${p.classe}_${arma ? arma.id : '-'}_${chapeu ? chapeu.id : '-'}_${rosto ? rosto.id : '-'}_${tinta || '-'}_${montado ? p.montaria : '-'}`;
+    const v = G.visualValido(Object.assign({}, p.visual, op.armaDaClasse ? null : G.provaVisual));
+    o.pele = v.pele; o.cabelo = v.cabelo;
+    delete o.penteado; delete o.cabeloLongo; delete o.barba; delete o.barbaLonga;
+    if (v.penteado === 'longo') o.cabeloLongo = true;
+    // espetado debaixo de chapéu fica curto (as pontas furariam o chapéu)
+    else if (v.penteado !== 'curto' && !(v.penteado === 'espetado' && o.chapeu)) o.penteado = v.penteado;
+    if (v.barba !== 'sem') { o.barba = escurece(v.cabelo, 0.9); o.barbaLonga = v.barba === 'longa'; }
+    const montado = !op.armaDaClasse && !!(G.buffs && G.buffs.montaria);
+    const visual = `${v.pele}${v.cabelo}${v.penteado}${v.barba}`;
+    const chave = `h_${classe}_${arma ? arma.id : '-'}_${chapeu ? chapeu.id : '-'}_${rosto ? rosto.id : '-'}_${tinta || '-'}_${montado ? p.montaria : '-'}_${visual}`;
+    return { o, montado, chave };
+  }
+  function desenharHeroi(c, p, o, montado) {
+    c.save(); c.translate(0, G.TOPO_HEROI); c.lineJoin = 'round'; c.lineCap = 'round';
+    if (montado) montaria(c, p.montaria, () => { c.save(); c.translate(16, 6); pessoa(c, o); c.restore(); }, o);
+    else pessoa(c, o);
+    c.restore();
+  }
+  G.texturaHeroi = function (scene, p) {
+    const { o, montado, chave } = montarHeroi(p);
     const T = scene.textures;
     if (!T.exists(chave)) {
       const w = montado ? 74 : 40, h = (montado ? 80 : 60) + G.TOPO_HEROI;
       const t = T.createCanvas(chave, w * K, h * K), c = t.getContext();
-      c.save(); c.scale(K, K); c.translate(0, G.TOPO_HEROI); c.lineJoin = 'round'; c.lineCap = 'round';
-      if (montado) montaria(c, p.montaria, () => { c.save(); c.translate(16, 6); pessoa(c, o); c.restore(); }, o);
-      else pessoa(c, o);
-      c.restore(); t.refresh();
+      c.save(); c.scale(K, K); desenharHeroi(c, p, o, montado); c.restore();
+      t.refresh();
     }
     return chave;
+  };
+  // v0.22.2: desenha o herói a pé direto num canvas 2D (prévia da tela de criação). O desenho mede 40 x 72.
+  G.desenharHeroiEm = function (c, p, op) {
+    const { o } = montarHeroi(p, op);
+    desenharHeroi(c, p, o, false);
   };
 
   // ---------- v0.19.4: troca de imagens (assets/trocas.js) ----------

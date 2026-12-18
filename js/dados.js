@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
 
   G.NOME = 'Reinos de Elúria';
-  G.VERSAO = '0.22.1';
+  G.VERSAO = '0.22.2';
 
   // cura: HP recuperado ao usar · sp: SP recuperado · preco: preço na loja (vende-se pela metade)
   G.ITENS = {
@@ -142,7 +142,27 @@
   // Ponto de partida e de volta à vida
   G.INICIO = { mapa: 'valdora', x: 74, y: 71 };
 
-  G.novoEstado = (nome) => ({
+  // v0.22.2: aparência do herói (escolhida ao criar; o Seu Abílio muda o cabelo depois). Vale para todas as classes.
+  G.APARENCIA = {
+    peles: [['#f8dcc2', 'Bem clara'], ['#f0c6a0', 'Clara'], ['#e2ad80', 'Morena clara'], ['#c88a5c', 'Morena'], ['#9a6442', 'Escura'], ['#6e4429', 'Bem escura']],
+    penteados: [['curto', 'Curto'], ['espetado', 'Espetado'], ['longo', 'Longo'], ['rabo', 'Rabo de cavalo'], ['coque', 'Coque'], ['trancas', 'Tranças']],
+    cabelos: [['#2a1d15', 'Preto'], ['#6b3e22', 'Castanho'], ['#a8703e', 'Castanho claro'], ['#e9c060', 'Loiro'], ['#c4522a', 'Ruivo'], ['#d8d6d0', 'Prateado'], ['#4a6ac0', 'Azul'], ['#e07aa8', 'Rosa']],
+    barbas: [['sem', 'Sem barba'], ['curta', 'Barba curta'], ['longa', 'Barba longa']],
+  };
+  G.visualPadrao = () => ({ pele: '#f0c6a0', cabelo: '#6b3e22', penteado: 'curto', barba: 'sem' });
+  // só aceita o que está nas listas; o que faltar volta ao padrão
+  G.visualValido = function (v) {
+    const o = v && typeof v === 'object' ? v : {}, pad = G.visualPadrao(), A = G.APARENCIA, tem = (lista, x) => lista.some((i) => i[0] === x);
+    return {
+      pele: tem(A.peles, o.pele) ? o.pele : pad.pele,
+      cabelo: tem(A.cabelos, o.cabelo) ? o.cabelo : pad.cabelo,
+      penteado: tem(A.penteados, o.penteado) ? o.penteado : pad.penteado,
+      barba: tem(A.barbas, o.barba) ? o.barba : pad.barba,
+    };
+  };
+  G.nomeAparencia = (lista, x) => { const i = G.APARENCIA[lista].find((a) => a[0] === x); return i ? i[1] : ''; };
+
+  G.novoEstado = (nome, visual) => ({
     v: 10, nome: nome || 'Aventureiro',
     nivel: 1, xp: 0, nivelClasse: 1, xpc: 0,
     pontos: 5, pontosHab: 0,
@@ -162,6 +182,7 @@
     bau: { itens: {}, equips: [] }, visitados: { valdora: 1 }, retorno: null, // v0.11: armazém, teleporte e ponto de retorno
     conq: G.novoConq ? G.novoConq() : null, // v0.15: conquistas
     tinta: null, semChapeu: false, // v0.14: cor da roupa e chapéu escondido no desenho
+    visual: G.visualValido(visual), // v0.22.2: pele, cabelo, penteado e barba
     renasc: null, // v0.17: { de, base, quando } depois de renascer
     titulo: null, // v0.10: "Herói de Elúria" no fim da história
     chefes: {}, // quando cada chefe pode voltar (Date.now())
@@ -276,6 +297,7 @@
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     // números
     p.nome = String(p.nome || 'Aventureiro').slice(0, 24);
+    p.visual = G.visualValido(p.visual);
     p.nivel = inteiro(p.nivel, 1, 1);
     p.xp = inteiro(p.xp, 0, 0); p.xpc = inteiro(p.xpc, 0, 0);
     p.pontos = inteiro(p.pontos, 0, 0); p.pontosHab = inteiro(p.pontosHab, 0, 0);

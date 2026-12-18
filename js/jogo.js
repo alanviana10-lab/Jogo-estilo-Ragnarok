@@ -2589,9 +2589,10 @@
     }
 
     // ---------- estado ----------
-    comecar(nome) {
+    comecar(nome, visual) {
       G.usarEspaco(G.espaco);
       this.p.nome = nome;
+      if (visual) { this.p.visual = G.visualValido(visual); this.atualizarVisualHeroi(); }
       this.nomeTxt.setText(nome);
       this.jogando = G.jogando = true;
       G.ui.banner(this.m.nome);
@@ -2612,11 +2613,11 @@
       return true;
     }
 
-    novoJogo(nome) {
+    novoJogo(nome, visual) {
       G.espacoCarregado = G.espaco;
       G.apagar();
       G.buffs = {}; G.recargas = {};
-      G.estado = G.novoEstado(nome);
+      G.estado = G.novoEstado(nome, visual);
       G.temSave = false;
       G.jogando = true;
       this.trocando = true;

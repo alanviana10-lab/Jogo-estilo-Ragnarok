@@ -519,8 +519,68 @@
     lista.forEach((e) => { if (e.p) desenharRetrato($('listaPers').querySelector(`.espaco[data-n="${e.n}"] canvas`), e.p); });
     mostrarIni('painelPers');
   }
+  // ---------- v0.22.2: criação do boneco ----------
+  // A prévia usa a roupa de qualquer classe (o personagem começa como Aprendiz); a aparência vale para todas.
+  const boneco = { visual: G.visualPadrao(), classe: 'aprendiz' };
+  const CLASSES_PREVIA = Object.keys(G.CLASSES);
+  function desenharPrevia() {
+    const cv = $('cvPrevia'), d = Math.min(3, window.devicePixelRatio || 1), W = 104, H = 150;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, cv.width, cv.height);
+    // o herói mede 40 x 72 (os 12 de cima são para chapéus altos): fica em pé no centro, pés perto da base
+    const e = Math.min((W - 8) / 40, (H - 6) / 72) * d;
+    c.save();
+    c.fillStyle = 'rgba(60,40,20,.22)'; c.beginPath(); c.ellipse(cv.width / 2, cv.height - 9 * d, 14 * e / 1.6, 3.2 * e / 1.6, 0, 0, Math.PI * 2); c.fill();
+    c.translate(cv.width / 2 - 20 * e, cv.height - 5 * d - 72 * e + 2 * e);
+    c.scale(e, e);
+    try { G.desenharHeroiEm(c, { classe: boneco.classe, visual: boneco.visual }, { classe: boneco.classe, armaDaClasse: true }); } catch (err) { /* sem prévia */ }
+    c.restore();
+    $('prevClasse').textContent = 'Roupa de ' + G.CLASSES[boneco.classe].nome;
+    $('nomePent').textContent = G.nomeAparencia('penteados', boneco.visual.penteado);
+    $('nomeBarba').textContent = G.nomeAparencia('barbas', boneco.visual.barba);
+    for (const [id, campo] of [['escPele', 'pele'], ['escCabelo', 'cabelo']]) {
+      for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.cor === boneco.visual[campo]));
+    }
+  }
+  function ligarBoneco() {
+    const A = G.APARENCIA;
+    const cores = (id, lista, campo) => {
+      $(id).innerHTML = lista.map(([cor, nome]) => `<button type="button" data-cor="${cor}" style="background:${cor}" aria-label="${nome}" title="${nome}" aria-pressed="false"></button>`).join('');
+      $(id).onclick = (ev) => {
+        const b = ev.target.closest('button');
+        if (!b) return;
+        boneco.visual[campo] = b.dataset.cor; desenharPrevia();
+      };
+    };
+    cores('escPele', A.peles, 'pele');
+    cores('escCabelo', A.cabelos, 'cabelo');
+    const passo = (ant, prox, lista, campo) => {
+      const mudar = (d) => {
+        const ids = lista.map((x) => x[0]), i = ids.indexOf(boneco.visual[campo]);
+        boneco.visual[campo] = ids[(i + d + ids.length) % ids.length]; desenharPrevia();
+      };
+      $(ant).onclick = () => mudar(-1); $(prox).onclick = () => mudar(1);
+    };
+    passo('pentAnt', 'pentProx', A.penteados, 'penteado');
+    passo('barbaAnt', 'barbaProx', A.barbas, 'barba');
+    const mudarClasse = (d) => {
+      const i = CLASSES_PREVIA.indexOf(boneco.classe);
+      boneco.classe = CLASSES_PREVIA[(i + d + CLASSES_PREVIA.length) % CLASSES_PREVIA.length]; desenharPrevia();
+    };
+    $('prevAnt').onclick = () => mudarClasse(-1); $('prevProx').onclick = () => mudarClasse(1);
+    $('btSortear').onclick = () => {
+      const um = (lista) => lista[Math.floor(Math.random() * lista.length)][0];
+      // barba em um a cada três sorteios, para não sair quase sempre barbudo
+      boneco.visual = { pele: um(A.peles), cabelo: um(A.cabelos), penteado: um(A.penteados), barba: Math.random() < 0.34 ? um(A.barbas.slice(1)) : 'sem' };
+      desenharPrevia();
+    };
+  }
+
   function abrirNovo(n, comVoltar) {
     espacoNovo = n;
+    boneco.visual = G.visualPadrao(); boneco.classe = 'aprendiz';
+    desenharPrevia();
     $('formTitulo').textContent = G.ESPACOS > 1 ? `Novo personagem · espaço ${n}` : 'Novo personagem';
     $('inNome').value = '';
     $('inNome').placeholder = 'Aventureiro';
@@ -562,6 +622,7 @@
   function ligarInicio() {
     if (inicioLigado) return;
     inicioLigado = true;
+    ligarBoneco();
     $('btContinuar').onclick = () => entrarEspaco(G.espaco);
     $('btNovoJogo').onclick = () => {
       const n = G.espacoLivre();
@@ -593,8 +654,9 @@
       const nome = nomeDigitado(), n = espacoNovo;
       G.usarEspaco(n);
       fecharInicio();
-      if (G.espacoCarregado === n && !G.temSave) cena.comecar(nome); // a cena já tem um personagem novo deste espaço
-      else cena.novoJogo(nome);
+      const visual = Object.assign({}, boneco.visual);
+      if (G.espacoCarregado === n && !G.temSave) cena.comecar(nome, visual); // a cena já tem um personagem novo deste espaço
+      else cena.novoJogo(nome, visual);
       boasVindas(nome, true);
     };
   }

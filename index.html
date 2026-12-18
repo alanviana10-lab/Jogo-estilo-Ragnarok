@@ -233,6 +233,23 @@ body.naTela #janOpcoes{background:#fbf5e6}
 .iniT{margin:2px 0 0;font:700 calc(19px * var(--f)) Cinzel,Georgia,serif;color:var(--verde);text-align:center}
 .iniAviso{margin:0;padding:8px 10px;border-radius:10px;background:#fff1d0;border:2px solid #e2a72a;font-size:calc(13.5px * var(--f));font-weight:700}
 #listaPers{display:grid;gap:8px}
+/* v0.22.2: criação do boneco */
+#criaBoneco{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start}
+#criaBoneco .previa{display:grid;gap:4px;justify-items:center}
+#cvPrevia{width:104px;height:150px;border-radius:12px;border:2px solid rgba(91,70,54,.35);background:radial-gradient(ellipse at 50% 88%,#d9c89c 0,#e9dcb8 32%,#f6edd4 70%)}
+#prevClasse{font-size:calc(13px * var(--f));font-weight:900;text-align:center;line-height:1.15;color:var(--verde)}
+.previa .passo{grid-template-columns:1fr 1fr;gap:6px}
+.opcsBoneco{display:grid;gap:7px}
+.grupoB{display:grid;gap:3px}
+.rotB{font-size:calc(12.5px * var(--f));font-weight:900;color:#5a4a3c}
+.passo{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:4px;width:100%}
+.passo span{text-align:center;font-weight:900;font-size:calc(14px * var(--f));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.passo button{height:34px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;color:var(--tinta);font-size:14px;cursor:pointer;padding:0}
+.passo button:active{transform:translateY(2px)}
+.cores{display:flex;flex-wrap:wrap;gap:6px}
+.cores button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(42,29,21,.55);padding:0;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.cores button[aria-pressed="true"]{outline:3px solid var(--verde);outline-offset:2px}
+#btSortear{min-height:38px;font-size:calc(14px * var(--f))}
 .espaco{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border:2px solid rgba(91,70,54,.35);border-radius:12px;background:#fffaf0}
 .espaco.atual{border-color:var(--verde);background:#eef7ee}
 .espaco canvas{grid-row:span 2;width:56px;height:64px;border-radius:8px;background:radial-gradient(circle at 50% 70%,#e9dcb8,#cdbd92)}
@@ -593,6 +610,20 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
     <!-- novo personagem -->
     <form id="formInicio" hidden>
       <p class="iniT" id="formTitulo">Novo personagem</p>
+      <div id="criaBoneco">
+        <div class="previa">
+          <canvas id="cvPrevia" role="img" aria-label="Como o personagem vai ficar"></canvas>
+          <div class="passo"><button type="button" id="prevAnt" aria-label="Roupa da classe anterior">◀</button><button type="button" id="prevProx" aria-label="Roupa da próxima classe">▶</button></div>
+          <b id="prevClasse" aria-live="polite">Roupa de Aprendiz</b>
+        </div>
+        <div class="opcsBoneco">
+          <div class="grupoB"><span class="rotB">Pele</span><div class="cores" id="escPele" role="group" aria-label="Cor da pele"></div></div>
+          <div class="grupoB"><span class="rotB">Cabelo</span><div class="passo"><button type="button" id="pentAnt" aria-label="Penteado anterior">◀</button><span id="nomePent">Curto</span><button type="button" id="pentProx" aria-label="Próximo penteado">▶</button></div></div>
+          <div class="grupoB"><span class="rotB">Cor do cabelo</span><div class="cores" id="escCabelo" role="group" aria-label="Cor do cabelo"></div></div>
+          <div class="grupoB"><span class="rotB">Barba</span><div class="passo"><button type="button" id="barbaAnt" aria-label="Barba anterior">◀</button><span id="nomeBarba">Sem barba</span><button type="button" id="barbaProx" aria-label="Próxima barba">▶</button></div></div>
+          <button type="button" id="btSortear" class="botaoIni">Sortear</button>
+        </div>
+      </div>
       <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
       <button id="btJogar" class="primario" type="submit">Começar a aventura</button>
       <div class="linhaIni" id="formLinks"><button type="button" id="btFormVoltar" class="botaoIni">Voltar</button><button type="button" id="btFormOpc" class="botaoIni">Opções</button><button type="button" id="btFormSobre" class="botaoIni">Sobre</button></div>

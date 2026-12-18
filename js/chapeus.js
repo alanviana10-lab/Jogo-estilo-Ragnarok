@@ -1,5 +1,6 @@
 // v0.14: chapéus e visual. Seu Abílio, o Chapeleiro: faz chapéus e enfeites de rosto com materiais
 // e tinge a roupa do herói. Estado no save: p.tinta (cor da roupa ou null) · p.semChapeu (esconde o chapéu no desenho)
+// v0.22.2: também muda o cabelo (penteado e cor) e a barba: p.visual
 (function () {
   'use strict';
   const G = window.G;
@@ -56,6 +57,7 @@
 
   // Tintura: cor principal da roupa
   G.PRECO_TINTA = 1000;
+  G.PRECO_CABELO = 800; // v0.22.2: penteado, cor do cabelo ou barba
   G.TINTAS = [
     ['#c2453b', 'Vermelho'], ['#e8893a', 'Laranja'], ['#e8c84a', 'Amarelo'], ['#5f9e58', 'Verde'],
     ['#3d6fb0', 'Azul'], ['#7a4ab0', 'Roxo'], ['#e88ab0', 'Rosa'], ['#3c3a44', 'Preto'],
@@ -68,11 +70,12 @@
     nome: NOME, sprite: 'npcAbilio', origem: (0.94 * 60 + 12) / 72,
     falar(c) {
       return {
-        texto: 'Bem-vindo à chapelaria! Um bom chapéu muda o aventureiro inteiro. Traga materiais de monstros que eu costuro na hora. Também faço enfeites para o rosto e tinjo roupas.',
+        texto: 'Bem-vindo à chapelaria! Um bom chapéu muda o aventureiro inteiro. Traga materiais de monstros que eu costuro na hora. Também faço enfeites para o rosto, tinjo roupas e arrumo o cabelo.',
         opcoes: [
           { texto: 'Fazer chapéu', acao: () => G.ui.dialogo(NOME, `Escolha o chapéu. Você tem ${c.p.dinheiro} moedas.`, receitas(c, G.RECEITAS_CHAPEU)) },
           { texto: 'Fazer enfeite de rosto', acao: () => G.ui.dialogo(NOME, `Enfeites vão no espaço "Rosto" e combinam com qualquer chapéu. Você tem ${c.p.dinheiro} moedas.`, receitas(c, G.RECEITAS_ROSTO)) },
           { texto: 'Tingir roupa', acao: () => tingir(c) },
+          { texto: 'Mudar o cabelo ou a barba', acao: () => cabeleireiro(c) },
           tchau,
         ],
       };
@@ -109,14 +112,20 @@
     G.ui.dialogo(NOME, `Escolha a cor e eu mostro como fica antes de você pagar. Cada tintura custa ${G.PRECO_TINTA} moedas. Cor de agora: ${G.nomeTinta(atual)}.`, ops);
   }
   let cenaProva = null;
+  // Fechar o diálogo tira a prova (de tinta ou de cabelo) e o herói volta a ser como era
+  function ganchoProva() {
+    if (G.ui.ganchoTinta) return;
+    G.ui.ganchoTinta = true;
+    const fechar = G.ui.fecharDialogo;
+    G.ui.fecharDialogo = function () {
+      fechar();
+      if (G.provaTinta || G.provaVisual) { G.provaTinta = null; G.provaVisual = null; if (cenaProva) cenaProva.atualizarVisualHeroi(); }
+    };
+  }
   // A prova não fica no save: G.provaTinta só vale enquanto o diálogo estiver aberto
   function provar(c, cor) {
     const p = c.p;
-    if (!G.ui.ganchoTinta) {
-      G.ui.ganchoTinta = true;
-      const fechar = G.ui.fecharDialogo;
-      G.ui.fecharDialogo = function () { fechar(); if (G.provaTinta) { G.provaTinta = null; if (cenaProva) cenaProva.atualizarVisualHeroi(); } };
-    }
+    ganchoProva();
     cenaProva = c; G.provaTinta = cor; c.atualizarVisualHeroi();
     G.ui.dialogo(NOME, `Olhe só: ${G.nomeTinta(cor)}! Ficou bom? A tintura custa ${G.PRECO_TINTA} moedas (você tem ${p.dinheiro}).`, [
       { texto: `Tingir de ${G.nomeTinta(cor)} (${G.PRECO_TINTA} moedas)`, acao: () => {
@@ -127,6 +136,47 @@
       } },
       { texto: 'Ver outra cor', acao: () => tingir(c) },
       { texto: 'Deixar como estava', acao: () => c.falarCom('abilio') },
+    ]);
+  }
+
+  // v0.22.2: cabelo e barba. Mostra como fica antes de pagar, igual à tintura.
+  const PARTES = {
+    penteado: { lista: 'penteados', nome: 'penteado', fala: 'Qual penteado?' },
+    cabelo: { lista: 'cabelos', nome: 'cor do cabelo', fala: 'Qual cor? A barba muda junto.' },
+    barba: { lista: 'barbas', nome: 'barba', fala: 'Como fica a barba?' },
+  };
+  function provaLimpa(c) { if (G.provaVisual) { G.provaVisual = null; c.atualizarVisualHeroi(); } }
+  function cabeleireiro(c) {
+    provaLimpa(c);
+    const v = c.p.visual;
+    G.ui.dialogo(NOME, `Sente-se! Cabelo agora: ${G.nomeAparencia('penteados', v.penteado).toLowerCase()}, ${G.nomeAparencia('cabelos', v.cabelo).toLowerCase()}; ${G.nomeAparencia('barbas', v.barba).toLowerCase()}. Cada mudança custa ${G.PRECO_CABELO} moedas.`, [
+      { texto: 'Mudar o penteado', acao: () => escolherParte(c, 'penteado') },
+      { texto: 'Mudar a cor do cabelo', acao: () => escolherParte(c, 'cabelo') },
+      { texto: 'Mudar a barba', acao: () => escolherParte(c, 'barba') },
+      { texto: 'Voltar', acao: () => c.falarCom('abilio') },
+    ]);
+  }
+  function escolherParte(c, parte) {
+    provaLimpa(c);
+    const P = PARTES[parte], atual = c.p.visual[parte];
+    const ops = G.APARENCIA[P.lista].filter((x) => x[0] !== atual).map(([id, nome]) => ({ texto: nome, acao: () => provarCabelo(c, parte, id, nome) }));
+    ops.push({ texto: 'Voltar', acao: () => cabeleireiro(c) });
+    G.ui.dialogo(NOME, `${P.fala} Eu mostro como fica antes de você pagar.`, ops);
+  }
+  function provarCabelo(c, parte, id, nome) {
+    const p = c.p, P = PARTES[parte];
+    ganchoProva();
+    cenaProva = c; G.provaVisual = { [parte]: id }; c.atualizarVisualHeroi();
+    G.ui.dialogo(NOME, `Que tal? ${nome}. Custa ${G.PRECO_CABELO} moedas (você tem ${p.dinheiro}).`, [
+      { texto: `Quero assim (${G.PRECO_CABELO} moedas)`, acao: () => {
+        if (p.dinheiro < G.PRECO_CABELO) { G.ui.log(`Faltam moedas: mudar o cabelo custa ${G.PRECO_CABELO}.`, 'perigo'); return; }
+        p.dinheiro -= G.PRECO_CABELO; p.visual[parte] = id; G.provaVisual = null;
+        c.atualizarVisualHeroi(); c.salvar(); G.ui.atualizar();
+        G.ui.log(`Novo visual: ${P.nome} ${nome.toLowerCase()}!`, 'item');
+        cabeleireiro(c);
+      } },
+      { texto: 'Ver outro', acao: () => escolherParte(c, parte) },
+      { texto: 'Deixar como estava', acao: () => cabeleireiro(c) },
     ]);
   }
 })();

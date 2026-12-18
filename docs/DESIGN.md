@@ -47,7 +47,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
-| **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes** | 🚧 Lote 1 de 2 no jogo (v0.22.1) |
+| **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes** | ✅ No jogo (v0.22.1 e v0.22.2) |
 
 ---
 
@@ -1773,7 +1773,7 @@ Mais detalhes:
 | Lote | O quê | Versão |
 | --- | --- | --- |
 | 1 | Tela de título desenhada, música de abertura, menu, 3 espaços de personagem | v0.22.1 ✅ |
-| 2 | Criação do boneco (pele, penteado, cor do cabelo, barba) e cabelo no Seu Abílio | v0.22.2 |
+| 2 | Criação do boneco (pele, penteado, cor do cabelo, barba) e cabelo no Seu Abílio | v0.22.2 ✅ |
 
 ### 29.1 Lote 1: título, menu e espaços (v0.22.1)
 
@@ -1818,3 +1818,38 @@ Mais detalhes:
 **Música de abertura** (`TEMAS.titulo`, `js/som.js`): fá maior, 76 bpm, 8 compassos (F C Dm B♭ F C B♭ C), com
 flauta (na 2ª volta, sinos), cordas e harpa subindo.
 
+### 29.2 Lote 2: criação do boneco (v0.22.2)
+
+**Dados** (`js/dados.js`):
+- `G.APARENCIA` tem as listas `[id, nome]`:
+  - `peles`: 6 cores;
+  - `penteados`: curto, espetado, longo, rabo, coque, tranças;
+  - `cabelos`: 8 cores;
+  - `barbas`: sem, curta, longa.
+- `p.visual = { pele, cabelo, penteado, barba }` fica no save. `G.novoEstado(nome, visual)` recebe o visual escolhido.
+- `G.visualValido(v)` só aceita o que está nas listas; o que faltar volta a `G.visualPadrao()`, o visual de antes
+  (pele `#f0c6a0`, cabelo `#6b3e22` curto, sem barba). Por isso o save continua na versão 10: o save antigo ganha
+  o visual padrão ao carregar.
+
+**Desenho** (`js/texturas.js`):
+- `montarHeroi(p, op)` junta a roupa da classe, os equipamentos, a tinta e o visual.
+  - Penteado `longo` vira `cabeloLongo`; os outros, menos `curto`, viram `penteado`.
+  - `espetado` debaixo de chapéu vira curto.
+  - A barba usa a cor do cabelo um pouco mais escura, e `barbaLonga` na longa.
+- A chave da textura termina com o visual, então cada visual tem a sua textura.
+- `G.desenharHeroiEm(c, p, op)` desenha o herói a pé num canvas 2D. Com `op.classe` e `op.armaDaClasse` ele usa a
+  roupa e a arma de mostruário da classe, sem equipamentos nem tinta: é a prévia da tela de criação.
+- O penteado espetado é novo (`pesCabelo`): 6 pontas para cima e para os lados, com riscos de mecha.
+
+**Tela** (`index.html`, `js/ui.js`):
+- `#criaBoneco` fica dentro de `formInicio`, antes do nome:
+  - à esquerda, a prévia (`#cvPrevia`, 104 × 150) e as setas de roupa de classe (todas as classes de `G.CLASSES`);
+  - à direita, as bolinhas de pele e de cor do cabelo, as setas de penteado e de barba, e Sortear.
+- O sorteio põe barba em 1 de cada 3.
+- Ao começar, `cena.comecar(nome, visual)` ou `cena.novoJogo(nome, visual)` grava o visual no personagem.
+
+**Seu Abílio** (`js/chapeus.js`):
+- A opção "Mudar o cabelo ou a barba" leva a penteado, cor do cabelo ou barba. Cada mudança custa `G.PRECO_CABELO`
+  (800 moedas).
+- A prova usa `G.provaVisual` (por exemplo `{ penteado: 'coque' }`), do mesmo jeito que `G.provaTinta`.
+- Fechar o diálogo, desistir ou voltar tira a prova.

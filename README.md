@@ -21,6 +21,23 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.22.2 (tela inicial, parte 2 de 2: criação do boneco)
+
+- **Monte o seu boneco ao criar o personagem**, vendo como fica na hora:
+  - **pele:** 6 tons, de bem clara a bem escura;
+  - **cabelo:** curto, espetado, longo, rabo de cavalo, coque ou tranças;
+  - **cor do cabelo:** preto, castanho, castanho claro, loiro, ruivo, prateado, azul ou rosa;
+  - **barba:** sem, curta ou longa (da cor do cabelo).
+- **Ver com a roupa das classes:** as setas embaixo do boneco mostram como ele fica com a roupa, o chapéu e a arma de
+  cada classe. O personagem continua começando como Aprendiz: é só para ver.
+- **Sortear** monta um visual ao acaso.
+- **O visual vale para sempre:** muda a classe, troca o chapéu, renasce, e o rosto e o cabelo continuam os seus.
+  Debaixo de chapéu, o cabelo espetado fica curto, para as pontas não furarem o chapéu.
+- **Seu Abílio, o Chapeleiro, agora também é cabeleireiro:** "Mudar o cabelo ou a barba" troca o penteado, a cor
+  do cabelo ou a barba por 800 moedas cada. Ele mostra como fica antes de você pagar, igual à tintura de roupa.
+- **Personagens de antes** ficam com o visual de sempre (pele clara, cabelo castanho curto, sem barba) e podem mudar
+  o cabelo com o Seu Abílio.
+
 ## O que tem na versão 0.22.1 (tela inicial, parte 1 de 2)
 
 - **Tela de título nova:**
@@ -724,7 +741,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
