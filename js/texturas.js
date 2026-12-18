@@ -8216,6 +8216,16 @@
     const { o } = montarHeroi(p, op);
     desenharHeroi(c, p, o, false);
   };
+  // v0.22.3: olhos fechados por cima do herói já desenhado (a piscada da tela inicial); mesmas medidas do desenho
+  G.piscarHeroi = function (c, p) {
+    const pele = G.visualValido(p.visual).pele;
+    c.save(); c.translate(0, G.TOPO_HEROI); c.lineCap = 'round';
+    for (const x of [16.2, 23.8]) {
+      c.fillStyle = clareia(pele, 0.06); ell(c, x, 19.1, 1.85, 2.45); c.fill();
+      c.strokeStyle = OUT; c.lineWidth = 0.9; c.beginPath(); c.moveTo(x - 1.5, 19.4); c.quadraticCurveTo(x, 20.5, x + 1.5, 19.4); c.stroke();
+    }
+    c.restore();
+  };
 
   // ---------- v0.19.4: troca de imagens (assets/trocas.js) ----------
   // Os PNGs listados em assets/trocas.js entram no lugar do desenho que tem o mesmo nome de arquivo.

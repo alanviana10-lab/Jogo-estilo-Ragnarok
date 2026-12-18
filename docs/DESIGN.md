@@ -47,7 +47,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.19.4** | **Pasta de assets (todas as imagens em PNG) com troca automática e Pedra Encantada** | ✅ Pronta |
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
-| **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes** | ✅ No jogo (v0.22.1 e v0.22.2) |
+| **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
 
 ---
 
@@ -1774,6 +1774,7 @@ Mais detalhes:
 | --- | --- | --- |
 | 1 | Tela de título desenhada, música de abertura, menu, 3 espaços de personagem | v0.22.1 ✅ |
 | 2 | Criação do boneco (pele, penteado, cor do cabelo, barba) e cabelo no Seu Abílio | v0.22.2 ✅ |
+| Extra | Tela nova: abertura, cenário vivo, menu de madeira, cartões, criação sem roupa de classe | v0.22.3 ✅ |
 
 ### 29.1 Lote 1: título, menu e espaços (v0.22.1)
 
@@ -1842,9 +1843,8 @@ flauta (na 2ª volta, sinos), cordas e harpa subindo.
 - O penteado espetado é novo (`pesCabelo`): 6 pontas para cima e para os lados, com riscos de mecha.
 
 **Tela** (`index.html`, `js/ui.js`):
-- `#criaBoneco` fica dentro de `formInicio`, antes do nome:
-  - à esquerda, a prévia (`#cvPrevia`, 104 × 150) e as setas de roupa de classe (todas as classes de `G.CLASSES`);
-  - à direita, as bolinhas de pele e de cor do cabelo, as setas de penteado e de barba, e Sortear.
+- `#criaBoneco` fica dentro de `formInicio`, antes do nome. Na v0.22.2 tinha setas de roupa de classe; na v0.22.3
+  elas saíram (ver 29.3).
 - O sorteio põe barba em 1 de cada 3.
 - Ao começar, `cena.comecar(nome, visual)` ou `cena.novoJogo(nome, visual)` grava o visual no personagem.
 
@@ -1853,3 +1853,44 @@ flauta (na 2ª volta, sinos), cordas e harpa subindo.
   (800 moedas).
 - A prova usa `G.provaVisual` (por exemplo `{ penteado: 'coque' }`), do mesmo jeito que `G.provaTinta`.
 - Fechar o diálogo, desistir ou voltar tira a prova.
+
+### 29.3 Tela nova (v0.22.3)
+
+Feita a partir das imagens de prévia aprovadas.
+
+**Abertura** (`#abertura`, `body.abrindo`):
+- Com `abrindo`, o painel some e o nome do jogo fica grande e brilha.
+- `#toqueIni` pisca. Um toque em qualquer lugar da tela (ou Enter, espaço ou Esc) tira a abertura. O painel entra
+  com `.entrando`: ele sobe e os botões aparecem em sequência. Com "reduzir movimento" ligado, não há animação.
+- O painel por baixo já está pronto (menu ou criação), então nada muda no caminho dos botões.
+- Num navegador controlado por programa (`navigator.webdriver`, os testes automáticos), a abertura é pulada.
+  `#abertura` no endereço mostra a abertura assim mesmo.
+
+**Cenário** (`fundoTitulo`, `js/ui.js`):
+- Bandeiras e janelas do castelo saíram do desenho fixo. A cada quadro, as bandeiras balançam (curvas com seno) e
+  as janelas ganham um brilho que vai e volta.
+- 3 pássaros batendo as asas.
+- Uma estrela cadente a cada 6 a 13 segundos.
+- `fundoTitulo.heroi(p)` põe o herói de pé no campo, em 75% da altura no celular em pé. `heroi(null)` faz ele sumir
+  devagar.
+- `aCadaQuadro(fn)` chama `animarVivos` no mesmo quadro, uns 30 por segundo.
+
+**Heróis vivos:**
+- `imagemHeroi(p)` desenha o herói uma vez, 6 pontos por unidade, e guarda até 40.
+- `pintarHeroi` copia essa imagem com a respiração (altura ±1,8%, presa nos pés) e, a cada 4,3 s, pisca 150 ms com
+  `G.piscarHeroi`, que pinta pálpebras da cor da pele sobre os olhos (16,2 e 23,8; 19,1). Quem usa enfeite de rosto
+  não pisca.
+- `viver(canvas, p, l, a, pedestal, vazio)` registra o canvas. Só os visíveis são redesenhados.
+- Usam isso:
+  - o retrato do Continuar (`#cvCont`);
+  - os cartões;
+  - a prévia da criação (`#cvPrevia`, 140 × 172).
+- O espaço vazio mostra a silhueta de um Aprendiz com um "+".
+
+**Visual:**
+- Painel `#caixaInicio` de pergaminho com borda dupla (couro e ouro).
+- Botões `.madeira`, com `.verde` no Continuar e no Começar, e ícones em SVG.
+- Botões claros `.claroIni` para Voltar, Opções, Sobre e Cancelar.
+- Cartões `.espaco` em grade de 3, com as classes `.jogar` e `.apagar` de antes.
+- Na criação, o nome do jogo encolhe (`body:has(#formInicio:not([hidden]))`) para tudo caber no celular.
+- A prévia usa `G.novoEstado('', visual)`: a roupa de Aprendiz, a faca e a roupa de algodão do começo.

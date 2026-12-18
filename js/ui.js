@@ -335,8 +335,80 @@
   // ---------- tela de início (v0.22.1: título desenhado, menu e 3 espaços de personagem) ----------
   // Fundo da tela de título: céu de fim de tarde, montanhas, o castelo de Valdora no morro, pinheiros,
   // nuvens andando e vaga-lumes subindo. Desenhado no código, como o resto do jogo.
+  // ---------- v0.22.3: heróis vivos na tela inicial (respiram e piscam) ----------
+  const cacheHeroi = new Map();
+  // o herói desenhado uma vez em tamanho grande; depois só é copiado a cada quadro
+  function imagemHeroi(p) {
+    const k = JSON.stringify([p.classe, p.visual, p.equipado, (p.equips || []).map((e) => e.uid + e.id), p.tinta, p.semChapeu]);
+    let img = cacheHeroi.get(k);
+    if (!img) {
+      if (cacheHeroi.size > 40) cacheHeroi.clear();
+      const R = 6; img = document.createElement('canvas'); img.width = 40 * R; img.height = 72 * R;
+      const c = img.getContext('2d'); c.scale(R, R);
+      try { G.desenharHeroiEm(c, p); } catch (err) { /* sem desenho */ }
+      cacheHeroi.set(k, img);
+    }
+    return img;
+  }
+  let silhueta = null;
+  function imagemSilhueta() {
+    if (silhueta) return silhueta;
+    const base = imagemHeroi(G.novoEstado('', { pele: '#f0c6a0', cabelo: '#6b3e22', penteado: 'rabo', barba: 'sem' }));
+    silhueta = document.createElement('canvas'); silhueta.width = base.width; silhueta.height = base.height;
+    const c = silhueta.getContext('2d');
+    c.drawImage(base, 0, 0); c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = 'rgba(70,60,80,.82)'; c.fillRect(0, 0, silhueta.width, silhueta.height);
+    return silhueta;
+  }
+  // desenha o herói com os pés em (x, pe), esc pontos por unidade do desenho (40 x 72); t em ms
+  function pintarHeroi(c, p, x, pe, esc, t, parado) {
+    const s = t / 1000, resp = parado ? 0 : Math.sin(s * 2.4);
+    c.save();
+    c.translate(x, pe); c.scale(1 - resp * 0.006, 1 + resp * 0.018); c.translate(-20 * esc, -71 * esc);
+    c.drawImage(parado ? imagemSilhueta() : imagemHeroi(p), 0, 0, 40 * esc, 72 * esc);
+    // pisca a cada 4 s e pouco (cada herói no seu tempo), menos quem usa enfeite no rosto
+    const fase = ((t + (p.nome || '').length * 900) % 4300);
+    if (!parado && fase < 150 && !(p.equipado && p.equipado.rosto)) { c.scale(esc, esc); G.piscarHeroi(c, p); }
+    c.restore();
+  }
+  function pedestal(c, cx, pe, rx, ry) {
+    c.fillStyle = '#5a5260'; c.fillRect(cx - rx, pe, rx * 2, ry * 0.9);
+    c.beginPath(); c.ellipse(cx, pe + ry * 0.9, rx, ry, 0, 0, Math.PI); c.fill();
+    c.fillStyle = '#a9a0ae'; c.beginPath(); c.ellipse(cx, pe, rx, ry, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#3e3444'; c.lineWidth = 1.4; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1; c.beginPath(); c.ellipse(cx, pe, rx * 0.8, ry * 0.6, 0, Math.PI * 1.05, Math.PI * 1.6); c.stroke();
+  }
+  // canvas da tela inicial com um herói que se mexe: { p, l, a (tamanho em pontos), ped (pedestal), vazio (silhueta) }
+  const vivos = new Map();
+  function pintarVivo(cv, v, t) {
+    const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(v.l * d), H = Math.round(v.a * d);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, v.l, v.a);
+    const pe = v.a - (v.ped ? 16 : 3), esc = Math.min(v.l / 44, (v.a - (v.ped ? 22 : 4)) / 72);
+    if (v.ped) pedestal(c, v.l / 2, pe, v.l * 0.36, 7);
+    else { c.fillStyle = 'rgba(30,20,10,.25)'; c.beginPath(); c.ellipse(v.l / 2, pe, 13 * esc, 3 * esc, 0, 0, Math.PI * 2); c.fill(); }
+    pintarHeroi(c, v.p, v.l / 2, pe, esc, t, v.vazio);
+    if (v.vazio) {
+      c.font = '900 40px Nunito, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(62,38,20,.7)';
+      c.strokeText('+', v.l / 2, pe - 46 * esc); c.fillStyle = '#ffe9a8'; c.fillText('+', v.l / 2, pe - 46 * esc);
+    }
+  }
+  function viver(cv, p, l, a, ped, vazio) {
+    const v = { p, l, a, ped, vazio };
+    vivos.set(cv, v); pintarVivo(cv, v, performance.now());
+  }
+  function animarVivos(t) {
+    for (const [cv, v] of vivos) {
+      if (!cv.isConnected) vivos.delete(cv);
+      else if (cv.offsetParent && !v.vazio) pintarVivo(cv, v, t);
+    }
+  }
+
   const fundoTitulo = (() => {
     let raf = 0, base = null, nuvens = [], luzes = [], w = 0, h = 0, dpr = 1, ultimo = 0;
+    // v0.22.3: bandeiras e janelas animadas, pássaros, estrela cadente, o herói na abertura e quem mais quiser o quadro
+    let bandeiras = [], janelas = [], passaros = [], estrela = null, proxEstrela = 0, heroi = null, aCada = null;
     const cv = () => $('tituloFundo');
     let semente = 7;
     const rnd = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
@@ -354,7 +426,7 @@
         c.beginPath(); c.moveTo(x - tw / 2 - u * 0.25, by - th); c.lineTo(x, by - th - teto); c.lineTo(x + tw / 2 + u * 0.25, by - th); c.closePath(); c.fill();
         c.strokeStyle = '#2b3550'; c.lineWidth = Math.max(1, u * 0.12);
         c.beginPath(); c.moveTo(x, by - th - teto); c.lineTo(x, by - th - teto - u * 1.1); c.stroke();
-        c.fillStyle = '#c2453b'; c.beginPath(); c.moveTo(x, by - th - teto - u * 1.1); c.lineTo(x + u * 0.9, by - th - teto - u * 0.85); c.lineTo(x, by - th - teto - u * 0.6); c.fill();
+        bandeiras.push({ x, y: by - th - teto - u * 1.1, u, f: bandeiras.length * 1.7 }); // a bandeira balança no quadro
       };
       c.fillStyle = '#2b3550'; c.fillRect(cx - u * 4.2, by - u * 2.4, u * 8.4, u * 2.4); // muralha
       for (let i = -4; i <= 3; i++) c.fillRect(cx + i * u + u * 0.15, by - u * 2.9, u * 0.6, u * 0.6); // ameias
@@ -364,7 +436,10 @@
       torre(cx + u * 1.3, u * 1.7, u * 7.0, u * 2.6);
       // janelas acesas
       c.fillStyle = '#ffd77a';
-      [[-3.6, 3.2], [3.6, 3], [-1.2, 4.6], [1.3, 5.8], [1.3, 4.6], [-1.2, 3.4], [0.1, 1.3], [-2.4, 1.3], [2.5, 1.3]].forEach(([dx, dy]) => c.fillRect(cx + dx * u - u * 0.18, by - dy * u, u * 0.36, u * 0.6));
+      [[-3.6, 3.2], [3.6, 3], [-1.2, 4.6], [1.3, 5.8], [1.3, 4.6], [-1.2, 3.4], [0.1, 1.3], [-2.4, 1.3], [2.5, 1.3]].forEach(([dx, dy], i) => {
+        const j = { x: cx + dx * u - u * 0.18, y: by - dy * u, w: u * 0.36, h: u * 0.6, f: i * 2.3, v: 0.6 + (i % 3) * 0.35 };
+        c.fillRect(j.x, j.y, j.w, j.h); janelas.push(j);
+      });
     }
     function pinheiro(c, x, by, a, cor) {
       c.fillStyle = cor; c.beginPath();
@@ -378,6 +453,8 @@
       base = document.createElement('canvas'); base.width = el.width; base.height = el.height;
       const c = base.getContext('2d'); c.scale(dpr, dpr);
       const hz = h * (h > w ? 0.47 : 0.6), u = Math.max(5, Math.min(w, h) * 0.024);
+      bandeiras = []; janelas = [];
+      passaros = [0, 1, 2].map((i) => ({ x: w * (0.15 + i * 0.3), y: hz * (0.55 + (i % 2) * 0.18), v: 14 + i * 5, s: 0.8 + (i % 2) * 0.35, f: i * 2 }));
       const ceu = c.createLinearGradient(0, 0, 0, hz);
       ceu.addColorStop(0, '#24345e'); ceu.addColorStop(0.45, '#6a5a8a'); ceu.addColorStop(0.78, '#e59a6a'); ceu.addColorStop(1, '#f7d79a');
       c.fillStyle = ceu; c.fillRect(0, 0, w, h);
@@ -437,17 +514,64 @@
         n.x += n.v * dt; if (n.x > w) n.x = -n.w;
         c.drawImage(n.c, n.x, n.y, n.w, n.h);
       }
+      const s = t / 1000;
+      for (const b of bandeiras) {
+        const u = b.u, f = s * 3.2 + b.f;
+        c.fillStyle = '#c2453b'; c.beginPath(); c.moveTo(b.x, b.y);
+        c.quadraticCurveTo(b.x + u * 0.45, b.y + Math.sin(f) * u * 0.16, b.x + u * 0.95, b.y + u * 0.25 + Math.sin(f + 1.2) * u * 0.14);
+        c.quadraticCurveTo(b.x + u * 0.45, b.y + u * 0.5 + Math.sin(f + 0.6) * u * 0.14, b.x, b.y + u * 0.5);
+        c.closePath(); c.fill();
+      }
+      for (const j of janelas) {
+        const a = 0.5 * Math.max(0, Math.sin(s * j.v + j.f) * Math.sin(s * j.v * 2.7 + j.f * 1.3));
+        if (a > 0.02) { c.fillStyle = `rgba(255,246,200,${a.toFixed(2)})`; c.fillRect(j.x, j.y, j.w, j.h); }
+      }
+      for (const p of passaros) {
+        p.x += p.v * dt; p.f += dt * 7; if (p.x > w + 20) { p.x = -20; p.y = h * (0.2 + Math.random() * 0.15); }
+        const a = Math.sin(p.f) * 3 * p.s, y = p.y + Math.sin(p.f * 0.3) * 3;
+        c.strokeStyle = 'rgba(30,24,44,.75)'; c.lineWidth = 1.6; c.beginPath();
+        c.moveTo(p.x - 7 * p.s, y - a); c.quadraticCurveTo(p.x - 3 * p.s, y - 3 * p.s - a * 0.5, p.x, y);
+        c.quadraticCurveTo(p.x + 3 * p.s, y - 3 * p.s - a * 0.5, p.x + 7 * p.s, y - a); c.stroke();
+      }
+      if (!proxEstrela) proxEstrela = s + 3 + Math.random() * 5;
+      if (!estrela && s > proxEstrela) estrela = { t0: s, x: w * (0.35 + Math.random() * 0.55), y: h * (0.04 + Math.random() * 0.14), dx: -w * 0.28, dy: h * 0.07 };
+      if (estrela) {
+        const k = (s - estrela.t0) / 0.9;
+        if (k >= 1) { estrela = null; proxEstrela = s + 6 + Math.random() * 7; }
+        else {
+          const hx = estrela.x + estrela.dx * k, hy = estrela.y + estrela.dy * k, a = Math.sin(k * Math.PI);
+          const g = c.createLinearGradient(hx - estrela.dx * 0.3, hy - estrela.dy * 0.3, hx, hy);
+          g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(1, `rgba(255,250,220,${a.toFixed(2)})`);
+          c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(hx - estrela.dx * 0.3, hy - estrela.dy * 0.3); c.lineTo(hx, hy); c.stroke();
+          c.fillStyle = `rgba(255,252,236,${a.toFixed(2)})`; c.beginPath(); c.arc(hx, hy, 2, 0, Math.PI * 2); c.fill();
+        }
+      }
+      if (heroi) {
+        heroi.a = Math.max(0, Math.min(1, heroi.a + (heroi.sai ? -dt * 3 : dt * 2)));
+        if (heroi.sai && heroi.a <= 0) heroi = null;
+        else {
+          const alto = Math.min(h * 0.25, 190), esc = alto / 72, pe = h * (h > w ? 0.75 : 0.84), x = w * (h > w ? 0.5 : 0.62);
+          c.save(); c.globalAlpha = heroi.a;
+          c.fillStyle = 'rgba(20,14,8,.35)'; c.beginPath(); c.ellipse(x, pe, 15 * esc, 3.6 * esc, 0, 0, Math.PI * 2); c.fill();
+          pintarHeroi(c, heroi.p, x, pe, esc, t);
+          c.restore();
+        }
+      }
       for (const l of luzes) {
         l.y -= l.v * dt; l.f += dt * 2; if (l.y < h * 0.55) { l.y = h * (0.95 + Math.random() * 0.1); l.x = Math.random() * w; }
         const a = 0.35 + Math.sin(l.f) * 0.3;
         c.fillStyle = `rgba(255,236,150,${Math.max(0, a)})`;
         c.beginPath(); c.arc(l.x + Math.sin(l.f * 0.7) * 6, l.y, l.r, 0, Math.PI * 2); c.fill();
       }
+      if (aCada) aCada(t);
     }
     const aoMudar = () => { if (raf) preparar(); };
     return {
       iniciar() { preparar(); if (!raf) { ultimo = 0; raf = requestAnimationFrame(quadro); } window.addEventListener('resize', aoMudar); },
-      parar() { cancelAnimationFrame(raf); raf = 0; window.removeEventListener('resize', aoMudar); },
+      parar() { cancelAnimationFrame(raf); raf = 0; heroi = null; window.removeEventListener('resize', aoMudar); },
+      // o herói de pé no campo (abertura); null: some devagar
+      heroi(p) { if (p) heroi = { p, a: heroi ? heroi.a : 0 }; else if (heroi) heroi.sai = true; },
+      aCadaQuadro(fn) { aCada = fn; },
     };
   })();
 
@@ -477,30 +601,43 @@
     return `em ${dt.getDate()}/${dt.getMonth() + 1}/${dt.getFullYear()}`;
   }
   const resumoPers = (p) => `${G.nomeClasse(p)} · Nv. ${p.nivel}${p.classe !== 'aprendiz' || p.nivelClasse > 1 ? ` / ${p.nivelClasse}` : ''}`;
-  // desenha o herói do personagem p num canvas pequeno
-  function desenharRetrato(cv, p) {
-    cv.width = 112; cv.height = 128;
-    try {
-      const k = G.texturaHeroi(cena, p), img = cena.textures.get(k).getSourceImage(), c = cv.getContext('2d');
-      const e = Math.min(cv.width / img.width, cv.height / img.height) * 1.15;
-      const w = img.width * e, h = img.height * e;
-      c.drawImage(img, (cv.width - w) / 2, cv.height - h + 4, w, h);
-    } catch (err) { /* sem retrato */ }
-  }
-
   ui.telaInicio = function () {
     $('carregando').hidden = true;
     $('iniVersao').textContent = 'Versão ' + G.VERSAO;
     $('sobreVer').textContent = `Reinos de Elúria · versão ${G.VERSAO}. Feito com Phaser. A arte, os sons e as músicas são desenhados e tocados pelo próprio código do jogo.`;
     document.body.classList.add('naTela');
     fundoTitulo.iniciar();
+    fundoTitulo.aCadaQuadro(animarVivos);
     ligarInicio();
     if (algumSave()) mostrarMenu(); else abrirNovo(G.espacoLivre() || 1, false);
+    // v0.22.3: abertura com "Toque para começar" (num navegador controlado por programa, os testes, ela é pulada;
+    // #abertura no endereço mostra assim mesmo)
+    if (!navigator.webdriver || /abertura/.test(location.hash)) abrirAbertura();
   };
+  function abrirAbertura() {
+    const r = G.resumoEspacos().find((x) => x.n === G.espaco && x.p);
+    document.body.classList.add('abrindo');
+    $('abertura').hidden = false;
+    fundoTitulo.heroi(r ? r.p : G.novoEstado('', G.visualPadrao()));
+    const sair = (ev) => {
+      if (ev.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(ev.key)) return;
+      if (!document.body.classList.contains('abrindo')) return;
+      ev.preventDefault();
+      $('inicio').removeEventListener('click', sair); document.removeEventListener('keydown', sair);
+      document.body.classList.remove('abrindo');
+      $('abertura').hidden = true;
+      fundoTitulo.heroi(null);
+      const cx = $('caixaInicio');
+      cx.classList.add('entrando'); setTimeout(() => cx.classList.remove('entrando'), 1000);
+    };
+    $('inicio').addEventListener('click', sair); document.addEventListener('keydown', sair);
+    $('toqueIni').focus({ preventScroll: true });
+  }
   function mostrarMenu() {
     const e = G.resumoEspacos().find((x) => x.n === G.espaco && x.p);
     if (!e) { const r = espacoRecente(); if (r) { G.usarEspaco(r); mostrarMenu(); } else abrirNovo(G.espacoLivre() || 1, false); return; }
     $('contInfo').textContent = `${e.p.nome} · ${resumoPers(e.p)}`;
+    viver($('cvCont'), e.p, 44, 52, false);
     mostrarIni('menuInicio');
   }
   function mostrarPers(aviso) {
@@ -508,35 +645,24 @@
     $('persAviso').hidden = !aviso; $('persAviso').textContent = aviso || '';
     $('listaPers').innerHTML = lista.map((e) => {
       if (!e.p) {
-        return `<div class="espaco vazio" data-n="${e.n}"><canvas aria-hidden="true"></canvas><div class="info"><b>Espaço ${e.n} vazio</b><span>${e.quebrado ? 'O personagem guardado aqui não abre.' : 'Nenhum personagem aqui ainda.'}</span></div>`
-          + `<div class="acoes"><button data-a="novo">Criar personagem</button>${e.quebrado ? '<button class="apagar" data-a="apagar">Apagar</button>' : ''}</div></div>`;
+        return `<div class="espaco vazio" data-n="${e.n}"><canvas aria-hidden="true"></canvas><b>Vazio</b><span>Espaço ${e.n}<br>${e.quebrado ? 'não abre' : 'livre'}</span>`
+          + `<div class="acoes"><button data-a="novo">Criar</button>${e.quebrado ? '<button class="apagar" data-a="apagar">Apagar</button>' : ''}</div></div>`;
       }
       const mapa = G.MAPAS[e.p.mapa] ? G.MAPAS[e.p.mapa].nome : '';
-      const onde = [mapa, tempoAtras(e.quando)].filter(Boolean).join(' · ');
-      return `<div class="espaco${e.n === G.espaco ? ' atual' : ''}" data-n="${e.n}"><canvas aria-hidden="true"></canvas><div class="info"><b>${escIni(e.p.nome)}</b><span>${escIni(resumoPers(e.p))}</span><span>${escIni(onde)}</span></div>`
+      const nv = `Nv. ${e.p.nivel}${e.p.classe !== 'aprendiz' || e.p.nivelClasse > 1 ? ` / ${e.p.nivelClasse}` : ''}`;
+      return `<div class="espaco${e.n === G.espaco ? ' atual' : ''}" data-n="${e.n}" title="${escIni(tempoAtras(e.quando))}"><canvas aria-hidden="true"></canvas><b>${escIni(e.p.nome)}</b>`
+        + `<span>${escIni(G.nomeClasse(e.p))}<br>${nv}<br>${escIni(mapa)}</span>`
         + `<div class="acoes"><button class="jogar" data-a="jogar">Jogar</button><button class="apagar" data-a="apagar" aria-label="Apagar ${escIni(e.p.nome)}">Apagar</button></div></div>`;
     }).join('');
-    lista.forEach((e) => { if (e.p) desenharRetrato($('listaPers').querySelector(`.espaco[data-n="${e.n}"] canvas`), e.p); });
+    lista.forEach((e) => viver($('listaPers').querySelector(`.espaco[data-n="${e.n}"] canvas`), e.p || {}, 96, 128, true, !e.p));
     mostrarIni('painelPers');
   }
   // ---------- v0.22.2: criação do boneco ----------
   // A prévia usa a roupa de qualquer classe (o personagem começa como Aprendiz); a aparência vale para todas.
-  const boneco = { visual: G.visualPadrao(), classe: 'aprendiz' };
-  const CLASSES_PREVIA = Object.keys(G.CLASSES);
+  const boneco = { visual: G.visualPadrao() };
   function desenharPrevia() {
-    const cv = $('cvPrevia'), d = Math.min(3, window.devicePixelRatio || 1), W = 104, H = 150;
-    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-    const c = cv.getContext('2d');
-    c.clearRect(0, 0, cv.width, cv.height);
-    // o herói mede 40 x 72 (os 12 de cima são para chapéus altos): fica em pé no centro, pés perto da base
-    const e = Math.min((W - 8) / 40, (H - 6) / 72) * d;
-    c.save();
-    c.fillStyle = 'rgba(60,40,20,.22)'; c.beginPath(); c.ellipse(cv.width / 2, cv.height - 9 * d, 14 * e / 1.6, 3.2 * e / 1.6, 0, 0, Math.PI * 2); c.fill();
-    c.translate(cv.width / 2 - 20 * e, cv.height - 5 * d - 72 * e + 2 * e);
-    c.scale(e, e);
-    try { G.desenharHeroiEm(c, { classe: boneco.classe, visual: boneco.visual }, { classe: boneco.classe, armaDaClasse: true }); } catch (err) { /* sem prévia */ }
-    c.restore();
-    $('prevClasse').textContent = 'Roupa de ' + G.CLASSES[boneco.classe].nome;
+    // v0.22.3: só com a roupa de Aprendiz, a de quem começa (e a faca e a roupa de algodão do começo)
+    viver($('cvPrevia'), G.novoEstado('', boneco.visual), 140, 172, true);
     $('nomePent').textContent = G.nomeAparencia('penteados', boneco.visual.penteado);
     $('nomeBarba').textContent = G.nomeAparencia('barbas', boneco.visual.barba);
     for (const [id, campo] of [['escPele', 'pele'], ['escCabelo', 'cabelo']]) {
@@ -564,11 +690,6 @@
     };
     passo('pentAnt', 'pentProx', A.penteados, 'penteado');
     passo('barbaAnt', 'barbaProx', A.barbas, 'barba');
-    const mudarClasse = (d) => {
-      const i = CLASSES_PREVIA.indexOf(boneco.classe);
-      boneco.classe = CLASSES_PREVIA[(i + d + CLASSES_PREVIA.length) % CLASSES_PREVIA.length]; desenharPrevia();
-    };
-    $('prevAnt').onclick = () => mudarClasse(-1); $('prevProx').onclick = () => mudarClasse(1);
     $('btSortear').onclick = () => {
       const um = (lista) => lista[Math.floor(Math.random() * lista.length)][0];
       // barba em um a cada três sorteios, para não sair quase sempre barbudo
@@ -579,11 +700,11 @@
 
   function abrirNovo(n, comVoltar) {
     espacoNovo = n;
-    boneco.visual = G.visualPadrao(); boneco.classe = 'aprendiz';
+    boneco.visual = G.visualPadrao();
     desenharPrevia();
     $('formTitulo').textContent = G.ESPACOS > 1 ? `Novo personagem · espaço ${n}` : 'Novo personagem';
     $('inNome').value = '';
-    $('inNome').placeholder = 'Aventureiro';
+    $('inNome').placeholder = 'Nome do personagem';
     $('btFormVoltar').hidden = !comVoltar;
     voltarSobre = 'formInicio';
     mostrarIni('formInicio');
@@ -666,8 +787,8 @@
   }
   function fecharInicio() {
     $('inicio').hidden = true; $('hud').hidden = false;
-    document.body.classList.remove('naTela');
-    fundoTitulo.parar();
+    document.body.classList.remove('naTela', 'abrindo');
+    fundoTitulo.parar(); vivos.clear();
     ui.fechar('janOpcoes');
   }
 

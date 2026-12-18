@@ -21,6 +21,26 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.22.3 (tela inicial nova)
+
+- **Abertura com "Toque para começar":**
+  - o nome do jogo aparece grande, com brilho dourado e "Um RPG de aventura" embaixo;
+  - o seu último personagem fica de pé no campo, em frente ao castelo, respirando e piscando (sem nenhum
+    personagem, aparece um Aprendiz);
+  - no toque (ou com Enter no computador), a música começa e o painel sobe deslizando, com os botões entrando um
+    de cada vez.
+- **Cenário vivo:** as bandeiras do castelo balançam, as janelas tremeluzem, passam pássaros e, de vez em quando,
+  cai uma estrela cadente.
+- **Menu novo:**
+  - painel de pergaminho com borda dourada e botões de madeira, cada um com o seu desenho;
+  - o Continuar é verde e mostra o retrato do personagem, que também respira e pisca.
+- **Personagens em cartões:** os 3 espaços lado a lado, cada boneco de corpo inteiro num pedestal de pedra. O
+  espaço vazio mostra uma silhueta com um "+".
+- **Criação do boneco:**
+  - o boneco fica grande no centro, num pedestal, respirando e piscando, e as escolhas ficam em fileiras embaixo;
+  - saíram as setas de roupa das classes: o boneco aparece só com a roupa de Aprendiz, a mesma com que o
+    personagem começa.
+
 ## O que tem na versão 0.22.2 (tela inicial, parte 2 de 2: criação do boneco)
 
 - **Monte o seu boneco ao criar o personagem**, vendo como fica na hora:
@@ -741,7 +761,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.2) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.3) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

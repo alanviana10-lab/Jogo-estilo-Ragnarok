@@ -214,52 +214,86 @@ button{font:inherit;color:inherit}
 .tela{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:20px}
 #morte{background:rgba(30,18,14,.5)}
 #inicio{display:flex;flex-direction:column;align-items:center;background:#2a3c5a;overflow-y:auto;overscroll-behavior:contain}
-/* v0.22.1: tela inicial */
+/* v0.22.1 e v0.22.3: tela inicial */
 #tituloFundo{position:fixed;inset:0;width:100%;height:100%;display:block}
-#caixaInicio{position:relative;margin:auto 0 calc(14px + var(--sb, 0px));padding:18px 18px 16px;background:rgba(251,243,223,.95);box-shadow:0 10px 40px rgba(10,14,30,.55)}
-#logoIni{position:relative;text-align:center;margin:calc(26px + var(--st, 0px)) 0 18px;padding:0 10px}
-#logoIni h1{margin:0;font:700 clamp(38px,11.5vw,64px)/1.02 Cinzel,Georgia,serif;color:#fbe3a0;text-wrap:balance;text-shadow:0 2px 0 #5b3a1a,0 0 2px #5b3a1a,0 6px 18px rgba(10,10,30,.6)}
-#logoIni .orn{margin-top:10px}
-#iniVersao{margin:6px 0 0;font-size:calc(13px * var(--f));font-weight:800;color:rgba(255,242,214,.9);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#logoIni{position:relative;text-align:center;margin:calc(28px + var(--st, 0px)) 0 16px;padding:0 10px;transition:margin .5s}
+#logoIni h1{margin:0;font:700 clamp(36px,11vw,48px)/1 Cinzel,Georgia,serif;color:#fbe3a0;letter-spacing:.5px;text-wrap:balance;text-shadow:0 2px 0 #5b3a1a,0 0 2px #5b3a1a,0 0 28px rgba(255,210,120,.55),0 8px 20px rgba(10,10,30,.6);transition:font-size .5s}
+#logoIni h1 span{display:inline-block;white-space:nowrap}
+#logoIni .orn{display:flex;width:auto;height:auto;align-items:center;justify-content:center;gap:10px;margin:10px 0 0}
+#logoIni .orn i{display:block;width:70px;height:2px;background:linear-gradient(90deg,transparent,#e8c04a)}
+#logoIni .orn i:last-child{transform:scaleX(-1)}
+#logoIni .orn b{width:12px;height:12px;background:#e8a72a;transform:rotate(45deg);border:2px solid #7a4a14}
+#logoIni .sub{margin:9px 0 0;font:700 calc(12px * var(--f)) Cinzel,Georgia,serif;letter-spacing:3px;color:#ffe9c0;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+/* abertura: logo grande, sem painel, "toque para começar" piscando */
+body.abrindo #logoIni{margin-top:calc(48px + var(--st, 0px))}
+body.abrindo #logoIni h1{font-size:clamp(44px,15vw,72px);animation:brilhoLogo 3.2s ease-in-out infinite}
+body.abrindo #logoIni .sub{font-size:calc(15px * var(--f))}
+body.abrindo #caixaInicio{display:none}
+@keyframes brilhoLogo{50%{text-shadow:0 2px 0 #5b3a1a,0 0 2px #5b3a1a,0 0 40px rgba(255,220,140,.95),0 8px 20px rgba(10,10,30,.6)}}
+#abertura{position:fixed;left:0;right:0;bottom:calc(20px + var(--sb, 0px));display:grid;justify-items:center;gap:14px;z-index:1}
+#abertura[hidden]{display:none}
+#toqueIni{padding:12px 28px;border-radius:999px;background:rgba(20,16,34,.55);border:2px solid rgba(232,192,74,.75);color:#fbe3a0;font:900 calc(18px * var(--f)) Nunito,sans-serif;letter-spacing:1px;box-shadow:0 0 22px rgba(255,200,90,.35);cursor:pointer;animation:piscaToque 1.8s ease-in-out infinite}
+@keyframes piscaToque{50%{opacity:.45}}
+#iniVersao{margin:0;font-size:calc(12px * var(--f));font-weight:800;color:rgba(255,240,210,.8);text-shadow:0 1px 3px #000}
+/* painel de pergaminho com borda dourada */
+#caixaInicio{position:relative;margin:auto 0 calc(14px + var(--sb, 0px));padding:16px 14px 14px;border-radius:16px;background:linear-gradient(#fbf3df,#f1e3c0);border:3px solid #6a4426;box-shadow:inset 0 0 0 2px #e8c04a,inset 0 0 0 4px #6a4426,0 12px 40px rgba(10,14,30,.6)}
+#caixaInicio.entrando{animation:sobePainel .55s cubic-bezier(.2,.9,.3,1.1) both}
+#caixaInicio.entrando .menuIni > *,#caixaInicio.entrando #formInicio > *{animation:entraBotao .45s ease-out both}
+#caixaInicio.entrando .menuIni > :nth-child(2),#caixaInicio.entrando #formInicio > :nth-child(2){animation-delay:.08s}
+#caixaInicio.entrando .menuIni > :nth-child(3),#caixaInicio.entrando #formInicio > :nth-child(3){animation-delay:.16s}
+#caixaInicio.entrando .menuIni > :nth-child(4),#caixaInicio.entrando #formInicio > :nth-child(4){animation-delay:.24s}
+#caixaInicio.entrando .menuIni > :nth-child(n+5),#caixaInicio.entrando #formInicio > :nth-child(n+5){animation-delay:.32s}
+@keyframes sobePainel{from{transform:translateY(110%);opacity:.2}}
+@keyframes entraBotao{from{transform:translateY(14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#caixaInicio.entrando,#caixaInicio.entrando *,#toqueIni,body.abrindo #logoIni h1{animation:none!important}}
 body.naTela #janOpcoes{background:#fbf5e6}
-.menuIni{display:grid;gap:10px;text-align:left}
+.menuIni{display:grid;gap:9px;text-align:left}
 .menuIni[hidden]{display:none}
-#btContinuar{display:flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:58px;padding:6px 12px;line-height:1.15}
-#btContinuar small{font-size:calc(13px * var(--f));font-weight:700;opacity:.92}
-.botaoIni{min-height:46px;border-radius:12px;border:2px solid var(--couro);background:#fffaf0;font:900 calc(16px * var(--f)) Nunito,sans-serif;color:var(--tinta);cursor:pointer}
-.botaoIni:active{transform:translateY(2px)}
-.linhaIni{display:flex;gap:8px}
-.linhaIni .botaoIni{flex:1;min-height:42px;font-size:calc(14px * var(--f))}
-.iniT{margin:2px 0 0;font:700 calc(19px * var(--f)) Cinzel,Georgia,serif;color:var(--verde);text-align:center}
+.iniT{margin:0 0 2px;font:700 calc(19px * var(--f)) Cinzel,Georgia,serif;color:var(--verde);text-align:center}
 .iniAviso{margin:0;padding:8px 10px;border-radius:10px;background:#fff1d0;border:2px solid #e2a72a;font-size:calc(13.5px * var(--f));font-weight:700}
-#listaPers{display:grid;gap:8px}
-/* v0.22.2: criação do boneco */
-#criaBoneco{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start}
-#criaBoneco .previa{display:grid;gap:4px;justify-items:center}
-#cvPrevia{width:104px;height:150px;border-radius:12px;border:2px solid rgba(91,70,54,.35);background:radial-gradient(ellipse at 50% 88%,#d9c89c 0,#e9dcb8 32%,#f6edd4 70%)}
-#prevClasse{font-size:calc(13px * var(--f));font-weight:900;text-align:center;line-height:1.15;color:var(--verde)}
-.previa .passo{grid-template-columns:1fr 1fr;gap:6px}
-.opcsBoneco{display:grid;gap:7px}
-.grupoB{display:grid;gap:3px}
-.rotB{font-size:calc(12.5px * var(--f));font-weight:900;color:#5a4a3c}
+/* botões de madeira com filete dourado */
+.madeira{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 14px;border-radius:12px;border:2px solid #3e2614;background:linear-gradient(#9a6a3c,#7a4d28 55%,#64391c);box-shadow:inset 0 0 0 2px rgba(232,192,74,.85),inset 0 3px 0 rgba(255,230,170,.35),0 3px 0 #3e2614;color:#fff1cc;font:900 calc(18px * var(--f)) Nunito,sans-serif;text-shadow:0 1px 0 #3e2614,0 2px 4px rgba(0,0,0,.4);text-align:left;cursor:pointer;line-height:1.15}
+.madeira:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(232,192,74,.85),0 1px 0 #3e2614}
+.madeira svg{flex:0 0 26px;width:26px;height:26px;fill:#ffd873;stroke:#3e2614;stroke-width:1.2}
+.madeira small{display:block;font-size:calc(13px * var(--f));font-weight:700;color:#ffe2a0}
+.madeira.verde{background:linear-gradient(#4f8a62,#2f5d46 55%,#244a37)}
+#cvCont{flex:0 0 44px;width:44px;height:52px;margin:-4px 0;border-radius:8px;background:radial-gradient(circle at 50% 75%,#f3e3b8,#c9a870);box-shadow:inset 0 0 0 2px #e8c04a}
+.linhaIni{display:flex;gap:9px}
+.linhaIni .madeira{justify-content:center;font-size:calc(16px * var(--f))}
+.claroIni{flex:1;width:100%;min-height:42px;border-radius:12px;border:2px solid var(--couro);background:#fffaf0;font:900 calc(15px * var(--f)) Nunito,sans-serif;color:var(--tinta);cursor:pointer}
+.claroIni:active{transform:translateY(2px)}
+/* personagens em cartões */
+#listaPers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.espaco{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 5px;border-radius:12px;background:#fffaf0;border:2px solid rgba(91,70,54,.45);text-align:center;min-width:0}
+.espaco.atual{border-color:var(--verde);background:#eef7ee;box-shadow:0 0 0 2px var(--verde)}
+.espaco canvas{width:96px;max-width:100%;height:128px}
+.espaco b{max-width:100%;font-size:calc(16px * var(--f));font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.espaco span{font-size:calc(12px * var(--f));color:#5a4a3c;line-height:1.25}
+.espaco .acoes{display:grid;gap:2px;width:100%;margin-top:auto}
+.espaco .acoes button{width:100%;min-height:34px;border-radius:9px;border:2px solid #3e2614;font:900 calc(14px * var(--f)) Nunito,sans-serif;color:#fff1cc;cursor:pointer;background:linear-gradient(#4f8a62,#2f5d46);box-shadow:inset 0 0 0 1px rgba(232,192,74,.8)}
+.espaco.vazio .acoes button[data-a="novo"]{background:linear-gradient(#9a6a3c,#7a4d28)}
+.espaco .acoes .apagar{min-height:26px;background:none;border:0;box-shadow:none;color:#a3322a;font-size:calc(12.5px * var(--f));text-decoration:underline}
+/* criação do boneco */
+#formInicio{gap:8px}
+/* criando: o nome do jogo fica pequeno para caber tudo no celular */
+body:has(#formInicio:not([hidden])):not(.abrindo) #logoIni{margin:calc(14px + var(--st, 0px)) 0 10px}
+body:has(#formInicio:not([hidden])):not(.abrindo) #logoIni h1{font-size:clamp(26px,8vw,34px)}
+body:has(#formInicio:not([hidden])):not(.abrindo) #logoIni .orn,body:has(#formInicio:not([hidden])):not(.abrindo) #logoIni .sub{display:none}
+#criaBoneco{display:grid}
+#cvPrevia{justify-self:center;width:140px;height:172px}
+.fila{display:grid;grid-template-columns:minmax(76px,30%) minmax(0,1fr);align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(91,70,54,.35)}
+.rotB{font-size:calc(14px * var(--f));font-weight:900;color:#5a4a3c}
 .passo{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:4px;width:100%}
-.passo span{text-align:center;font-weight:900;font-size:calc(14px * var(--f));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.passo button{height:34px;border-radius:10px;border:2px solid var(--couro);background:#fffaf0;color:var(--tinta);font-size:14px;cursor:pointer;padding:0}
+.passo span{text-align:center;font-weight:900;font-size:calc(15px * var(--f));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.passo button{height:32px;border-radius:9px;border:2px solid #3e2614;background:linear-gradient(#9a6a3c,#7a4d28);color:#ffe2a0;font-size:13px;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(232,192,74,.6)}
 .passo button:active{transform:translateY(2px)}
 .cores{display:flex;flex-wrap:wrap;gap:6px}
 .cores button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(42,29,21,.55);padding:0;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .cores button[aria-pressed="true"]{outline:3px solid var(--verde);outline-offset:2px}
-#btSortear{min-height:38px;font-size:calc(14px * var(--f))}
-.espaco{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border:2px solid rgba(91,70,54,.35);border-radius:12px;background:#fffaf0}
-.espaco.atual{border-color:var(--verde);background:#eef7ee}
-.espaco canvas{grid-row:span 2;width:56px;height:64px;border-radius:8px;background:radial-gradient(circle at 50% 70%,#e9dcb8,#cdbd92)}
-.espaco .info b{display:block;font-size:calc(16px * var(--f));font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.espaco .info span{display:block;font-size:calc(12.5px * var(--f));color:#5a4a3c;line-height:1.3}
-.espaco .acoes{display:flex;gap:6px}
-.espaco .acoes button{flex:1;min-height:38px;border-radius:10px;border:2px solid var(--couro);font:900 calc(14px * var(--f)) Nunito,sans-serif;cursor:pointer;background:#fffaf0;color:var(--tinta)}
-.espaco .acoes .jogar{background:var(--verde);color:var(--perg)}
-.espaco .acoes .apagar{flex:0 0 auto;padding:0 10px;color:#a3322a}
-.espaco.vazio canvas{opacity:.35}
+.linhaNome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.linhaNome input{margin:0}
+#btSortear{width:auto;min-height:46px;padding:0 12px;font-size:calc(15px * var(--f))}
+#btJogar{justify-content:center;height:auto}
 .sobreTxt{font-size:calc(14px * var(--f));line-height:1.4}
 .sobreTxt p{margin:0 0 8px}.sobreTxt ul{margin:0 0 8px;padding-left:20px}
 .sobreVer{color:#6b5a4a;font-size:calc(12.5px * var(--f))}
@@ -587,47 +621,44 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
 <div id="inicio" class="tela">
   <canvas id="tituloFundo" aria-hidden="true"></canvas>
   <header id="logoIni">
-    <h1>Reinos de Elúria</h1>
-    <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7H48M72 7H118" stroke="#f3d48a" stroke-width="1.5"/><path d="M60 1L66 7L60 13L54 7Z" fill="#e2a72a" stroke="#5b3a1a" stroke-width="1.5"/></svg>
-    <p id="iniVersao">Carregando…</p>
+    <h1><span>Reinos de</span> <span>Elúria</span></h1>
+    <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="sub">Um RPG de aventura</p>
   </header>
-  <div class="caixa painel" id="caixaInicio">
+  <!-- v0.22.3: abertura (toque para começar) -->
+  <div id="abertura" hidden>
+    <button type="button" id="toqueIni">Toque para começar</button>
+    <p id="iniVersao">Carregando…</p>
+  </div>
+  <div class="caixa" id="caixaInicio">
     <p id="carregando">Carregando o mundo…</p>
     <!-- v0.22.1: menu principal -->
     <div id="menuInicio" class="menuIni" hidden>
-      <button id="btContinuar" class="primario"><span>Continuar</span><small id="contInfo"></small></button>
-      <button id="btNovoJogo" class="botaoIni">Novo jogo</button>
-      <button id="btPersonagens" class="botaoIni">Personagens</button>
-      <div class="linhaIni"><button id="btIniOpc" class="botaoIni">Opções</button><button id="btSobre" class="botaoIni">Sobre</button></div>
+      <button id="btContinuar" class="madeira verde"><canvas id="cvCont" aria-hidden="true"></canvas><span>Continuar<small id="contInfo"></small></span></button>
+      <button id="btNovoJogo" class="madeira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>Novo jogo</button>
+      <button id="btPersonagens" class="madeira"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><circle cx="16.5" cy="8" r="3.5"/><path d="M1.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5zM12 20c.3-3.6 1.8-5.6 4.5-6.5 3.5 0 6 2.5 6 6.5z"/></svg>Personagens</button>
+      <div class="linhaIni"><button id="btIniOpc" class="madeira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 3 2.4 1.2 2.7-1.6 2.8 2.8-1.6 2.7L22 12.4V14l-3 .6-1.2 2.4 1.6 2.7-2.8 2.8-2.7-1.6L11.5 22H10l-.6-3-2.4-1.2-2.7 1.6-2.8-2.8 1.6-2.7L2 11.5V10l3-.6 1.2-2.4L4.6 4.3l2.8-2.8 2.7 1.6zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>Opções</button><button id="btSobre" class="madeira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4c3-1 6-1 9 1 3-2 6-2 9-1v15c-3-1-6-1-9 1-3-2-6-2-9-1z"/></svg>Sobre</button></div>
     </div>
-    <!-- lista dos 3 espaços -->
+    <!-- os 3 espaços, em cartões -->
     <div id="painelPers" class="menuIni" hidden>
-      <h3 class="iniT">Personagens</h3>
+      <h3 class="iniT">Seus personagens</h3>
       <p class="iniAviso" id="persAviso" hidden></p>
       <div id="listaPers"></div>
-      <button id="btPersVoltar" class="secundario">Voltar</button>
+      <button id="btPersVoltar" class="claroIni">Voltar</button>
     </div>
     <!-- novo personagem -->
     <form id="formInicio" hidden>
       <p class="iniT" id="formTitulo">Novo personagem</p>
       <div id="criaBoneco">
-        <div class="previa">
-          <canvas id="cvPrevia" role="img" aria-label="Como o personagem vai ficar"></canvas>
-          <div class="passo"><button type="button" id="prevAnt" aria-label="Roupa da classe anterior">◀</button><button type="button" id="prevProx" aria-label="Roupa da próxima classe">▶</button></div>
-          <b id="prevClasse" aria-live="polite">Roupa de Aprendiz</b>
-        </div>
-        <div class="opcsBoneco">
-          <div class="grupoB"><span class="rotB">Pele</span><div class="cores" id="escPele" role="group" aria-label="Cor da pele"></div></div>
-          <div class="grupoB"><span class="rotB">Cabelo</span><div class="passo"><button type="button" id="pentAnt" aria-label="Penteado anterior">◀</button><span id="nomePent">Curto</span><button type="button" id="pentProx" aria-label="Próximo penteado">▶</button></div></div>
-          <div class="grupoB"><span class="rotB">Cor do cabelo</span><div class="cores" id="escCabelo" role="group" aria-label="Cor do cabelo"></div></div>
-          <div class="grupoB"><span class="rotB">Barba</span><div class="passo"><button type="button" id="barbaAnt" aria-label="Barba anterior">◀</button><span id="nomeBarba">Sem barba</span><button type="button" id="barbaProx" aria-label="Próxima barba">▶</button></div></div>
-          <button type="button" id="btSortear" class="botaoIni">Sortear</button>
-        </div>
+        <canvas id="cvPrevia" role="img" aria-label="Como o personagem vai ficar"></canvas>
+        <div class="fila"><span class="rotB">Pele</span><div class="cores" id="escPele" role="group" aria-label="Cor da pele"></div></div>
+        <div class="fila"><span class="rotB">Cabelo</span><div class="passo"><button type="button" id="pentAnt" aria-label="Penteado anterior">◀</button><span id="nomePent">Curto</span><button type="button" id="pentProx" aria-label="Próximo penteado">▶</button></div></div>
+        <div class="fila"><span class="rotB">Cor do cabelo</span><div class="cores" id="escCabelo" role="group" aria-label="Cor do cabelo"></div></div>
+        <div class="fila"><span class="rotB">Barba</span><div class="passo"><button type="button" id="barbaAnt" aria-label="Barba anterior">◀</button><span id="nomeBarba">Sem barba</span><button type="button" id="barbaProx" aria-label="Próxima barba">▶</button></div></div>
       </div>
-      <label>Nome do personagem<input id="inNome" maxlength="16" autocomplete="off" spellcheck="false"></label>
-      <button id="btJogar" class="primario" type="submit">Começar a aventura</button>
-      <div class="linhaIni" id="formLinks"><button type="button" id="btFormVoltar" class="botaoIni">Voltar</button><button type="button" id="btFormOpc" class="botaoIni">Opções</button><button type="button" id="btFormSobre" class="botaoIni">Sobre</button></div>
-      <p class="dica">Toque no chão para andar e num monstro para atacar.</p>
+      <div class="linhaNome"><input id="inNome" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Nome do personagem" aria-label="Nome do personagem"><button type="button" id="btSortear" class="madeira">🎲 Sortear</button></div>
+      <button id="btJogar" class="madeira verde" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Começar a aventura</button>
+      <div class="linhaIni" id="formLinks"><button type="button" id="btFormVoltar" class="claroIni">Voltar</button><button type="button" id="btFormOpc" class="claroIni">Opções</button><button type="button" id="btFormSobre" class="claroIni">Sobre</button></div>
     </form>
     <!-- sobre o jogo -->
     <div id="painelSobre" class="menuIni" hidden>
@@ -644,13 +675,13 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
         <p>O jogo salva sozinho. Cada um dos 3 espaços guarda um personagem.</p>
         <p class="sobreVer" id="sobreVer"></p>
       </div>
-      <button id="btSobreVoltar" class="secundario">Voltar</button>
+      <button id="btSobreVoltar" class="claroIni">Voltar</button>
     </div>
     <!-- confirmação (apagar, abrir arquivo) -->
     <div id="confIni" class="menuIni" hidden role="alertdialog" aria-labelledby="confTexto">
       <p id="confTexto"></p>
       <button id="confSim" class="primario"></button>
-      <button id="confNao" class="secundario">Cancelar</button>
+      <button id="confNao" class="claroIni">Cancelar</button>
     </div>
   </div>
 </div>
