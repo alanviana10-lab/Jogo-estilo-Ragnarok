@@ -48,7 +48,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
-| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.3) |
+| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.4) |
 
 ---
 
@@ -1949,4 +1949,11 @@ Os 33 monstros comuns e o `toquinhoToco` (Toquinho disfarçado) continuam em có
 - Linhas com menos de 1,2 em `contorno` são detalhe (boca) e ficam como eram. Sobrancelhas também.
 - As cartas usam o mesmo desenho, então mudam junto.
 - Monstro novo: ponha a cor dele em `FINOS`. Traço feito à mão (`c.stroke()`) deve usar `corLinha()` e `espessura(lw)`.
-- Herói, moradores, companheiros, árvores e objetos ainda usam o contorno grosso (`OUT`).
+
+### 30.5 Contorno fino nas pessoas e montarias (v0.23.4)
+
+- `pessoa` e `montaria` passam por `comLinhaFina`, que liga `tomLinha` com `LINHA_GENTE` (marrom quente).
+- A cor é uma só para todos, porque o herói troca de roupa, chapéu e tinta.
+- Se `tomLinha` já tem cor (Saqueador, Escudeiro, Mineiro, Cavaleiro Caído), ela é mantida.
+- Traço duplo (escuro por baixo, cor por cima): a parte escura que sobra dos lados fica com 60% da largura.
+- Companheiros, árvores, objetos e ícones de itens ainda usam o contorno grosso (`OUT`).

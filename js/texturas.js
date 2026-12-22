@@ -522,7 +522,15 @@
   //      chapeu, corChapeu, corPena, arma, barba, barbaLonga, cabeloLongo, penteado ('rabo', 'coque' ou 'trancas'),
   //      asas, rosto, corRosto, velho, bravo, cicatriz, olhosAcesos (cor), ombreiras (cor do metal), metal (peito de armadura),
   //      barra (barra bordada da túnica), avental (couro), contas (colar), frascos ([cores]), bolsa (cor) }
-  function pessoa(c, o) {
+  // v0.23.4: herói, moradores e montarias: uma linha só para todos, marrom quente (os monstros com corpo de gente têm a deles)
+  const LINHA_GENTE = '#3d251c';
+  function comLinhaFina(fn) {
+    if (tomLinha) return fn();
+    tomLinha = LINHA_GENTE;
+    try { return fn(); } finally { tomLinha = null; }
+  }
+  function pessoa(c, o) { comLinhaFina(() => corpoPessoa(c, o)); }
+  function corpoPessoa(c, o) {
     const pele = o.pele || '#f0c6a0', cab = o.cabelo || '#6b3e22';
     const capuz = o.chapeu === 'capuz' || o.chapeu === 'lobo' || o.chapeu === 'coruja';
     if (o.asas) pesAsas(c);
@@ -660,7 +668,7 @@
           const ca = Math.cos(a), sa = Math.sin(a);
           poli(c, [[34 + ca * 4.2 - sa * 1.1, cy + sa * 4.2 + ca * 1.1], [34 + ca * 6.2, cy + sa * 6.2], [34 + ca * 4.2 + sa * 1.1, cy + sa * 4.2 - ca * 1.1]]); pinta(c, '#e8c04a', 0.9);
         }
-        c.strokeStyle = OUT; c.lineWidth = 3.1; circ(c, 34, cy, 4); c.stroke();
+        c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 2.5 : 3.1; circ(c, 34, cy, 4); c.stroke();
         c.strokeStyle = '#e8c04a'; c.lineWidth = 1.5; c.stroke();
         c.strokeStyle = 'rgba(255,250,220,.85)'; c.lineWidth = 0.55; c.beginPath(); c.arc(34, cy, 4, Math.PI * 0.7, Math.PI * 1.3); c.stroke();
         joia(c, 34, cy, 2.4, '#9a5ae0');
@@ -833,7 +841,7 @@
       const b = o.bolsa;
       const fb = () => { c.beginPath(); c.moveTo(12.8, 42.6); c.quadraticCurveTo(10.6, 46.4, 13.2, 48); c.quadraticCurveTo(15.2, 48.9, 17.2, 48); c.quadraticCurveTo(19.6, 46.4, 17.4, 42.6); c.closePath(); };
       volume(c, fb, b, [10.6, 42.6, 9, 6.3], { lw: 1.2, luz: 0.35, sombra: 0.45, brilho: 0.6, baixo: 0.2 });
-      c.strokeStyle = OUT; c.lineWidth = 1.6; c.beginPath(); c.moveTo(12.6, 43.4); c.quadraticCurveTo(15.1, 44.4, 17.6, 43.4); c.stroke();
+      c.strokeStyle = corLinha(); c.lineWidth = espessura(1.6); c.beginPath(); c.moveTo(12.6, 43.4); c.quadraticCurveTo(15.1, 44.4, 17.6, 43.4); c.stroke();
       c.strokeStyle = '#e8c04a'; c.lineWidth = 0.7; c.stroke();
       joia(c, 15.1, 46, 1.15, '#e8c04a');
     }
@@ -1175,7 +1183,7 @@
     });
     borda(c, forma, 0.9, 1, 'rgba(255,255,235,.3)', 1);
     contorno(c, forma, 1.9);
-    if (barra) { abertura(); c.strokeStyle = OUT; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = barra; c.lineWidth = 1.2; c.stroke(); }
+    if (barra) { abertura(); c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 2.04 : 2.6; c.stroke(); c.strokeStyle = barra; c.lineWidth = 1.2; c.stroke(); }
   }
 
   function pesChapeu(c, o) {
@@ -1308,7 +1316,7 @@
     }
     if (ch === 'aureola') {
       c.fillStyle = radial(c, 20, 1.6, 12, [[0, 'rgba(255,240,170,.45)'], [1, 'rgba(255,240,170,0)']]); ell(c, 20, 1.6, 12, 5); c.fill();
-      c.strokeStyle = OUT; c.lineWidth = 3.2; ell(c, 20, 1.6, 9, 2.6); c.stroke();
+      c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 2.7 : 3.2; ell(c, 20, 1.6, 9, 2.6); c.stroke();
       c.strokeStyle = grad(c, -1, 4.2, '#fff8cc', '#e8a828'); c.lineWidth = 1.9; c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.8; c.beginPath(); c.ellipse(20, 1.6, 9, 2.6, 0, 2.2, 2.9); c.stroke();
     }
@@ -1328,7 +1336,7 @@
         joia(c, px, py - 4.1, 0.75, veludo ? sombreia('#fbf6ea', 0.2) : sombreia(ouro, 0.1));
       }
       c.beginPath(); c.ellipse(20, yt, rx, ry, 0, Math.PI, 0);
-      c.strokeStyle = OUT; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = sombreia(ouro, 0.4); c.lineWidth = 1.2; c.stroke();
+      c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 2.16 : 2.8; c.stroke(); c.strokeStyle = sombreia(ouro, 0.4); c.lineWidth = 1.2; c.stroke();
       if (veludo) {
         // capa de veludo dentro da coroa, com dobras e uma bola de ouro em cima
         const cv = sombreia(o.corChapeu, 0.08);
@@ -1408,7 +1416,7 @@
       // palha saindo por baixo da aba
       c.lineCap = 'round';
       for (const [x0, y0, x1, y1] of [[6.6, 13, 5.2, 17.6], [8.4, 13.6, 8, 18.4], [10.4, 13.8, 10.8, 17.8], [29.6, 13.8, 29.2, 17.8], [31.6, 13.6, 32.2, 18.2], [33.4, 13, 34.8, 17]]) {
-        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = OUT; c.lineWidth = 1.7; c.stroke(); c.strokeStyle = '#e8c860'; c.lineWidth = 0.75; c.stroke();
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 1.32 : 1.7; c.stroke(); c.strokeStyle = '#e8c860'; c.lineWidth = 0.75; c.stroke();
       }
       const trama = () => { c.fillStyle = rgba(sombreia(cp, 0.5), 0.35); for (let i = 0; i < 26; i++) for (let j = 0; j < 14; j++) c.fillRect(3 + i * 1.35 + (j % 2) * 0.68, -2 + j * 1.35, 0.5, 0.5); };
       const fa = () => { c.beginPath(); c.moveTo(3.4, 12.4); c.bezierCurveTo(3.8, 9, 12, 8.6, 20, 8.8); c.bezierCurveTo(28, 8.6, 36.2, 9.2, 36.6, 12.6); c.bezierCurveTo(36.8, 15, 35.2, 15.8, 33.2, 15); c.bezierCurveTo(26.6, 13.2, 13.4, 13.2, 6.8, 15.2); c.bezierCurveTo(4.6, 15.8, 3.2, 14.6, 3.4, 12.4); c.closePath(); };
@@ -1646,7 +1654,7 @@
     if (o.rosto === 'oculos') {
       c.fillStyle = 'rgba(200,230,255,.3)'; for (const x of [16.2, 23.8]) { circ(c, x, 18.9, 2.9); c.fill(); }
       const armacao = () => { c.beginPath(); c.arc(16.2, 18.9, 3.2, 0, TAU); c.moveTo(27, 18.9); c.arc(23.8, 18.9, 3.2, 0, TAU); c.moveTo(19.4, 18.4); c.quadraticCurveTo(20, 17.6, 20.6, 18.4); c.moveTo(13, 18.4); c.lineTo(10.6, 17.8); c.moveTo(27, 18.4); c.lineTo(29.4, 17.8); };
-      armacao(); c.strokeStyle = OUT; c.lineWidth = 2.3; c.stroke(); c.strokeStyle = cr; c.lineWidth = 1.1; c.stroke();
+      armacao(); c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 1.82 : 2.3; c.stroke(); c.strokeStyle = cr; c.lineWidth = 1.1; c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 0.6; for (const x of [16.2, 23.8]) { c.beginPath(); c.moveTo(x - 1.7, 18.6); c.lineTo(x - 0.5, 17.2); c.stroke(); }
     }
     // v0.20.7: óculos escuros, tapa-olho, bigode, máscara e lenço com luz, sombra e os detalhes dos ícones
@@ -1702,7 +1710,7 @@
         const fo = () => { c.beginPath(); c.moveTo(X(1.9), y - 0.1); c.quadraticCurveTo(X(4.8), y - 4.6, X(8.2), y - 0.6); c.quadraticCurveTo(X(4.9), y + 4, X(1.9), y - 0.1); c.closePath(); };
         fo(); c.fillStyle = pele; c.fill();
         dentro(c, fo, () => pesOlhos(c, o));
-        fo(); c.strokeStyle = OUT; c.lineWidth = 1.25; c.stroke(); c.strokeStyle = '#e8c04a'; c.lineWidth = 0.5; c.stroke();
+        fo(); c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 0.95 : 1.25; c.stroke(); c.strokeStyle = '#e8c04a'; c.lineWidth = 0.5; c.stroke();
         joia(c, X(10.2), y - 5.1 * sy, 0.65, '#e8c04a');
       }
       joia(c, 20, y - 2.3, 0.9, '#ff8ad2');
@@ -2113,7 +2121,8 @@
   // pescoço são uma forma só, com manta, sela, arreio e rédeas até a mão direita do herói (47,5; 49,6). A perna do herói
   // aparece no estribo (o: as cores dele; com saia, a túnica cai sobre o flanco). desenharCavaleiro() desenha o herói em
   // (16, 6). Cascos e patas acabam em y = 75,6, onde fica o chão (G.origemHeroi).
-  function montaria(c, tipo, desenharCavaleiro, o = {}) {
+  function montaria(c, tipo, desenharCavaleiro, o) { comLinhaFina(() => corpoMontaria(c, tipo, desenharCavaleiro, o)); }
+  function corpoMontaria(c, tipo, desenharCavaleiro, o = {}) {
     const T = {
       cavalo: { cor: '#8a5a32', crina: '#3a2418', claro: '#f4ead6' },
       cervo: { cor: '#b07c50', crina: '#7a5232', claro: '#f4ead6' },
@@ -2272,7 +2281,7 @@
       const [a, b, n0, n1] = bicho === 'cavalo' ? [[61.4, 38.8], [65.8, 48.2], [65.2, 46], [72, 46.4]] : bicho === 'cervo' ? [[60, 39.8], [65, 46.4], [64.6, 44.6], [71, 44.2]] : [[60.6, 41.2], [66.2, 48], [65.6, 46.2], [72.6, 45.2]];
       c.lineCap = 'butt';
       for (const [p, q] of [[a, b], [n0, n1]]) {
-        c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke(); c.strokeStyle = '#7a2f3a'; c.lineWidth = 0.8; c.stroke();
+        c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 1.28 : 1.6; c.stroke(); c.strokeStyle = '#7a2f3a'; c.lineWidth = 0.8; c.stroke();
       }
       c.lineCap = 'round';
     } });
@@ -2330,7 +2339,7 @@
       volume(c, () => rr(c, 32.8, 59.6, 6, 2, 0.8), bota, [32.8, 59.6, 6, 2], { lw: 1.1, luz: 0.45, brilho: 0, baixo: 0 });
     }
     c.beginPath(); c.moveTo(34.4, o.saia ? 62.8 : 63.2); c.lineTo(33.8, 66.6); c.lineTo(40, 66.6); c.lineTo(39.2, o.saia ? 62.8 : 63.2);
-    c.strokeStyle = OUT; c.lineWidth = 1.7; c.stroke(); c.strokeStyle = '#cfd5dc'; c.lineWidth = 0.8; c.stroke();
+    c.strokeStyle = corLinha(); c.lineWidth = tomLinha ? 1.34 : 1.7; c.stroke(); c.strokeStyle = '#cfd5dc'; c.lineWidth = 0.8; c.stroke();
     // ----- rédeas: do freio até a mão direita do herói -----
     traco(c, () => { c.beginPath(); c.moveTo(freio[0], freio[1]); c.quadraticCurveTo((freio[0] + 48.6) / 2, freio[1] + 6, 48.6, 50.2); }, 0.75, '#6b3a22');
     joia(c, freio[0], freio[1], 0.85, '#e8c04a');
@@ -4432,8 +4441,8 @@
   }
   // Traços com contorno que se juntam (galhos, galhada, palha): primeiro todos os contornos, depois as cores
   function ramos(c, lista, cor, luz) {
-    c.strokeStyle = OUT;
-    for (const [cam, lw] of lista) { cam(); c.lineWidth = lw + 1.7; c.stroke(); }
+    c.strokeStyle = corLinha();
+    for (const [cam, lw] of lista) { cam(); c.lineWidth = lw + (tomLinha ? 1.2 : 1.7); c.stroke(); }
     c.strokeStyle = cor;
     for (const [cam, lw] of lista) { cam(); c.lineWidth = lw; c.stroke(); }
     if (!luz) return;

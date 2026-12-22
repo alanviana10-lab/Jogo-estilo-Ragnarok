@@ -21,6 +21,13 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.4 (contorno fino nas pessoas)
+
+- **Herói, moradores e montarias com contorno mais fino,** como os monstros:
+  - a linha tem cerca de metade da grossura e é marrom quente;
+  - vale para todas as classes, chapéus, enfeites de rosto, armas na mão e penteados, e para o boneco da tela inicial.
+- O rosto e o cabelo aparecem melhor.
+
 ## O que tem na versão 0.23.3 (contorno fino nos monstros)
 
 - **33 monstros comuns com contorno mais fino,** para combinar com os chefes novos:
@@ -797,7 +804,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.3) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.4) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
