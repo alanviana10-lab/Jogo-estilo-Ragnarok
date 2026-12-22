@@ -19,5 +19,10 @@ window.ELURIA_TROCAS = [
   'novas/templo.png',
   'novas/torre.png',
   'novas/fonte.png',
+  'novas/reiGosma.png',
+  'novas/rainhaVespa.png',
+  'novas/colosso.png',
+  'novas/serpe.png',
+  'novas/tita.png',
   // 'novas/gosminha.png',   ← exemplo: tire as duas barras do começo da linha para valer
 ];

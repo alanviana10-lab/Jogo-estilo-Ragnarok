@@ -21,6 +21,16 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.1 (chefes novos)
+
+- **Os 5 chefes têm arte nova:**
+  - Rei Gosma: gosma transparente com bolhas e moedas dentro, e coroa trabalhada;
+  - Rainha Vespa: gola de pelo, asas com brilho e olhar de rainha;
+  - Colosso de Âmbar: pedras empilhadas, rachaduras de âmbar aceso e cristais;
+  - Serpe de Cristal: corpo de cristal facetado;
+  - Titã da Fonte: mármore com emendas de ouro, ombreiras, cinto e braceletes.
+- Tamanho, vida, ataques e prêmios continuam iguais.
+
 ## O que tem na versão 0.23.0 (prédios novos)
 
 - **Os prédios de Valdora têm arte nova:** casas vermelha, azul e verde, templo, torre e fonte.
@@ -771,7 +781,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.0) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.1) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

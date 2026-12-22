@@ -48,7 +48,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
-| **v0.23** | **Prédios com imagens prontas (casas, templo, torre e fonte)** | ✅ No jogo (v0.23.0) |
+| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 e v0.23.1) |
 
 ---
 
@@ -1898,7 +1898,9 @@ Feita a partir das imagens de prévia aprovadas.
 
 ---
 
-## 30. Prédios com imagens prontas (v0.23.0)
+## 30. Prédios e chefes com imagens prontas (v0.23)
+
+### 30.1 Prédios (v0.23.0)
 
 São as primeiras imagens do jogo que não vêm de código. Usam a troca de imagens da v0.19.4.
 
@@ -1918,3 +1920,13 @@ losango de `sombraPredio`. São 4 pontos por unidade (o jogo usa 2 no celular e 
 - A reserva só é baixada quando o navegador não deixa usar os PNG (`file://` ou moldura protegida).
 - Depois de trocar uma imagem ou mudar a lista, rode `node assets/embutir.js`.
 - Sem PNG e sem reserva, o jogo usa o desenho em código.
+
+### 30.2 Chefes (v0.23.1)
+
+`reiGosma`, `rainhaVespa`, `colosso`, `serpe` e `tita`, em `assets/novas/`.
+- Mesmo personagem, pose e lado para onde olha; mais detalhes que o desenho em código.
+- **Encaixe:** a imagem não é esticada. Ela ocupa a mesma área da original, com os pés na mesma altura e o centro no
+  mesmo lugar, sem sair da tela do desenho.
+- São 4 pontos por unidade em cor cheia: com 256 cores, a gosma ficava com faixas.
+- O `colosso` foi clareado (gama 0,78 e cor 12% mais forte) para se destacar do chão das Colinas.
+- A sombra no chão continua sendo a do jogo.
