@@ -2529,6 +2529,7 @@
 
     numero(e, txt, cor, grande) {
       const p = G.iso(e.gx, e.gy);
+      if (e.nomeTxt && e.nomeTxt.active) return this.numeroComNome(e, String(txt), cor, grande, p);
       // v0.19.1: palavras (Lento, Envenenado, Bloqueou…) sobem um pouco mais alto se já houver outra no ar
       let dy = 0;
       if (typeof txt === 'string' && isNaN(txt)) {
@@ -2542,6 +2543,31 @@
       }).setOrigin(0.5).setDepth(1e6);
       if (grande) { t.setScale(0.5); this.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); }
       this.tweens.add({ targets: t, y: t.y - 36, alpha: 0, delay: 250, duration: 750, ease: 'Cubic.easeIn', onComplete: () => t.destroy() });
+    }
+
+    // v0.23.2: quem tem o nome em cima (chefes): o "!" fica acima do nome; os números saem pela direita do corpo e
+    // as palavras pela esquerda, e param antes de chegar no nome
+    numeroComNome(e, txt, cor, grande, p) {
+      const base = e.nomeTxt.y, alerta = /^!+$/.test(txt), num = /^[+-]?\d/.test(txt), lado = num ? 1 : -1;
+      const alt = p.y + e.oy - base; // do chão até o nome
+      const t = this.add.text(p.x, base, txt, {
+        fontFamily: FONTE, fontSize: alerta || grande ? '26px' : '18px', fontStyle: '900', color: cor,
+        stroke: '#2a1d15', strokeThickness: 4, resolution: 2,
+      }).setOrigin(0.5).setDepth(1e6);
+      const meia = t.height / 2;
+      let x = p.x, y = base - e.nomeTxt.height - meia + 4, sobe = 14;
+      if (!alerta) {
+        // vários de uma vez: cada um nasce um pouco mais baixo que o anterior ainda no ar
+        const agora = this.time.now, fila = num ? 'numerosAr' : 'palavrasAr';
+        e[fila] = (e[fila] || []).filter((q) => q > agora);
+        const k = e[fila].length % 4; e[fila].push(agora + (num ? 350 : 700));
+        x += lado * (e.spr.displayWidth * 0.36 + t.width / 2) + (num ? rand(-4, 4) : 0);
+        y = base + alt * 0.42 + k * 18;
+        sobe = Phaser.Math.Clamp(y - meia - base - 4, 0, 36);
+      }
+      t.setPosition(x, y);
+      if (grande) { t.setScale(0.5); this.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); }
+      this.tweens.add({ targets: t, x: alerta ? x : x + lado * 14, y: y - sobe, alpha: 0, delay: alerta ? 500 : 250, duration: 750, ease: 'Cubic.easeIn', onComplete: () => t.destroy() });
     }
 
     faiscas(e, n) {

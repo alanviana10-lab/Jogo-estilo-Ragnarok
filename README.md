@@ -21,6 +21,14 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.2 (textos nos chefes)
+
+- **O nome do chefe fica sempre livre:**
+  - o "!" de quando ele percebe você aparece acima do nome;
+  - os números de dano saem pela direita do corpo, e palavras como "Errou" e "Imune", pela esquerda;
+  - vários textos ao mesmo tempo ficam um embaixo do outro, sem se misturar.
+- Nos outros monstros, nada mudou.
+
 ## O que tem na versão 0.23.1 (chefes novos)
 
 - **Os 5 chefes têm arte nova:**
@@ -781,7 +789,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).
