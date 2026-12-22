@@ -49,6 +49,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
 | **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.5) |
+| **v0.24** | **Lançamento no itch.io** | Pacote pronto (v0.24.0) |
 
 ---
 
@@ -1963,3 +1964,12 @@ Os 33 monstros comuns e o `toquinhoToco` (Toquinho disfarçado) continuam em có
 - `afinar(lista, grossura)` liga `tomLinha` e `fina` durante cada desenho.
 - Tronco de árvore: `contornoCom(..., LINHA_TRONCO)`, para não ficar com a linha verde da copa.
 - Continuam com `OUT`: `muro`, `muroX` e `muroY` (encaixe sem emenda), ícones de itens e efeitos.
+
+## 31. Lançamento (v0.24.0)
+
+- `lib/fontes.css`: Cinzel 700 e Nunito variável (só letras latinas), em base64, para funcionar também em `file://` e em moldura.
+- `lib/LICENCAS.txt`: Phaser (MIT), Cinzel e Nunito (SIL OFL 1.1). Vai dentro do pacote.
+- `itch/empacotar.js`: lê os arquivos usados no `index.html` e em `assets/trocas.js`, confere que nada vem de fora e monta
+  o ZIP com o `index.html` na raiz. O ZIP não entra no git.
+- O save fica em `localStorage`, separado por site. Para levar um personagem de um site a outro: "Salvar em arquivo" e
+  "Abrir arquivo".

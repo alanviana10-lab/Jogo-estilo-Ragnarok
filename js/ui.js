@@ -575,7 +575,7 @@
     };
   })();
 
-  const PAINEIS_INI = ['menuInicio', 'painelPers', 'formInicio', 'painelSobre', 'confIni'];
+  const PAINEIS_INI = ['menuInicio', 'painelPers', 'formInicio', 'painelSobre', 'painelCred', 'confIni'];
   let espacoNovo = 1, voltarSobre = 'menuInicio', inicioLigado = false;
   const escIni = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const naTela = () => !$('inicio').hidden;
@@ -604,7 +604,7 @@
   ui.telaInicio = function () {
     $('carregando').hidden = true;
     $('iniVersao').textContent = 'Versão ' + G.VERSAO;
-    $('sobreVer').textContent = `Reinos de Elúria · versão ${G.VERSAO}. Feito com Phaser. A arte, os sons e as músicas são desenhados e tocados pelo próprio código do jogo.`;
+    $('sobreVer').textContent = `Reinos de Elúria · versão ${G.VERSAO}.`;
     document.body.classList.add('naTela');
     fundoTitulo.iniciar();
     fundoTitulo.aCadaQuadro(animarVivos);
@@ -756,6 +756,8 @@
     const abrirSobre = (de) => { voltarSobre = de; mostrarIni('painelSobre'); };
     $('btSobre').onclick = () => abrirSobre('menuInicio');
     $('btFormSobre').onclick = () => abrirSobre('formInicio');
+    $('btCreditos').onclick = () => mostrarIni('painelCred'); // v0.24.0
+    $('btCredVoltar').onclick = () => mostrarIni('painelSobre');
     $('btSobreVoltar').onclick = () => mostrarIni(voltarSobre);
     $('btIniOpc').onclick = () => ui.abrir('janOpcoes');
     $('btFormOpc').onclick = () => ui.abrir('janOpcoes');

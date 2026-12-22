@@ -21,6 +21,12 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.24.0 (pronto para o itch.io)
+
+- **Letras do jogo guardadas no próprio jogo:** nada mais é buscado de outros sites.
+- **Tela de créditos,** em "Sobre", com as licenças do que o jogo usa (`lib/LICENCAS.txt`).
+- **Pacote para o itch.io:** `node itch/empacotar.js` monta o ZIP. O texto da página, a capa, as fotos e o passo a passo ficam em `itch/`.
+
 ## O que tem na versão 0.23.5 (contorno fino no cenário)
 
 - **Árvores, pedras, objetos e companheiros com contorno mais fino,** para combinar com os prédios, os monstros e as pessoas:
@@ -811,7 +817,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.5) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.24.0) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

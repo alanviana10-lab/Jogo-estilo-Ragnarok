@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Reinos de Elúria</title>
 <meta name="claude:search" content="Protótipo de RPG de ação no navegador, com visão isométrica, no estilo dos MMORPGs clássicos: toque no chão para andar, ataque monstros, converse com moradores e suba de nível. O herói começa como Aprendiz e pode seguir por 31 classes, com habilidades numa barra de atalhos, equipamentos, cartas e refino. Há cidade, campos, caverna e ruínas, chefes, missões com história, bichinhos de estimação, ajudantes e dia e noite. Feito para jogar no celular.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<meta name="description" content="Reinos de Elúria: um RPG de aventura em português, de graça e no navegador. Escolha sua classe, enfrente chefes, junte cartas e equipamentos e siga a história.">
+<meta name="theme-color" content="#2f5d46">
+<link rel="stylesheet" href="lib/fontes.css">
 <style>
 /*
 VOICE: aventura alegre de campina, com a interface de um MMO clássico.
@@ -675,7 +675,22 @@ input:focus{outline:3px solid var(--xp);outline-offset:1px}
         <p>O jogo salva sozinho. Cada um dos 3 espaços guarda um personagem.</p>
         <p class="sobreVer" id="sobreVer"></p>
       </div>
-      <button id="btSobreVoltar" class="claroIni">Voltar</button>
+      <div class="linhaIni"><button id="btCreditos" class="claroIni">Créditos</button><button id="btSobreVoltar" class="claroIni">Voltar</button></div>
+    </div>
+    <!-- v0.24.0: créditos -->
+    <div id="painelCred" class="menuIni" hidden>
+      <h3 class="iniT">Créditos</h3>
+      <div class="sobreTxt">
+        <p><b>Reinos de Elúria</b> é um jogo original: mundo, história, personagens, desenhos e músicas foram feitos para ele.</p>
+        <p>O código, os textos, as músicas e os desenhos foram criados com a ajuda de inteligência artificial.</p>
+        <ul>
+          <li><b>Motor do jogo:</b> Phaser 3, de Phaser Studio (licença MIT).</li>
+          <li><b>Letras:</b> Cinzel e Nunito (licença SIL OFL 1.1).</li>
+        </ul>
+        <p>Os textos completos das licenças vêm junto com o jogo, no arquivo lib/LICENCAS.txt.</p>
+        <p>Obrigado por jogar!</p>
+      </div>
+      <button id="btCredVoltar" class="claroIni">Voltar</button>
     </div>
     <!-- confirmação (apagar, abrir arquivo) -->
     <div id="confIni" class="menuIni" hidden role="alertdialog" aria-labelledby="confTexto">
