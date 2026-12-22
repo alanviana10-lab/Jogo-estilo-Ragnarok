@@ -21,6 +21,13 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.5 (contorno fino no cenário)
+
+- **Árvores, pedras, objetos e companheiros com contorno mais fino,** para combinar com os prédios, os monstros e as pessoas:
+  - a linha é um tom escuro da cor de cada um (verde na copa das árvores, marrom no tronco e na madeira);
+  - o cenário ficou com cerca de 65% da linha antiga, um pouco mais grosso que os personagens.
+- Continuam com a linha antiga: o muro da cidade e os ícones dos itens.
+
 ## O que tem na versão 0.23.4 (contorno fino nas pessoas)
 
 - **Herói, moradores e montarias com contorno mais fino,** como os monstros:
@@ -804,7 +811,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.4) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.5) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

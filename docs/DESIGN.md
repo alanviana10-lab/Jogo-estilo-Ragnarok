@@ -48,7 +48,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
-| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.4) |
+| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.5) |
 
 ---
 
@@ -1956,4 +1956,10 @@ Os 33 monstros comuns e o `toquinhoToco` (Toquinho disfarçado) continuam em có
 - A cor é uma só para todos, porque o herói troca de roupa, chapéu e tinta.
 - Se `tomLinha` já tem cor (Saqueador, Escudeiro, Mineiro, Cavaleiro Caído), ela é mantida.
 - Traço duplo (escuro por baixo, cor por cima): a parte escura que sobra dos lados fica com 60% da largura.
-- Companheiros, árvores, objetos e ícones de itens ainda usam o contorno grosso (`OUT`).
+
+### 30.6 Contorno fino no cenário e nos companheiros (v0.23.5)
+
+- `FINOS_COMPANHEIROS` (5) usa a grossura dos monstros (`FINA`, 55%); `FINOS_CENARIO` (26) usa 65%.
+- `afinar(lista, grossura)` liga `tomLinha` e `fina` durante cada desenho.
+- Tronco de árvore: `contornoCom(..., LINHA_TRONCO)`, para não ficar com a linha verde da copa.
+- Continuam com `OUT`: `muro`, `muroX` e `muroY` (encaixe sem emenda), ícones de itens e efeitos.

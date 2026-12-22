@@ -18,8 +18,9 @@
   // escuro do próprio corpo) e as linhas têm 55% da grossura. Nos outros desenhos, fica null e nada muda.
   let tomLinha = null;
   const FINA = 0.55;
+  let fina = FINA; // o cenário usa uma linha um pouco menos fina
   const corLinha = () => tomLinha || OUT;
-  const espessura = (lw) => (tomLinha ? Math.max(0.9, lw * FINA) : lw);
+  const espessura = (lw) => (tomLinha ? Math.max(0.9, lw * fina) : lw);
   const TAU = Math.PI * 2;
   let texturasJogo = null; // scene.textures, guardado em G.criarTexturas (retrato das cartas e ícones)
 
@@ -66,6 +67,8 @@
   }
   // Pinta só dentro da forma: a luz, a sombra e a textura ficam recortadas nela
   function dentro(c, caminho, fn) { c.save(); caminho(); c.clip(); fn(); c.restore(); }
+  const LINHA_TRONCO = '#3a2314';
+  function contornoCom(c, caminho, lw, cor) { const t = tomLinha; if (t) tomLinha = cor; contorno(c, caminho, lw); tomLinha = t; }
   // Linha com menos de 1,2 é detalhe (boca, por exemplo): não afina nem muda de cor
   function contorno(c, caminho, lw) {
     const l = lw || 2, muda = tomLinha && l >= 1.2;
@@ -135,7 +138,7 @@
   }
   // Traço com contorno (pernas, galhos, antenas); luz: um risco claro por cima, puxado para a esquerda
   function traco(c, caminho, lw, cor, luz) {
-    caminho(); c.strokeStyle = corLinha(); c.lineWidth = lw + (tomLinha ? 1.3 : 1.8); c.stroke();
+    caminho(); c.strokeStyle = corLinha(); c.lineWidth = lw + (tomLinha ? 1.3 * fina / FINA : 1.8); c.stroke();
     c.strokeStyle = cor; c.lineWidth = lw; c.stroke();
     if (luz) { c.save(); c.translate(-lw * 0.15, -lw * 0.22); caminho(); c.restore(); c.strokeStyle = luz; c.lineWidth = lw * 0.36; c.stroke(); }
   }
@@ -2409,11 +2412,11 @@
       c.strokeStyle = '#a87a4c'; c.lineWidth = 0.8; ell(c, 37.4, 85, 1.9, 2.5); c.stroke();
       c.fillStyle = grad(c, 66, 82, 'rgba(25,15,10,.6)', 'rgba(25,15,10,0)'); c.fillRect(25, 58, 26, 24);
     });
-    contorno(c, tronco, 2);
+    contornoCom(c, tronco, 2, LINHA_TRONCO);
     const bolas = [[38, 46, 24], [20, 58, 15], [56, 58, 15], [38, 25, 17], [23, 36, 14], [53, 36, 14]];
     const n = (r) => Math.max(6, Math.round(r / 2.3));
     const copa = () => { c.beginPath(); bolas.forEach(([x, y, r], i) => nuvem(c, x, y, r, n(r), i * 0.7)); };
-    c.lineWidth = 5; c.strokeStyle = OUT;
+    c.lineWidth = espessura(5); c.strokeStyle = corLinha();
     bolas.forEach(([x, y, r], i) => { c.beginPath(); nuvem(c, x, y, r, n(r), i * 0.7); c.stroke(); });
     copa(); c.fillStyle = '#3c8639'; c.fill();
     dentro(c, copa, () => {
@@ -2672,9 +2675,9 @@
     poli(c, topo); c.fillStyle = grad(c, N[1], S[1], clareia(cores[0], 0.12), cores[0]); c.fill();
     c.strokeStyle = 'rgba(255,252,238,.5)'; c.lineWidth = 0.8;
     c.beginPath(); c.moveTo(W[0] + 0.8, W[1] + 0.2); c.lineTo(S[0], S[1] - 0.5); c.lineTo(E[0] - 0.8, E[1] + 0.2); c.stroke();
-    c.strokeStyle = OUT; c.lineWidth = l * 0.55;
+    c.strokeStyle = corLinha(); c.lineWidth = espessura(l) * (tomLinha ? 0.8 : 0.55);
     c.beginPath(); c.moveTo(W[0], W[1]); c.lineTo(S[0], S[1]); c.lineTo(E[0], E[1]); c.moveTo(S[0], S[1]); c.lineTo(Sb[0], Sb[1]); c.stroke();
-    poli(c, [N, E, Eb, Sb, Wb, W]); c.lineWidth = l; c.stroke();
+    poli(c, [N, E, Eb, Sb, Wb, W]); c.lineWidth = espessura(l); c.stroke();
     return { N, E, S, W, Eb, Sb, Wb, esq, dir, topo };
   }
   // Veios de madeira ao longo de uma face
@@ -2724,7 +2727,7 @@
       c.strokeStyle = 'rgba(45,26,12,.55)'; c.lineWidth = 0.9;
       for (const [x, a, b] of [[28.6, 88, 99], [31.4, 86, 98]]) { c.beginPath(); c.moveTo(x, a); c.bezierCurveTo(x + 0.8, a + 4, x - 0.8, b - 4, x, b); c.stroke(); }
     });
-    contorno(c, tronco, 2);
+    contornoCom(c, tronco, 2, LINHA_TRONCO);
     // [ápice, base, meia largura, barriga da base]
     const ANDARES = [[46, 89, 27, 4.5], [30, 70.5, 22.5, 4], [14.5, 52, 17.5, 3.5], [1.8, 33, 11.5, 3]];
     const andar = ([a, b, hw, bar]) => () => {
@@ -2766,7 +2769,7 @@
   function desenhaArbusto(c) {
     const bolas = [[11, 16.5, 8], [29.5, 16.6, 7.6], [20.5, 11.6, 9], [20, 18.4, 7.2]];
     const n = (r) => Math.max(6, Math.round(r / 1.5));
-    c.lineWidth = 4.4; c.strokeStyle = OUT;
+    c.lineWidth = espessura(4.4); c.strokeStyle = corLinha();
     bolas.forEach(([x, y, r], i) => { c.beginPath(); nuvem(c, x, y, r, n(r), i * 0.9); c.stroke(); });
     const copa = () => { c.beginPath(); bolas.forEach(([x, y, r], i) => nuvem(c, x, y, r, n(r), i * 0.9)); };
     copa(); c.fillStyle = '#3d8a3a'; c.fill();
@@ -3017,7 +3020,7 @@
       for (const [x, y, w, h, inc] of cam) {
         chama(c, x, y, w, h, inc);
         c.fillStyle = grad(c, y - h, y, cores[i][1], cores[i][0]); c.fill();
-        if (i === 0) { c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); }
+        if (i === 0) { c.strokeStyle = corLinha(); c.lineWidth = espessura(1.3); c.stroke(); }
       }
     });
     pedras.filter((p) => Math.sin(p[2]) >= 0).forEach(pedra);
@@ -3287,8 +3290,8 @@
       dentro(c, f, () => { c.strokeStyle = 'rgba(60,15,10,.4)'; c.lineWidth = 0.7; for (let y = 9; y < 23; y += 3) { c.beginPath(); c.moveTo(2, y + (f === esq ? 1.5 : 0)); c.lineTo(46, y + (f === esq ? -2 : 3.4)); c.stroke(); } });
     }
     c.strokeStyle = 'rgba(255,220,200,.5)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(A[0] - 0.6, A[1] + 1.4); c.lineTo(W[0] + 1.8, W[1] - 0.2); c.stroke();
-    c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(S[0], S[1]); c.stroke();
-    poli(c, [A, E, S, W]); c.lineWidth = 1.8; c.stroke();
+    c.strokeStyle = corLinha(); c.lineWidth = 1; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(S[0], S[1]); c.stroke();
+    poli(c, [A, E, S, W]); c.lineWidth = espessura(1.8); c.stroke();
     traco(c, linhaPts(c, [[24, 5.8], [24, 0.8]]), 0.9, '#6a4528');
     c.beginPath(); c.moveTo(24.4, 0.9); c.quadraticCurveTo(28, 0.4, 31.4, 2.4); c.quadraticCurveTo(28, 3.4, 24.4, 4.6); c.closePath();
     c.fillStyle = '#ffd23f'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.9; c.stroke();
@@ -3311,14 +3314,14 @@
       return b;
     };
     c.save(); poli(c, [[0, 0], ...corte, [0, 52]]); c.clip(); bloco();
-    c.strokeStyle = OUT; c.lineWidth = 1.6; poli(c, [[13, 23], [28, 17], [43, 23], [43, 38], [28, 44], [13, 38]]); c.clip(); linhaPts(c, corte)(); c.stroke();
+    c.strokeStyle = corLinha(); c.lineWidth = espessura(1.6); poli(c, [[13, 23], [28, 17], [43, 23], [43, 38], [28, 44], [13, 38]]); c.clip(); linhaPts(c, corte)(); c.stroke();
     c.restore();
     c.save(); c.translate(3.2, 2); c.translate(41, 40); c.rotate(0.12); c.translate(-41, -40);
     poli(c, [...corte, [56, 52], [56, 0]]); c.clip(); bloco();
     poli(c, [[13, 23], [28, 17], [43, 23], [43, 38], [28, 44], [13, 38]]); c.clip();
     poli(c, [...corte, ...corte.slice().reverse().map(([x, y]) => [x + 2.2, y])]); c.fillStyle = '#e4dccb'; c.fill();
     const r = G.rng(19); c.fillStyle = 'rgba(120,110,90,.5)'; for (let i = 0; i < 10; i++) { circ(c, 35.5 + r() * 2.6, 18 + r() * 24, 0.35); c.fill(); }
-    c.strokeStyle = OUT; c.lineWidth = 1.6; linhaPts(c, corte)(); c.stroke();
+    c.strokeStyle = corLinha(); c.lineWidth = espessura(1.6); linhaPts(c, corte)(); c.stroke();
     c.restore();
     for (const [x, y, s] of [[45.6, 44.6, 1.6], [49.4, 41.8, 1.2], [9.4, 42.4, 1.3]]) {
       const p = () => poliR(c, [[x - s, y + 0.6], [x - s * 0.5, y - s * 0.8], [x + s * 0.8, y - s * 0.6], [x + s, y + 0.7], [x, y + s * 0.8]], 0.5);
@@ -8373,10 +8376,29 @@
     golemRunico: '#2a2c40', espectro: '#26304e', quimera: '#42200f', cavaleiroCaido: '#22202e', morcegoAmbar: '#46230c',
     escorpiao: '#1a3045', guardiaoMineral: '#362a1f',
   };
-  for (const k in FINOS) {
-    const d = DESENHOS[k], desenho = d[2];
-    d[2] = (c, w, h) => { tomLinha = FINOS[k]; try { desenho(c, w, h); } finally { tomLinha = null; } };
+  // v0.23.5: companheiros (linha igual à dos monstros) e cenário e objetos (linha um pouco menos fina)
+  const FINOS_COMPANHEIROS = {
+    aveCoruja: '#38271b', aveCorvo: '#191926', aveFalcao: '#3d2413', carrinho: '#3f2716', florCarnivora: '#3b1a2c',
+  };
+  const FINOS_CENARIO = {
+    arvore: '#143a22', pinheiro: '#0f3029', arbusto: '#143a1e', arbustoSeco: '#43290f', barraca: '#3f2417', barricada: '#3f2716',
+    caixote: '#43290f', canteiro: '#40270f', coluna: '#3a352f', colunaQuebrada: '#3a352f', cristal: '#1d3a63', estalagmite: '#2a2438',
+    fogueira: '#40210f', lanterna: '#2b2530', paredeCaverna: '#241e33', pedra: '#2c3038', rochedo: '#3d3020',
+    altar: '#322d3c', altarQuebrado: '#322d3c', coracaoEluria: '#4a1238', diarioMineiro: '#3f2213', estatuaSemRosto: '#33312f',
+    mirante: '#3f2716', mural: '#3f2716', muralPedra: '#34302e', tabuaAntiga: '#38302a',
+  };
+  function afinar(lista, grossura) {
+    for (const k in lista) {
+      const d = DESENHOS[k], desenho = d[2];
+      d[2] = (c, w, h) => {
+        tomLinha = lista[k]; fina = grossura;
+        try { desenho(c, w, h); } finally { tomLinha = null; fina = FINA; }
+      };
+    }
   }
+  afinar(FINOS, FINA);
+  afinar(FINOS_COMPANHEIROS, FINA);
+  afinar(FINOS_CENARIO, 0.65);
 
   G.criarTexturas = function (scene) {
     const T = (texturasJogo = scene.textures);
