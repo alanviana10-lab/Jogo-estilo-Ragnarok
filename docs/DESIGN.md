@@ -48,7 +48,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
-| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.2) |
+| **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.3) |
 
 ---
 
@@ -1939,3 +1939,14 @@ losango de `sombraPredio`. São 4 pontos por unidade (o jogo usa 2 no celular e 
 - Cada lado tem sua fila: quem chega com outro ainda no ar nasce 18 pontos mais baixo (até 4 posições).
 - A subida é cortada para parar 4 pontos antes do nome.
 - Dano forte (crítico e habilidades) não leva mais "!", em nenhum monstro: só letra maior e cor.
+
+### 30.4 Contorno fino nos monstros (v0.23.3)
+
+Os 33 monstros comuns e o `toquinhoToco` (Toquinho disfarçado) continuam em código, com linha mais fina.
+- `FINOS` (em `js/texturas.js`) tem a cor da linha de cada um: um tom escuro da cor do corpo.
+- Enquanto um deles é desenhado, `tomLinha` guarda essa cor. `contorno`, `pinta` e `traco` leem dela a cor, e
+  `espessura(lw)` dá 55% da grossura (no mínimo 0,9). Fora disso `tomLinha` é `null` e nada muda.
+- Linhas com menos de 1,2 em `contorno` são detalhe (boca) e ficam como eram. Sobrancelhas também.
+- As cartas usam o mesmo desenho, então mudam junto.
+- Monstro novo: ponha a cor dele em `FINOS`. Traço feito à mão (`c.stroke()`) deve usar `corLinha()` e `espessura(lw)`.
+- Herói, moradores, companheiros, árvores e objetos ainda usam o contorno grosso (`OUT`).

@@ -21,6 +21,14 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.3 (contorno fino nos monstros)
+
+- **33 monstros comuns com contorno mais fino,** para combinar com os chefes novos:
+  - a linha tem cerca de metade da grossura;
+  - em vez de quase preta, é um tom escuro da cor do próprio monstro (verde na Gosminha, azul no Caranguejo de Cristal).
+- **Cartas:** os retratos dos monstros mudam junto.
+- Poses, cores, olhos e bocas continuam iguais.
+
 ## O que tem na versão 0.23.2 (textos nos chefes)
 
 - **O nome do chefe fica sempre livre:**
@@ -789,7 +797,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.2) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.3) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

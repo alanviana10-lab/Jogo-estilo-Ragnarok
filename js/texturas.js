@@ -14,6 +14,12 @@
   G.KTEX = K;
   const KC = 2; // o chão é montado em pedaços com resolução 2× (jogo.js), então fica sempre em 2
   const OUT = '#2a1d15';
+  // v0.23.3: contorno fino dos monstros. Enquanto um deles é desenhado, 'tomLinha' tem a cor da linha dele (um tom
+  // escuro do próprio corpo) e as linhas têm 55% da grossura. Nos outros desenhos, fica null e nada muda.
+  let tomLinha = null;
+  const FINA = 0.55;
+  const corLinha = () => tomLinha || OUT;
+  const espessura = (lw) => (tomLinha ? Math.max(0.9, lw * FINA) : lw);
   const TAU = Math.PI * 2;
   let texturasJogo = null; // scene.textures, guardado em G.criarTexturas (retrato das cartas e ícones)
 
@@ -36,7 +42,7 @@
   }
   function pinta(c, cor, lw) {
     c.fillStyle = cor; c.fill();
-    if (lw !== 0) { c.lineWidth = lw || 2; c.strokeStyle = OUT; c.stroke(); }
+    if (lw !== 0) { c.lineWidth = espessura(lw || 2); c.strokeStyle = corLinha(); c.stroke(); }
   }
   function grad(c, y0, y1, a, b) {
     const g = c.createLinearGradient(0, y0, 0, y1);
@@ -60,7 +66,11 @@
   }
   // Pinta só dentro da forma: a luz, a sombra e a textura ficam recortadas nela
   function dentro(c, caminho, fn) { c.save(); caminho(); c.clip(); fn(); c.restore(); }
-  function contorno(c, caminho, lw) { caminho(); c.lineWidth = lw || 2; c.strokeStyle = OUT; c.stroke(); }
+  // Linha com menos de 1,2 é detalhe (boca, por exemplo): não afina nem muda de cor
+  function contorno(c, caminho, lw) {
+    const l = lw || 2, muda = tomLinha && l >= 1.2;
+    caminho(); c.lineWidth = muda ? espessura(l) : l; c.strokeStyle = muda ? tomLinha : OUT; c.stroke();
+  }
   // Luz de borda: a própria forma, deslocada, riscada por dentro dela
   function borda(c, caminho, dx, dy, cor, lw) {
     dentro(c, caminho, () => { c.save(); c.translate(dx, dy); caminho(); c.restore(); c.strokeStyle = cor; c.lineWidth = lw; c.stroke(); });
@@ -125,7 +135,7 @@
   }
   // Traço com contorno (pernas, galhos, antenas); luz: um risco claro por cima, puxado para a esquerda
   function traco(c, caminho, lw, cor, luz) {
-    caminho(); c.strokeStyle = OUT; c.lineWidth = lw + 1.8; c.stroke();
+    caminho(); c.strokeStyle = corLinha(); c.lineWidth = lw + (tomLinha ? 1.3 : 1.8); c.stroke();
     c.strokeStyle = cor; c.lineWidth = lw; c.stroke();
     if (luz) { c.save(); c.translate(-lw * 0.15, -lw * 0.22); caminho(); c.restore(); c.strokeStyle = luz; c.lineWidth = lw * 0.36; c.stroke(); }
   }
@@ -2463,7 +2473,7 @@
     contorno(c, corpo, 2.2);
     const juba = [[38.5, 16], [44.5, 20], [47.8, 21.4], [45.9, 23.4], [48.4, 25.2], [45.8, 26.6], [47.2, 28.8], [43.6, 29.4], [41.6, 31], [39.4, 29.8], [36.5, 28.6]];
     poli(c, juba); c.fillStyle = k.barriga; c.fill();
-    c.strokeStyle = OUT; c.lineWidth = 1.6; c.beginPath(); juba.slice(1, -1).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    c.strokeStyle = corLinha(); c.lineWidth = espessura(1.6); c.beginPath(); juba.slice(1, -1).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
     poli(c, [[40, 11], [42, 1.5], [47, 9]]); pinta(c, k.orelhaLonge, 1.8);
     c.fillStyle = sombreia(k.orelhaLonge, 0.45); poli(c, [[41.9, 9.6], [42.6, 4.6], [45.2, 8.8]]); c.fill();
     poli(c, [[46, 9], [50, 1], [53, 10]]); pinta(c, k.corpo, 1.8);
@@ -8343,6 +8353,21 @@
   const QUADROS_CHAO = [];
   for (const t of 'gfc') for (let v = 0; v < 4; v++) QUADROS_CHAO.push(t + v);
   QUADROS_CHAO.push('d0', 'd1', 's0', 's1', 'a0', 'a1', 'p0', 'p1', 'r0', 'r1', 'k0', 'k1', 'x0');
+
+  // v0.23.3: os monstros comuns e a cor da linha de cada um (os chefes têm imagem pronta)
+  const FINOS = {
+    gosminha: '#1c4a26', gosmaAmbar: '#5e3210', gosminhaDourada: '#5e4210', lebrinha: '#4a3020', cogumelo: '#4a1f18',
+    besouro: '#1f2a3a', lobo: '#262733', loboLua: '#2a3154', vespinha: '#3b2114', toquinho: '#38220f', toquinhoToco: '#38220f',
+    fada: '#4e2348', aranha: '#1b2a1a', cervo: '#42260f', tatu: '#3e2a1a', corvo: '#191926', golem: '#352e2a',
+    saqueador: '#2c1f1c', morcego: '#271a33', mineiro: '#30241c', cristalino: '#27345e', escudeiro: '#28293a',
+    vagalume: '#2c2a14', corujaSombria: '#231c36', espantalho: '#3e2812', sentinela: '#33302e', harpia: '#22304f',
+    golemRunico: '#2a2c40', espectro: '#26304e', quimera: '#42200f', cavaleiroCaido: '#22202e', morcegoAmbar: '#46230c',
+    escorpiao: '#1a3045', guardiaoMineral: '#362a1f',
+  };
+  for (const k in FINOS) {
+    const d = DESENHOS[k], desenho = d[2];
+    d[2] = (c, w, h) => { tomLinha = FINOS[k]; try { desenho(c, w, h); } finally { tomLinha = null; } };
+  }
 
   G.criarTexturas = function (scene) {
     const T = (texturasJogo = scene.textures);
