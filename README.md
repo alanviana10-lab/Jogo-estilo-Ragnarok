@@ -27,7 +27,7 @@ O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um 
   - o "!" de quando ele percebe você aparece acima do nome;
   - os números de dano saem pela direita do corpo, e palavras como "Errou" e "Imune", pela esquerda;
   - vários textos ao mesmo tempo ficam um embaixo do outro, sem se misturar.
-- Nos outros monstros, nada mudou.
+- **Dano forte sem "!":** o número continua maior e colorido, em todos os monstros.
 
 ## O que tem na versão 0.23.1 (chefes novos)
 

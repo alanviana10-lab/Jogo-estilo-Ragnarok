@@ -1938,3 +1938,4 @@ losango de `sombraPredio`. São 4 pontos por unidade (o jogo usa 2 no celular e 
 - Números: à direita do corpo. Palavras: à esquerda. A borda de dentro do texto começa a 36% da largura do desenho.
 - Cada lado tem sua fila: quem chega com outro ainda no ar nasce 18 pontos mais baixo (até 4 posições).
 - A subida é cortada para parar 4 pontos antes do nome.
+- Dano forte (crítico e habilidades) não leva mais "!", em nenhum monstro: só letra maior e cor.

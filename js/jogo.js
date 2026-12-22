@@ -1034,7 +1034,7 @@
       m.hp -= dano;
       this.piscar(m.spr, 0xffffff, m);
       if (!semFaisca) this.faiscas(m, grande ? 6 : 3);
-      this.numero(m, grande ? dano + '!' : dano, cor, grande);
+      this.numero(m, dano, cor, grande); // v0.23.2: o dano forte é só maior e de outra cor, sem "!"
       if (!semFaisca) G.som.tocar(grande ? 'critico' : 'acerto');
       this.desenharBarra(m);
       if (this.h.alvo === m) G.ui.alvo(m);
@@ -2530,9 +2530,9 @@
     numero(e, txt, cor, grande) {
       const p = G.iso(e.gx, e.gy);
       if (e.nomeTxt && e.nomeTxt.active) return this.numeroComNome(e, String(txt), cor, grande, p);
-      // v0.19.1: palavras (Lento, Envenenado, Bloqueou…) sobem um pouco mais alto se já houver outra no ar
+      // v0.19.1: palavras (Lento, Envenenado, Bloqueou…) e danos fortes sobem um pouco mais alto se já houver outra no ar
       let dy = 0;
-      if (typeof txt === 'string' && isNaN(txt)) {
+      if (grande || (typeof txt === 'string' && isNaN(txt))) {
         const agora = this.time.now;
         e.palavras = (e.palavras || []).filter((q) => q > agora);
         dy = e.palavras.length * 20; e.palavras.push(agora + 900);
