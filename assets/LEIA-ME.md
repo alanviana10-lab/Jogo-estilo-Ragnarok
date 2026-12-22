@@ -16,6 +16,7 @@ São 366 imagens que podem ser trocadas, mais 112 de referência (o herói).
 | `novas/` | Onde ficam as suas imagens prontas para o jogo. |
 | `entrada/` | Onde você põe imagens melhoradas de qualquer jeito (de uma IA, por exemplo) para o `preparar.js` encaixar. |
 | `trocas.js` | A lista das suas imagens que o jogo deve usar. |
+| `embutir.js` e `reserva.js` | O primeiro gera o segundo: uma cópia em texto das imagens trocadas, para quando o navegador não deixa usar os PNG. Rode `node assets/embutir.js` depois de trocar uma imagem. |
 | `LISTA.md` | A tabela de todas as imagens: nome no jogo, tamanho e onde ficam os pés. |
 | `exportar.js` | O programa que gera `jogo/`, `4x/`, `referencia/`, `catalogo/` e `LISTA.md`. |
 | `preparar.js` | O programa que encaixa as imagens de `entrada/` no jogo (veja abaixo). |

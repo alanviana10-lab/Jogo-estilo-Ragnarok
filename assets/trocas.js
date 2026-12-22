@@ -13,5 +13,11 @@
 // Mais detalhes em assets/LEIA-ME.md.
 
 window.ELURIA_TROCAS = [
+  'novas/casaAzul.png',
+  'novas/casaVermelha.png',
+  'novas/casaVerde.png',
+  'novas/templo.png',
+  'novas/torre.png',
+  'novas/fonte.png',
   // 'novas/gosminha.png',   ← exemplo: tire as duas barras do começo da linha para valer
 ];

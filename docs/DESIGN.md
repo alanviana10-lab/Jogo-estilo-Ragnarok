@@ -48,6 +48,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.20** | **Arte caprichada no código (luz, sombra e detalhes), em 6 lotes** | ✅ Pronta (v0.20.1 a v0.20.7) |
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
+| **v0.23** | **Prédios com imagens prontas (casas, templo, torre e fonte)** | ✅ No jogo (v0.23.0) |
 
 ---
 
@@ -1894,3 +1895,26 @@ Feita a partir das imagens de prévia aprovadas.
 - Cartões `.espaco` em grade de 3, com as classes `.jogar` e `.apagar` de antes.
 - Na criação, o nome do jogo encolhe (`body:has(#formInicio:not([hidden]))`) para tudo caber no celular.
 - A prévia usa `G.novoEstado('', visual)`: a roupa de Aprendiz, a faca e a roupa de algodão do começo.
+
+---
+
+## 30. Prédios com imagens prontas (v0.23.0)
+
+São as primeiras imagens do jogo que não vêm de código. Usam a troca de imagens da v0.19.4.
+
+**Imagens** (`assets/novas/`): `casaVermelha`, `casaAzul`, `casaVerde`, `templo`, `torre` e `fonte`.
+- Geradas no Higgsfield com o desenho de `assets/4x/predios/` como referência. A casa azul nova serviu de modelo
+  de acabamento para as outras.
+- A `casaVerde` gerada veio com o telhado errado. A do jogo é a `casaVermelha` nova com telhado e venezianas
+  pintados de verde, esticada para o espaço de 5 × 4 casas.
+- A pedra da `torre` teve a cor acertada pela média da original, para combinar com os muros.
+- `muro`, `muroX` e `muroY` continuam em código, porque os pedaços precisam se encaixar sem emenda.
+
+**Encaixe:** a parte opaca da imagem nova ocupa o mesmo retângulo da parte opaca da original. A sombra no chão é o
+losango de `sombraPredio`. São 4 pontos por unidade (o jogo usa 2 no celular e 3 no computador) e 256 cores.
+
+**Reserva** (`assets/reserva.js`):
+- `carregarTrocas` tenta o PNG, depois o PNG com `crossOrigin` e, por último, a cópia em texto da reserva.
+- A reserva só é baixada quando o navegador não deixa usar os PNG (`file://` ou moldura protegida).
+- Depois de trocar uma imagem ou mudar a lista, rode `node assets/embutir.js`.
+- Sem PNG e sem reserva, o jogo usa o desenho em código.

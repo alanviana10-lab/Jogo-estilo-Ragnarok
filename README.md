@@ -21,6 +21,15 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.23.0 (prédios novos)
+
+- **Os prédios de Valdora têm arte nova:** casas vermelha, azul e verde, templo, torre e fonte.
+  - telhas uma a uma, paredes com textura, madeira nas casas e janelas acesas;
+  - o templo tem telhado dourado com telhas, e a fonte tem pedra gasta e água com reflexo.
+- O tamanho, a posição e os caminhos continuam iguais: só a aparência muda.
+- As imagens foram feitas com o Higgsfield a partir dos desenhos do jogo e ficam em `assets/novas/`
+  (cerca de 900 KB no total). Se alguma não carregar, o jogo usa o desenho antigo.
+
 ## O que tem na versão 0.22.3 (tela inicial nova)
 
 - **Abertura com "Toque para começar":**
@@ -758,10 +767,11 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `js/ui.js` | Interface: barras, barra de atalhos, janelas, loja, diálogo, mini-mapa |
 | `assets/` | Todas as imagens em PNG, catálogo e troca de imagens (v0.19.4); veja `assets/LEIA-ME.md` |
 | `assets/trocas.js` | Lista das imagens novas que o jogo usa no lugar dos desenhos |
+| `assets/reserva.js` | Cópia em texto dessas imagens, para quando o navegador não deixa usar os PNG (feita por `assets/embutir.js`) |
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.22.3) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.23.0) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

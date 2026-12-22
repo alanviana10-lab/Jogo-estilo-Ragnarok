@@ -8235,11 +8235,26 @@
   G.carregarTrocas = function () {
     const lista = Array.isArray(window.ELURIA_TROCAS) ? window.ELURIA_TROCAS : [];
     if (!Array.isArray(window.ELURIA_TROCAS)) G.trocasFalhas.push('assets/trocas.js não foi lido: o arquivo sumiu ou tem erro de digitação (confira as aspas e as vírgulas)');
+    // v0.23.0: cópia em texto das imagens (assets/reserva.js), lida só quando o navegador não deixa usar os PNG
+    let reserva = null;
+    const lerReserva = () => reserva || (reserva = new Promise((ok) => {
+      const s = document.createElement('script');
+      s.onload = () => ok(window.ELURIA_RESERVA || {}); s.onerror = () => ok({});
+      s.src = 'assets/reserva.js'; document.head.appendChild(s);
+    }));
     const uma = (caminho) => new Promise((pronto) => {
       const arq = String(caminho).trim().replace(/^\/+/, '').replace(/^assets\//, '');
       const chave = arq.split('/').pop().replace(/\.png$/i, '');
       const naoDeixa = arq + ': o navegador não deixa usar a imagem' + (location.protocol === 'file:' ? ' (abra o jogo por um endereço, não direto do arquivo)' : ' (o site onde o jogo está não libera)');
       // cors: segunda tentativa, para quando o jogo roda numa moldura protegida (o servidor precisa liberar)
+      const daReserva = () => lerReserva().then((r) => {
+        const falhou = () => { G.trocasFalhas.push(naoDeixa); pronto(); };
+        if (!r[arq]) return falhou();
+        const img = new Image();
+        img.onload = () => { G.trocas[chave] = img; pronto(); };
+        img.onerror = falhou;
+        img.src = r[arq];
+      });
       const tentar = (cors) => {
         const img = new Image();
         if (cors) img.crossOrigin = 'anonymous';
@@ -8250,12 +8265,12 @@
             const x = t.getContext('2d'); x.drawImage(img, 0, 0, 1, 1); x.getImageData(0, 0, 1, 1);
             G.trocas[chave] = img;
           } catch (e) {
-            if (!cors) return tentar(true);
-            G.trocasFalhas.push(naoDeixa);
+            if (!cors && location.protocol !== 'file:') return tentar(true); // direto do arquivo o cors nunca passa
+            return daReserva();
           }
           pronto();
         };
-        img.onerror = () => { G.trocasFalhas.push(cors ? naoDeixa : arq + ': imagem não encontrada'); pronto(); };
+        img.onerror = () => { if (cors) return daReserva(); G.trocasFalhas.push(arq + ': imagem não encontrada'); pronto(); };
         img.src = 'assets/' + arq;
       };
       tentar(false);
