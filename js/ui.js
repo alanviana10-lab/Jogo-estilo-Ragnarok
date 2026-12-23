@@ -839,6 +839,14 @@
       el.style.top = y + 'px'; el.style.bottom = 'auto';
       const h = el.offsetHeight;
       if (id === 'eventoBox' && y + h > limite) { el.classList.add('escondido'); continue; }
+      // v0.24.1: celular deitado com alvo: a missão não cabe acima dos botões, então vai para o lado do mini-mapa
+      if (id === 'rastro') {
+        el.style.right = '';
+        const m = $('mini').getBoundingClientRect(), livre = m.left - gap - $('status').getBoundingClientRect().right - gap;
+        if (y + h > $('rodape').getBoundingClientRect().top && livre >= el.offsetWidth) {
+          el.style.top = m.top + 'px'; el.style.right = (window.innerWidth - m.left + gap) + 'px'; continue;
+        }
+      }
       y += h + gap;
     }
   };

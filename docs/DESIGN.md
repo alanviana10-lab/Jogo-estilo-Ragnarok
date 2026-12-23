@@ -49,7 +49,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
 | **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.5) |
-| **v0.24** | **Lançamento no itch.io** | Pacote pronto (v0.24.0) |
+| **v0.24** | **Lançamento no itch.io** | Pacote pronto (v0.24.1) |
 
 ---
 
@@ -1973,3 +1973,5 @@ Os 33 monstros comuns e o `toquinhoToco` (Toquinho disfarçado) continuam em có
   o ZIP com o `index.html` na raiz. O ZIP não entra no git.
 - O save fica em `localStorage`, separado por site. Para levar um personagem de um site a outro: "Salvar em arquivo" e
   "Abrir arquivo".
+- v0.24.1: `#alvo .topo` quebra a linha quando nome e nível não cabem lado a lado. Em `ui.layout`, se o `#rastro` passar do
+  topo do `#rodape` (celular deitado), ele vai para a esquerda do mini-mapa.

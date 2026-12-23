@@ -75,8 +75,9 @@ button{font:inherit;color:inherit}
 #miniIn canvas,#mapaRot canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 #miniNome{position:absolute;left:0;right:0;bottom:0;height:18px;background:var(--verde);color:var(--perg);font-size:calc(12px * var(--f));font-weight:800;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 #alvo{position:absolute;top:calc(122px + var(--st));right:calc(10px + var(--sr));width:min(150px,38vw);padding:6px 10px 8px}
-#alvo .topo{display:flex;justify-content:space-between;gap:6px;font-size:calc(13px * var(--f));white-space:nowrap}
-#alvo b{overflow:hidden;text-overflow:ellipsis}
+#alvo .topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:calc(13px * var(--f));line-height:1.25}
+#alvo b{overflow-wrap:anywhere}
+#alvo span{white-space:nowrap}
 #alvo .barra{height:9px}
 #alvo .barra i{background:#e0503c}
 #aInfo{display:block;font-size:calc(11.5px * var(--f));line-height:1.25;margin-top:3px;color:#5a4a3c}
