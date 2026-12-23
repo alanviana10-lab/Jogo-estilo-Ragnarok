@@ -49,7 +49,7 @@ os monstros, os mapas e os nomes são todos nossos**.
 | **v0.21** | **Som e música gerados por código, em 4 lotes** | ✅ Os 4 lotes no jogo (v0.21.4) |
 | **v0.22** | **Tela inicial: título, menu, 3 espaços de personagem e criação do boneco, em 2 lotes, e a tela nova** | ✅ No jogo (v0.22.1 a v0.22.3) |
 | **v0.23** | **Prédios e chefes com imagens prontas** | ✅ No jogo (v0.23.0 a v0.23.5) |
-| **v0.24** | **Lançamento no itch.io** | Pacote pronto (v0.24.1) |
+| **v0.24** | **Lançamento no itch.io** | Pacote pronto (v0.24.2) |
 
 ---
 

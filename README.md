@@ -21,6 +21,10 @@ Roda direto no navegador, no computador ou no celular.
 
 O progresso é salvo automaticamente no navegador. Cabem 3 personagens, cada um no seu espaço.
 
+## O que tem na versão 0.24.2 (créditos)
+
+- **Autoria nos créditos:** "Criado por: Alan Alves".
+
 ## O que tem na versão 0.24.1 (quadro do alvo)
 
 - **Nome inteiro do monstro** no quadro do alvo: antes 34 dos 39 nomes apareciam cortados e o nível saía para fora.
@@ -822,7 +826,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada, e o motor
 | `assets/exportar.js` | Gera as imagens da pasta `assets` de novo (`node assets/exportar.js`) |
 | `assets/preparar.js` | Encaixa no jogo as imagens melhoradas de `assets/entrada/` (`node assets/preparar.js`) |
 | `assets/melhorar.js` | Pede ao Gemini a versão melhorada dos desenhos (`node assets/melhorar.js gosminha lobo`) |
-| `docs/DESIGN.md` | Documento de design (v0.2 a v0.24.1) |
+| `docs/DESIGN.md` | Documento de design (v0.2 a v0.24.2) |
 
 Para equilibrar o jogo, mexa em `js/dados.js` (monstros, itens, fórmulas) e em
 `js/mapas.js` (quantos monstros aparecem em cada campo).

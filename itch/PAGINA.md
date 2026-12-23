@@ -41,7 +41,7 @@ O jogo continua recebendo novidades. Achou um problema ou tem uma ideia? Conte n
 3. Preencha título, frase curta e endereço com os dados acima.
 4. "Kind of project": escolha **HTML**.
 5. "Pricing": escolha a opção **sem pagamento** ou de doação, se quiser receber doações.
-6. "Uploads": envie o arquivo `reinos-de-eluria-0.24.1.zip` e marque que ele **roda no navegador** ("played in the browser").
+6. "Uploads": envie o arquivo `reinos-de-eluria-0.24.2.zip` e marque que ele **roda no navegador** ("played in the browser").
 7. "Embed options": abrir em tela cheia ao clicar, ou tamanho 1280 x 720 com o botão de tela cheia. Marque **Mobile friendly**, com orientação livre.
 8. Cole a descrição, escolha o gênero e as etiquetas.
 9. Envie `capa.png` como capa e `foto-1.png` a `foto-5.png` como fotos.
